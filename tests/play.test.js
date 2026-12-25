@@ -123,18 +123,18 @@ for (const [host, search, local] of [['localhost', '', true], ['127.0.0.1', '', 
 async function dodges() {
   const g = load(), r = c => g.run(c), luck = v => r(`Math.random=()=>${v}`), saved = () => g.writes.filter(w => w[0] === 'world/levels/lulu').map(w => w[1]);
   t('每人都有靈巧', r('KEYS.every(k=>ABILITY[k].length===5&&Number.isInteger(ABILITY[k][3])&&ABILITY[k][3]>=0&&ABILITY[k][3]<=10&&typeof ABILITY[k][4]==="string")'));
-  t('1 級迴避率', r("['lulu','gage','kucha','jincheng'].map(dodgeRate).join()"), '20,17.5,12.5,2.5');
-  r("W.levels.lulu={x:2100,a:0,b:0,c:4,d:10}"); t('加點後的迴避率', r("dodgeRate('lulu')"), 30);
+  t('1 級迴避率', r("['lulu','gage','kucha','jincheng'].map(dodgeRate).join()"), '12,10.5,7.5,1.5');
+  r("W.levels.lulu={x:2100,a:0,b:0,c:4,d:10}"); t('加點後的迴避率', r("dodgeRate('lulu')"), 22);
   r("join('lulu');S.x=336;S.y=560;step(3);globalThis.keep=ABILITY.lulu;ABILITY.lulu=[9,4,2,10,''];GROW.dodge.own=3.95"); t('迴避率有上限', r("dodgeRate('lulu')"), 40); t('到上限說沒有效果', r('pointGain(3)'), '');
   t('到上限的說明', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率最高 40%，再加沒有效果')"));
-  r("GROW.dodge.own=2.5;ABILITY.lulu=keep;W.levels={}"); t('加點說明 3', r('pointGain(3)'), '迴避率 +1%');
-  t('目前能力有迴避率', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率 20%')"));
+  r("GROW.dodge.own=1.5;ABILITY.lulu=keep;W.levels={}"); t('加點說明 3', r('pointGain(3)'), '迴避率 +1%');
+  t('目前能力有迴避率', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率 12%')"));
 
   /* 閃開：不扣血、有 0.8 秒無敵、不重新計算離開戰鬥的時間。剛好在迴避率的邊界上算閃不開 */
   const bite = "{const o=herd()[0];hurt(o)}", ready = 'S.z=false;safe=0;hurtAt=-9;dodgedAt=-9;hp=full();fx.length=0;delete aura.jincheng;';
   g.writes.length = 0; luck(0); r(ready + bite); t('閃開不扣血', r('hp===full()&&hurtAt===-9')); t('飄出閃開', r("fx.map(f=>f.text).join()"), '閃開！'); t('閃開後有無敵時間', r('Math.round((safe-clock)*10)'), 8); t('閃開不傳東西', g.writes.length, 0);
   luck(.999); r(bite); t('無敵時間內不再判定', r('hp===full()&&fx.length===1')); r('clock=safe+.01;' + bite); t('無敵過了照樣會受傷', r('hp<full()&&hurtAt===clock'));
-  luck(.1999); r(ready + bite); t('剛好在機率內', r('hp===full()')); luck(.2); r(ready + bite); t('剛好在機率外', r('hp<full()'));
+  luck(.1199); r(ready + bite); t('剛好在機率內', r('hp===full()')); luck(.12); r(ready + bite); t('剛好在機率外', r('hp<full()'));
   luck(0); r(ready + 'S.z=true;' + bite); t('死亡中不判定', r('dodgedAt===-9&&fx.length===0')); r(ready + 'safe=clock+1;' + bite); t('招式無敵時不算迴避', r('dodgedAt===-9&&fx.length===0'));
   /* 真的讓史萊姆撲過來：同一撲從頭到尾只判定一次 */
   for (const [name, v, hit] of [['閃開', 0, false], ['受傷', .999, true]]) {
@@ -146,10 +146,10 @@ async function dodges() {
   r("delete aura.jincheng;IMG.jincheng=new Image;globalThis.drawn=0;globalThis.realPerson=person;person=(...a)=>{drawn++;realPerson(...a)};dodgedAt=clock;ghosts(cv,0,0)"); t('有殘影', r('drawn'), 2); r('dodgedAt=clock-1;ghosts(cv,0,0)'); t('殘影會消失', r('drawn'), 2); r('person=realPerson');
 
   /* 四項加點 */
-  r("join('lulu');mine().fly=null;mine().more=0;mine().pick=null;W.levels={lulu:{x:2100,a:3,b:0,c:2}}"); t('舊存檔沒有靈巧', r("gained(me,3)+' '+used(me)+' '+spare(me)+' '+dodgeRate(me)"), '0 5 9 20');
+  r("join('lulu');mine().fly=null;mine().more=0;mine().pick=null;W.levels={lulu:{x:2100,a:3,b:0,c:2}}"); t('舊存檔沒有靈巧', r("gained(me,3)+' '+used(me)+' '+spare(me)+' '+dodgeRate(me)"), '0 5 9 12');
   r('hp=full()'); t('加靈巧', r('addPoint(3)')); t('只多靈巧', r('[0,1,2,3].map(i=>gained(me,i)).join()'), '3,0,2,1'); t('加靈巧不影響血量', r('hp===full()')); t('賺錢加成不變', r("smart()"), 1.45);
   r('for(let i=0;i<12;i++)addPoint(3)'); t('靈巧最多 10 點，總共 14 點', r("gained(me,3)+' '+used(me)+' '+spare(me)"), '9 14 0');
-  g.writes.length = 0; r('step(60)'); await r('0'); t('存出靈巧', JSON.stringify(saved()), '[{"x":2100,"a":3,"b":0,"c":2,"d":9}]'); t('存檔讀回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+dodgeRate('lulu')"), '3,0,2,9 29');
+  g.writes.length = 0; r('step(60)'); await r('0'); t('存出靈巧', JSON.stringify(saved()), '[{"x":2100,"a":3,"b":0,"c":2,"d":9}]'); t('存檔讀回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+dodgeRate('lulu')"), '3,0,2,9 21');
   const other = load(); other.run(`join('mama');W.levels=${r('JSON.stringify(W.levels)')}`); t('別人看得到加過的靈巧', other.run("shown('lulu',3)"), 17);
   t('重新分配四項', r('takeBack()')); t('全部收回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+spare(me)"), '0,0,0,0 14'); r('addPoint(0)'); g.writes.length = 0; r('step(60)'); await r('0'); t('沒加靈巧就不寫出', JSON.stringify(saved()), '[{"x":2100,"a":1,"b":0,"c":0}]'); t('雲端的舊靈巧不會留著', r('gained(me,3)'), 0);
 }

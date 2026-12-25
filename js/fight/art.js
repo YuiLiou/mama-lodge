@@ -23,5 +23,5 @@ function blob(g,r,o,cx,cy){const x=Math.round(o.x-cx),y=Math.round(o.y-cy),up=o.
  /* 準備撲過來 */if(o.ms>HOP-450&&prey()&&Math.hypot(o.x-S.x,o.y-S.y)<SIGHT){const Y=y-(o.w?36:30);r(x-2,Y-1,5,11,INK);r(x-1,Y,3,5,'#ff6b63');r(x-1,Y+7,3,2,'#ff6b63')}}
 /* 揮劍的弧線，sw 是開始揮的時間 */
 function slash(g,p,x,y){const q=(clock-(p.sw??-9))/.22;if(q<0||q>1)return;g.save();g.translate(x,y-11);g.rotate([Math.PI,-Math.PI/2,Math.PI/2,0][p.dir]+(q*2-1)*1.25*(p.dir===1?-1:1));g.drawImage(p.mage?staffC:swordC,p.mage?-4:-3,p.mage?-31:-29);g.restore()}
-/* 閃開的殘影：0.35 秒內留在史萊姆那一側，慢慢變淡 */
-function ghosts(g,cx,cy){const q=(clock-dodgedAt)/.35;if(REDUCED||q<0||q>1||S.z)return;for(const n of[2,1]){g.globalAlpha=(1-q)*(n===1?.6:.35);person(g,me,Math.round(S.x-cx+dodgeSide*n*(5+q*7)),Math.round(S.y-cy),S.dir,0)}g.globalAlpha=1}
+/* 閃開的殘影：0.35 秒內往史萊姆的另一邊晃出去，慢慢變淡 */
+function ghosts(g,cx,cy){const q=(clock-dodgedAt)/.35;if(REDUCED||q<0||q>1||S.z)return;for(const n of[2,1]){g.globalAlpha=(1-q)*(n===1?.8:.5);person(g,me,Math.round(S.x-cx+dodgeSide*n*(8+q*8)),Math.round(S.y-cy),S.dir,0)}g.globalAlpha=1}

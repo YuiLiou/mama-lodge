@@ -5,7 +5,7 @@
    most 最多加幾點（14 點就是 15 級），each 每項最多加幾點。
    hit、tough：智力和力量、體力每加 1 點，實際只算多少點。數字調大會讓錢變好賺，改了要跑 npm run balance -- 14
    dodge 是迴避率（%）：own 原本的靈巧每 1 點、more 升級每加 1 點、most 上限 */
-const GROW={most:14,each:10,hit:.3,tough:.5,dodge:{own:2.5,more:1,most:40}};
+const GROW={most:14,each:10,hit:.3,tough:.5,dodge:{own:1.5,more:1,most:40}};
 const xpFor=n=>10*n*(n+1);
 /* 自己的進度：雲端那份隨時會被收到的消息蓋過去，所以還沒存好的部分另外記。
    more 還沒送出的經驗，fly 正在送的那一筆，pick 還沒存好的加點，at 幾時送，fails 連續失敗幾次 */
