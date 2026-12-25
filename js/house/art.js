@@ -56,7 +56,7 @@ const DRAW={
  books(r,W,H){box(r,0,0,W,H,H-4,'#a9764a','#6b452e');const c=['#c44b4b','#4b7fc4','#e0b04e','#5a9c62','#8a63b0','#d9dde2'];for(let j=0;j<3;j++){r(2,6+j*10,W-4,8,'#3d281c');for(let i=0;i<9;i++)r(3+i*3,7+j*10+(i*j)%2,2,7,c[(i*2+j)%6])}},
  tv(r,W,H){box(r,0,16,W,H-16,8,'#7d5539','#5a3a29');r(6,0,36,19,INK);r(8,2,32,14,'#243049');r(10,4,12,1,'#3c4d70');r(10,6,7,1,'#3c4d70');r(22,18,4,3,INK)},
  sofa(r,W,H){r(0,0,W,H,INK);r(1,1,W-2,10,'#4f8a86');r(1,11,W-2,H-13,'#3b6e6c');r(1,4,5,H-6,'#5fa09b');r(W-6,4,5,H-6,'#5fa09b');r(W/2-.5|0,2,1,H-5,'#2f5a59');r(3,H-2,3,2,'#5a3a29');r(W-6,H-2,3,2,'#5a3a29')},
- buffet(r,W,H){box(r,0,0,W,H,10,'#f4efe2','#d8cdb6');r(4,5,10,8,'#c98a4a');r(6,7,6,4,'#f4efe2');r(18,4,8,8,'#d9566b');r(20,6,4,4,'#ffe3dc');r(8,17,6,6,'#8fc7d8');r(20,16,4,8,'#6d3b7a')},
+ buffet(r,W,H){box(r,0,0,W,H,10,'#f4efe2','#d8cdb6');for(const[x,y,w,h]of[[3,4,12,10],[17,3,10,10],[7,16,8,8]])r(x,y,w,h,'#fffaf0');r(4,5,10,8,'#c98a4a');r(6,7,6,4,'#fffaf0');r(18,4,8,8,'#d9566b');r(20,6,4,4,'#ffe3dc');r(8,17,6,6,'#8fc7d8');r(20,16,4,8,'#6d3b7a')},
  plant1(r,W,H){r(4,H-10,8,10,INK);r(5,H-9,6,8,'#b5683c');r(1,4,14,13,INK);r(2,5,12,11,'#3f8549');r(6,1,4,6,'#63b35c');r(3,7,3,3,'#63b35c');r(10,9,3,3,'#63b35c')},
  shelf(r,W,H){box(r,0,0,W,H,H-4,'#8e98a3','#3b4252');for(let j=0;j<3;j++){r(2,14+j*10-1,W-4,1,'#8e98a3');for(let i=0;i<3;i++){r(4+i*9,7+j*10,6,6,INK);r(5+i*9,8+j*10,3,3,i===j?'#5c8fb5':'#566072')}}},
  drybox(r,W,H){box(r,0,0,24,H,H-4,'#5d6875','#3b4252');r(3,7,18,H-11,'#c9e2ec');r(3,15,18,1,'#5d6875');r(3,23,18,1,'#5d6875');r(5,10,6,4,INK);r(13,18,5,4,INK);r(23,6,8,H-7,INK);r(24,7,6,H-9,'#9fc3d1');r(17,2,3,1,'#53d06a')},
@@ -76,4 +76,22 @@ const DRAW={
 };
 DRAW.gacha=(r,W,H)=>{r(1,1,14,16,INK);r(2,2,12,14,'#cfe6f0');[[3,10,0],[7,11,1],[11,10,3],[5,7,2],[9,7,4],[3,4,5],[8,4,0]].forEach(([x,y,c])=>r(x,y,3,3,BALL[c]));r(3,3,1,9,'#fff');r(0,16,16,H-17,INK);r(1,17,14,H-19,'#d23c3c');r(1,17,14,1,'#ff8a84');r(3,20,5,5,INK);r(4,21,3,3,'#f0c96d');r(10,20,3,1,INK);r(9,H-7,5,4,INK)};
 DRAW.plant2=DRAW.plant1;DRAW.bed2=DRAW.bed1;
-FURN.forEach(f=>{const w=f.w*T,h=f.d*T+f.e,[c,g]=mk(w,h);DRAW[f.id](rect(g),w,h);f.img=c;f.h=h});
+/* 原有家具換顏色：每件挑出代表它的幾個顏色，寫上深淺（0 主色、1 最亮、-1 最暗、-2 接近外框），
+   畫的時候換成新顏色裡同樣深淺的色，外框、玻璃、杯子和書這些小東西維持原樣 */
+const DYES={
+ fridge:{'#e3e8ee':.35,'#c3ccd6':-.15},counter:{'#8a5d39':-.6,'#9c6d46':0},stove:{'#4a505c':-.7,'#6c7480':0},
+ cupboard:{'#a9764a':.3,'#8a5d39':-.5,'#9c6d46':0},dining:{'#b98452':-.25,'#7d5539':-1},books:{'#a9764a':.4,'#6b452e':-.2,'#3d281c':-1.4},
+ tv:{'#7d5539':.2,'#5a3a29':-.5},sofa:{'#4f8a86':0,'#3b6e6c':-.6,'#5fa09b':.5,'#2f5a59':-1},buffet:{'#f4efe2':.3,'#d8cdb6':-.4},
+ plant1:{'#b5683c':0},shelf:{'#8e98a3':.3,'#3b4252':-1},drybox:{'#5d6875':0,'#3b4252':-.6},stand:{'#fbf0d2':0},
+ desk:{'#b98452':0,'#8a5d39':-.7},props:{'#8a5d39':-.8,'#a9764a':0},vanity:{'#e8c9c9':.4,'#c99a9f':-.3},
+ wardrobe:{'#a9764a':.4,'#8a5d39':-.6,'#9c6d46':0},bed1:{'#c45a62':0,'#e88a88':.7,'#8a5d39':-.8,'#7d5539':-1},luggage:{'#e0953e':0,'#b87428':-.8},
+ shoes:{'#b98452':.2,'#6b452e':-.4,'#3d281c':-1.5},router:{'#b98452':.2,'#8a5d39':-.5},reception:{'#c89a63':.2,'#7d5539':-.8,'#8f6444':-.2},
+ gacha:{'#d23c3c':0,'#ff8a84':.8},umb:{'#5d6875':0},deck:{'#d8c7a8':.45},scope:{'#e0b04e':0}
+};
+DYES.plant2=DYES.plant1;DYES.bed2=DYES.bed1;
+const mixHue=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const dyeShade=([,main,dark,light],v)=>v>=0?mixHue(main,light,v):v>=-1?mixHue(main,dark,-v):mixHue(dark,INK,-1-v);
+/* 每件每色只畫一次；c 是 null 就是原色 */
+const basicPics={};
+function basicPic(f,c=null){return basicPics[f.id+(c??'')]??=(()=>{const w=f.w*T,h=f.d*T+f.e,[e,g]=mk(w,h),r=rect(g),to={};if(c!==null)for(const k in DYES[f.id])to[k]=dyeShade(COLORS[c],DYES[f.id][k]);DRAW[f.id]((x,y,a,b,k)=>r(x,y,a,b,to[k]||k),w,h);return e})()}
+FURN.forEach(f=>{f.c=null;f.img=basicPic(f);f.h=f.d*T+f.e});

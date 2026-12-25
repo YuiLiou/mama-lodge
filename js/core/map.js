@@ -50,17 +50,18 @@ const tiles=(f,x=f.x,y=f.y)=>{const a=[];for(let j=0;j<f.d;j++)for(let i=0;i<f.w
 const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&floor[at(x,y)]&&floor[at(x,y)]!==6;
 /* 依照目前的家具位置算出哪裡不能走；skip 是正在搬的那件 */
 function fill(map,skip){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)map[at(x,y)]=walk(x,y)?0:1;for(const f of FURN)if(f!==skip&&!f.flat)for(const[x,y]of tiles(f))if(walk(x,y))map[at(x,y)]=1;for(const[x,y]of TREES)map[at(x,y)]=1;return map}
-const BASE=FURN.length;
+const BASICS=FURN.slice(); /* 民宿原有的家具，收進倉庫的也算。FURN 只有現在擺在屋裡的 */
 /* 做出一件商品；同樣的款式和顏色共用一張圖 */
 const pics={};
 function goodsPic(t,c,art=''){return pics[t+c+art]??=(()=>{const q=GOODS[t],w=q.w*T,h=q.d*T+q.e,[e,g]=mk(w,h),r=rect(g);q.v(r,w,h,COLORS[c].slice(1));if(art)for(let i=0;i<256;i++)r(8+i%16,5+(i/16|0),1,1,INKS[parseInt(art[i],16)]||'#fff');return e})()}
 function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
 const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
-function layout(){FURN.length=BASE;for(const f of FURN){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy}
+/* 依照雲端資料重排家具。同一件一直用同一個物件，搬到一半或選單打開時才不會認錯 */
+function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy;f.gone=!!ok&&o.gone===true;f.c=ok&&COLORS[o.c]?o.c:null;f.img=basicPic(f,f.c);if(!f.gone)FURN.push(f)}
  for(const id in F)if(F[id].made&&!W.made[id])delete F[id];
- for(const id in W.made){const o=W.made[id];if(!o||!Object.hasOwn(GOODS,o.t)||!COLORS[o.c]||!Number.isInteger(o.x)||!Number.isInteger(o.y)||Object.hasOwn(F,id)&&!F[id].made)continue;const f=F[id]??=goods(o.t,o.c,isArt(o.art)?o.art:'',id);f.x=o.x;f.y=o.y;f.k=o.k;FURN.push(f)}
- if(C&&!C.fresh&&!F[C.f.id]){C=null;ui();toast('這件家具剛剛被退掉了')}
- fill(solid)}
+ for(const id in W.made){const o=W.made[id];if(!o||!Object.hasOwn(GOODS,o.t)||!COLORS[o.c]||!Number.isInteger(o.x)||!Number.isInteger(o.y)||Object.hasOwn(F,id)&&!F[id].made)continue;const f=F[id]??=goods(o.t,o.c,isArt(o.art)?o.art:'',id);if(f.c!==o.c){f.c=o.c;f.img=goodsPic(f.t,f.c,f.art)}f.x=o.x;f.y=o.y;f.k=o.k;FURN.push(f)}
+ if(C&&!C.fresh){const f=C.f,why=!F[f.id]?'剛剛被銷毀了':!!f.gone===!!C.out?'':f.gone?'剛剛被收進倉庫了':'剛剛被別人拿出來了';if(why){C=null;ui();toast(f.n+why)}}
+ itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
 function problem(f,x,y){
  const own=tiles(f,x,y);if(own.some(([a,b])=>b>=YARD-2&&floor[at(a,b)]>6))return'家具要放在屋裡';
