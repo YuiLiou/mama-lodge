@@ -161,3 +161,6 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .roleLook{display:flex;gap:12px;margin:0 0 10px}.roleLook img{width:72px;height:72px;flex:none;background:#33435a}.roleLook>div{flex:1;min-width:0}.roleLook p{margin:0 0 6px;line-height:1.4}
 #roles .move{margin:8px 0 0;line-height:1.45}#roles #roleActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:10px 0 18px;background:var(--panel)}
 #roles .jobTag{font-weight:400;font-size:.8rem}#roles .cast .mark{word-break:keep-all}#roles .jobCard{margin:0 0 4px}
+#roles .jobTag{font-weight:400;font-size:.8rem}#roles .jobCard{margin:0 0 4px}
+/* 通往介紹頁的連結 */
+.guideLink{margin:-6px 0 14px}.guideLink a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}#help a.alt{display:inline-flex;align-items:center;color:inherit;font-weight:700;text-decoration:none}

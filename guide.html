@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1320">
+<meta name="robots" content="noindex">
+<meta name="description" content="一起改造民宿的角色、職業和招式介紹。先看看想玩誰，再一起進來打史萊姆。">
+<meta property="og:title" content="一起改造民宿：角色介紹">
+<meta property="og:description" content="11 個角色、每人三招。先看看想玩誰，再一起進來打史萊姆。">
+<title>角色介紹｜一起改造民宿</title>
+<link rel="icon" href="favicon.ico?v=2" sizes="any">
+<link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+<a class="skip" href="#cast">跳到角色</a>
+<header>
+ <div class="night"><canvas id="parade" aria-hidden="true"></canvas><h1 id="title">一起改造民宿</h1></div>
+ <div class="wide intro">
+  <p class="lead">出門打史萊姆賺錢，回來買家具、換地板，還可以在空地蓋自己的房子。大家住同一間民宿，手機和電腦都能一起玩。</p>
+  <a class="go" href="index.html">開始玩</a>
+  <p class="hint">進去後隨時可以換角色，每個角色的等級分開練，換回來都還在。</p>
+ </div>
+</header>
+<main class="wide">
+ <section id="jobs" aria-labelledby="jobsTitle">
+  <h2 id="jobsTitle">職業</h2>
+  <div id="jobPick" role="group" aria-label="只看某個職業的角色"></div>
+  <div id="jobInfo" aria-live="polite"></div>
+ </section>
+ <section id="cast" aria-labelledby="castTitle" tabindex="-1">
+  <div class="bar"><h2 id="castTitle" tabindex="-1">角色</h2><button id="allRoles" class="alt" type="button" hidden></button></div>
+  <nav id="roster" aria-label="選一個角色來看"></nav>
+ </section>
+ <article id="sheet" aria-labelledby="who" tabindex="-1"></article>
+ <noscript><p>這一頁要開啟 JavaScript 才看得到角色。</p></noscript>
+</main>
+<footer class="wide"><p>看好了就進來吧，史萊姆在院子裡等。</p><a class="go" href="index.html">開始玩</a></footer>
+<!-- 遊戲的程式一載入就要找的元素，這一頁用不到，永遠藏著 -->
+<div hidden><button id="here" type="button"></button><div id="skills"></div></div>
+
+<!-- 介紹和示範都直接用遊戲的檔案，這裡沒有另外抄一份。順序和 index.html 一樣，stand-in.js 代替沒載入的部分 -->
+<script src="js/core/base.js"></script>
+<script src="js/core/map.js"></script>
+<script src="js/guide/stand-in.js"></script>
+<script src="js/fight/abilities.js"></script>
+<script src="js/fight/jobs.js"></script>
+<script src="js/fight/levels.js"></script>
+<script src="js/fight/health.js"></script>
+<script src="js/fight/slimes.js"></script>
+<script src="js/fight/skills.js"></script>
+<script src="js/fight/moves.js"></script>
+<script src="js/fight/combat.js"></script>
+<script src="js/core/scene.js"></script>
+<script src="js/fight/art.js"></script>
+<script src="js/fight/spells.js"></script>
+<script src="js/guide/stage.js"></script>
+<script src="js/guide/guide.js"></script>
+<script src="unstick.js" defer></script>
+</body>
+</html>

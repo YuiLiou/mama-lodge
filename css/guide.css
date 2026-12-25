@@ -1,0 +1,100 @@
+/* 介紹頁自己的樣式，顏色和遊戲的 style.css 一樣。先寫手機，再加寬 */
+:root{--bg:#0b1320;--panel:#15233a;--line:#3a4c66;--gold:#f0c96d;--ink:#e9edf4;--mute:#b3c0d2;--dark:#17202c;--slot:#33435a}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.65 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+h2,h3,h4,p,dl,dd,ol{margin:0;padding:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.px{image-rendering:pixelated;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wide{width:min(1080px,100%);margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.hint{color:var(--mute);font-size:.95rem}
+.go,.alt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;font-weight:700;text-decoration:none}
+.go{background:var(--gold);color:var(--dark);border:0}
+.alt{background:#0f1a2b;border:2px solid var(--line);padding:0 16px}
+.skip{position:absolute;left:8px;top:-60px;z-index:2;padding:10px 16px;background:var(--gold);color:var(--dark);font-weight:700}.skip:focus{top:8px}
+
+/* 開頭 */
+.night{position:relative;height:236px;overflow:hidden;background:#122019;border-bottom:3px solid var(--gold)}
+.night h1{position:absolute;left:0;right:0;top:30px;margin:0;display:grid;justify-items:center}
+#parade{image-rendering:pixelated;display:block}
+.intro{padding-top:20px;text-align:center}
+.lead{max-width:34em;margin:0 auto 16px;text-wrap:balance}
+.intro .hint{max-width:34em;margin:12px auto 0;text-wrap:balance}
+
+section{margin-top:40px}
+h2{font-size:1.5rem;line-height:1.3;color:var(--gold)}
+h3{font-size:1.1rem;line-height:1.4}
+
+/* 職業 */
+#jobPick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#jobPick button{display:grid;justify-items:center;gap:6px;padding:12px 4px 8px;min-height:92px;align-content:center;border:3px solid transparent;background:#1b2c42;font-weight:700}
+#jobPick button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--dark)}
+#jobInfo{margin-top:12px}
+#jobInfo .sum{font-weight:700}
+#jobInfo dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:8px}#jobInfo dt{color:var(--mute);white-space:nowrap}
+
+.kinds{display:flex;flex-wrap:wrap;gap:2px 14px}.kinds b{color:var(--kind)}
+
+/* 選角色 */
+.bar{display:flex;align-items:center;gap:16px;min-height:48px}
+#roster{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#roster a{display:grid;justify-items:center;padding:4px 0 6px;border:3px solid transparent;background:#1b2c42;color:inherit;text-decoration:none;line-height:1.3;min-width:0}
+#roster small{color:var(--mute);font-size:.85rem}
+#roster a[aria-current]{border-color:var(--gold);background:var(--gold);color:var(--dark)}#roster a[aria-current] small{color:inherit}
+.walker{width:64px;height:64px;background:0 0/256px 256px no-repeat;image-rendering:pixelated}
+[aria-current] .walker{animation:walk .6s steps(4) infinite}
+@media(hover:hover){#roster a:not([aria-current]):hover{border-color:var(--line)}#roster a:hover .walker{animation:walk .6s steps(4) infinite}}
+@keyframes walk{to{background-position:-256px 0}}
+
+/* 角色的一頁 */
+#sheet{margin-top:12px;padding-top:12px}
+.portrait{position:relative;height:214px;overflow:hidden;border:3px solid var(--hue);background:#487a50}
+.bubble{position:absolute;left:50%;top:10px;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);padding:5px 12px;background:#fff;color:#1b1626;border:3px solid #1b1626;font-weight:700;font-size:1rem;line-height:1.4}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-9px;width:8px;height:8px;margin-left:-6px;background:#fff;border:solid #1b1626;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.id{padding-top:14px}
+.id h2{display:inline-block;font-size:2.4rem;line-height:1.2;color:var(--hue);vertical-align:middle;margin-right:14px}
+.id .job{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;font-weight:700}
+.id .who{margin:6px 0 14px}
+.id h3,.skills h3{margin:22px 0 4px;color:var(--hue)}
+.id .alt{margin-top:16px}
+.abil{max-width:440px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;line-height:1.3}
+.abil i{display:block;height:16px;background:#0f1a2b;position:relative}
+.abil i::before{content:'';position:absolute;inset:0 auto 0 0;width:calc(var(--v) - 3px);background:var(--c)}
+.abil i::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),var(--bg) calc(10% - 3px) 10%)}
+.abil b{min-width:1.3em;text-align:right}
+.vitals{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px}
+.vitals div{display:flex;gap:8px}.vitals dt{color:var(--mute)}.vitals dd{font-weight:700}
+
+/* 招式 */
+.skills ol{list-style:none;display:grid;gap:26px;margin-top:10px}
+.film{position:relative;height:256px;overflow:hidden;background:#487a50}
+.film button{position:absolute;inset:0;width:100%;padding:0;border:0;background:none}
+.film button:focus-visible{outline-offset:-3px}
+.film button span{position:absolute;right:0;bottom:0;display:grid;place-items:center;min-width:92px;min-height:44px;padding:0 14px;background:var(--gold);color:var(--dark);font-weight:700}
+.film .on span{background:#0b1320e0;color:var(--ink)}
+.about{padding-top:10px}
+.about h4{font-size:1.3rem;line-height:1.3}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin:2px 0 6px;color:var(--mute);font-size:.95rem}.kindTag{display:inline-flex;align-items:center;gap:6px;color:var(--kind);font-weight:700}
+.shout{width:fit-content;margin-top:10px;padding:4px 12px;background:#fff;color:#1b1626;font-weight:700;line-height:1.45}
+
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:32px}
+.pager a{display:grid;padding:8px 14px;border:2px solid var(--line);background:#0f1a2b;color:inherit;font-weight:700;text-decoration:none;line-height:1.35}
+.pager a:last-child{text-align:right}.pager small{color:var(--mute);font-weight:400}
+footer{margin-top:48px!important;padding-top:28px!important;padding-bottom:calc(40px + env(safe-area-inset-bottom))!important;text-align:center}footer p{margin-bottom:14px}
+
+@media(min-width:620px){
+ #jobPick{grid-template-columns:repeat(6,1fr)}#roster{grid-template-columns:repeat(6,1fr)}
+ .move{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;align-items:center}.about{padding-top:0}
+}
+@media(min-width:700px) and (min-height:481px){.night{height:330px}.night h1{top:40px}}
+@media(min-width:900px){
+ #roster{grid-template-columns:repeat(11,1fr)}
+ #sheet{display:grid;grid-template-columns:340px 1fr;gap:0 40px;align-items:start;margin-top:28px;padding-top:12px}
+ .portrait{height:250px}.skills h3{margin-top:0}
+ .pager{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.walker{animation:none!important}}
