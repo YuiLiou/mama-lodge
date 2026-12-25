@@ -11,18 +11,18 @@ const landFingers=new Map();
 /* ───────── 能不能蓋 ───────── 先把家具、人、字條、別人的門口記到格子上，檢查很多格時才快 */
 function landScene(){const s={f:new Map(),p:new Map(),n:new Set(),door:new Map()};
  for(const f of FURN)if(f.y+f.d>LAND)for(const[x,y]of tiles(f))s.f.set(at(x,y),f);
- for(const k of KEYS)if(P[k])for(const[a,b]of[[-5,-6],[4,-6],[-5,0],[4,0]])s.p.set(at((P[k].x+a)/T|0,(P[k].y+b)/T|0),k);
- for(const id in W.notes){const o=W.notes[id];if(o&&CAST[o.k])s.n.add(at(o.x|0,o.y|0))}
+ for(const k in P)for(const[a,b]of[[-5,-6],[4,-6],[-5,0],[4,0]])s.p.set(at((P[k].x+a)/T|0,(P[k].y+b)/T|0),k);
+ for(const id in W.notes){const o=W.notes[id];if(o&&isWho(o.k))s.n.add(at(o.x|0,o.y|0))}
  for(let i=LAND*MW;i<built.length;i++)if(LAND_OF[built[i]-1]==='door'){const x=i%MW,y=i/MW|0,k=obj(W.land[landId(x,y)]).by;if(k!==me)for(const d of landAcross(x,y,landAt)?[MW,-MW]:[1,-1])s.door.set(i+d,k)}
  return s}
-const landWho=k=>Object.hasOwn(CAST,k)?CAST[k].n:'別人';
+const landWho=k=>isWho(k)?nick(k):'別人';
 /* 這一格能不能蓋 t：空白代表可以，否則回傳原因 */
 function landWhy(x,y,t,s=landScene()){const i=at(x,y),o=W.land[landId(x,y)],f=s.f.get(i),k=s.p.get(i);
  if(!landSpot(x,y))return LAND_TREES.has(i)?'這裡有樹':'只能蓋在空地的草地上';
  if(o&&o.by!==me)return`這是${landWho(o.by)}蓋的`;
  if(f&&LAND_OF[t]!=='floor')return`這裡放著${f.n}`;
  if(!LAND_SHUT[t+1]||LAND_SHUT[built[i]])return'';
- return k?k===me?'你站在這裡':CAST[k].n+'在這裡':s.n.has(i)?'這裡貼了字條':s.door.has(i)?`會擋住${landWho(s.door.get(i))}的門口`:''}
+ return k?k===me?'你站在這裡':nick(k)+'在這裡':s.n.has(i)?'這裡貼了字條':s.door.has(i)?`會擋住${landWho(s.door.get(i))}的門口`:''}
 /* 這一格能不能拆 */
 const landHeld=(x,y,s=landScene())=>{const f=s.f.get(at(x,y));return f&&landFloor(x,y)?`上面有${f.n}，要先搬走`:''};
 /* 蓋完會不會有地方進不去。只看原本走得到、蓋完走不到的，本來就被圍住的不算 */

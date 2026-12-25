@@ -5,7 +5,7 @@
      npm start -- --lan        同一個 Wi-Fi 的手機也連得到
      npm start -- --reset      清掉存檔重新開始
 
-   通關密語固定是 2027。存檔放在 .save/world.json，不會進到 git。 */
+   房間密碼固定是 2027。存檔放在 .save/world.json，不會進到 git。 */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8780, LAN = process.argv.includes('--lan');
@@ -38,6 +38,8 @@ const put = (o, [k, ...rest], v) => {
 
 /* ── 存取規則 ── */
 String.prototype.matches = function (re) { return re.test(this); };
+String.prototype.beginsWith = function (s) { return this.startsWith(s); };
+String.prototype.contains = function (s) { return this.includes(s); };
 class Snap {
   constructor(root, keys) { this.root = root; this.keys = keys; }
   val() { return get(this.root, this.keys); }
@@ -97,7 +99,9 @@ setInterval(() => { for (const s of streams) if (tokens[s.token] && tokens[s.tok
 
 /* 一次改好幾個地方：全部成立才寫入，和 Firebase 的多路徑更新一樣 */
 function notifyPatch(keys, map) {
-  for (const s of streams) if (keys.slice(0, s.keys.length).join('/') === s.keys.join('/')) {
+  for (const s of streams) if (keys.length < s.keys.length) { /* 從更上面一次改的（建立帳號），只通知這個人看得到的部分 */
+    for (const k of Object.keys(map)) { const to = [...keys, ...split(k)]; if (to.slice(0, s.keys.length).join('/') === s.keys.join('/')) send(s, 'put', { path: '/' + to.slice(s.keys.length).join('/'), data: get(db, to) }); }
+  } else if (keys.slice(0, s.keys.length).join('/') === s.keys.join('/')) {
     const base = keys.slice(s.keys.length);
     send(s, 'patch', { path: '/' + base.join('/'), data: Object.fromEntries(Object.keys(map).map(k => [k, get(db, [...keys, ...split(k)])])) });
   }
@@ -151,6 +155,6 @@ http.createServer(async (req, res) => {
     fs.readFile(path.join(ROOT, file), (e, b) => { if (e) return json(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': TYPE[path.extname(file)], 'Cache-Control': 'no-store' }); res.end(b); });
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server error' }); }
 }).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
-  console.log(`民宿改造試玩：http://localhost:${PORT}/　通關密語 2027`);
+  console.log(`民宿改造試玩：http://localhost:${PORT}/　房間密碼 2027`);
   if (LAN) for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`手機打開：http://${a.address}:${PORT}/`);
 });

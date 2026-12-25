@@ -3,15 +3,25 @@
    Firebase 把送出去的東西全算進來：給每個人的即時更新，加上每次寫入的回應標頭和加密的額外大小。 */
 'use strict';
 const load = require('../tests/game'), g = load(), size = s => Buffer.byteLength(s);
-/* 用最長的情況算：扮成別的角色（多傳 r）、剛聊過天、四項都有加點 */
-g.run("join('huajiang');S.r='jincheng';S.x=336.4;S.y=560.2;swings=123;casts=1231;talked='jincheng.0ab96'");
+/* 用最長的情況算：10 個中文字的帳號（一個字 3 bytes）、剛聊過天、四項都有加點 */
+g.run("join('jincheng','@一二三四五六七八九十');S.x=336.4;S.y=560.2;swings=123;casts=1231;talked='@一二三四五六七八九十.0ab96'");
 const TLS = 29, CHUNK = 6, REPLY = 300 + TLS; /* 2026-12-25 用真的資料庫量到標頭約 260–300 bytes */
 const event = (path, data) => size(`event: put\ndata: ${JSON.stringify({ path, data })}\n\n`) + TLS + CHUNK, at = 1798700000000;
-const move = event('/people/huajiang', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
-const kill = event('/slimes/s11', { n: 123, by: 'huajiang', at }), purse = event('/wallet/huajiang', { c: 1234, d: '2026-12-31', h: 9, p: 9 }) + event('/levels/huajiang_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
-const gaps = JSON.parse(g.run('JSON.stringify(GAPS)')), DAY = 360e6;
+const move = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
+const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }) + event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
+const DAY = 360e6;
 /* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻 */
-const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (gaps[Math.min(8, n)] / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
+const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
 const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
 console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n\n線上人數\t一般玩\t一直打怪`);
-for (const n of [2, 4, 6, 8, 11]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}`);
+for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}`);
+
+/* 每次登入或重新整理，都要把整間民宿下載一次。帳號只會增加，所以估算有多少帳號時會變多大 */
+const snapshot = (people, made) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
+  for (let i = 0; i < people; i++) { const k = who(i); W.people[k] = { ...me, at }; W.wallet[k] = { c: 1234, d: '2026-12-31', h: 2, p: 2 }; W.names[k] = k.slice(1); W.msgs[k] = '字'.repeat(20); for (const r of ['mama', 'lulu', 'afu']) W.levels[k + '_' + r] = { x: 1234, a: 3, b: 3, c: 3, d: 3 }; }
+  for (let i = 0; i < made; i++) W.made['m' + at.toString(36) + i] = { t: 'chair', c: 1, k: who(i % people), x: 20, y: 20, px: 20, py: 20, by: who(i % people), at };
+  for (let i = 0; i < 600; i++) W.land[`${i % 40}_${50 + (i / 40 | 0)}`] = { x: i % 40, y: 50, t: 1, by: who(i % people), at };
+  for (let i = 0; i < 60; i++) W.chat['c' + at.toString(36) + i] = { k: who(i % people), text: '字'.repeat(20), at };
+  return event('/', W); };
+console.log('\n每次登入要下載（每人練 3 個角色，房子 600 格）');
+for (const [p, m] of [[11, 60], [30, 150], [100, 400]]) { const b = snapshot(p, m); console.log(`${p} 個帳號、${m} 件家具\t${Math.round(b / 1000)} KB，一天登入 100 次用掉 ${(b * 100 / DAY * 100).toFixed(1)}%`); }

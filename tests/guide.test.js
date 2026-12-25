@@ -43,7 +43,7 @@ g.run("pickJob('mage');location.hash='#ange';goTo()"); t('網址指到別的職�
 
 /* 每一招從頭演到尾，每一格都畫。招式要真的放得出來，人不能倒下 */
 for (const k of KEYS) for (const i of [0, 1, 2]) try {
-  g.run(`{const[c,g]=mk(172,128);setStage('${k}',${i});globalThis.fired=false;globalThis.touched=false;while(act.t<act.last){stepStage(1/30);drawStage(g,172,128);fired||=!!aura[bid('${k}',${i})];touched||=money>0||Object.keys(wounds).length>0||hp<full()||Object.values(path).some(p=>p.stuck)||Object.values(perk).some(v=>v>0)}}`);
+  g.run(`{const[c,g]=mk(172,128);setStage('${k}',${i});globalThis.fired=false;globalThis.touched=false;while(act.t<act.last){stepStage(1/30);drawStage(g,172,128);fired||=!!aura[auraId('${k}',${i})];touched||=money>0||Object.keys(wounds).length>0||hp<full()||Object.values(path).some(p=>p.stuck)||Object.values(perk).some(v=>v>0)}}`);
   t(`${k} 第 ${i + 1} 招放得出來`, g.run('fired')); t(`${k} 第 ${i + 1} 招有效果`, g.run('touched')); t(`${k} 第 ${i + 1} 招沒有倒下`, !g.run('S.z'));
   g.run(`{const[c,g]=mk(172,128);snapshot(g,172,128,'${k}',${i})}`); t(`${k} 第 ${i + 1} 招有靜止畫面`, g.run('act.cast'));
 } catch (e) { bad++; console.log(`✗ ${k} 第 ${i + 1} 招的示範出錯。如果是遊戲新增的共用名稱，補在 js/guide/stand-in.js：`, e.stack.split('\n').slice(0, 3).join('\n')); }

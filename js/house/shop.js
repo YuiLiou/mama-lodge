@@ -20,15 +20,15 @@ function sample(kind,i){const[c,g]=mk(48,32),r=rect(g);if(kind==='w'){const a=WA
  const p=[null,['#94663f','#8a5d39'],['#c9cfd3','#a9b8bd'],['#7f323d','#762d38'],['#4f6a86','#567290'],['#7d6a55','#74614d'],['#c3bd7f','#b4ae70'],['#e6e8ee','#33364a'],['#5d9a55','#569050'],['#d98fa5','#dc97ac']][i||ROOMS[Math.max(0,roomNow())][5]];for(let y=0;y<2;y++)for(let x=0;x<3;x++)r(x*16,y*16,16,16,p[(x+y)%2]);return c}
 function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',Object.keys(TABS)[i]===tab));cash();const e=$('shelf');e.textContent='';
  if(tab==='goods'){e.append(hues(),el('div',{className:'goods'},...Object.keys(GOODS).filter(t=>!GOODS[t].own&&t!=='art').map(t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue)))))}
- else if(tab==='own'){const t=Object.keys(GOODS).find(k=>GOODS[k].own===me),rest=Object.keys(GOODS).filter(k=>GOODS[k].own&&k!==t),h=mineHue<0?GOODS[t].hue:mineHue;
-  e.append(el('h3',{textContent:`只有${CAST[me].n}買得到`}),hues(h,i=>{mineHue=i}),el('div',{className:'goods'},tile(goodsPic(t,h),GOODS[t].n,GOODS[t].p,()=>tryOut(t,h))),el('h3',{textContent:'要請本人來擺'}),el('div',{className:'goods'},...rest.map(k=>tile(goodsPic(k,GOODS[k].hue),`${CAST[GOODS[k].own].n}的${GOODS[k].n}`,null,()=>toast(`這要請${CAST[GOODS[k].own].n}來擺`)))))}
+ else if(tab==='own'){const now=roleOf(me),t=Object.keys(GOODS).find(k=>GOODS[k].own===now),rest=Object.keys(GOODS).filter(k=>GOODS[k].own&&k!==t),h=mineHue<0?GOODS[t].hue:mineHue;
+  e.append(el('h3',{textContent:`扮成${CAST[now].n}才買得到`}),hues(h,i=>{mineHue=i}),el('div',{className:'goods'},tile(goodsPic(t,h),GOODS[t].n,GOODS[t].p,()=>tryOut(t,h))),el('h3',{textContent:'換成別的角色，就能買這些'}),el('div',{className:'goods'},...rest.map(k=>tile(goodsPic(k,GOODS[k].hue),`${CAST[GOODS[k].own].n}的${GOODS[k].n}`,null,()=>toast(`先換成${CAST[GOODS[k].own].n}，才能買這件`)))))}
  else if(tab==='room'){const i=roomNow();if(i<0)return e.append(...(landInside()?[el('p',{textContent:'這是大家自己蓋的房子。想換地板或牆壁，就選新的樣式畫在舊的上面，只能換自己蓋的。'}),el('button',{type:'button',className:'go',textContent:'去「蓋房子」選樣式',onclick(){tab='land';stock();$('shelf').scrollTop=0}})]:[el('p',{textContent:'先走進一個房間，再來換地板和牆壁。'})]));
   const now=obj(W.styles['r'+i]),f=pickF<0?now.f|0:pickF,w=pickW<0?now.w|0:pickW,p=(f!==(now.f|0)?FLOOR_P:0)+(w!==(now.w|0)?WALL_P:0);
   const go=el('button',{type:'button',className:'go',disabled:!p,onclick:()=>restyle(i,f,w,p)},p?`換上，${p} 枚`:'選一個新樣式');
   e.append(el('h3',{textContent:`${ROOMS[i][0]}的地板`}),el('div',{className:'goods'},...FLOORS.map((n,j)=>tile(sample('f',j),n,j===(now.f|0)?'目前':FLOOR_P,()=>{pickF=j;stock()},j===f))),el('h3',{textContent:`${ROOMS[i][0]}的牆壁`}),el('div',{className:'goods'},...WALLS.map((a,j)=>tile(sample('w',j),a[0],j===(now.w|0)?'目前':WALL_P,()=>{pickW=j;stock()},j===w))));
   go.style.width='100%';e.append(el('div',{className:'foot'},go))}
  else if(tab==='land')landShelf(e,stock);
- else if(tab==='depot'){const a=BASICS.filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
+ else if(tab==='depot'){const a=[...BASICS,...Object.values(F).filter(f=>f.made)].filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
  else if(tab==='potion')potionShelf(e);
  else studio(e)}
 async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;

@@ -2,12 +2,12 @@
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
-const g = load(), KEYS = g.run('KEYS.join()').split(','), clear = 'for(const o of[wounds,path,aura])for(const i in o)delete o[i];W.slimes={};ready=[0,0,0];';
+const g = load(), WHO = JSON.parse(g.run('JSON.stringify(WHO)')), LVL = JSON.parse(g.run('JSON.stringify(LVL)')), KEYS = g.run('KEYS.join()').split(','), clear = 'for(const o of[wounds,path,aura])for(const i in o)delete o[i];W.slimes={};ready=[0,0,0];';
 const near = 'herd().sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0]';
 for (const k of KEYS) try {
   g.run(`${clear}join('${k}');step(5)`);
   g.run('openItem(F.sofa)'); t(k + ' 打得開物品選單', g.run("$('item').open&&$('itemActs').children.length>0")); g.run("$('item').close()");
-  for (const j of KEYS) if (j !== k) { g.run(`P.${j}??={x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:true,at:srv(),v:20};cues=[];for(const q of ['${k}','${j}'])hush(q);skit('${k}','${j}',0)`); t(`${k} 找 ${j} 有對白`, g.run('cues.length') > 1); }
+  for (const j of KEYS) if (j !== k) { g.run(`P[WHO.${j}]??={r:'${j}',x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:true,at:srv(),v:20};cues=[];for(const q of ['${k}','${j}'])hush(q);skit(WHO.${k},WHO.${j},0)`); t(`${k} 找 ${j} 有對白`, g.run('cues.length') > 1); }
   g.run('step(30)');
   g.run(`S.x=336;S.y=560;{const o=${near};S.x=clamp(o.x-20,2*T,40*T);S.y=o.y}cast()`); t(k + ' 放得出技能', g.run('ready[0]>clock')); g.run('step(60)');
   g.run(`S.z=false;hp=full();{const o=${near},m=money;strike(o,999);globalThis.gain=money-m}`); t(k + ' 打倒有錢', g.run('gain>0'));
@@ -15,59 +15,59 @@ for (const k of KEYS) try {
   g.run('step(160)'); t(k + ' 會醒來', g.run('S.z'), false); t(k + ' 醒在屋裡', g.run('outdoors()'), false);
   g.run("money=5000;for(const q in TABS){tab=q;stock()}W.made={};layout();S.x=344;S.y=400;tryOut('chair',2)"); t(k + ' 可以擺', g.run('C&&C.why'), '');
   g.run('put_down(true);step(3)'); t(k + ' 買到', g.run("Object.keys(W.made).length+' '+money"), '1 ' + g.run('5000-GOODS.chair.p'));
-} catch (e) { bad++; console.log('✗', k, e.stack.split('\n').slice(0, 4).join('\n')); }
+} catch (e) { bad++; console.log('✗', k, e.stack.split('\n').slice(0, 7).join('\n')); }
 /* 跟物品聊天：每件原有家具、每種商品、每個角色都聊得起來，台詞不是空的、不超過 40 字、物品和人都有說到話 */
 try {
   const h = load(); h.run("join('kucha');step(2)");
   h.run(`globalThis.wrong=[];globalThis.total=0;
-    for(const k of KEYS)P[k]??={x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:k!=='ange',at:srv(),v:20};
-    Object.keys(GOODS).forEach((t,i)=>{W.made['mt'+i]={t,c:i%8,k:KEYS[i%11],x:15+i%12,y:20,px:0,py:0,by:KEYS[i%11],at:srv(),...(t==='art'?{art:'1'.repeat(256)}:{})}});
-    W.items.sofa={x:19,y:8,px:19,py:7,by:'mama',at:srv(),c:1};layout();
+    for(const k of KEYS)P[WHO[k]]??={r:k,x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:k!=='ange',at:srv(),v:20};
+    Object.keys(GOODS).forEach((t,i)=>{W.made['mt'+i]={t,c:i%8,k:WHO[KEYS[i%11]],x:15+i%12,y:20,px:0,py:0,by:WHO[KEYS[i%11]],at:srv(),...(t==='art'?{art:'1'.repeat(256)}:{})}});
+    W.items.sofa={x:19,y:8,px:19,py:7,by:WHO.mama,at:srv(),c:1};layout();
     globalThis.furn=FURN.filter(f=>!f.made);globalThis.ware=FURN.filter(f=>f.made);
-    for(const f of FURN)for(const k of KEYS)for(let v=0;v<10;v++){const l=thingTalk(k,f,v),at=k+' '+f.n+' '+v;total++;
+    for(const f of FURN)for(const k of KEYS)for(let v=0;v<10;v++){const l=thingTalk(WHO[k],f,v,k),at=k+' '+f.n+' '+v;total++;
       if(!['i','p'].every(w=>l.some(q=>q[0]===w)))wrong.push(at+' 有一邊沒說話');
       for(const[,s]of l)if(!s.trim()||s.length>40||/[{}]|undefined|(?<!其)他|她/.test(s))wrong.push(at+'：'+s)}`);
   t('物品台詞', h.run('wrong.slice(0,5).join()'), ''); t('原有家具 28 件', h.run('furn.length'), 28); t('每種商品', h.run('ware.length===Object.keys(GOODS).length'));
   t('家具至少 2 段', h.run('furn.every(f=>THING_TALK[f.id].length>=2&&THING_TALK[f.id].length<=4)')); t('商品有台詞', h.run('ware.every(f=>GOODS_TALK[f.t].length>=1&&GOODS_TALK[f.t].length<=4)'));
-  t('專屬家具遇到主人', h.run('Object.keys(GOODS).filter(t=>GOODS[t].own).every(t=>OWNER_TALK[t]&&thingFan(GOODS[t].own,ware.find(f=>f.t===t)))'));
+  t('專屬家具遇到主人', h.run('Object.keys(GOODS).filter(t=>GOODS[t].own).every(t=>OWNER_TALK[t]&&thingFan(WHO[GOODS[t].own],ware.find(f=>f.t===t),GOODS[t].own))'));
   t('合得來的組合都存在', h.run("Object.keys(FAN_TALK).every(q=>CAST[q.split(' ')[0]]&&furn.some(f=>f.id===q.split(' ')[1]))"));
   t('每個角色有四種反應', h.run("KEYS.every(k=>['sad','brag','ask','odd'].every(m=>THING_REPLY[k][m].length))"));
   /* 走一輪：第一次是第一段，之後換段，輪完從頭；中途再按就跳下一句 */
-  h.run("S.x=16*16;S.y=20*16;W.items={};W.made={};layout();for(const k in P)if(k!=='kucha')P[k].on=true;globalThis.seen=[];for(let i=0;i<4;i++){talkTo(F.fridge);seen.push(talked.split('.')[1][0]);cues=[]}");
+  h.run("S.x=16*16;S.y=20*16;W.items={};W.made={};layout();for(const k in P)if(k!==WHO.kucha)P[k].on=true;globalThis.seen=[];for(let i=0;i<4;i++){talkTo(F.fridge);seen.push(talked.split('.')[1][0]);cues=[]}");
   t('段落輪流', h.run('seen.join()'), '0,1,2,0'); t('傳出去的字夠短', h.run("talked.length<=24&&/^fridge\\.[0-9][a-z0-9]*$/.test(talked)"));
   h.run("talkTo(F.fridge);step(1)"); t('按鈕變成下一句', h.run("ITEM.find(q=>q.order===10).label(F.fridge)"), '下一句');
   const said = h.run("BUB['#fridge'].e.textContent"), sent = h.run('talked'); h.run('talkTo(F.fridge);step(1)');
-  t('再按跳到下一句', h.run("BUB.kucha.until>clock&&BUB['#fridge'].until<=clock") && said !== ''); t('跳句不會重新傳', h.run('talked'), sent);
+  t('再按跳到下一句', h.run("BUB[WHO.kucha].until>clock&&BUB['#fridge'].until<=clock") && said !== ''); t('跳句不會重新傳', h.run('talked'), sent);
   h.run("$('item').open=true;globalThis.left=cues.length;step(300)"); t('開著選單會暫停', h.run('cues.length===left&&left>0')); h.run("$('item').open=false;step(600)"); t('會聊完', h.run('cues.length'), 0);
   /* 物品中途消失、被收起來、被自己拿起來 */
   for (const [name, code] of [['被退掉', 'delete W.made.mx;layout()'], ['被收起來', 'FURN.splice(FURN.indexOf(F.mx),1)'], ['被拿起來', 'lift(F.mx)']]) {
-    h.run("W.made.mx={t:'chair',c:0,k:'mama',x:20,y:21,px:20,py:21,by:'mama',at:srv()};layout();talkTo(F.mx);step(3)"); const on = h.run('cues.length>0');
-    h.run(code + ';step(3)'); t(name + '就停止對話', on && h.run("cues.length===0&&!BUB['#mx']")); h.run("put_down(false);chatter('mama',{id:'mx',n:'椅子',made:true,t:'chair'},0);step(3)"); }
+    h.run("W.made.mx={t:'chair',c:0,k:WHO.mama,x:20,y:21,px:20,py:21,by:WHO.mama,at:srv()};layout();talkTo(F.mx);step(3)"); const on = h.run('cues.length>0');
+    h.run(code + ';step(3)'); t(name + '就停止對話', on && h.run("cues.length===0&&!BUB['#mx']")); h.run("put_down(false);chatter(WHO.mama,{id:'mx',n:'椅子',made:true,t:'chair'},0);step(3)"); }
   /* 別人在聊：收到就演同一段，只演一次；亂寫的代號不會壞掉 */
-  h.run("cues=[];W.people.mama={x:80,y:90,d:0,on:true,s:1,at:srv(),e:'sofa.0aa'};crowd('mama')"); t('進門時不重播', h.run('cues.length'), 0);
-  h.run("W.people.mama={...W.people.mama,e:'fridge.1bb'};crowd('mama')"); t('看得到別人和物品聊天', h.run("cues.map(q=>q.k+q.text).join()===thingTalk('mama',F.fridge,1).map(([w,s])=>(w==='i'?'#fridge':'mama')+s).join()"));
-  h.run("globalThis.left=cues.length;crowd('mama')"); t('同一段不重播', h.run('cues.length===left'));
-  for (const e of ['nothing.0aa', 'constructor.1aa', 'fridge.xx', 'fridge', '']) h.run(`W.people.mama={...W.people.mama,e:'${e}'};crowd('mama');step(2)`);
+  h.run("cues=[];W.people[WHO.mama]={x:80,y:90,d:0,on:true,s:1,at:srv(),e:'sofa.0aa'};crowd(WHO.mama)"); t('進門時不重播', h.run('cues.length'), 0);
+  h.run("W.people[WHO.mama]={...W.people[WHO.mama],e:'fridge.1bb'};crowd(WHO.mama)"); t('看得到別人和物品聊天', h.run("cues.map(q=>q.k+q.text).join()===thingTalk(WHO.mama,F.fridge,1).map(([w,s])=>(w==='i'?'#fridge':WHO.mama)+s).join()"));
+  h.run("globalThis.left=cues.length;crowd(WHO.mama)"); t('同一段不重播', h.run('cues.length===left'));
+  for (const e of ['nothing.0aa', 'constructor.1aa', 'fridge.xx', 'fridge', '']) h.run(`W.people[WHO.mama]={...W.people[WHO.mama],e:'${e}'};crowd(WHO.mama);step(2)`);
   /* 一個人同時只在一段對話裡；頻道發言會打斷；聊完物品還能跟人聊 */
-  h.run("cues=[];talkTo(F.tv);step(2);chatter('mama',F.fridge,0)"); t('兩組可以同時聊', h.run("cues.some(q=>q.k==='#tv'||q.o==='#tv')&&cues.some(q=>q.k==='#fridge'||q.o==='#fridge')"));
-  h.run("greet('mama');step(2)"); t('改跟人聊', h.run("cues.length>0&&cues.every(q=>q.k[0]!=='#'&&q.o[0]!=='#')"));
+  h.run("cues=[];talkTo(F.tv);step(2);chatter(WHO.mama,F.fridge,0)"); t('兩組可以同時聊', h.run("cues.some(q=>q.k==='#tv'||q.o==='#tv')&&cues.some(q=>q.k==='#fridge'||q.o==='#fridge')"));
+  h.run("greet(WHO.mama);step(2)"); t('改跟人聊', h.run("cues.length>0&&cues.every(q=>q.k[0]!=='#'&&q.o[0]!=='#')"));
   h.run("talkTo(F.tv);step(2)"); t('再改跟物品聊', h.run("cues.length>0&&cues.every(q=>[q.k,q.o].includes('#tv'))"));
-  h.run("W.chat.c1={k:'kucha',text:'大家好',at:srv()};heard('c1')"); t('頻道發言打斷', h.run("cues.length===0&&BUB['#tv'].until<=clock&&BUB.kucha.e.textContent==='大家好'"));
-  h.run("W.made.mx={t:'chair',c:1,k:'mama',x:20,y:21,px:0,py:0,by:'mama',at:srv()};layout()"); t('換過顏色會說，不會當成被搬過', h.run("thingHas('kucha',F.mx,7)&&!thingHas('kucha',F.mx,5)&&JSON.stringify(thingTalk('kucha',F.mx,7)).includes('紅色')"));
+  h.run("W.chat.c1={k:WHO.kucha,text:'大家好',at:srv()};heard('c1')"); t('頻道發言打斷', h.run("cues.length===0&&BUB['#tv'].until<=clock&&BUB[WHO.kucha].e.textContent==='大家好'"));
+  h.run("W.made.mx={t:'chair',c:1,k:WHO.mama,x:20,y:21,px:0,py:0,by:WHO.mama,at:srv()};layout()"); t('換過顏色會說，不會當成被搬過', h.run("thingHas(WHO.kucha,F.mx,7)&&!thingHas(WHO.kucha,F.mx,5)&&JSON.stringify(thingTalk(WHO.kucha,F.mx,7)).includes('紅色')"));
   /* 兩支手機看到的內容一樣 */
-  const state = "W.items.tv={x:20,y:3,px:19,py:3,by:'alu',at:srv(),c:2};W.made.mz={t:'bean',c:3,k:'afu',x:22,y:21,px:22,py:21,by:'afu',at:srv()};layout();", script = "[4,5,6,7,8].map(v=>['tv','mz'].map(id=>JSON.stringify(thingTalk('mama',F[id],v))).join()).join()";
-  const put = (g, k, o) => g.run(`P.${k}={x:330,y:80,tx:330,ty:80,dir:0,walk:0,on:${o},at:srv(),v:20}`), two = load(); two.run("join('mama');step(2)");
+  const state = "W.items.tv={x:20,y:3,px:19,py:3,by:WHO.alu,at:srv(),c:2};W.made.mz={t:'bean',c:3,k:WHO.afu,x:22,y:21,px:22,py:21,by:WHO.afu,at:srv()};layout();", script = "[4,5,6,7,8].map(v=>['tv','mz'].map(id=>JSON.stringify(thingTalk(WHO.mama,F[id],v))).join()).join()";
+  const put = (g, k, o) => g.run(`P[WHO.${k}]={r:'${k}',x:330,y:80,tx:330,ty:80,dir:0,walk:0,on:${o},at:srv(),v:20}`), two = load(); two.run("join('mama');step(2)");
   h.run('for(const k in P)if(P[k]!==S)delete P[k];' + state); two.run(state); for (const q of [h, two]) put(q, 'lulu', false); h.run("S.x=330;S.y=500"); put(two, 'kucha', true); put(h, 'mama', true);
-  t('兩邊的段落一樣', h.run(script) === two.run(script)); t('知道誰在睡覺', two.run("thingTalk('mama',F.tv,8)[0][1].includes('LuLu')")); t('知道誰搬的', two.run("thingHas('mama',F.tv,5)&&JSON.stringify(thingTalk('mama',F.tv,5)).includes('阿嚕')"));
-} catch (e) { bad++; console.log('✗ 物品聊天', e.stack.split('\n').slice(0, 4).join('\n')); }
+  t('兩邊的段落一樣', h.run(script) === two.run(script)); t('知道誰在睡覺', two.run("thingTalk(WHO.mama,F.tv,8)[0][1].includes('LuLu')")); t('知道誰搬的', two.run("thingHas(WHO.mama,F.tv,5)&&JSON.stringify(thingTalk(WHO.mama,F.tv,5)).includes('阿嚕')"));
+} catch (e) { bad++; console.log('✗ 物品聊天', e.stack.split('\n').slice(0, 7).join('\n')); }
 /* 每人三招：解鎖、冷卻、效果、別人放的時候演得出來 */
 const wide = load({ width: 1100, height: 800 }), shot = (g, slot) => g.run(`S.x=336;S.y=560;{const o=${near};S.x=clamp(o.x-20,2*T,40*T);S.y=o.y}cast(${slot})`);
 for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(const k of KEYS)IMG[k]=FACE[k]=new Image'); for (const k of KEYS) try {
   const name = `${size} ${k}`; g.run(`${clear}W.levels={};join('${k}');step(5)`);
   t(name + ' 有三招', g.run(`SKILL.${k}.length===3&&SKILL.${k}.every(q=>q.length===5&&q[4])&&MOVE.${k}.length===3&&!!SPELL.${k}1&&!!SPELL.${k}2`));
   for (const slot of [1, 2]) { shot(g, slot); t(`${name} 1 級放不出第 ${slot + 1} 招`, g.run(`ready[${slot}]`), 0); }
-  g.run(`W.levels.${k}={x:60,a:0,b:0,c:0}`); shot(g, 1); shot(g, 2); t(name + ' 3 級只多一招', g.run('(ready[1]>clock)+","+ready[2]'), 'true,0');
-  g.run(`${clear}W.levels.${k}={x:9999,a:0,b:0,c:0};step(60)`);
+  g.run(`W.levels[LVL.${k}]={x:60,a:0,b:0,c:0}`); shot(g, 1); shot(g, 2); t(name + ' 3 級只多一招', g.run('(ready[1]>clock)+","+ready[2]'), 'true,0');
+  g.run(`${clear}W.levels[LVL.${k}]={x:9999,a:0,b:0,c:0};step(60)`);
   for (const slot of [0, 1, 2]) {
     g.run(`${clear}S.z=false;hp=full();safe=clock+99;fx.length=0`); shot(g, slot);
     t(`${name} 放得出第 ${slot + 1} 招`, g.run('ready.map(r=>r>clock).join()'), [0, 1, 2].map(i => i === slot).join()); t(`${name} 傳出第 ${slot + 1} 招`, g.run('casts%10'), slot);
@@ -76,20 +76,20 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
     g.run('step(320)'); t(`${name} 血量正常`, g.run('Number.isFinite(hp)&&hp>0&&hp<=full()&&Number.isFinite(S.x+S.y)&&!block(S.x,S.y)'));
   }
   /* 別人放的：從雲端收到 q，演出來，而且不會幫別人扣史萊姆的血 */
-  const j = k === 'kucha' ? 'mama' : 'kucha'; g.run(`${clear}W.levels={};perk.might=perk.haste=perk.fast=0;join('${j}');S.x=336;S.y=560;step(3);safe=clock+99;W.people.${k}={x:340,y:565,d:2,on:true,s:1,w:0,q:10,at:srv()};crowd('${k}')`);
-  for (const slot of [1, 2]) { g.run(`W.people.${k}={...W.people.${k},q:${slot * 10 + 20 + slot},at:srv()};crowd('${k}')`); t(`${name} 別人放第 ${slot + 1} 招`, g.run(`!!aura.${k}${slot}&&aura.${k}${slot}.slot`), slot);
-    g.run(`for(let i=0;i<300;i++){W.people.${k}.at=P.${k}.at=srv();step(1)}`); t(`${name} 別人的招式不算在我身上`, g.run('Object.keys(wounds).length'), 0); }
-  g.run(`W.people.${k}={...W.people.${k},q:77};crowd('${k}');step(2)`); t(name + ' 亂傳的招式不會出錯', g.run(`!aura.${k}7`));
-} catch (e) { bad++; console.log('✗ 招式', size, k, e.stack.split('\n').slice(0, 4).join('\n')); } }
+  const j = k === 'kucha' ? 'mama' : 'kucha'; g.run(`${clear}W.levels={};perk.might=perk.haste=perk.fast=0;join('${j}');S.x=336;S.y=560;step(3);safe=clock+99;W.people[WHO.${k}]={x:340,y:565,d:2,on:true,s:1,w:0,q:10,at:srv()};crowd(WHO.${k})`);
+  for (const slot of [1, 2]) { g.run(`W.people[WHO.${k}]={...W.people[WHO.${k}],q:${slot * 10 + 20 + slot},at:srv()};crowd(WHO.${k})`); t(`${name} 別人放第 ${slot + 1} 招`, g.run(`!!aura[auraId(WHO.${k},${slot})]&&aura[auraId(WHO.${k},${slot})].slot`), slot);
+    g.run(`for(let i=0;i<300;i++){W.people[WHO.${k}].at=P[WHO.${k}].at=srv();step(1)}`); t(`${name} 別人的招式不算在我身上`, g.run('Object.keys(wounds).length'), 0); }
+  g.run(`W.people[WHO.${k}]={...W.people[WHO.${k}],q:77};crowd(WHO.${k});step(2)`); t(name + ' 亂傳的招式不會出錯', g.run(`!aura[auraId(WHO.${k},7)]`));
+} catch (e) { bad++; console.log('✗ 招式', size, k, e.stack.split('\n').slice(0, 7).join('\n')); } }
 /* 隊友的效果只給附近的人 */
 for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
-  g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336;S.y=600;safe=hurtAt=clock+99;hp=1;P.${k}={x:336+${far},y:600,tx:336+${far},ty:600,dir:0,walk:0,on:true,at:srv(),v:20};shine('${k}',${slot});step(45)`);
+  g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336;S.y=600;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far},y:600,tx:336+${far},ty:600,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);
   t(`${k} 第 ${slot + 1} 招${ok ? '幫到' : '幫不到'}${far} 遠的隊友`, g.run(want), ok);
 }
 /* 快捷鍵 */
 {
   const g = load(), press = (code, more = {}) => { let stop = false; for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() { stop = true; }, ...more }); for (const f of g.events.keyup) f({ code }); return stop; };
-  g.run(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('afu');W.levels.afu={x:9999};step(5);globalThis.songs=0;toggleMusic=()=>{songs++}`);
+  g.run(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('afu');W.levels[LVL.afu]={x:9999};step(5);globalThis.songs=0;toggleMusic=()=>{songs++}`);
   const go = () => { g.run(`${clear}hp=full();safe=clock+99`); g.run(`S.x=336;S.y=560;{const o=${near};S.x=clamp(o.x-20,2*T,40*T);S.y=o.y}`); }, used = () => g.run('ready.map(r=>+(r>clock)).join("")');
   for (const [code, want] of [['KeyQ', '100'], ['Digit1', '100'], ['Digit2', '010'], ['Digit3', '001'], ['Numpad1', '100'], ['Numpad2', '010'], ['Numpad3', '001']]) {
     go(); press(code); t(code + ' 放招', used(), want);
@@ -112,30 +112,30 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou
 }
 /* 頻道的話直接留在遊戲畫面上，自己說的也看得到 */
 {
-  const g = load(), shows = () => g.run("$('ticker').hidden?'':$('ticker').children.map(s=>s.children[0].textContent+s.children[1]).join('／')"), hear = (id, k, text) => g.run(`W.chat.${id}={k:'${k}',text:'${text}',at:srv()};heard('${id}')`);
+  const g = load(), shows = () => g.run("$('ticker').hidden?'':$('ticker').children.map(s=>s.children[0].textContent+s.children[1]).join('／')"), hear = (id, k, text) => g.run(`W.chat.${id}={k:WHO.${k},text:'${text}',at:srv()};heard('${id}')`);
   g.run("join('mama');step()"); hear('c1', 'afu', '有人在嗎'); hear('c2', 'mama', '在'); t('別人和自己的話都在畫面上', shows(), '阿甫：有人在嗎／馬馬：在');
   for (let i = 3; i < 8; i++) hear('c' + i, 'alu', '第' + i); t('只留最近四句', shows(), '阿嚕：第4／阿嚕：第5／阿嚕：第6／阿嚕：第7');
   g.run('showChat()'); t('開著頻道時收起來', shows(), ''); g.run("$('chat').close();ui()"); t('關掉頻道後還在', shows().endsWith('第7'));
   g.run('delete W.chat.c7;log()'); t('收回的不見了', shows().includes('第7'), false); g.run('pass(16000);chatLines()'); t('過一陣子消失', shows(), '');
   hear('c8', 'afu', '<b>x</b>'); t('當成純文字', shows(), '阿甫：<b>x</b>');
-  const late = load(); late.run("join('mama');W.chat={a:{k:'afu',text:'剛剛說的',at:srv()-6e4},b:{k:'afu',text:'昨天說的',at:srv()-9e7}};heard()"); t('進來時補看最近的', late.run("$('ticker').children.length"), 1);
+  const late = load(); late.run("join('mama');W.chat={a:{k:WHO.afu,text:'剛剛說的',at:srv()-6e4},b:{k:WHO.afu,text:'昨天說的',at:srv()-9e7}};heard()"); t('進來時補看最近的', late.run("$('ticker').children.length"), 1);
 }
 /* 填好雲端網址後，自己電腦上試玩也不能連到大家的民宿 */
 for (const [host, search, local] of [['localhost', '', true], ['127.0.0.1', '', true], ['192.168.1.5', '', true], ['172.20.10.2', '', true], ['localhost', '?cloud', false], ['yuiliou.github.io', '', false], ['172.200.1.1', '', false]])
   t(`${host}${search} ${local ? '用本機存檔' : '連到雲端'}`, load({ host, search, cloud: 'https://x.firebaseio.com' }).run("DB==='https://x.firebaseio.com'"), !local);
 /* 靈巧：迴避率、閃開、加點、存檔。亂數固定成 0（一定閃開）或 .999（一定閃不開） */
 async function dodges() {
-  const g = load(), r = c => g.run(c), luck = v => r(`Math.random=()=>${v}`), saved = () => g.writes.filter(w => w[0] === 'world/levels/lulu').map(w => w[1]);
+  const g = load(), r = c => g.run(c), luck = v => r(`Math.random=()=>${v}`), saved = () => g.writes.filter(w => w[0] === 'world/levels/'+LVL.lulu).map(w => w[1]);
   t('每人都有靈巧', r('KEYS.every(k=>ABILITY[k].length===5&&Number.isInteger(ABILITY[k][3])&&ABILITY[k][3]>=0&&ABILITY[k][3]<=10&&typeof ABILITY[k][4]==="string")'));
-  t('1 級迴避率', r("['lulu','gage','kucha','jincheng'].map(dodgeRate).join()"), '12,10.5,7.5,1.5');
-  r("W.levels.lulu={x:2100,a:0,b:0,c:4,d:10}"); t('加點後的迴避率', r("dodgeRate('lulu')"), 22);
-  r("join('lulu');S.x=336;S.y=560;step(3);globalThis.keep=ABILITY.lulu;ABILITY.lulu=[9,4,2,10,''];GROW.dodge.own=3.95"); t('迴避率有上限', r("dodgeRate('lulu')"), 40); t('到上限說沒有效果', r('pointGain(3)'), '');
+  t('1 級迴避率', r("['lulu','gage','kucha','jincheng'].map(q=>{P[WHO[q]]={r:q};return dodgeRate(WHO[q])}).join()"), '12,10.5,7.5,1.5');
+  r("W.levels[LVL.lulu]={x:2100,a:0,b:0,c:4,d:10}"); t('加點後的迴避率', r("dodgeRate(WHO.lulu)"), 22);
+  r("join('lulu');S.x=336;S.y=560;step(3);globalThis.keep=ABILITY.lulu;ABILITY.lulu=[9,4,2,10,''];GROW.dodge.own=3.95"); t('迴避率有上限', r("dodgeRate(WHO.lulu)"), 40); t('到上限說沒有效果', r('pointGain(3)'), '');
   t('到上限的說明', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率最高 40%，再加沒有效果')"));
   r("GROW.dodge.own=1.5;ABILITY.lulu=keep;W.levels={}"); t('加點說明 3', r('pointGain(3)'), '迴避率 +1%');
   t('目前能力有迴避率', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率 12%')"));
 
   /* 閃開：不扣血、有 0.8 秒無敵、不重新計算離開戰鬥的時間。剛好在迴避率的邊界上算閃不開 */
-  const bite = "{const o=herd()[0];hurt(o)}", ready = 'S.z=false;safe=0;hurtAt=-9;dodgedAt=-9;hp=full();fx.length=0;delete aura.jincheng;';
+  const bite = "{const o=herd()[0];hurt(o)}", ready = 'S.z=false;safe=0;hurtAt=-9;dodgedAt=-9;hp=full();fx.length=0;delete aura[auraId(WHO.jincheng,0)];';
   g.writes.length = 0; luck(0); r(ready + bite); t('閃開不扣血', r('hp===full()&&hurtAt===-9')); t('飄出閃開', r("fx.map(f=>f.text).join()"), '閃開！'); t('閃開後有無敵時間', r('Math.round((safe-clock)*10)'), 8); t('閃開不傳東西', g.writes.length, 0);
   luck(.999); r(bite); t('無敵時間內不再判定', r('hp===full()&&fx.length===1')); r('clock=safe+.01;' + bite); t('無敵過了照樣會受傷', r('hp<full()&&hurtAt===clock'));
   luck(.1199); r(ready + bite); t('剛好在機率內', r('hp===full()')); luck(.12); r(ready + bite); t('剛好在機率外', r('hp<full()'));
@@ -145,23 +145,23 @@ async function dodges() {
     luck(v); r(`${clear}${ready}S.x=336;S.y=560;globalThis.tries=0;globalThis.realHurt=hurt;hurt=o=>{tries++;realHurt(o)};{const[o,...rest]=herd();for(const q of rest)freeze(q,99);const p=path[o.i];p.a=p.b=[S.x,S.y];p.on=false;p.hit=true;globalThis.one=o.i;globalThis.hop=p.h}`);
     r('for(let i=0;i<120&&path[one].h<hop+2;i++)step(1,false);hurt=realHurt'); t(name + '時同一撲只判定一次', r('tries'), 1); t(name + '時扣血', r('hurtAt>0'), hit);
   }
-  luck(0); r(`${clear}join('jincheng');S.x=336;S.y=560;step(2);${ready}aura.jincheng={k:'jincheng',role:'jincheng',slot:0,t:clock,until:clock+6,x:S.x,y:S.y,next:clock+9,n:0,shots:[],hit:{}};globalThis.foe=herd()[0];foe.sort=SORT.gold;hurt(foe)`); t('真的不是我優先', r('!!wounds[foe.i]&&dodgedAt===-9&&hp===full()'));
+  luck(0); r(`${clear}join('jincheng');S.x=336;S.y=560;step(2);${ready}aura[auraId(WHO.jincheng,0)]={k:WHO.jincheng,role:'jincheng',slot:0,t:clock,until:clock+6,x:S.x,y:S.y,next:clock+9,n:0,shots:[],hit:{}};globalThis.foe=herd()[0];foe.sort=SORT.gold;hurt(foe)`); t('真的不是我優先', r('!!wounds[foe.i]&&dodgedAt===-9&&hp===full()'));
   /* 畫面：有殘影，過一下就沒有 */
-  r("delete aura.jincheng;IMG.jincheng=new Image;globalThis.drawn=0;globalThis.realPerson=person;person=(...a)=>{drawn++;realPerson(...a)};dodgedAt=clock;ghosts(cv,0,0)"); t('有殘影', r('drawn'), 2); r('dodgedAt=clock-1;ghosts(cv,0,0)'); t('殘影會消失', r('drawn'), 2); r('person=realPerson');
+  r("delete aura[auraId(WHO.jincheng,0)];IMG.jincheng=new Image;globalThis.drawn=0;globalThis.realPerson=person;person=(...a)=>{drawn++;realPerson(...a)};dodgedAt=clock;ghosts(cv,0,0)"); t('有殘影', r('drawn'), 2); r('dodgedAt=clock-1;ghosts(cv,0,0)'); t('殘影會消失', r('drawn'), 2); r('person=realPerson');
 
   /* 四項加點 */
-  r("join('lulu');mine().fly=null;mine().more=0;mine().pick=null;W.levels={lulu:{x:2100,a:3,b:0,c:2}}"); t('舊存檔沒有靈巧', r("gained(me,3)+' '+used(me)+' '+spare(me)+' '+dodgeRate(me)"), '0 5 9 12');
+  r("join('lulu');mine().fly=null;mine().more=0;mine().pick=null;W.levels={[LVL.lulu]:{x:2100,a:3,b:0,c:2}}"); t('舊存檔沒有靈巧', r("gained(me,3)+' '+used(me)+' '+spare(me)+' '+dodgeRate(me)"), '0 5 9 12');
   r('hp=full()'); t('加靈巧', r('addPoint(3)')); t('只多靈巧', r('[0,1,2,3].map(i=>gained(me,i)).join()'), '3,0,2,1'); t('加靈巧不影響血量', r('hp===full()')); t('賺錢加成不變', r("smart()"), 1.45);
   r('for(let i=0;i<12;i++)addPoint(3)'); t('靈巧最多 10 點，總共 14 點', r("gained(me,3)+' '+used(me)+' '+spare(me)"), '9 14 0');
-  g.writes.length = 0; r('step(60)'); await r('0'); t('存出靈巧', JSON.stringify(saved()), '[{"x":2100,"a":3,"b":0,"c":2,"d":9}]'); t('存檔讀回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+dodgeRate('lulu')"), '3,0,2,9 21');
-  const other = load(); other.run(`join('mama');W.levels=${r('JSON.stringify(W.levels)')}`); t('別人看得到加過的靈巧', other.run("shown('lulu',3)"), 17);
+  g.writes.length = 0; r('step(60)'); await r('0'); t('存出靈巧', JSON.stringify(saved()), '[{"x":2100,"a":3,"b":0,"c":2,"d":9}]'); t('存檔讀回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+dodgeRate(WHO.lulu)"), '3,0,2,9 21');
+  const other = load(); other.run(`join('mama');W.levels=${r('JSON.stringify(W.levels)')}`); t('別人看得到加過的靈巧', other.run("shown(WHO.lulu,3,'lulu')"), 17);
   t('重新分配四項', r('takeBack()')); t('全部收回', r("[0,1,2,3].map(i=>gained(me,i)).join()+' '+spare(me)"), '0,0,0,0 14'); r('addPoint(0)'); g.writes.length = 0; r('step(60)'); await r('0'); t('沒加靈巧就不寫出', JSON.stringify(saved()), '[{"x":2100,"a":1,"b":0,"c":0}]'); t('雲端的舊靈巧不會留著', r('gained(me,3)'), 0);
 }
 /* 物品換顏色、銷毀、收進倉庫 */
 async function items() {
   const g = load(), go = code => g.run(`(async()=>{${code}})()`), say = () => g.run("$('toast').textContent"), last = () => g.writes.at(-1)[1];
   const labels = f => g.run(`openItem(${f});$('itemActs').children.map(b=>b.textContent).join()`);
-  g.run("join('mama');step();money=100;var realCommit=commit,realPut=put;W.made.m1={t:'chair',c:1,k:'mama',x:19,y:9,px:19,py:9,by:'mama',at:srv()};W.made.m2={t:'chair',c:1,k:'afu',x:17,y:9,px:17,py:9,by:'afu',at:srv()};layout()");
+  g.run("join('mama');step();money=100;var realCommit=commit,realPut=put;W.made.m1={t:'chair',c:1,k:WHO.mama,x:19,y:9,px:19,py:9,by:WHO.mama,at:srv()};W.made.m2={t:'chair',c:1,k:WHO.afu,x:17,y:9,px:17,py:9,by:WHO.afu,at:srv()};layout()");
   const feed = () => { g.run("$('feed').children=[];$('feedBtn').onclick();$('news').close()"); return g.run("$('feed').children.map(l=>l.children[1].textContent+(l.children[2]?'／'+l.children[2].textContent:'')).join('\\n')"); };
 
   /* 換顏色 */
@@ -183,10 +183,10 @@ async function items() {
   await go("pass(600);$('itemActs').children[0].onclick();await line"); t('銷毀拿回一半', g.run('money'), 110); t('真的不見了', g.run('!F.m1&&!FURN.some(f=>f.id==="m1")'));
 
   /* 別人正在搬、看到一半不見 */
-  g.run("P.afu={x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:true,at:srv(),v:20,c:'sofa'}");
-  await go('await dye(F.sofa,1);await stash(F.sofa)'); t('別人正在搬不能動', g.run('F.sofa.c===null&&!F.sofa.gone&&money===110')); t('說明誰在搬', say(), '阿甫正在搬沙發'); g.run("P.afu.c='m2'"); g.run('W.made.m2.k="mama";layout()'); await go('await dye(F.m2,3);await scrap(F.m2)'); t('自己的被搬走時也不能動', g.run('!!F.m2&&F.m2.c===6')); g.run("P.afu.c=''");
+  g.run("P[WHO.afu]={r:'afu',x:300,y:300,tx:300,ty:300,dir:0,walk:0,on:true,at:srv(),v:20,c:'sofa'}");
+  await go('await dye(F.sofa,1);await stash(F.sofa)'); t('別人正在搬不能動', g.run('F.sofa.c===null&&!F.sofa.gone&&money===110')); t('說明誰在搬', say(), '阿甫正在搬沙發'); g.run("P[WHO.afu].c='m2'"); g.run('W.made.m2.k=WHO.mama;layout()'); await go('await dye(F.m2,3);await scrap(F.m2)'); t('自己的被搬走時也不能動', g.run('!!F.m2&&F.m2.c===6')); g.run("P[WHO.afu].c=''");
   g.run('dyePage(F.m2,3);delete W.made.m2;layout()'); t('選到一半不見會關掉', g.run("$('item').open"), false); t('不見會說', say(), '椅子剛剛被銷毀了');
-  g.run("lift(F.tv);W.items.tv={x:19,y:3,px:19,py:3,by:'afu',at:srv(),gone:true};layout()"); t('搬到一半被收起來', g.run('C'), null); t('收起來會說', say(), '電視剛剛被收進倉庫了');
+  g.run("lift(F.tv);W.items.tv={x:19,y:3,px:19,py:3,by:WHO.afu,at:srv(),gone:true};layout()"); t('搬到一半被收起來', g.run('C'), null); t('收起來會說', say(), '電視剛剛被收進倉庫了');
 
   /* 倉庫 */
   await go('await dye(F.sofa,2);S.x=20.5*T;S.y=8.6*T;S.dir=3;step()'); t('沙發擋路', g.run('solid[at(20,7)]'), 1); t('面前是沙發', g.run('near&&near.id'), 'sofa');
@@ -207,47 +207,47 @@ async function items() {
 }
 /* 升級：得經驗、升級、加點、重新分配、血量，還有存到雲端 */
 async function levels() {
-  const g = load(), r = c => g.run(c), saved = () => g.writes.filter(w => w[0] === 'world/levels/kucha').map(w => w[1]), kill = sort => r(`{const o=${near};o.sort=SORT.${sort};strike(o,999)}`);
+  const g = load(), r = c => g.run(c), saved = () => g.writes.filter(w => w[0] === 'world/levels/'+LVL.kucha).map(w => w[1]), kill = sort => r(`{const o=${near};o.sort=SORT.${sort};strike(o,999)}`);
   r("join('kucha');S.x=336;S.y=560;step(5)");
   t('新玩家 1 級', r('levelOf(me)+" "+xpOf(me)+" "+spare(me)'), '1 0 0'); t('沒有點數不能加', r('addPoint(0)'), false);
   kill('green'); t('綠色 2 經驗', r('xpOf(me)'), 2); t('飄出經驗數字', r("fx.some(f=>f.text==='EXP +2')")); t('經驗和金錢不疊', r("Math.abs(fx.find(f=>f.text==='EXP +2').y-fx.find(f=>/^\\+\\d+$/.test(f.text)).y)>=12"));
   kill('blue'); t('藍色 4 經驗', r('xpOf(me)'), 6);
-  r(`{const o=${near};W.slimes['s'+o.i]={n:o.n+1,by:'mama',at:stime()};down(o.i)}`); t('沒打過的不算', r('xpOf(me)'), 6);
+  r(`{const o=${near};W.slimes['s'+o.i]={n:o.n+1,by:WHO.mama,at:stime()};down(o.i)}`); t('沒打過的不算', r('xpOf(me)'), 6);
   t('還沒升級', r('levelOf(me)'), 1); kill('gold'); t('金色 15 經驗並升級', r('xpOf(me)+" "+levelOf(me)+" "+spare(me)'), '21 2 1'); t('有升級特效', r("fx.some(f=>f.text==='升級！Lv.2')"));
-  r('step()'); t('左上角提醒加點', r("$('here').dataset.point"), '可加 1 點'); t('名字有等級', r('TAG.kucha.textContent'), '茶哥 Lv.2');
-  r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG.kucha.textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
+  r('step()'); t('左上角提醒加點', r("$('here').dataset.point"), '可加 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
+  r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
   const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('提醒消失', r("$('here').dataset.point"), '');
-  t('賺錢加成不變', r("{const n=smart();W.levels.kucha={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
-  t('加智力技能更痛', r('stat(me,0)>ABILITY[me][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
-  for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels.kucha={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
-  r('mine().more=0;W.levels.kucha={x:2100,a:10,b:0,c:4}');
+  t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
+  t('加智力技能更痛', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
+  for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
+  r('mine().more=0;W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4}');
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`me='${k}';pointGain(${i})`), want);
-  r("me='kucha'");
-  t('名單畫得出來', r("teamList();$('folk').children.length"), 11);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  r("me=WHO.kucha");
+  t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
   r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
   r('for(let i=0;i<4;i++)addPoint(2)'); t('重新分配不能補血', r('hp'), 5);
   r('for(let i=0;i<6;i++)addPoint(2)'); t('每項最多 10 點', r('gained(me,2)+" "+addPoint(2)'), '10 false'); r('for(let i=0;i<9;i++)addPoint(1)'); t('總共最多 14 點', r('used(me)+" "+gained(me,1)'), '14 4');
   /* 存檔 */
   r("mine().fly=null;mine().more=0;mine().pick=null;W.levels={};join('kucha');S.x=336;S.y=560"); g.writes.length = 0;
   kill('gold'); kill('gold'); r('addPoint(0)'); t('先合併再存', saved().length, 0); r('step(150)'); await r('0'); t('幾秒後存一筆', JSON.stringify(saved()), '[{"x":30,"a":1,"b":0,"c":0}]'); t('存好後不重複算', r('xpOf(me)+" "+unsaved()'), '30 false');
-  r('for(const i in path)delete path[i];for(const i in wounds)delete wounds[i];W.slimes={}'); kill('green'); r("W.levels.kucha={x:500,a:1,b:0,c:0}"); t('雲端較大時加在上面', r('xpOf(me)'), 502);
+  r('for(const i in path)delete path[i];for(const i in wounds)delete wounds[i];W.slimes={}'); kill('green'); r("W.levels[LVL.kucha]={x:500,a:1,b:0,c:0}"); t('雲端較大時加在上面', r('xpOf(me)'), 502);
   r("globalThis.good=put;put=async()=>{throw fail('put',500)}"); await r('saveLevels()'); t('失敗不會掉經驗', r('xpOf(me)+" "+unsaved()'), '502 true');
   r('put=good'); g.writes.length = 0; r('step(200)'); await r('0'); t('失敗會重試', saved()[0]?.x, 502);
   kill('green'); g.writes.length = 0; r("auth.token='x';away()"); t('離開頁面前送出', saved()[0]?.x, 504);
   /* 送出途中先收到雲端的回音，經驗不能算兩次 */
-  r("W.levels.kucha={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
-  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels.afu={x:2100,a:10,b:4,c:0};bars('afu');bars('afu',20);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
-  const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(k)===1&&shown(k,0)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
+  r("W.levels[LVL.kucha]={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
+  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.afu]={x:2100,a:10,b:4,c:0};bars('afu');bars('afu',20);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
+  const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(me,k)===1&&shown(me,0,k)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
 }
 /* 空地：蓋房子、拆房子、換掉、付錢、封路、家具、連線 */
 async function land() {
   const fresh = () => { const g = load(); g.run("for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('mama');step(3);money=2000;var realCommit=commit;var press=(code,more={})=>({code,key:'',target:{tagName:'BODY'},preventDefault(){},...more})"); return g; };
   const g = fresh(), r = c => g.run(c), go = code => g.run(`(async()=>{${code}})()`), text = () => r("$('landText').children.map(e=>e.textContent).join('｜')"), say = () => r("$('toast').textContent");
   const draw = (cells, tool = 'wall') => r(`landStart('${tool}');for(const[x,y,t]of ${JSON.stringify(cells)})landPlan.cells.set(landId(x,y),{x,y,t});landRefresh()`);
-  const put = (x, y, t2, by = 'afu') => r(`W.land['${x}_${y}']={x:${x},y:${y},t:${t2},by:'${by}',at:srv()};landSync('${x}_${y}')`);
+  const put = (x, y, t2, by = WHO.afu) => r(`W.land['${x}_${y}']={x:${x},y:${y},t:${t2},by:'${by}',at:srv()};landSync('${x}_${y}')`);
 
   /* 地圖 */
   t('舊地圖不變、往南加長', r('MH===76&&LAND===46&&YARD===29&&DOOR.join()==="21,24"')); t('從大門走得到空地', r('canReach(30,46)&&canReach(1,46)&&canReach(40,74)'));
@@ -258,7 +258,7 @@ async function land() {
   /* 一鍵小屋：人在屋裡就能開始蓋 */
   r("landStart('house',0);step(60)"); t('鏡頭移到空地，人沒動', r('cam.y>LAND*T&&S.y<YARD*T&&!block(S.x,S.y)')); t('看得到總價', text().startsWith('共 25 格，199 枚')); t('有地方放', r('landPlan.why'), '');
   r("landHold(10,50);landRefresh()"); g.writes.length = 0; await go('await landBuild()');
-  t('扣錢', r('money'), 1801); t('一次寫入', g.writes.length + ' ' + g.writes.filter(w => /^world\/land\/\d+_\d+$/.test(w[0])).length, '26 25'); t('寫入的欄位', JSON.stringify(g.writes.find(w => w[0] === 'world/land/10_50')[1]), '{"x":10,"y":50,"t":10,"by":"mama","at":{".sv":"timestamp"}}');
+  t('扣錢', r('money'), 1801); t('一次寫入', g.writes.length + ' ' + g.writes.filter(w => /^world\/land\/\d+_\d+$/.test(w[0])).length, '26 25'); t('寫入的欄位', JSON.stringify(g.writes.find(w => w[0] === 'world/land/10_50')[1]), '{"x":10,"y":50,"t":10,"by":"@馬馬","at":{".sv":"timestamp"}}');
   t('牆擋路，門和地板可以走', r('solid[at(10,50)]+","+solid[at(12,54)]+","+solid[at(12,52)]+","+solid[at(11,54)]'), '1,0,0,1'); t('屋裡走得到', r('canReach(12,52)')); r('landStop()');
   r('for(let i=0;i<9;i++)step(30)'); t('畫得出來', r('landItems(cv,rect(cv),8*T,48*T).length>10'));
 
@@ -275,7 +275,7 @@ async function land() {
   t('院子不能蓋', why(12, 40, 0), '只能蓋在空地的草地上'); t('入口不能蓋', why(30, 46, 0), '只能蓋在空地的草地上'); t('樹上不能蓋', why(13, 46, 0), '這裡有樹'); t('地圖外不能蓋', why(41, 60, 0) !== '' && why(5, 75, 0) !== '');
   put(20, 60, 25); t('別人的不能蓋', why(20, 60, 10), '這是阿甫蓋的'); t('別人的門口不能擋', why(20, 61, 10), '會擋住阿甫的門口'); t('別人的門口可以鋪地板', why(20, 61, 0), '');
   r('S.x=25.5*T;S.y=60.8*T'); t('自己站著不能蓋牆', why(25, 60, 10), '你站在這裡'); t('身體碰到的格子也不行', r('S.x=25.05*T;landWhy(24,60,10)'), '你站在這裡'); t('腳下可以鋪地板', why(25, 60, 0), '');
-  r('P.afu={x:28.5*T,y:60.5*T,tx:0,ty:0,dir:0,walk:0,on:false,at:0,v:0};W.notes.n1={k:"afu",text:"嗨",x:29,y:62,at:srv()}'); t('睡著的人也不能壓', why(28, 60, 10), '阿甫在這裡'); t('字條上不能蓋牆', why(29, 62, 10), '這裡貼了字條'); t('字條上可以鋪地板', why(29, 62, 0), ''); r('delete P.afu;W.notes={}');
+  r('P[WHO.afu]={r:"afu",x:28.5*T,y:60.5*T,tx:0,ty:0,dir:0,walk:0,on:false,at:0,v:0};W.notes.n1={k:WHO.afu,text:"嗨",x:29,y:62,at:srv()}'); t('睡著的人也不能壓', why(28, 60, 10), '阿甫在這裡'); t('字條上不能蓋牆', why(29, 62, 10), '這裡貼了字條'); t('字條上可以鋪地板', why(29, 62, 0), ''); r('delete P[WHO.afu];W.notes={}');
 
   /* 封路 */
   const ring = (x, y, k = 10) => { const a = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) a.push([x + i, y + j, k]); return a; };
@@ -301,7 +301,7 @@ async function land() {
   /* 上限 */
   r('money=9000'); draw(Array.from({ length: 61 }, (_, i) => [1 + i % 31, 71 + (i / 31 | 0), 0])); t('一次最多 60 格', r('landPlan.why'), '一次最多 60 格'); r("landPlan.cells=new Map([...landPlan.cells].slice(0,60));landRefresh()"); t('60 格可以', r('landPlan.why'), '');
   r("landPlan.stroke={x:1,y:69};landUse('wall');landPlan.stroke={x:2,y:69};landLine(4,69)"); t('畫到 60 格就停', r('landPlan.cells.size+" "+landPlan.hint'), '60 一次最多 60 格，先蓋好再繼續'); r('landStop()');
-  r(`{let n=landMine();for(let y=64;y<=70&&n<199;y++)for(let x=2;x<39&&n<199;x++){W.land[landId(x,y)]={x,y,t:0,by:'mama',at:srv()};n++}landSync()}`); draw([[5, 58, 0]]); t('第 200 格可以', r('landPlan.why'), ''); draw([[5, 58, 0], [6, 58, 0]]); t('第 201 格不行', r('landPlan.why'), '每個人最多蓋 200 格');
+  r(`{let n=landMine();for(let y=64;y<=70&&n<199;y++)for(let x=2;x<39&&n<199;x++){W.land[landId(x,y)]={x,y,t:0,by:WHO.mama,at:srv()};n++}landSync()}`); draw([[5, 58, 0]]); t('第 200 格可以', r('landPlan.why'), ''); draw([[5, 58, 0], [6, 58, 0]]); t('第 201 格不行', r('landPlan.why'), '每個人最多蓋 200 格');
   r("landPlan.cells.clear();landPlan.cells.set('2_64',{x:2,y:64,t:1});landRefresh()"); t('滿了還是能換樣式', r('landPlan.why'), ''); r("landStop();for(const id in W.land)if(W.land[id].y>=64)delete W.land[id];landSync()");
 
   /* 家具和字條 */
@@ -316,14 +316,14 @@ async function land() {
   r("$('landOut').onclick();step(2)"); t('回到大門口', r('Math.floor(S.x/T)+","+Math.floor(S.y/T)+" "+canReach(21,24)+" "+$("landOut").hidden'), '21,24 true true'); r('step(120)'); t('平常沒有按鈕', r("$('landOut').hidden"));
 
   /* 雲端資料：壞掉的跳過、別人改了馬上看到、斷線重連 */
-  r(`patch('/',{people:{},land:{'5_50':{x:5,y:50,t:11,by:'afu',at:1},'6_50':{x:7,y:50,t:11,by:'afu',at:1},'7_51':{x:7,y:51,t:18,by:'afu',at:1},'8_51':{x:8,y:51,t:'1',by:'afu',at:1},'9_51':{x:9,y:51,t:1,by:'nobody',at:1},'30_46':{x:30,y:46,t:10,by:'afu',at:1},'13_46':{x:13,y:46,t:0,by:'afu',at:1},'5_40':{x:5,y:40,t:10,by:'afu',at:1},x:3,'10_51':null,constructor:7}})`);
+  r(`patch('/',{people:{},land:{'5_50':{x:5,y:50,t:11,by:WHO.afu,at:1},'6_50':{x:7,y:50,t:11,by:WHO.afu,at:1},'7_51':{x:7,y:51,t:18,by:WHO.afu,at:1},'8_51':{x:8,y:51,t:'1',by:WHO.afu,at:1},'9_51':{x:9,y:51,t:1,by:'nobody',at:1},'30_46':{x:30,y:46,t:10,by:WHO.afu,at:1},'13_46':{x:13,y:46,t:0,by:WHO.afu,at:1},'5_40':{x:5,y:40,t:10,by:WHO.afu,at:1},x:3,'10_51':null,constructor:7}})`);
   t('壞掉的格子跳過', r("[...built].filter(Boolean).length+' '+landAt(5,50)"), '1 11'); t('重連後舊的不見', r('landAt(12,54)+" "+solid[at(10,50)]'), '-1 0'); r('step(3);landDeeds()');
-  r("patch('/land/5_50',{x:5,y:50,t:0,by:'afu',at:2})"); t('別人換掉馬上更新', r('landAt(5,50)+" "+solid[at(5,50)]'), '0 0'); r("patch('//land/5_50',null)"); t('別人拆掉馬上更新', r('landAt(5,50)'), -1);
+  r("patch('/land/5_50',{x:5,y:50,t:0,by:WHO.afu,at:2})"); t('別人換掉馬上更新', r('landAt(5,50)+" "+solid[at(5,50)]'), '0 0'); r("patch('//land/5_50',null)"); t('別人拆掉馬上更新', r('landAt(5,50)'), -1);
   r("patch('/',{people:{}})"); t('沒有 land 的舊存檔照常', r('[...built].every(v=>!v)&&FURN.length===28')); r('step(3)');
-  r("landStart('wall');landPlan.cells.set('5_52',{x:5,y:52,t:10});landRefresh();patch('/land/5_52',{x:5,y:52,t:10,by:'afu',at:srv()});step(2)"); t('草稿的位置被別人先蓋了', r('landPlan.why'), '這是阿甫蓋的'); r('landStop()');
+  r("landStart('wall');landPlan.cells.set('5_52',{x:5,y:52,t:10});landRefresh();patch('/land/5_52',{x:5,y:52,t:10,by:WHO.afu,at:srv()});step(2)"); t('草稿的位置被別人先蓋了', r('landPlan.why'), '這是阿甫蓋的'); r('landStop()');
 
   /* 最近動態合併 */
-  r("W.land={};for(let i=0;i<40;i++)W.land[landId(2+i%30,60+(i/30|0))]={x:2+i%30,y:60+(i/30|0),t:0,by:'mama',at:srv()-i*6e4};W.land['3_70']={x:3,y:70,t:0,by:'mama',at:srv()-9e7};W.land['4_70']={x:4,y:70,t:0,by:'afu',at:srv()};landSync()"); t('同一陣子的合成一則', r('landDeeds().map(d=>d.t).join()'), '馬馬在空地蓋了東西（40 格）,阿甫在空地蓋了東西（1 格）,馬馬在空地蓋了東西（1 格）');
+  r("W.land={};for(let i=0;i<40;i++)W.land[landId(2+i%30,60+(i/30|0))]={x:2+i%30,y:60+(i/30|0),t:0,by:WHO.mama,at:srv()-i*6e4};W.land['3_70']={x:3,y:70,t:0,by:WHO.mama,at:srv()-9e7};W.land['4_70']={x:4,y:70,t:0,by:WHO.afu,at:srv()};landSync()"); t('同一陣子的合成一則', r('landDeeds().map(d=>d.t).join()'), '馬馬在空地蓋了東西（40 格）,阿甫在空地蓋了東西（1 格）,馬馬在空地蓋了東西（1 格）');
   r("$('feed').children=[];$('feedBtn').onclick();$('news').close()"); t('動態看得到', r("$('feed').children.some(l=>l.children[1].textContent==='馬馬在空地蓋了東西（40 格）')"));
 
   /* 操作：滑鼠拖曳、不走斜的、鍵盤、Esc、商店分頁 */
@@ -337,14 +337,14 @@ async function land() {
   q("tab='land';stock()"); t('商店有蓋房子分頁', q("TABS.land==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
   q("S.z=true;landStart('wall')"); t('倒下時不能蓋', q('landPlan'), null); q("S.z=false;landStart('wall');leave()"); t('被踢下線會收掉', q('landPlan'), null);
   /* 一次最多畫很多格也不能卡：600 格的空地，算一次草稿要在一格畫面的時間內 */
-  const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:KEYS[2+hx],at:1};c++}}landSync();landStart('house',2)}");
+  const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:WHO[KEYS[2+hx]],at:1};c++}}landSync();landStart('house',2)}");
   const t0 = process.hrtime.bigint(); big.run('for(let i=0;i<50;i++){landPlan.house.x=1+i%30;landRefresh()}'); t('600 格時不卡', Number(process.hrtime.bigint() - t0) / 5e7 < 8);
 }
 /* 藥水：買、喝、冷卻、存檔，不能把藥或錢弄丟 */
 async function potions() {
-  const g = load(), r = c => g.run(c), go = code => r(`(async()=>{${code}})()`), wallet = () => { const w = g.writes.filter(w => w[0] === 'world/wallet/kucha').at(-1); return w ? JSON.stringify(w[1]) : ''; };
+  const g = load(), r = c => g.run(c), go = code => r(`(async()=>{${code}})()`), wallet = () => { const w = g.writes.filter(w => w[0] === 'world/wallet/'+WHO.kucha).at(-1); return w ? JSON.stringify(w[1]) : ''; };
   const press = code => { for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() {} }); }, state = () => r("[money,flask.h,flask.p,flaskDue.h,flaskDue.p].join(' ')"), say = () => r("$('toast').textContent"), note = () => r('potionNote.textContent');
-  r("for(const k of KEYS)IMG[k]=FACE[k]=new Image;W.wallet={kucha:{c:100,d:'2026-12-31'}};join('kucha');step(3)"); t('舊存檔沒有藥當 0', state(), '100 0 0 0 0');
+  r("for(const k of KEYS)IMG[k]=FACE[k]=new Image;W.wallet={[WHO.kucha]:{c:100,d:'2026-12-31'}};join('kucha');step(3)"); t('舊存檔沒有藥當 0', state(), '100 0 0 0 0');
   const day = r('today'), H = r('POTION.h.p'), A = r('POTION.p.p');
   /* 買 */
   r("showShop();tab='potion';stock()"); t('藥水分頁有兩張卡', r('potionCards.length'), 2); t('寫出價錢', r("potionCards.map(c=>c.b.textContent).join()"), `買 1 瓶，${H} 枚,買 1 瓶，${A} 枚`);
@@ -369,15 +369,15 @@ async function potions() {
   const hit = () => r(`${clear}{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336;S.y=560;step()'); t('平常的傷害', hit(), 100);
   press('Digit5'); t('按 5 喝攻擊藥', r('flask.p'), 2); t('傷害 1.5 倍', hit(), 150); press('Digit5'); t('連點兩下只算一瓶', r('flask.p'), 2);
   r('perk.might=clock+5'); t('和戰鬥妝合計最多 1.8 倍', hit(), 180); r('perk.might=0'); r('step(600)'); press('Digit5'); t('再喝是重新算滿', r('Math.round(perk.brew-clock)+" "+might()+" "+flask.p'), '30 1.5 1'); r('step(30*29)'); t('30 秒內都有效', hit(), 150); r('step(40)'); t('時間到就恢復', hit(), 100);
-  for (const c of ['kucha', 'lulu']) { r(`me='${c}';S=P.${c}={...S}`); r('perk.brew=clock+30'); t(c + ' 的招式也變強', r('might()'), 1.5); } r("me='kucha';S=P.kucha;perk.brew=0");
+  for (const c of ['kucha', 'lulu']) { r(`me=WHO.${c};S=P[WHO.${c}]={...S}`); r('perk.brew=clock+30'); t(c + ' 的招式也變強', r('might()'), 1.5); } r("me=WHO.kucha;S=P[WHO.kucha];perk.brew=0");
   /* 不能喝的時候 */
   r('flask.h=flask.p=5;sipAt=0;gulpAt=-9;hp=5'); const both = () => { press('Digit4'); press('Digit5'); r('SIPS.forEach(e=>e.b.on.pointerdown[0]({preventDefault(){}}))'); return r("flask.h+' '+flask.p"); };
   r('S.z=true;deadAt=clock'); t('倒下不能喝', both(), '5 5'); t('倒下不能買', await go("return buyPotion('h')"), false); r('step()'); t('倒下時沒有按鈕', r("$('potions').hidden")); r('S.z=false');
   r("$('news').open=true"); t('開著視窗不能喝', both(), '5 5'); r("$('news').open=false;C={f:F.tv,x:19,y:3,why:''}"); t('搬東西不能喝', both(), '5 5'); r('C=null;playing=false'); t('還沒進門不能喝', both(), '5 5'); r('playing=true'); t('按圓鈕能喝', both(), '4 4');
   /* 存檔 */
-  r("W.wallet.kucha={c:50,d:'2026-12-31',h:4,p:9};openPurse()"); t('讀回瓶數', state(), '50 4 9 0 0');
-  r("W.wallet.kucha={c:50,d:'2026-12-31',h:-3,p:'x'};openPurse()"); t('亂寫的瓶數當 0', state(), '50 0 0 0 0');
-  r("W.wallet.kucha={c:500,d:'2026-12-31',h:4,p:2};openPurse();W.made={};layout();S.x=344;S.y=400;tryOut('chair',2);put_down(true)"); await go('await line'); t('買家具時藥還在', JSON.stringify(JSON.parse(wallet() || '{}')), JSON.stringify({ c: 500 - r('GOODS.chair.p'), d: day, h: 4, p: 2 }));
+  r("W.wallet[WHO.kucha]={c:50,d:'2026-12-31',h:4,p:9};openPurse()"); t('讀回瓶數', state(), '50 4 9 0 0');
+  r("W.wallet[WHO.kucha]={c:50,d:'2026-12-31',h:-3,p:'x'};openPurse()"); t('亂寫的瓶數當 0', state(), '50 0 0 0 0');
+  r("W.wallet[WHO.kucha]={c:500,d:'2026-12-31',h:4,p:2};openPurse();W.made={};layout();S.x=344;S.y=400;tryOut('chair',2);put_down(true)"); await go('await line'); t('買家具時藥還在', JSON.stringify(JSON.parse(wallet() || '{}')), JSON.stringify({ c: 500 - r('GOODS.chair.p'), d: day, h: 4, p: 2 }));
   await go('await dye(F.fridge,3)'); t('換色時藥還在', /"h":4,"p":2/.test(wallet())); r('money=100;hurtAt=0;safe=0;hp=1;S.x=336;S.y=560;step()'); r(`hurt(${near});save(true)`); t('被打死時藥還在', r('S.z') && /"h":4,"p":2/.test(wallet())); r('S.z=false');
   t('說明有 4 和 5', r("GUIDE.filter(([k])=>k[0]===4||k[0]===5).map(([,f])=>f()).join()"), '喝野菜補汁（補藥），剩 4 瓶,喝爆氣辣湯（攻擊藥），剩 2 瓶'); t('別人看不到藥水', /flask|brew|"h"/.test(r('JSON.stringify(self(true))')), false);
   /* 頭旁邊的小瓶子：最後 5 秒會閃，開了減少動態效果就一直亮著 */
@@ -396,7 +396,7 @@ function jobs() {
   t('六種職業都有人', r('new Set(KEYS.map(jobOf)).size===6&&Object.keys(JOB).length===6')); t('每個職業 2～3 類，都用得到', r("Object.keys(JOB).every(j=>{const a=Object.keys(JOB[j].kinds);return a.length>=2&&a.length<=3&&a.every(q=>KEYS.some(k=>ROLE_JOB[k][0]===j&&ROLE_JOB[k].slice(1,4).includes(q)))})"));
   t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
   /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
-  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${who}');S.r='${who === k ? '' : k}';S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
+  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
   const one = { lulu: 14, gage: 12, zirou: 8 * .65, alu: 10, jincheng: 7, kucha: 9 * .8, afu: 8 * .8, ange: 9 * 1.25, mama: 8 * 1.25, huajiang: 9 * 1.25, guagua: 13 * 1.25 };
   /* 每個角色都測兩次：本人，和別人扮成這個角色 */
   for (const k of KEYS) for (const who of [k, k === 'lulu' ? 'mama' : 'lulu']) { const name = who === k ? k : `${who} 扮 ${k}`, at = (dx, dy) => setup(k, dx, dy, 2, who);
@@ -408,10 +408,10 @@ function jobs() {
     at(reach - 2, 0); r('swing();step(20,false)'); t(name + ' 打得到範圍內', lost() > 0); at(far ? r(`jobOf('${k}').fly`) + 30 : reach + 3, 0); r('swing();step(30,false)'); t(name + ' 打不到範圍外', lost(), 0); t(name + ' 射出去的會消失', r('bolts.length'), 0);
     for (const [why, on, off] of [['倒下', 'S.z=true', 'S.z=false'], ['蓋房子', "landStart('wall')", 'landStop()'], ['搬家具', "C={f:F.tv,x:19,y:3,why:''}", 'C=null'], ['在屋裡', 'S.y=400', 'S.y=560'], ['在空地', 'S.y=52*T', 'S.y=560']]) { at(18, 0); r(`${on};swings=5;swing();step(3,false)`); t(`${name} ${why}時不能攻擊`, r('swings+" "+bolts.length') + ' ' + lost(), '5 0 0'); r(off); }
     /* 別人攻擊：武器和飛出去的東西看得到，史萊姆不扣血，也不多傳東西 */
-    const me = who === 'alu' ? 'ange' : 'alu', role = who === k ? '' : `,r:'${k}'`; setup(me, 40, 0); r(`W.people.${who}={x:346,y:560,d:2,on:true,s:1,w:3,q:0,at:srv()${role}};crowd('${who}')`); t(name + ' 進門時不重播攻擊', r(`P.${who}.sw===undefined&&bolts.length===0`));
-    r(`W.people.${who}={...W.people.${who},w:4,at:srv()};crowd('${who}')`); t(name + ' 看得到別人攻擊', r(`P.${who}.sw===clock&&bolts.length`), far ? 1 : 0); if (far) t(name + ' 飛出去的樣子', r('bolts[0].look'), { lulu: 'orb', gage: 'paper', kucha: 'arrow', afu: 'arrow' }[k]);
-    r(`globalThis.drew=0;{const real=ARMS[ROLE_JOB.${k}[0]]||(jobOf('${k}').n==='法師'?staffC:swordC),G=new Proxy({},{get:(o,q)=>q==='drawImage'?i=>{if(i===real)drew++}:()=>{},set:()=>true});clock+=.05;slash(G,P.${who},50,50,'${k}');clock+=.5;slash(G,P.${who},50,50,'${k}')}`); t(name + ' 拿對武器，揮完收起來', r('drew'), 1);
-    r('step(20)'); t(name + ' 別人的攻擊不扣血', lost() + r('" "+Object.keys(wounds).length'), '0 0'); r(`delete W.people.${who};delete P.${who}`);
+    const me = who === 'alu' ? 'ange' : 'alu', role = `,r:'${k}'`; setup(me, 40, 0); r(`W.people[WHO.${who}]={x:346,y:560,d:2,on:true,s:1,w:3,q:0,at:srv()${role}};crowd(WHO.${who})`); t(name + ' 進門時不重播攻擊', r(`P[WHO.${who}].sw===undefined&&bolts.length===0`));
+    r(`W.people[WHO.${who}]={...W.people[WHO.${who}],w:4,at:srv()};crowd(WHO.${who})`); t(name + ' 看得到別人攻擊', r(`P[WHO.${who}].sw===clock&&bolts.length`), far ? 1 : 0); if (far) t(name + ' 飛出去的樣子', r('bolts[0].look'), { lulu: 'orb', gage: 'paper', kucha: 'arrow', afu: 'arrow' }[k]);
+    r(`globalThis.drew=0;{const real=ARMS[ROLE_JOB.${k}[0]]||(jobOf('${k}').n==='法師'?staffC:swordC),G=new Proxy({},{get:(o,q)=>q==='drawImage'?i=>{if(i===real)drew++}:()=>{},set:()=>true});clock+=.05;slash(G,P[WHO.${who}],50,50,'${k}');clock+=.5;slash(G,P[WHO.${who}],50,50,'${k}')}`); t(name + ' 拿對武器，揮完收起來', r('drew'), 1);
+    r('step(20)'); t(name + ' 別人的攻擊不扣血', lost() + r('" "+Object.keys(wounds).length'), '0 0'); r(`delete W.people[WHO.${who}];delete P[WHO.${who}]`);
     /* 按鈕、能力視窗、進門畫面 */
     at(300, 0); r('near=null;step(2)'); const hit = r(`jobOf('${k}').hit`); t(name + ' 按鈕文字', r("$('act').textContent"), hit); t(name + ' 能力視窗', r("growth().map(text).join('')").includes(`${hit}傷害 ${+one[k].toFixed(1)}，`)); t(name + ' 按鍵說明', r('GUIDE[1][1]()').includes(hit));
     t(name + ' 圓鈕念得出類別', r(`SLOTS.every((e,i)=>e.b.attrs['aria-label'].startsWith(SKILL.${k}[i][0]+'，'+skillKind('${k}',i).n)&&e.b.badge.children.length===1)`));
@@ -425,7 +425,7 @@ function jobs() {
   for (const k of ['kucha', 'lulu', 'gage']) for (const [x, y, dir, name] of [[344, 480, 3, '屋裡'], [560, 500, 3, '湖上'], [496, 710, 0, '空地'], [30, 560, 1, '左邊外面'], [640, 560, 2, '右邊外面']]) {
     r(`${clear}join('${k}');for(const q of herd())W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};bolts.length=0;S.x=${x};S.y=${y};S.dir=${dir};swungAt=-9;swing();globalThis.out=0;for(let i=0;i<30;i++){step(1,false);S.x=${x};S.y=${y};for(const b of bolts)if(boltGone(b.x,b.y))out++}`); t(`${k} 射不到${name}`, r('swings>0&&out+" "+bolts.length'), '0 0');
   }
-  r(`${clear}join('kucha');S.x=336;S.y=560`); t('攻擊不多傳欄位', r("Object.keys(self(true)).sort().join()"), 'at,d,on,q,s,w,x,y');
+  r(`${clear}join('kucha');S.x=336;S.y=560`); t('攻擊不多傳欄位', r("Object.keys(self(true)).sort().join()"), 'at,d,on,q,r,s,w,x,y');
 }
 /* 換角色：人和角色分開。me、錢、家具跟著人；長相、能力、招式、等級、口氣看 roleOf */
 async function roles() {
@@ -435,68 +435,68 @@ async function roles() {
   for (const k of KEYS) { const g = load(); g.run(pics + `join('${k}');step(3)`); for (const r of KEYS) try {
     const long = (KEYS.indexOf(k) + 1) % 11 === KEYS.indexOf(r); /* 每個角色挑一個人演完整招，其他只看前面幾格 */
     g.run(`${clear}${indoors}S.z=false;W.levels={};for(const i in growing)delete growing[i];hp=full();changeRole('${r}')`); const name = `${k} 扮 ${r}`;
-    t(name + ' 換得過去', g.run('roleOf(me)+" "+me+" "+levelOf(me)'), `${r} ${k} 1`); t(name + ' 傳出去的角色', g.run("self(true).r||'沒寫'"), k === r ? '沒寫' : r); t(name + ' 能力', g.run(`stat(me,1)===ABILITY.${r}[1]&&full()===50+ABILITY.${r}[2]*6&&smart()===1+ABILITY.${r}[0]*.05`));
+    t(name + ' 換得過去', g.run('roleOf(me)+" "+me+" "+levelOf(me)'), `${r} ${WHO[k]} 1`); t(name + ' 傳出去的角色', g.run('self(true).r'), r); t(name + ' 能力', g.run(`stat(me,1)===ABILITY.${r}[1]&&full()===50+ABILITY.${r}[2]*6&&smart()===1+ABILITY.${r}[0]*.05`));
     g.run(`W.levels[levelKey(me,'${r}')]={x:2100,a:0,b:0,c:0};step(2);${yard}safe=clock+99;step(1);globalThis.was=swings;swing()`); t(name + ' 攻擊', g.run('swings!==was&&bolts.length'), ['lulu', 'gage', 'kucha', 'afu'].includes(r) ? 1 : 0); t(name + ' 名字', g.run('render();TAG[me].textContent'), g.run(`CAST.${k}.n+${k === r ? "''" : `'（'+CAST.${r}.n+'）'`}+'${k === r ? ' ' : ''}Lv.15'`));
-    for (const slot of [0, 1, 2]) { g.run(`${clear}${yard}cast(${slot})`); t(`${name} 第 ${slot + 1} 招`, g.run(`ready[${slot}]>clock&&aura[bid(me,${slot})].role`), r); g.run(`for(let i=0;i<${long ? 32 : 3};i++){safe=clock+99;step(8,false);render()}`); }
+    for (const slot of [0, 1, 2]) { g.run(`${clear}${yard}cast(${slot})`); t(`${name} 第 ${slot + 1} 招`, g.run(`ready[${slot}]>clock&&aura[auraId(me,${slot})].role`), r); g.run(`for(let i=0;i<${long ? 32 : 3};i++){safe=clock+99;step(8,false);render()}`); }
     t(name + ' 狀態正常', g.run('Number.isFinite(hp+S.x+S.y)&&hp>0&&hp<=full()&&!block(S.x,S.y)'));
-  } catch (e) { bad++; console.log('✗ 換角色', k, r, e.stack.split('\n').slice(0, 4).join('\n')); } }
+  } catch (e) { bad++; console.log('✗ 換角色', k, r, e.stack.split('\n').slice(0, 7).join('\n')); } }
 
   /* 等級分開、舊存檔照常、換回來還在、存檔的位置 */
   {
     const g = load(), r = c => g.run(c), kill = sort => r(`${yard}{const o=${near};o.sort=SORT.${sort};strike(o,999)}step(1,false)`);
-    r(`${pics}W.levels={mama:{x:300,a:2,b:1,c:0},lulu:{x:2100,a:10,b:0,c:4}};join('mama');step(2)`); t('舊存檔的等級照常', r('levelOf(me)+" "+gained(me,0)'), '6 2');
-    t('換成 LuLu', r("changeRole('lulu')")); t('從 1 級開始，不受本尊影響', r("[levelOf('mama'),spare('mama'),levelOf('lulu'),shown('mama',0),shown('lulu',0)].join()"), '1,0,15,9,19'); t('有提示', say(g), '你現在是LuLu，1 級'); t('有小特效', r('fx.length>10'));
+    r(`${pics}W.levels={[LVL.mama]:{x:300,a:2,b:1,c:0},[LVL.lulu]:{x:2100,a:10,b:0,c:4},mama:{x:2100,a:0,b:0,c:0},mama_lulu:{x:2100,a:0,b:0,c:0}};join('mama');step(2)`); t('讀得到自己的等級，改版前的不算', r('levelOf(me)+" "+gained(me,0)'), '6 2');
+    t('換成 LuLu', r("changeRole('lulu')")); t('從 1 級開始，不受本尊影響', r("[levelOf(WHO.mama),spare(WHO.mama),levelOf(WHO.lulu,'lulu'),shown(WHO.mama,0),shown(WHO.lulu,0,'lulu')].join()"), '1,0,15,9,19'); t('有提示', say(g), '你現在是LuLu，1 級'); t('有小特效', r('fx.length>10'));
     kill('gold'); kill('gold'); r(`${indoors}addPoint(0)`); t('LuLu 練到 2 級', r('levelOf(me)+" "+xpOf(me)'), '2 30');
     /* 還沒存就換來換去：每一份都要送出，不能算到別的角色頭上 */
     g.writes.length = 0; r("changeRole('mama')"); t('換回來等級還在', r('levelOf(me)+" "+xpOf(me)+" "+gained(me,0)'), '6 300 2'); kill('green'); r(`${indoors}changeRole('afu')`); kill('blue'); r(indoors);
     t('三份各自累積', r("['mama','lulu','afu'].map(q=>xpOf(me,q)).join()"), '302,30,4'); r('step(400,false)'); await r('0');
-    t('每一份都存了一筆', JSON.stringify(Object.fromEntries(paths(g).map(w => [w[0].slice(13), w[1]]))), JSON.stringify({ mama_lulu: { x: 30, a: 1, b: 0, c: 0 }, mama: { x: 302, a: 2, b: 1, c: 0 }, mama_afu: { x: 4, a: 0, b: 0, c: 0 } })); t('沒有多寫', paths(g).length, 3); t('LuLu 本人的等級沒有動', r('W.levels.lulu.x'), 2100);
+    t('每一份都存了一筆', JSON.stringify(Object.fromEntries(paths(g).map(w => [w[0].slice(13), w[1]]))), JSON.stringify({ [LVL.mama_lulu]: { x: 30, a: 1, b: 0, c: 0 }, [LVL.mama]: { x: 302, a: 2, b: 1, c: 0 }, [LVL.mama_afu]: { x: 4, a: 0, b: 0, c: 0 } })); t('沒有多寫', paths(g).length, 3); t('LuLu 本人的等級沒有動', r('W.levels[LVL.lulu].x'), 2100);
     /* 存檔失敗會各自重試；離開頁面時全部送出 */
     r(`changeRole('mama')`); kill('green'); r(`${indoors}changeRole('lulu')`); kill('green'); r(`${indoors}changeRole('mama');globalThis.good=put;put=async()=>{throw fail('put',500)};step(200,false)`); await r('0'); await r('0');
-    t('失敗不會掉經驗', r("xpOf(me)+' '+xpOf(me,'lulu')+' '+unsaved()+' '+unsaved('lulu')"), '304 32 true true'); r('put=good'); g.writes.length = 0; r('step(300,false)'); await r('0'); t('失敗後都有重試', paths(g).map(w => w[0].slice(13) + w[1].x).sort().join(), 'mama304,mama_lulu32');
-    kill('green'); r(`${indoors}changeRole('lulu')`); kill('green'); r(`${indoors}changeRole('gage')`); g.writes.length = 0; r("auth.token='x';away()"); t('離開頁面時每一份都送出', paths(g).map(w => w[0].slice(13) + w[1].x).sort().join(), 'mama306,mama_lulu34');
+    t('失敗不會掉經驗', r("xpOf(me)+' '+xpOf(me,'lulu')+' '+unsaved()+' '+unsaved('lulu')"), '304 32 true true'); r('put=good'); g.writes.length = 0; r('step(300,false)'); await r('0'); t('失敗後都有重試', paths(g).map(w => w[0].slice(13) + w[1].x).sort().join(), `${LVL.mama_lulu}32,${LVL.mama}304`);
+    kill('green'); r(`${indoors}changeRole('lulu')`); kill('green'); r(`${indoors}changeRole('gage')`); g.writes.length = 0; r("auth.token='x';away()"); t('離開頁面時每一份都送出', paths(g).map(w => w[0].slice(13) + w[1].x).sort().join(), `${LVL.mama_lulu}34,${LVL.mama}306`);
     /* 重新整理：角色和等級都從雲端讀回來 */
-    await r('0'); await r('0'); const world = r("JSON.stringify({...W,people:{mama:{...self(false),at:srv(),x:336,y:384},afu:{x:300,y:380,d:0,on:true,s:1,at:srv(),r:'mama'}}})");
-    const again = async (w, k) => { const h = load(); h.run(`${pics}read=async()=>null;listen=()=>{patch('/',${w});first&&first()}`); await h.run(`enter('${k}')`); h.run('step(2)'); return h; };
-    const h = await again(world, 'mama'); t('重新整理後角色還在', h.run('me+" "+roleOf(me)+" "+self(true).r'), 'mama gage gage'); t('重新整理後等級還在', h.run("['gage','mama','lulu','afu'].map(q=>xpOf(me,q)).join()"), '0,306,34,4'); t('別人扮我，等級是別人自己的', h.run("nameOf('afu')+levelOf('afu')"), '阿甫（馬馬）1');
-    for (const bad of ["'nobody'", "'constructor'", '7', "'mama'", 'null']) { const o = await again(`{people:{mama:{x:336,y:384,d:0,on:true,s:1,at:1,r:${bad}}}}`, 'mama'); t(`自己的 r 是 ${bad} 時當作本人`, o.run('roleOf(me)+" "+("r" in self(true))'), 'mama false'); }
+    await r('0'); await r('0'); const world = r("JSON.stringify({...W,people:{[WHO.mama]:{...self(false),at:srv(),x:336,y:384},[WHO.afu]:{x:300,y:380,d:0,on:true,s:1,at:srv(),r:'mama'}}})");
+    const again = async (w, k) => { const h = load(); h.run(`${pics}read=async()=>null;listen=()=>{patch('/',${w});first&&first()}`); await h.run(`enter(WHO.${k})`); h.run('step(2)'); return h; };
+    const h = await again(world, 'mama'); t('重新整理後角色還在', h.run('me+" "+roleOf(me)+" "+self(true).r'), '@馬馬 gage gage'); t('重新整理後等級還在', h.run("['gage','mama','lulu','afu'].map(q=>xpOf(me,q)).join()"), '0,306,34,4'); t('別人扮我，等級是別人自己的', h.run("nameOf(WHO.afu)+levelOf(WHO.afu)"), '阿甫（馬馬）1');
+    for (const bad of ["'nobody'", "'constructor'", '7', "'__proto__'", 'null']) { const h = load(); h.run(`${pics}read=async()=>null;listen=()=>{patch('/',{people:{[WHO.mama]:{x:336,y:384,d:0,on:true,s:1,at:1,r:${bad}}}});first&&first()};enter(WHO.mama)`); for (let i = 0; i < 9; i++) await h.run('0'); t(`自己的 r 是 ${bad} 時重新選角色`, h.run("doorStep+' '+playing"), 'role false'); h.run("choose('ange');$('form').onsubmit({preventDefault(){}})"); for (let i = 0; i < 9; i++) await h.run('0'); t(`${bad} 選好就進去`, h.run('playing+" "+self(true).r+" "+S.x'), 'true ange 336'); }
   }
 
   /* 別人的畫面：r 馬上換外觀，不認得的當作本人 */
   {
-    const g = load(), r = c => g.run(c), see = more => r(`W.people.afu={x:350,y:390,d:0,on:true,s:1,w:1,q:10,at:srv(),...${more}};crowd('afu');render();TAG.afu.textContent`); r(`${pics}join('mama');step(2)`);
-    t('沒有 r 是本人', see('{}'), '阿甫 Lv.1'); t('有 r 就換', see("{r:'lulu'}"), '阿甫（LuLu）Lv.1'); r("W.levels.afu_lulu={x:60,a:0,b:0,c:0};W.levels.afu={x:2100,a:0,b:0,c:0}"); t('顯示那個角色的等級', see("{r:'lulu'}"), '阿甫（LuLu）Lv.3');
+    const g = load(), r = c => g.run(c), see = more => r(`W.people[WHO.afu]={x:350,y:390,d:0,on:true,s:1,w:1,q:10,at:srv(),...${more}};crowd(WHO.afu);render();TAG[WHO.afu].textContent`); r(`${pics}join('mama');step(2)`);
+    t('帳號和角色同名只寫一次', see("{r:'afu'}"), '阿甫 Lv.1'); t('有 r 就換', see("{r:'lulu'}"), '阿甫（LuLu）Lv.1'); r("W.levels[LVL.afu_lulu]={x:60,a:0,b:0,c:0};W.levels[LVL.afu]={x:2100,a:0,b:0,c:0}"); t('顯示那個角色的等級', see("{r:'lulu'}"), '阿甫（LuLu）Lv.3');
     t('後綴照舊', see("{r:'lulu',c:'sofa'}") + see("{r:'lulu',z:true}"), '阿甫（LuLu）Lv.3 正在搬沙發阿甫（LuLu）Lv.3 被打死了');
-    r('bolts.length=0'); see("{r:'lulu',w:2}"); t('扮成 LuLu 會射魔法彈', r('bolts.length'), 1); for (const q of ["'nobody'", "'constructor'", "''", '5', 'null', '{}', "'afu'"]) t(`不認得的 r：${q}`, see(`{r:${q}}`), '阿甫 Lv.15');
-    see("{r:'guagua',q:20}"); t('用新角色的招式', r('aura.afu.role'), 'guagua'); see("{r:'mama',q:20}"); t('換角色時招式收掉', r('Object.keys(aura).length'), 0);
+    r('bolts.length=0'); see("{r:'lulu',w:2}"); t('扮成 LuLu 會射魔法彈', r('bolts.length'), 1); for (const q of ["'nobody'", "'constructor'", "''", '5', 'null', '{}']) t(`不認得的 r：${q}`, see(`{r:${q}}`), '阿甫（茶哥）Lv.1'); t('換回來等級還在', see("{r:'afu'}"), '阿甫 Lv.15');
+    see("{r:'guagua',q:20}"); t('用新角色的招式', r('aura[auraId(WHO.afu,0)].role'), 'guagua'); see("{r:'mama',q:20}"); t('換角色時招式收掉', r('Object.keys(aura).length'), 0);
     r('S.x=340;S.y=392;teamList()'); t('名單寫出角色', r("JSON.stringify($('folk').children.map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e}))").includes('阿甫（馬馬）'));
   }
 
   /* 兩個人同時是 LuLu、花醬、呱呱：招式和加成各算各的 */
   {
-    const g = load(), r = c => g.run(c); r(`${pics}join('mama');changeRole('lulu');W.levels={mama_lulu:{x:2100,a:0,b:0,c:0},alu_guagua:{x:2100,a:0,b:0,c:0}};step(2)`);
-    const alu = (role, more = '') => r(`W.people.alu={x:S.x+10,y:S.y,d:0,on:true,s:1,w:0,q:10,at:srv(),r:'${role}'${more}};crowd('alu')`);
-    r(yard + 'safe=clock+999'); alu('lulu'); r('cast(2)'); alu('lulu', ',q:22'); t('兩個黑洞同時在', r("[aura.mama2,aura.alu2].every(u=>u&&u.role==='lulu')&&aura.mama2!==aura.alu2")); r('step(20)'); alu('lulu', ',q:22'); t('兩個都還在演', r('[aura.mama2,aura.alu2].filter(u=>u.n>1).length'), 2);
+    const g = load(), r = c => g.run(c); r(`${pics}join('mama');changeRole('lulu');W.levels={[LVL.mama_lulu]:{x:2100,a:0,b:0,c:0},[LVL.alu_guagua]:{x:2100,a:0,b:0,c:0}};step(2)`);
+    const alu = (role, more = '') => r(`W.people[WHO.alu]={x:S.x+10,y:S.y,d:0,on:true,s:1,w:0,q:10,at:srv(),r:'${role}'${more}};crowd(WHO.alu)`);
+    r(yard + 'safe=clock+999'); alu('lulu'); r('cast(2)'); alu('lulu', ',q:22'); t('兩個黑洞同時在', r("[aura[auraId(WHO.mama,2)],aura[auraId(WHO.alu,2)]].every(u=>u&&u.role==='lulu')&&aura[auraId(WHO.mama,2)]!==aura[auraId(WHO.alu,2)]")); r('step(20)'); alu('lulu', ',q:22'); t('兩個都還在演', r('[aura[auraId(WHO.mama,2)],aura[auraId(WHO.alu,2)]].filter(u=>u.n>1).length'), 2);
     r(clear + "step(1,false);globalThis.pay0=money"); alu('lulu', ',q:32'); r('step(120)'); t('別人的黑洞不扣血、不給我錢', r("Object.keys(wounds).length+' '+(money-pay0)+' '+xpOf(me)"), '0 0 2100');
-    r(clear + indoors + "changeRole('jincheng');step(1,false)"); r(yard + 'safe=0'); alu('jincheng', ',q:40'); t('別人的「真的不是我」保護不到我', r("glow('jincheng')+' '+casting('alu','jincheng')"), 'false true'); r(`hp=full();Math.random=()=>.999;hurt(${near})`); t('照樣會受傷', r('hp<full()'));
+    r(clear + indoors + "changeRole('jincheng');step(1,false)"); r(yard + 'safe=0'); alu('jincheng', ',q:40'); t('別人的「真的不是我」保護不到我', r("glow('jincheng')+' '+casting(WHO.alu,'jincheng')"), 'false true'); r(`hp=full();Math.random=()=>.999;hurt(${near})`); t('照樣會受傷', r('hp<full()'));
     r(clear + indoors + "changeRole('mama')"); alu('mama', ',q:50'); t('別人的老闆買單不會讓我錢加倍', r("glow('mama')"), false); r("cast(0)"); r(yard + 'cast(0)'); t('我自己的會', r("glow('mama')"));
-    const h = load(), q = c => h.run(c); q(`${pics}join('afu');step(2);W.slimes={}`); q("wounds[3]={n:0,hp:5,t:0,dx:0,dy:0,sort:SORT.gold,x:0,y:0};globalThis.m0=money;W.slimes.s3={n:1,by:'mama',at:stime()};down(3)"); t('有打到的人拿得到自己的錢', q('money-m0>0')); q('globalThis.m0=money;W.slimes.s4={n:1,by:"mama",at:stime()};down(4)'); t('沒打的人沒有錢', q('money-m0'), 0);
+    const h = load(), q = c => h.run(c); q(`${pics}join('afu');step(2);W.slimes={}`); q("wounds[3]={n:0,hp:5,t:0,dx:0,dy:0,sort:SORT.gold,x:0,y:0};globalThis.m0=money;W.slimes.s3={n:1,by:WHO.mama,at:stime()};down(3)"); t('有打到的人拿得到自己的錢', q('money-m0>0')); q('globalThis.m0=money;W.slimes.s4={n:1,by:WHO.mama,at:stime()};down(4)'); t('沒打的人沒有錢', q('money-m0'), 0);
   }
 
   /* 對白：看角色、泡泡跟著人；兩支手機一樣，就算對方剛好在換角色 */
   {
-    const a = load(), b = load(), world = "W.people={mama:{x:336,y:392,d:0,on:true,s:1,at:srv()},afu:{x:350,y:392,d:0,on:true,s:1,at:srv()},alu:{x:360,y:392,d:0,on:true,s:1,at:srv()}};crowd();"; a.run(`${pics}join('mama');${world}`); b.run(`${pics}join('alu');${world}`);
-    const lines = g => g.run("cues.map(q=>q.k+':'+q.text).join('／')"), tell = () => b.run(`W.people.mama=${a.run('JSON.stringify({...self(true),at:srv()})')};crowd('mama')`), role = (r1, r2) => { a.run(`${indoors}stopTalk('mama');met.afu=-1;S.r='${r1}'==='mama'?'':'${r1}';P.afu.r='${r2}'==='afu'?'':'${r2}'`); tell(); b.run(`stopTalk('mama');P.afu.r='${r2}'==='afu'?'':'${r2}'`); };
-    const wrong = [], twins = new Set(); for (const r1 of KEYS) for (const r2 of KEYS) { role(r1, r2); for (let v = 0; v < 6; v++) { a.run("stopTalk('mama');greet('afu')"); b.run("stopTalk('mama')"); tell(); const l = lines(a); if (!l || l !== lines(b)) wrong.push(`${r1} ${r2} ${v} 不一樣`); if (/undefined|她/.test(l) || a.run("cues.some(q=>q.k!=='mama'&&q.k!=='afu')")) wrong.push(`${r1} ${r2} ${v} ${l}`); if (r1 === r2 && r1 !== 'gage' && r1 !== 'lulu' && v % 3 === 0) twins.add(l); if (r1 === r2 && ['gage', 'lulu'].includes(r1) && v % 3 === 0 && l.includes('我')) wrong.push(r1 + ' 說了我'); if (!/^.{1,24}$/.test(a.run('talked'))) wrong.push('太長 ' + a.run('talked')); } }
+    const a = load(), b = load(), world = "W.people={[WHO.mama]:{r:'mama',x:336,y:392,d:0,on:true,s:1,at:srv()},[WHO.afu]:{r:'afu',x:350,y:392,d:0,on:true,s:1,at:srv()},[WHO.alu]:{r:'alu',x:360,y:392,d:0,on:true,s:1,at:srv()}};crowd();"; a.run(`${pics}join('mama');${world}`); b.run(`${pics}join('alu');${world}`);
+    const lines = g => g.run("cues.map(q=>q.k+':'+q.text).join('／')"), tell = () => b.run(`W.people[WHO.mama]=${a.run('JSON.stringify({...self(true),at:srv()})')};crowd(WHO.mama)`), role = (r1, r2) => { a.run(`${indoors}stopTalk(WHO.mama);met[WHO.afu]=-1;S.r='${r1}';P[WHO.afu].r='${r2}'`); tell(); b.run(`stopTalk(WHO.mama);P[WHO.afu].r='${r2}'`); };
+    const wrong = [], twins = new Set(); for (const r1 of KEYS) for (const r2 of KEYS) { role(r1, r2); for (let v = 0; v < 6; v++) { a.run("stopTalk(WHO.mama);greet(WHO.afu)"); b.run("stopTalk(WHO.mama)"); tell(); const l = lines(a); if (!l || l !== lines(b)) wrong.push(`${r1} ${r2} ${v} 不一樣`); if (/undefined|她/.test(l) || a.run("cues.some(q=>q.k!==WHO.mama&&q.k!==WHO.afu)")) wrong.push(`${r1} ${r2} ${v} ${l}`); if (r1 === r2 && r1 !== 'gage' && r1 !== 'lulu' && v % 3 === 0) twins.add(l); if (r1 === r2 && ['gage', 'lulu'].includes(r1) && v % 3 === 0 && l.includes('我')) wrong.push(r1 + ' 說了我'); if (!/^.{1,24}$/.test(a.run('talked'))) wrong.push('太長 ' + a.run('talked')); } }
     t('121 種組合兩邊看到的都一樣', wrong.slice(0, 4).join('\n'), ''); t('同角色有專用的對白', twins.size, 2); t('一共四組', a.run('TWINS.length>=3&&TWINS.every(l=>l.length>2&&l.every(s=>/^[ab]:.{1,40}$/.test(s)))'));
-    role('lulu', 'mama'); a.run("met.afu=-1;greet('afu')"); t('用角色的口氣', lines(a), [...a.run("DUET['mama lulu']")].map(s => s.replace(/^b/, 'mama').replace(/^a/, 'afu')).join('／'));
-    b.run("stopTalk('mama');P.afu.r='kucha'"); tell(); t('對方剛換角色也看到同一段', lines(b), lines(a)); t('都是本人就不多傳', a.run("S.r='';P.afu.r='';stopTalk('mama');greet('afu');talked.length"), 7);
-    b.run("stopTalk('mama');W.people.mama={...W.people.mama,r:undefined,e:'afu.0zz'};crowd('mama')"); t('舊格式的對話照常', lines(b).startsWith('afu:') && lines(b).includes('網路密碼'));
-    for (const e of ['afu.0abzz', 'afu.0ab!!', 'afu.9abaa', 'constructor.0ab00', 'afu.']) b.run(`W.people.mama={...W.people.mama,e:'${e}'};crowd('mama');step(2)`);
+    role('lulu', 'mama'); a.run("met[WHO.afu]=-1;greet(WHO.afu)"); t('用角色的口氣', lines(a), [...a.run("DUET['mama lulu']")].map(s => s.replace(/^b/, WHO.mama).replace(/^a/, WHO.afu)).join('／'));
+    b.run("stopTalk(WHO.mama);P[WHO.afu].r='kucha'"); tell(); t('對方剛換角色也看到同一段', lines(b), lines(a)); b.run("P[WHO.afu].r='afu'"); t('最長的帳號也放得下', a.run("S.r='mama';P[WHO.afu].r='afu';stopTalk(WHO.mama);{const k='@'+'字'.repeat(10);P[k]={...P[WHO.afu]};greet(k);delete P[k]}talked.length"), 17);
+    b.run("stopTalk(WHO.mama);W.people[WHO.mama]={...W.people[WHO.mama],r:'mama',e:WHO.afu+'.0zz'};crowd(WHO.mama)"); t('舊格式的對話照常', lines(b).startsWith(WHO.afu + ':') && lines(b).includes('網路密碼'));
+    for (const e of ['0abzz', '0ab!!', '9abaa', ''].map(q => WHO.afu + '.' + q).concat('constructor.0ab00', '__proto__.0ab00', '@沒這個人.0ab00', 'mama.0ab00', '@.0ab00')) b.run(`W.people[WHO.mama]={...W.people[WHO.mama],e:'${e}'};crowd(WHO.mama);step(2)`);
     /* 物品 */
-    a.run("stopTalk('mama');S.r='lulu';W.made.mt={t:'throne',c:1,k:'lulu',x:20,y:21,px:20,py:21,by:'lulu',at:srv()};W.made.mb={t:'boss',c:1,k:'mama',x:23,y:21,px:23,py:21,by:'mama',at:srv()};layout()"); t('扮成 LuLu 遇到王座', a.run("thingHas(me,F.mt,4)&&!thingHas(me,F.mb,4)")); b.run(`W.made=${a.run('JSON.stringify(W.made)')};layout()`);
-    for (const id of ['mt', 'fridge', 'tv']) { a.run(`stopTalk('mama');talkTo(F.${id})`); b.run("stopTalk('mama')"); tell(); t('跟物品聊天兩邊一樣 ' + id, lines(b), lines(a)); } t('自己買的還是認得人', a.run("JSON.stringify(thingTalk('mama',F.mb,6))===JSON.stringify(thingTalk('mama',F.mb,6))&&STATE_TALK.buyer.some(l=>thingTalk('mama',F.mb,6)[0][1]===l[1].slice(2).replace('{p}',F.mb.p))"));
-    a.run("stopTalk('mama');met.afu=-1;P.afu.r='';S.r='';W.msgs.afu='記得關燈';met.afu=0;greet('afu')"); t('留言是本人的', lines(a).includes('留言：記得關燈')); a.run(`${indoors}changeRole('gage')`); t('換角色時對話停掉', a.run('cues.length'), 0);
+    a.run("stopTalk(WHO.mama);S.r='lulu';W.made.mt={t:'throne',c:1,k:WHO.lulu,x:20,y:21,px:20,py:21,by:WHO.lulu,at:srv()};W.made.mb={t:'boss',c:1,k:WHO.mama,x:23,y:21,px:23,py:21,by:WHO.mama,at:srv()};layout()"); t('扮成 LuLu 遇到王座', a.run("thingHas(me,F.mt,4)&&!thingHas(me,F.mb,4)")); b.run(`W.made=${a.run('JSON.stringify(W.made)')};layout()`);
+    for (const id of ['mt', 'fridge', 'tv']) { a.run(`stopTalk(WHO.mama);talkTo(F.${id})`); b.run("stopTalk(WHO.mama)"); tell(); t('跟物品聊天兩邊一樣 ' + id, lines(b), lines(a)); } t('自己買的還是認得人', a.run("JSON.stringify(thingTalk(WHO.mama,F.mb,6))===JSON.stringify(thingTalk(WHO.mama,F.mb,6))&&STATE_TALK.buyer.some(l=>thingTalk(WHO.mama,F.mb,6)[0][1]===l[1].slice(2).replace('{p}',F.mb.p))"));
+    a.run("stopTalk(WHO.mama);met[WHO.afu]=-1;P[WHO.afu].r='afu';S.r='mama';W.msgs[WHO.afu]='記得關燈';met[WHO.afu]=0;greet(WHO.afu)"); t('留言是本人的', lines(a).includes('留言：記得關燈')); a.run(`${indoors}changeRole('gage')`); t('換角色時對話停掉', a.run('cues.length'), 0);
   }
 
   /* 不能拿來補血、重置冷卻；院子裡和忙的時候不能換 */
@@ -505,34 +505,34 @@ async function roles() {
     r('hp=full()/4;ready=[clock+14,clock+20,clock+30];perk.might=perk.haste=perk.fast=perk.brew=clock+20;globalThis.cd=ready.join()'); t('換得過去', can('guagua')); t('血量維持百分比', r('hp/full()'), .25); t('冷卻沿用', r('ready.join()===cd')); t('隊友的加成收掉，藥效留著', r('[perk.might,perk.haste,perk.fast].join()+" "+(perk.brew>clock)'), '0,0,0 true');
     for (const q of KEYS) can(q); can('jincheng'); t('換一圈血量不會變多', r('Math.abs(hp/full()-.25)<1e-9&&ready.join()===cd')); r('hp=full()'); can('lulu'); t('滿血還是滿血', r('hp===full()')); r('hp=.3'); can('guagua'); t('至少 1 滴', r('hp'), 1);
     /* 重新分配欠的血不能靠換角色賴掉 */
-    r("W.levels={jincheng:{x:2100,a:0,b:0,c:10}};"); can('jincheng'); r('bloodOwed=0;hp=5;takeBack()'); t('收回體力剩 1 滴', r('hp'), 1); can('guagua'); can('jincheng'); r('for(let i=0;i<10;i++)addPoint(2)'); t('換一趟再加點也不能補血', r('Math.round(hp)'), 5);
+    r("W.levels={[LVL.jincheng]:{x:2100,a:0,b:0,c:10}};"); can('jincheng'); r('bloodOwed=0;hp=5;takeBack()'); t('收回體力剩 1 滴', r('hp'), 1); can('guagua'); can('jincheng'); r('for(let i=0;i<10;i++)addPoint(2)'); t('換一趟再加點也不能補血', r('Math.round(hp)'), 5);
     r(`${yard}step(1,false)`); t('院子裡不能換', can('mama') + r('roleOf(me)'), 'falsejincheng'); t('院子裡會說', say(g), '回到屋裡或空地再換'); r('showRoles()'); t('院子裡打不開選單', r("$('roles').open"), false);
     r('S.x=12*T;S.y=55*T;step(1,false)'); t('空地可以換', can('mama')); r(`${indoors}S.z=true`); t('倒下不能換', can('afu'), false); r("S.z=false;C={f:F.tv,x:19,y:3,why:''}"); t('搬東西不能換', can('afu'), false); r("C=null;landStart('wall')"); t('蓋房子不能換', can('afu'), false); r('landStop()'); t('亂寫的角色不能換', can('nobody') || can('constructor') || can('mama'), false);
     /* 正在放的招式：換了就沒有，最後那一下也不會打出來 */
-    r(`${clear}changeRole('mama');W.levels={jincheng_kucha:{x:2100,a:0,b:0,c:0}};changeRole('kucha');${yard}step(1,false);cast(2)`); t('正在曝光', r("glow('kucha',2)")); r(indoors); can('lulu'); r('step(200)'); t('換了就沒有結尾', r('Object.keys(aura).length+" "+Object.keys(wounds).length'), '0 0');
+    r(`${clear}changeRole('mama');W.levels={[LVL.jincheng_kucha]:{x:2100,a:0,b:0,c:0}};changeRole('kucha');${yard}step(1,false);cast(2)`); t('正在曝光', r("glow('kucha',2)")); r(indoors); can('lulu'); r('step(200)'); t('換了就沒有結尾', r('Object.keys(aura).length+" "+Object.keys(wounds).length'), '0 0');
     /* 按鈕：沒學會的招式不會因為換角色就跳出「學會」 */
-    r(`fx.length=0;ready=[0,0,0];W.levels={jincheng:{x:2100,a:0,b:0,c:0}};${yard}step(2);${indoors}`); can('jincheng'); r(`fx.length=0;${yard}step(2)`); t('不會亂跳學會', r("fx.some(f=>/學會/.test(f.text||''))"), false); t('按鈕換成新的招式', r('SLOTS.map(e=>e.t.textContent).join()'), '真的不是我,替身頂罪,忍無可忍');
+    r(`fx.length=0;ready=[0,0,0];W.levels={[LVL.jincheng]:{x:2100,a:0,b:0,c:0}};${yard}step(2);${indoors}`); can('jincheng'); r(`fx.length=0;${yard}step(2)`); t('不會亂跳學會', r("fx.some(f=>/學會/.test(f.text||''))"), false); t('按鈕換成新的招式', r('SLOTS.map(e=>e.t.textContent).join()'), '真的不是我,替身頂罪,忍無可忍');
   }
 
   /* 錢、藥水、家具、專屬家具、字條、頻道都跟著人 */
   {
-    const g = load(), r = c => g.run(c), go = code => r(`(async()=>{${code}})()`); r(`${pics}W.wallet={mama:{c:900,d:'2026-12-31',h:2,p:1},lulu:{c:5,d:'2026-12-31'}};join('mama');step(2);W.made.m1={t:'chair',c:1,k:'mama',x:19,y:9,px:19,py:9,by:'mama',at:srv()};W.made.m2={t:'chair',c:1,k:'lulu',x:17,y:9,px:17,py:9,by:'lulu',at:srv()};layout();changeRole('lulu')`);
+    const g = load(), r = c => g.run(c), go = code => r(`(async()=>{${code}})()`); r(`${pics}W.wallet={[WHO.mama]:{c:900,d:'2026-12-31',h:2,p:1},[WHO.lulu]:{c:5,d:'2026-12-31'}};join('mama');step(2);W.made.m1={t:'chair',c:1,k:WHO.mama,x:19,y:9,px:19,py:9,by:WHO.mama,at:srv()};W.made.m2={t:'chair',c:1,k:WHO.lulu,x:17,y:9,px:17,py:9,by:WHO.lulu,at:srv()};layout();changeRole('lulu')`);
     t('錢和藥沒變', r('[money,flask.h,flask.p].join()'), '900,2,1'); t('家具還是我的', r("mayDye(F.m1)+' '+mayDye(F.m2)+' '+mineCount()"), 'true false 1');
-    r("tab='own';$('shelf').children=[];stock()"); const shelf = r("JSON.stringify($('shelf').children.map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e}))"); t('專屬家具跟著本人', shelf.includes('只有馬馬買得到') && shelf.includes('LuLu的闇影王座') && !shelf.includes('馬馬的'));
-    g.writes.length = 0; r("S.x=344;S.y=400;tryOut('boss',2);put_down(true)"); await go('await line'); t('買到的主人是我', JSON.stringify(g.writes.filter(w => w[0].startsWith('world/made/')).map(w => [w[1].t, w[1].k, w[1].by])), '[["boss","mama","mama"]]'); t('錢包也是我的', g.writes.some(w => w[0] === 'world/wallet/mama') && !g.writes.some(w => /lulu/.test(w[0])));
-    g.writes.length = 0; r("$('noteText').value='哈囉'"); await go("await $('stickNote').onclick();$('chatText').value='大家好';await $('chatForm').onsubmit({preventDefault(){}})"); t('字條和頻道是本人', g.writes.map(w => w[1].k).join(), 'mama,mama'); t('頻道寫本人的名字', r("$('ticker').children.map(s=>s.children[0].textContent).join()"), '馬馬');
-    r(`W.levels={};${yard}step(1,false);{const o=${near};o.sort=SORT.gold;strike(o,999)}`); t('打倒史萊姆記本人', g.writes.at(-1)[0].startsWith('world/slimes/') && g.writes.at(-1)[1].by, 'mama'); r(`${indoors}step(2);hp=full();save(true)`); t('賺的錢進本人的錢包', g.writes.at(-1)[0], 'world/wallet/mama');
+    r("tab='own';$('shelf').children=[];stock()"); const shelf = r("JSON.stringify($('shelf').children.map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e}))"); t('專屬家具跟著角色', shelf.includes('扮成LuLu才買得到') && shelf.includes('馬馬的老闆的金像') && !shelf.includes('LuLu的'));
+    g.writes.length = 0; r("S.x=344;S.y=400;tryOut('throne',2);put_down(true)"); await go('await line'); t('買到的主人是我', JSON.stringify(g.writes.filter(w => w[0].startsWith('world/made/')).map(w => [w[1].t, w[1].k, w[1].by])), '[["throne","@馬馬","@馬馬"]]'); t('錢包也是我的', g.writes.some(w => w[0] === 'world/wallet/'+WHO.mama) && !g.writes.some(w => /lulu/.test(w[0])));
+    g.writes.length = 0; r("$('noteText').value='哈囉'"); await go("await $('stickNote').onclick();$('chatText').value='大家好';await $('chatForm').onsubmit({preventDefault(){}})"); t('字條和頻道是本人', g.writes.map(w => w[1].k).join(), '@馬馬,@馬馬'); t('頻道寫帳號', r("$('ticker').children.map(s=>s.children[0].textContent).join()"), '馬馬');
+    r(`W.levels={};${yard}step(1,false);{const o=${near};o.sort=SORT.gold;strike(o,999)}`); t('打倒史萊姆記本人', g.writes.at(-1)[0].startsWith('world/slimes/') && g.writes.at(-1)[1].by, WHO.mama); r(`${indoors}step(2);hp=full();save(true)`); t('賺的錢進本人的錢包', g.writes.at(-1)[0], 'world/wallet/'+WHO.mama);
     r(`${yard}safe=0;hp=1;Math.random=()=>.999;hurt(${near})`); t('遺言是現在的角色', r("$('lastWord').textContent"), `「${r('LAST.lulu')}」`);
   }
 
   /* 選單、快捷鍵、名字錯開、減少動態 */
   {
     const g = load(), r = c => g.run(c), press = code => { for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() {} }); }, acts = () => r("$('roleActs').children.map(b=>b.textContent+(b.disabled?'×':'')).join()");
-    r(`${pics}W.levels={mama_lulu:{x:60,a:0,b:0,c:0}};join('mama');step(2)`); press('KeyR'); t('R 打開選單', r("$('roles').open")); const cards = () => r("$('roleMore').children[0].children.map(b=>b.children.slice(1).filter(c=>c.className!=='jobTag').map(c=>c.textContent??c).join('/')).join()"); t('11 個都有等級和標示', cards(), '茶哥/1 級/,馬馬/1 級/使用中 本人,嘎哥/1 級/,阿嚕/1 級/,紫柔/1 級/,安哥/1 級/,花醬/1 級/,LuLu/3 級/,呱呱/1 級/,晉丞/1 級/,阿甫/1 級/');
+    r(`${pics}W.levels={[LVL.mama_lulu]:{x:60,a:0,b:0,c:0}};join('mama');step(2)`); press('KeyR'); t('R 打開選單', r("$('roles').open")); const cards = () => r("$('roleMore').children[0].children.map(b=>b.children.slice(1).filter(c=>c.className!=='jobTag').map(c=>c.textContent??c).join('/')).join()"); t('11 個都有等級和標示', cards(), '茶哥/1 級/,馬馬/1 級/使用中,嘎哥/1 級/,阿嚕/1 級/,紫柔/1 級/,安哥/1 級/,花醬/1 級/,LuLu/3 級/,呱呱/1 級/,晉丞/1 級/,阿甫/1 級/');
     r("$('roleMore').children[0].children[7].onclick()"); t('先看能力，不會直接換', r("roleOf(me)+' '+$('roles').open+' '+$('rolesTitle').textContent+' '+$('rolesHint').textContent"), 'mama true LuLu 你練到 3 級'); t('有確認按鈕', acts(), '換成LuLu,看別的角色'); t('看得到能力和三招', r("$('roleMore').children.length"), 5);
-    r("$('roleActs').children[1].onclick()"); t('可以回去選', acts(), '關閉'); r("$('roleMore').children[0].children[7].onclick();$('roleActs').children[0].onclick()"); t('按了才換', r("roleOf(me)+' '+$('roles').open"), 'lulu false'); press('KeyR'); t('標示跟著換', cards().includes('馬馬/1 級/本人') && cards().includes('LuLu/3 級/使用中')); press('KeyR'); t('再按 R 關掉', r("$('roles').open"), false);
+    r("$('roleActs').children[1].onclick()"); t('可以回去選', acts(), '關閉'); r("$('roleMore').children[0].children[7].onclick();$('roleActs').children[0].onclick()"); t('按了才換', r("roleOf(me)+' '+$('roles').open"), 'lulu false'); press('KeyR'); t('標示跟著換', cards().includes('馬馬/1 級/,') && cards().includes('LuLu/3 級/使用中')); press('KeyR'); t('再按 R 關掉', r("$('roles').open"), false);
     t('說明有 R', r("GUIDE.some(([k,t])=>k[0]==='R'&&t==='換角色')")); r("$('here').onclick()"); r("(function f(e){if(e.textContent==='換角色'&&e.onclick)e.onclick();else(e.children||[]).forEach(f)})({children:[...$('folk').children]})"); t('能力視窗的按鈕', r("$('roles').open+' '+$('team').open"), 'true false'); r("$('roles').close()");
-    r("for(const[i,k]of KEYS.entries())if(k!==me){P[k]={x:S.x+i%4*4,y:S.y+i%3*3,tx:S.x,ty:S.y,dir:0,walk:0,on:true,at:srv(),v:0,r:KEYS[(i+3)%11]}}S.y=300;for(const k in P)P[k].y=300+KEYS.indexOf(k)%3;cam.x=S.x;cam.y=S.y;render()"); const tags = r("KEYS.map(k=>TAG[k].style.transform.match(/-?\\d+/g).slice(0,2).join()).join(' ')").split(' ').map(s => s.split(',').map(Number)); t('擠在一起時名字有錯開', new Set(tags.map(q => q[1])).size >= 5); t('自己的名字不會被推走', r("+TAG.mama.style.transform.match(/, ?(-?\\d+)px|,(-?\\d+)px/)[1]===Math.round((S.y-VY-31)*scale)"));
+    r("for(const[i,q]of KEYS.entries())if(WHO[q]!==me){P[WHO[q]]={x:S.x+i%4*4,y:S.y+i%3*3,tx:S.x,ty:S.y,dir:0,walk:0,on:true,at:srv(),v:0,r:KEYS[(i+3)%11]}}S.y=300;crew().forEach((k,i)=>{P[k].y=300+i%3});cam.x=S.x;cam.y=S.y;render()"); const tags = r("crew().map(k=>TAG[k].style.transform.match(/-?\\d+/g).slice(0,2).join()).join(' ')").split(' ').map(s => s.split(',').map(Number)); t('擠在一起時名字有錯開', new Set(tags.map(q => q[1])).size >= 5); t('自己的名字不會被推走', r("+TAG[WHO.mama].style.transform.match(/, ?(-?\\d+)px|,(-?\\d+)px/)[1]===Math.round((S.y-VY-31)*scale)"));
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), calm = load({ sources: load.scripts(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/^const REDUCED=.*$/m, 'const REDUCED=true;') })) }); calm.run("join('mama');fx.length=0;changeRole('lulu')"); t('減少動態只有文字', calm.run("fx.length+' '+$('toast').textContent"), '0 你現在是LuLu，1 級');
   }
 }
@@ -542,7 +542,7 @@ async function homes() {
   /* 每一局都換上假的計時器和重新載入；same 是同一支手機，資料跟著過去 */
   const start = async (who, same) => { const g = load(), r = c => g.run(c), go = c => r(`(async()=>{${c}})()`);
     r(`${pics}globalThis.reloads=0;location.reload=()=>{reloads++};globalThis.waits=[];setTimeout=(f,ms)=>{if(typeof f==='function')waits.push([f,ms]);return waits.length};globalThis.wait=ms=>{const a=waits.filter(q=>q[1]===ms);waits=waits.filter(q=>q[1]!==ms);for(const[f]of a)f()};globalThis.rest=async()=>{for(let i=0;i<60;i++)await 0};globalThis.press=n=>$('homeActs').children[n].onclick();globalThis.leaves=0;{const old=leave;leave=()=>{leaves++;old()}}`);
-    if (same) r(`localStorage.setItem('lodge',${JSON.stringify(same.phone)});Object.assign(W,${same.world})`); if (who) r(`store.set({k:'${who}'});join('${who}');${inside}step(2)`); await go('await rest()'); g.writes.length = 0; return { g, r, go, page: () => r("[$('homeTitle').textContent,...$('homeActs').children.map(b=>b.textContent)].join()"), next: w => start(w, { phone: r("localStorage.getItem('lodge')"), world: JSON.stringify(cloud(g, r)) }) }; };
+    if (same) r(`localStorage.setItem('lodge',${JSON.stringify(same.phone)});Object.assign(W,${same.world})`); if (who) r(`store.set({k:WHO.${who},n:CAST.${who}.n});join('${who}');${inside}step(2)`); await go('await rest()'); g.writes.length = 0; return { g, r, go, page: () => r("[$('homeTitle').textContent,...$('homeActs').children.map(b=>b.textContent)].join()"), next: w => start(w, { phone: r("localStorage.getItem('lodge')"), world: JSON.stringify(cloud(g, r)) }) }; };
   const cloud = (g, r) => { const w = JSON.parse(r('JSON.stringify(W)')); for (const [p, v] of g.writes) { const [, a, b] = p.split('/'); (w[a] ??= {})[b] = v && v.at ? { ...v, at: r('srv()') } : v; } return w; };
   const key = (g, code) => { for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() {} }); };
   /* 真的走 enter()：連線用假的，一接上就有資料 */
@@ -561,26 +561,28 @@ async function homes() {
     r("globalThis.open0=null;{const real=commit;commit=m=>new Promise(ok=>{open0=()=>{real(m);ok()}})}showHome();press(0)"); await go('await rest()'); t('還沒存好不會離開', r("reloads+' '+playing+' '+$('homeTitle').textContent"), '0 false 正在存檔'); t('存檔時沒有按鈕', r("$('homeActs').children.length"), 0); t('音樂也停', r('MUSIC.state.timer'), false);
     r("$('goHome').close();for(const f of $('goHome').on.close)f()"); t('存檔時關不掉視窗', r("$('goHome').open"));
     r('globalThis.shut=0;es={close(){shut++}};open0()'); await go('await rest()'); t('存好就回首頁', r("reloads+' '+shut+' '+(es===null)"), '1 1 true');
-    const w = Object.fromEntries(g.writes); t('只寫一次，全部一起', g.writes.map(q => q[0]).sort().join(), 'world/levels/guagua,world/levels/guagua_mama,world/people/guagua,world/wallet/guagua'); t('錢和藥', JSON.stringify([w['world/wallet/guagua'].c, w['world/wallet/guagua'].h, w['world/wallet/guagua'].p]), '[345,3,2]'); t('經驗和加點', JSON.stringify([w['world/levels/guagua'], w['world/levels/guagua_mama']]), '[{"x":65,"a":0,"b":1,"c":1},{"x":12,"a":0,"b":0,"c":0}]'); t('位置和離線', JSON.stringify((({ x, y, d, on, r }) => [x, y, d, on, r])(w['world/people/guagua'])), '[300,420,2,false,"mama"]');
-    const peer = await start('kucha', { phone: '{}', world: JSON.stringify(cloud(g, r)) }); peer.r("W.people.guagua.on=true;crowd('guagua')"); const was = peer.r("here('guagua')"); peer.r("W.people.guagua.on=false;crowd('guagua')"); t('別人看到離線', was && !peer.r("here('guagua')"));
+    const w = Object.fromEntries(g.writes); t('只寫一次，全部一起', g.writes.map(q => q[0]).sort().join(), ['world/levels/' + LVL.guagua, 'world/levels/' + LVL.guagua_mama, 'world/people/' + WHO.guagua, 'world/wallet/' + WHO.guagua].join()); t('錢和藥', JSON.stringify([w['world/wallet/'+WHO.guagua].c, w['world/wallet/'+WHO.guagua].h, w['world/wallet/'+WHO.guagua].p]), '[345,3,2]'); t('經驗和加點', JSON.stringify([w['world/levels/'+LVL.guagua], w['world/levels/' + LVL.guagua_mama]]), '[{"x":65,"a":0,"b":1,"c":1},{"x":12,"a":0,"b":0,"c":0}]'); t('位置和離線', JSON.stringify((({ x, y, d, on, r }) => [x, y, d, on, r])(w['world/people/'+WHO.guagua])), '[300,420,2,false,"mama"]');
+    const peer = await start('kucha', { phone: '{}', world: JSON.stringify(cloud(g, r)) }); peer.r("W.people[WHO.guagua].on=true;crowd(WHO.guagua)"); const was = peer.r("here(WHO.guagua)"); peer.r("W.people[WHO.guagua].on=false;crowd(WHO.guagua)"); t('別人看到離線', was && !peer.r("here(WHO.guagua)"));
 
-    const b = await a.next(), q = b.r; t('首頁顯示繼續', q("homeStay()+' '+homeBox.hidden+' '+homeOn.children[1]"), 'true false 用呱呱繼續');
+    const b = await a.next(), q = b.r; t('首頁顯示繼續', q("homeStay()+' '+homeBox.hidden+' '+homeOn.children[1].textContent"), 'true false 用呱呱繼續');
     q(`${walkIn}globalThis.entered=0;{const real=enter;enter=k=>{entered++;return real(k)}}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await b.go('await start();await rest()'); t('停在首頁重新整理，不會自動進去', q("entered+' '+playing+' '+$('form').hidden"), '0 false false');
-    q('pass(10000)'); await b.go("homeContinue('guagua');await rest()"); t('繼續就進遊戲', q("me+' '+playing+' '+$('join').hidden"), 'guagua true true'); t('位置錢藥都在', q('[S.x,S.y,S.dir,money,flask.h,flask.p].join()'), '300,420,2,345,3,2'); t('角色和等級都在', q("[roleOf(me),xpOf(me),xpOf(me,'guagua'),levelOf(me,'guagua'),gained(me,1,'guagua'),gained(me,2,'guagua')].join()"), 'mama,12,65,3,1,1');
+    q('pass(10000)'); await b.go("homeContinue(WHO.guagua);await rest()"); t('繼續就進遊戲', q("me+' '+playing+' '+$('join').hidden"), '@呱呱 true true'); t('位置錢藥都在', q('[S.x,S.y,S.dir,money,flask.h,flask.p].join()'), '300,420,2,345,3,2'); t('角色和等級都在', q("[roleOf(me),xpOf(me),xpOf(me,'guagua'),levelOf(me,'guagua'),gained(me,1,'guagua'),gained(me,2,'guagua')].join()"), 'mama,12,65,3,1,1');
     t('在屋裡離開 10 秒，和站著等一樣會回血', q('hp===full()')); t('冷卻接著算', q('[...ready.map(v=>Math.round(v-clock)),Math.round(sipAt-clock)].join()'), '30,0,0,2'); t('招式次數接著數，別人不會看到重放', q('swings+" "+casts'), '8 31'); t('記號拿掉了', q('store.get().home===undefined'));
-    const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'trueguagua');
+    const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'true@呱呱');
 
-    /* 換別人登入：前一個人的東西都不在 */
-    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();token=async()=>'t';auth.uid='u1';choose('lulu');$('code').value='2027';$('pin').value='2222'`); await d.go("await $('form').onsubmit({preventDefault(){}});await rest()");
-    t('換成LuLu', e("[me,playing,store.get().k,store.get().home===undefined].join()"), 'lulu,true,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.keys(growing).join()].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,lulu'); t('不會寫到前一個人', d.g.writes.every(([p]) => !/guagua/.test(p)));
-    const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue('guagua');await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/輸入密語和密碼/.test(homeSay.textContent)+' '+homeOn.disabled"), 'false true false');
-    f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue('guagua');await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
+    /* 換別的帳號登入：前一個人的東西都不在 */
+    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();door();token=async()=>'t';auth.uid='u1';pinOf=async()=>'算好的';$('code').value='2027';$('account').value=' ＬｕLu ';$('pin').value='secret'`); await d.go("globalThis.done=$('form').onsubmit({preventDefault(){}});await rest()");
+    t('新帳號先選角色', e("[doorStep,playing,$('roleTitle').textContent,$('enter').disabled].join()"), 'role,false,LuLu，選一個角色開始玩,true'); await d.go("choose('lulu');$('form').onsubmit({preventDefault(){}});await done");
+    t('換成LuLu', e("[me,playing,store.get().k,store.get().n,store.get().as,store.get().home===undefined].join()"), '@lulu,true,@lulu,LuLu,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.values(growing).some(m=>m.more||m.fly||m.pick)].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,false'); t('不會寫到前一個人', d.g.writes.every(([p]) => !p.includes('呱呱')));
+    t('進去以後不留著密碼', e("$('code').value+$('pin').value+$('pinAgain').value+(pending===null)"), 'true'); t('這支裝置記的東西沒有密碼', /secret|2027|算好的/.test(e("localStorage.getItem('lodge')")), false);
+    const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue(WHO.guagua);await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/重新登入才能用「呱呱」/.test(homeSay.textContent)+$('account').value+' '+homeOn.disabled"), 'false true呱呱 false');
+    f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue(WHO.guagua);await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
 
   /* 重新整理：不能補血、重置冷卻、跳過倒下 */
   { const yard = 'S.x=22*T;S.y=33*T;', enters = `${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`, near = (a, b) => Math.abs(a - b) < .08; /* 兩局的時鐘差兩格，約 0.07 秒 */
-    const again = async (set, sec) => { const a = await start('guagua'); a.r(`${yard}hp=full();${set};auth.token='t';fetch=async(u,o)=>{record('world/people/guagua',JSON.parse(o.body));return{ok:true}}`); for (const f of a.g.events.pagehide) f({}); const b = await a.next(); b.r(`${enters};pass(${sec * 1000})`); await b.go('await start();await rest()'); return b.r; };
+    const again = async (set, sec) => { const a = await start('guagua'); a.r(`${yard}hp=full();${set};auth.token='t';fetch=async(u,o)=>{record('world/people/'+WHO.guagua,JSON.parse(o.body));return{ok:true}}`); for (const f of a.g.events.pagehide) f({}); const b = await a.next(); b.r(`${enters};pass(${sec * 1000})`); await b.go('await start();await rest()'); return b.r; };
     let r = await again('hp=7;hurtAt=clock;ready=[clock+40,clock+3,0];sipAt=clock+12;perk.brew=clock+20;bloodOwed=2', 2);
-    t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'trueguagua true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [38, 1, 0, 10, 18][i])));
+    t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'true@呱呱 true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [38, 1, 0, 10, 18][i])));
     r('safe=clock+99;step(60)'); t('離開戰鬥滿 5 秒前不回血', r('hp'), 7); r('step(60)'); t('滿 5 秒之後才開始回', r('hp>7&&hp<7+full()*.1'));
     r = await again('hp=7;hurtAt=clock', 10); t('戶外離開 10 秒，只回 5 秒的血', near(r('(hp-7)/(full()*.04)'), 5));
     r = await again('hp=7;hurtAt=clock', 3600); t('隔很久再來是滿血', r('hp===full()'));
@@ -588,11 +590,11 @@ async function homes() {
     r = await again(die, 2); t('倒下時重新整理：還是倒著', r("S.z+' '+hp+' '+$('dead').hidden"), 'true 0 false'); t('倒下時重新整理：畫面一樣', r(`$('dead').firstElementChild.textContent===\`你被\${${kind}}史萊姆打死了\`&&$('dead').dataset.lost`), '掉了 20 枚，'); t('錢只扣一次', r('money'), 180);
     r('step(80)'); t('時間還沒到不會醒', r('S.z')); r('step(15)'); t('等滿 5 秒才在玄關醒來', r("S.z+' '+(hp===full())+' '+outdoors()"), 'false true false');
     r = await again(die, 30); t('倒下後很久才回來：已經在玄關醒了', r("!!S.z+' '+(hp===full())+' '+outdoors()+' '+[S.x,S.y].join()+' '+money"), `false true false ${r('[DOOR[0]*T+8,DOOR[1]*T+10].join()')} 180`);
-    { const a = await start('guagua'); a.r(`${yard}hp=5;hurtAt=clock;bodySave()`); const b = await a.next('lulu'); b.r('bodySave()'); t('每個人分開記', b.r("[store.get().body.guagua.hp,store.get().body.lulu.hp===full()].join()"), '5,true'); }
-    { const a = await start('guagua'); a.r("store.set({body:{guagua:{at:'x',hp:'y',cool:3}}});homeResume('guagua')"); t('紀錄壞掉就當作沒有', a.r('hp===full()&&!ready.some(v=>v>clock)')); a.r("store.set({body:{guagua:{at:Date.now()+9e9,hp:3}}});homeResume('guagua')"); t('手機時間往回調也不會多回血', a.r('hp'), 3); } }
+    { const a = await start('guagua'); a.r(`${yard}hp=5;hurtAt=clock;bodySave()`); const b = await a.next('lulu'); b.r('bodySave()'); t('每個人分開記', b.r("[store.get().body[WHO.guagua].hp,store.get().body[WHO.lulu].hp===full()].join()"), '5,true'); }
+    { const a = await start('guagua'); a.r("store.set({body:{[WHO.guagua]:{at:'x',hp:'y',cool:3}}});homeResume(WHO.guagua)"); t('紀錄壞掉就當作沒有', a.r('hp===full()&&!ready.some(v=>v>clock)')); a.r("store.set({body:{[WHO.guagua]:{at:Date.now()+9e9,hp:3}}});homeResume(WHO.guagua)"); t('手機時間往回調也不會多回血', a.r('hp'), 3); } }
 
   /* 沒登入過：和以前一樣 */
-  { const { r } = await start(); t('沒登入過沒有繼續', r('homeStay()+" "+homeBox.hidden'), 'false true'); }
+  { const { r } = await start(); t('沒登入過沒有繼續', r('homeStay()+" "+homeBox.hidden'), 'false true'); r("store.set({k:'mama',home:true})"); t('改版前記的角色代號不算登入過', r('homeStay()'), false); }
 
   /* 存不進去：馬上失敗、一直沒回應 */
   for (const [name, bad, after] of [['失敗', "commit=async()=>{throw fail('x')}", ''], ['沒回應', 'commit=()=>new Promise((ok,no)=>{globalThis.land=ok;globalThis.drop=no})', 'wait(6000);']]) {
@@ -600,21 +602,21 @@ async function homes() {
     t(name + '：不會默默離開', r("reloads+' '+$('goHome').open") + ' ' + page(), '0 true 進度還沒存好,再試一次,回到遊戲,仍然離開'); t(name + '：進度都還在', r('money+" "+xpOf(me)+" "+gained(me,1)'), '345 65 1');
     if (after) { r("drop(fail('x'))"); await go('await rest()'); }
     r('commit=real;press(1)'); t(name + '：可以回到遊戲', r("playing+' '+$('goHome').open+' '+owed+' '+homeStep"), 'true false true '); t(name + '：經驗沒有變多', r('xpOf(me)'), 65);
-    r(`${bad};showHome();press(0)`); await go(`await rest();${after}await rest()`); if (after) { r("drop(fail('x'))"); await go('await rest()'); } g.writes.length = 0; r('commit=real;press(0)'); await go('await rest()'); t(name + '：再試一次就成功', r('reloads') + ' ' + g.writes.find(w => w[0] === 'world/levels/guagua')[1].x + ' ' + g.writes.find(w => w[0] === 'world/wallet/guagua')[1].c, '1 65 345'); }
-  { const { g, r, go } = await start('guagua'); r(`${want}globalThis.gone=[];auth.token='t';fetch=async(u,o)=>{gone.push(u.split('.json')[0].split('/db/')[1]+' '+JSON.parse(o.body).on);return{ok:true}};commit=async()=>{throw fail('x')};showHome();press(0)`); await go('await rest()'); g.writes.length = 0; r('press(2)'); await go('await rest()'); t('仍然離開：盡量送出去', r('gone.join()') + ' ' + g.writes.map(w => w[0]).sort().join(), 'world/people/guagua false world/levels/guagua,world/wallet/guagua'); r('wait(400)'); await go('await rest()'); t('仍然離開：回到首頁', r('reloads+" "+!!store.get().home'), '1 true'); }
+    r(`${bad};showHome();press(0)`); await go(`await rest();${after}await rest()`); if (after) { r("drop(fail('x'))"); await go('await rest()'); } g.writes.length = 0; r('commit=real;press(0)'); await go('await rest()'); t(name + '：再試一次就成功', r('reloads') + ' ' + g.writes.find(w => w[0] === 'world/levels/'+LVL.guagua)[1].x + ' ' + g.writes.find(w => w[0] === 'world/wallet/'+WHO.guagua)[1].c, '1 65 345'); }
+  { const { g, r, go } = await start('guagua'); r(`${want}globalThis.gone=[];auth.token='t';fetch=async(u,o)=>{gone.push(u.split('.json')[0].split('/db/')[1]+' '+JSON.parse(o.body).on);return{ok:true}};commit=async()=>{throw fail('x')};showHome();press(0)`); await go('await rest()'); g.writes.length = 0; r('press(2)'); await go('await rest()'); t('仍然離開：盡量送出去', r('gone.join()') + ' ' + g.writes.map(w => w[0]).sort().join(), `world/people/${encodeURI(WHO.guagua)} false world/levels/${LVL.guagua},world/wallet/${WHO.guagua}`); r('wait(400)'); await go('await rest()'); t('仍然離開：回到首頁', r('reloads+" "+!!store.get().home'), '1 true'); }
   /* 逾時之後其實有寫進去：經驗不能算兩次 */
-  { const { r, go } = await start('guagua'); r(`${want}commit=()=>new Promise(ok=>{globalThis.land=ok});showHome();press(0)`); await go("await rest();wait(6000);await rest();press(1);W.levels.guagua={x:65,a:0,b:1,c:1};land();await rest()"); t('晚到的存檔不會重複加經驗', r('xpOf(me)+" "+unsaved()+" "+reloads'), '65 false 0'); }
+  { const { r, go } = await start('guagua'); r(`${want}commit=()=>new Promise(ok=>{globalThis.land=ok});showHome();press(0)`); await go("await rest();wait(6000);await rest();press(1);W.levels[LVL.guagua]={x:65,a:0,b:1,c:1};land();await rest()"); t('晚到的存檔不會重複加經驗', r('xpOf(me)+" "+unsaved()+" "+reloads'), '65 false 0'); }
   /* 存到一半，同一個人在別的地方打開了：不能蓋掉那邊的進度 */
-  { const { g, r, go } = await start('guagua'); r(`${want}showHome();W.people.guagua={x:1,y:1,d:0,on:true,s:session+5,at:srv()};press(0)`); await go('await rest()'); t('別的地方打開了就不存', r('leaves+" "+reloads') + ' ' + g.writes.length, '1 0 0'); }
+  { const { g, r, go } = await start('guagua'); r(`${want}showHome();W.people[WHO.guagua]={x:1,y:1,d:0,on:true,s:session+5,at:srv()};press(0)`); await go('await rest()'); t('別的地方打開了就不存', r('leaves+" "+reloads') + ' ' + g.writes.length, '1 0 0'); }
   /* 同一個瀏覽器的另一頁換了人 */
-  { const { g, r } = await start('guagua'); r("store.set({k:'guagua'})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:'lulu'})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
+  { const { g, r } = await start('guagua'); r("store.set({k:WHO.guagua})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:WHO.lulu})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
 }
 /* 上方的經驗條，還有最脆弱的人也挨得住幾下 */
 async function bars() {
   const g = load(), r = c => g.run(c), bar = () => r("$('xpBar').lastElementChild.textContent+' '+$('xpBar').firstElementChild.style.width"); r("join('guagua');step()");
   t('經驗條看得到', r("$('xpBar').hidden"), false); t('一開始是空的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=5;step()'); t('打到經驗就變長', bar(), 'Lv.1　經驗 5／20 25%'); r('mine().more=40;step()'); t('升級後重新算', bar(), 'Lv.2　經驗 25／40 62.5%');
   r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.15　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
-  t('每個人都挨得住藍色史萊姆 6 下', r("KEYS.filter(k=>{me=k;S=P[k]={x:0,y:0,dir:0,walk:0,c:''};return full()<=SORT.blue.bite*6}).join()"), '');
+  t('每個人都挨得住藍色史萊姆 6 下', r("KEYS.filter(k=>{me=WHO[k];S=P[me]={x:0,y:0,dir:0,walk:0,c:'',r:k};return full()<=SORT.blue.bite*6}).join()"), '');
 }
 /* 選單用方向鍵：第一排四顆，第二排一顆「關閉」在中間 */
 async function menus() {
@@ -629,6 +631,6 @@ async function menus() {
   key('KeyE'); t('E 可以選', r('hits.join()'), '搬動'); t('空白鍵和 Enter 交給按鈕自己處理', key('Space') || key('Enter'), false); t('按著不放不會選到', key('Space', { repeat: true }) && key('KeyE', { repeat: true }) && r('hits.length'), 1);
   r("$('item').close();$('shop').open=true"); t('別的視窗方向鍵維持原樣', key('ArrowDown'), false); r("$('shop').open=false;document.activeElement=null"); t('關掉選單就能走路', key('ArrowRight') && r("keys.has('r')"));
 }
-(async () => { for (const [n, f] of [['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+(async () => { for (const [n, f] of [['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 7).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

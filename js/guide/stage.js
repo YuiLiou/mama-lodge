@@ -37,7 +37,7 @@ let act=null;
 function setStage(k,slot){const q=sceneOf(k,slot),[x,y]=SPOT;
  for(const o of[aura,wounds,path,P,perk])for(const i in o)delete o[i];Object.assign(perk,{might:0,haste:0,fast:0,brew:0});
  fx.length=bolts.length=soon.length=0;ready=[0,0,0];cues=[];casts=0;held=false;told=true;swungAt=hurtAt=dodgedAt=-9;money=0;clock=10;
- me=k;S=P[k]={x,y,dir:2,walk:0};playing=true;W.levels={[k]:{x:xpFor(GROW.most)}};hp=full()*(q.hp||1); /* 滿級但沒加點：每一招都放得出來，傷害是原本的數字 */
+ me=k;S=P[k]={x,y,dir:2,walk:0};playing=true;W.levels={[levelKey(k,k)]:{x:xpFor(GROW.most)}};hp=full()*(q.hp||1); /* 滿級但沒加點：每一招都放得出來，傷害是原本的數字 */
  if(q.pal){const j=KEYS[(KEYS.indexOf(k)+4)%KEYS.length];P[j]={x:x-26,y:y+13,dir:2,walk:0}}
  onTime();HOMES.length=0;W.slimes={};q.foes.forEach(([a,b],i)=>{HOMES.push([(x+a)/T-.5,(y+b)/T-.6]);let n=1;while(chance(i*31+5,n)<(i===1?.03:.38)||chance(i*31+5,n)>=(i===1?.38:1))n++;W.slimes['s'+i]={n,at:0};
   path[i]={n,h:Math.floor(stime()/HOP+chance(i,99)),a:[x+a,y+b],b:[x+a,y+b],on:false}});

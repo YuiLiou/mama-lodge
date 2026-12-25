@@ -1,6 +1,7 @@
 'use strict';
 /* ───────── 升級 ─────────
-   每個人的每個角色分開練。本人角色存在 world/levels/人，其他角色存在 world/levels/人_角色（例如 mama_lulu）。
+   每個帳號的每個角色分開練，存在 world/levels/帳號_角色（例如 @阿明_lulu）。帳號裡不能有底線，所以不會認錯。
+   改版前的等級（mama、mama_lulu）留在雲端，但不會用到。
    函式的 k 是人，r 是角色，不填就是那個人現在的角色。
    內容是 {x:經驗, a:智力加點, b:力量加點, c:體力加點, d:靈巧加點}，d 是 0 就不寫
    加 n 點要有 10*n*(n+1) 的經驗，規則也照這個算，兩邊要一起改。
@@ -12,7 +13,7 @@ const xpFor=n=>10*n*(n+1);
 /* 自己的進度：雲端那份隨時會被收到的消息蓋過去，所以還沒存好的部分另外記。
    more 還沒送出的經驗，fly 正在送的那一筆，pick 還沒存好的加點，at 幾時送，fails 連續失敗幾次。
    每個角色各有一份，換了角色之後，舊角色那份還是會繼續存到存好為止 */
-const levelKey=(k,r)=>r===k?k:k+'_'+r;
+const levelKey=(k,r)=>k+'_'+r;
 const growing={},mine=(r=roleOf(me))=>growing[levelKey(me,r)]??={k:me,r,more:0,fly:null,pick:null,at:0,fails:0};
 const cloudXp=id=>Math.max(0,obj(W.levels[id]).x|0);
 const xpOf=(k,r=roleOf(k))=>{const x=cloudXp(levelKey(k,r));if(k!==me)return x;const m=mine(r);return Math.max(x,m.fly?m.fly.x:0)+m.more};
