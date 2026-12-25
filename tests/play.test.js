@@ -306,6 +306,54 @@ async function land() {
   const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:KEYS[2+hx],at:1};c++}}landSync();landStart('house',2)}");
   const t0 = process.hrtime.bigint(); big.run('for(let i=0;i<50;i++){landPlan.house.x=1+i%30;landRefresh()}'); t('600 格時不卡', Number(process.hrtime.bigint() - t0) / 5e7 < 8);
 }
-(async () => { for (const [n, f] of [['物品', items], ['升級', levels], ['空地', land]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+/* 藥水：買、喝、冷卻、存檔，不能把藥或錢弄丟 */
+async function potions() {
+  const g = load(), r = c => g.run(c), go = code => r(`(async()=>{${code}})()`), wallet = () => { const w = g.writes.filter(w => w[0] === 'world/wallet/kucha').at(-1); return w ? JSON.stringify(w[1]) : ''; };
+  const press = code => { for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() {} }); }, state = () => r("[money,flask.h,flask.p,flaskDue.h,flaskDue.p].join(' ')"), say = () => r("$('toast').textContent"), note = () => r('potionNote.textContent');
+  r("for(const k of KEYS)IMG[k]=FACE[k]=new Image;W.wallet={kucha:{c:100,d:'2026-12-31'}};join('kucha');step(3)"); t('舊存檔沒有藥當 0', state(), '100 0 0 0 0');
+  const day = r('today'), H = r('POTION.h.p'), A = r('POTION.p.p');
+  /* 買 */
+  r("showShop();tab='potion';stock()"); t('藥水分頁有兩張卡', r('potionCards.length'), 2); t('寫出價錢', r("potionCards.map(c=>c.b.textContent).join()"), `買 1 瓶，${H} 枚,買 1 瓶，${A} 枚`);
+  const first = go("potionCards[0].b.onclick();globalThis.mid=[money,flask.h].join(' ');await line"); await first; await r('0'); t('存好才算買到', r('mid'), `${100 - H} 0`); t('買到補藥', state(), `${100 - H} 1 0 0 0`); t('買完停在商店', r("$('shop').open&&tab"), 'potion'); t('錢和藥一起存', wallet(), JSON.stringify({ c: 100 - H, d: day, h: 1, p: 0 })); t('頁面上說買到了', note().includes('現在有 1 瓶'));
+  await go("await buyPotion('p')"); t('買到攻擊藥', state(), `${100 - H - A} 1 1 0 0`);
+  g.writes.length = 0; r(`money=${H - 1}`); t('買不起', await go("return buyPotion('h')"), false); t('買不起不扣錢', state(), `${H - 1} 1 1 0 0`); t('說還差多少', note().includes('還差 1 枚')); t('買不起不寫雲端', g.writes.length, 0);
+  r('money=1000;flask.h=0'); await go("await Promise.all(Array.from({length:30},()=>buyPotion('h')))"); t('連點最多 9 瓶', state(), `${1000 - H * 9} 9 1 0 0`); t('滿了按鈕不能按', r('potionCards[0].b.disabled&&potionCards[0].b.textContent'), '帶滿了');
+  r(`money=${H * 2 + 1};flask.h=0`); await go("await Promise.all(Array.from({length:30},()=>buyPotion('h')))"); t('連點錢不會變負的', state(), '1 2 1 0 0');
+  /* 付款失敗：後面排隊的那筆不能把失敗的藥也寫進去 */
+  r(`money=100;flask.h=8;globalThis.realCommit=commit;commit=async()=>{throw 0}`); t('付款失敗', await go("return buyPotion('h')"), false); t('錢和瓶數還原', state(), '100 8 1 0 0'); t('頁面上說失敗', note().includes('錢已經還給你')); t('失敗後還能再買', r('potionCards[0].b.disabled'), false);
+  r('flask.h=0;let miss=true;commit=async m=>{if(miss){miss=false;throw 0}return realCommit(m)}'); await go("await Promise.all([buyPotion('h'),buyPotion('p')])"); t('一筆失敗一筆成功', state(), `${100 - A} 0 2 0 0`); t('雲端也一樣', wallet(), JSON.stringify({ c: 100 - A, d: day, h: 0, p: 2 })); r('commit=realCommit');
+  /* 付錢途中喝掉一瓶，離開時還要再存一次 */
+  r("$('shop').close();globalThis.timer=0;globalThis.realTimeout=setTimeout;setTimeout=()=>++timer;flask.h=2;money=100;hp=5"); await go("const q=buyPotion('h');await 0;await 0;drink('h');await q"); t('付錢途中喝掉的有記到', state() + r("' '+owed"), `${100 - H} 2 2 0 0 true`); r('setTimeout=realTimeout;clearTimeout(saveT);owed=false;sipAt=0;fx.length=0');
+  /* 喝補藥 */
+  g.writes.length = 0; r('hp=5;flask.h=3;flask.p=3'); press('Digit4'); t('按 4 喝補藥', r("hp+' '+flask.h"), `${5 + r('full()') / 2} 2`); t('飄綠色數字', r("fx.some(f=>f.text&&f.text[0]==='+'&&f.color==='#8ee88a')")); t('有小碎片', r('fx.filter(f=>f.c).length>5')); t('不會每瓶寫一次', g.writes.length, 0); t('等著合併存檔', r('owed'));
+  r("auth.token='x';away()"); t('離開前送出', wallet(), JSON.stringify({ c: r('money'), d: day, h: 2, p: 3 }));
+  r('hp=5'); press('Digit4'); t('冷卻中不能喝', r("hp+' '+flask.h"), '5 2'); r('step(60)'); t('圓鈕倒數', r('SIPS[0].t.textContent'), 13);
+  r('step(30*13+2);hp=5'); press('Numpad4'); t('15 秒後可以再喝', r('flask.h'), 1);
+  r('sipAt=0;hp=full()'); press('Digit4'); t('滿血不浪費', r('flask.h+" "+(sipAt>clock)'), '1 false'); t('說血是滿的', say(), '血量是滿的'); r('hp=full()-1'); press('Digit4'); t('最多補到滿', r('hp===full()&&flask.h===0'));
+  r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去商店', say().includes('商店')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
+  /* 喝攻擊藥 */
+  const hit = () => r(`${clear}{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336;S.y=560;step()'); t('平常的傷害', hit(), 100);
+  press('Digit5'); t('按 5 喝攻擊藥', r('flask.p'), 2); t('傷害 1.5 倍', hit(), 150); press('Digit5'); t('連點兩下只算一瓶', r('flask.p'), 2);
+  r('perk.might=clock+5'); t('和戰鬥妝合計最多 1.8 倍', hit(), 180); r('perk.might=0'); r('step(600)'); press('Digit5'); t('再喝是重新算滿', r('Math.round(perk.brew-clock)+" "+might()+" "+flask.p'), '30 1.5 1'); r('step(30*29)'); t('30 秒內都有效', hit(), 150); r('step(40)'); t('時間到就恢復', hit(), 100);
+  for (const c of ['kucha', 'lulu']) { r(`me='${c}';S=P.${c}={...S}`); r('perk.brew=clock+30'); t(c + ' 的招式也變強', r('might()'), 1.5); } r("me='kucha';S=P.kucha;perk.brew=0");
+  /* 不能喝的時候 */
+  r('flask.h=flask.p=5;sipAt=0;gulpAt=-9;hp=5'); const both = () => { press('Digit4'); press('Digit5'); r('SIPS.forEach(e=>e.b.on.pointerdown[0]({preventDefault(){}}))'); return r("flask.h+' '+flask.p"); };
+  r('S.z=true;deadAt=clock'); t('倒下不能喝', both(), '5 5'); t('倒下不能買', await go("return buyPotion('h')"), false); r('step()'); t('倒下時沒有按鈕', r("$('potions').hidden")); r('S.z=false');
+  r("$('news').open=true"); t('開著視窗不能喝', both(), '5 5'); r("$('news').open=false;C={f:F.tv,x:19,y:3,why:''}"); t('搬東西不能喝', both(), '5 5'); r('C=null;playing=false'); t('還沒進門不能喝', both(), '5 5'); r('playing=true'); t('按圓鈕能喝', both(), '4 4');
+  /* 存檔 */
+  r("W.wallet.kucha={c:50,d:'2026-12-31',h:4,p:9};openPurse()"); t('讀回瓶數', state(), '50 4 9 0 0');
+  r("W.wallet.kucha={c:50,d:'2026-12-31',h:-3,p:'x'};openPurse()"); t('亂寫的瓶數當 0', state(), '50 0 0 0 0');
+  r("W.wallet.kucha={c:500,d:'2026-12-31',h:4,p:2};openPurse();W.made={};layout();S.x=344;S.y=400;tryOut('chair',2);put_down(true)"); await go('await line'); t('買家具時藥還在', JSON.stringify(JSON.parse(wallet() || '{}')), JSON.stringify({ c: 500 - r('GOODS.chair.p'), d: day, h: 4, p: 2 }));
+  await go('await dye(F.fridge,3)'); t('換色時藥還在', /"h":4,"p":2/.test(wallet())); r('money=100;hurtAt=0;safe=0;hp=1;S.x=336;S.y=560;step()'); r(`hurt(${near});save(true)`); t('被打死時藥還在', r('S.z') && /"h":4,"p":2/.test(wallet())); r('S.z=false');
+  t('說明有 4 和 5', r("GUIDE.filter(([k])=>k[0]===4||k[0]===5).map(([,f])=>f()).join()"), '喝野菜補汁（補藥），剩 4 瓶,喝爆氣辣湯（攻擊藥），剩 2 瓶'); t('別人看不到藥水', /flask|brew|"h"/.test(r('JSON.stringify(self(true))')), false);
+  /* 頭旁邊的小瓶子：最後 5 秒會閃，開了減少動態效果就一直亮著 */
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  for (const calm of [false, true]) {
+    const h = load({ sources: load.scripts(html).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/^const REDUCED=.*$/m, `const REDUCED=${calm};`) })) }), name = calm ? '減少動態' : '一般';
+    h.run("for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('mama');flask.p=flask.h=1;hp=5;drink('h');drink('p');globalThis.seen=(from,to)=>{let on=0,off=0;const end=perk.brew,was=clock;for(clock=end-from;clock<end-to;clock+=1/30){let k=0;brewMark(cv,()=>{k++},0,0);k?on++:off++}clock=was;return[on>0,off>0].join()}");
+    t(name + ' 碎片', h.run('fx.some(f=>f.c)'), !calm); t(name + ' 前 25 秒一直亮', h.run('seen(30,5.1)'), 'true,false'); t(name + ' 最後 5 秒', h.run('seen(4.9,0)'), calm ? 'true,false' : 'true,true'); t(name + ' 結束就不見', h.run('seen(-.1,-2)'), 'false,true');
+  }
+}
+(async () => { for (const [n, f] of [['物品', items], ['升級', levels], ['藥水', potions], ['空地', land]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

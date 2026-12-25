@@ -33,7 +33,7 @@
 | `srv()`、`NOW` | core/people.js、core/net.js | 估計的伺服器時間；寫入時請伺服器填時間 |
 | `put(path,v)` | core/net.js | 寫一個地方，路徑從 `world/` 開始 |
 | `commit(map)` | core/net.js | 一次改好幾個地方，路徑不含 `world/`，不是全部成功就是全部沒改 |
-| `pay(n,map)` | core/purse.js | 扣錢並一起寫入 `map`，失敗會退錢 |
+| `pay(n,map)` | core/purse.js | 扣錢並一起寫入 `map`，失敗會退錢。買藥時第三個參數填 `h` 或 `p` |
 | `store` | core/net.js | 只留在這支手機的小資料 |
 | `toast(m)`、`show(id)`、`open()`、`ui()` | core/ui.js、core/input.js | 提示、開視窗、有沒有視窗開著、更新按鈕 |
 | `el()`、`mk()`、`rect()` | core/base.js | 做網頁元素、開畫布、畫方塊 |
@@ -43,6 +43,7 @@
 | `SKILL[k][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每人三招的文字、效果、幾級學會、放第幾招 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
+| `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
 | `LAND`、`onLand()`、`landInside()` | house/land.js | 空地從第幾列開始、我在不在空地、我在不在玩家蓋的屋內 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
