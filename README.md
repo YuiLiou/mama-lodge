@@ -8,6 +8,7 @@
 | `npm start -- --lan` | 同一個 Wi-Fi 的手機也連得到 |
 | `npm test` | 檢查檔案、每個角色玩一輪、存取規則 |
 | `npm run cloud` | 檢查 Firebase 有沒有設定好 |
+| `npm run usage` | 估算 Firebase 免費版夠玩多久 |
 | `npm run stamp` | 上線前加上檔案版本號 |
 | `npm run balance` | 模擬每個角色每分鐘賺多少、死幾次 |
 

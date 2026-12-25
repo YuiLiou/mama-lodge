@@ -29,7 +29,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();h
 /* 電腦上第一次進來，提醒一次有快捷鍵。等進門的提示消失、沒有視窗開著才說 */
 let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
 addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(isUse(e))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
-function ui(){const p=playing&&!C&&!open();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;if(!p)$('ticker').hidden=true;const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z);if(joy.id===null)stickHome();hintKeys()}
+function ui(){const p=playing&&!C&&!open();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z);if(joy.id===null)stickHome();hintKeys()}
 function stickHome(){const s=$('stick');s.classList.add('idle');s.style.left='calc(88px + env(safe-area-inset-left))';s.style.top=innerHeight-90+'px';s.firstElementChild.style.transform=''}
 function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];

@@ -106,6 +106,16 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou
   g.run("$('shopBtn').disabled=true"); press('KeyB'); t('按鈕不能按時快捷鍵也不行', g.run("$('shop').open"), false);
   go(); g.run('SLOTS[1].b.on.pointerdown[0]({preventDefault(){}})'); t('按圓鈕放第二招', used(), '010');
 }
+/* 頻道的話直接留在遊戲畫面上，自己說的也看得到 */
+{
+  const g = load(), shows = () => g.run("$('ticker').hidden?'':$('ticker').children.map(s=>s.children[0].textContent+s.children[1]).join('／')"), hear = (id, k, text) => g.run(`W.chat.${id}={k:'${k}',text:'${text}',at:srv()};heard('${id}')`);
+  g.run("join('mama');step()"); hear('c1', 'afu', '有人在嗎'); hear('c2', 'mama', '在'); t('別人和自己的話都在畫面上', shows(), '阿甫：有人在嗎／馬馬：在');
+  for (let i = 3; i < 8; i++) hear('c' + i, 'alu', '第' + i); t('只留最近四句', shows(), '阿嚕：第4／阿嚕：第5／阿嚕：第6／阿嚕：第7');
+  g.run('showChat()'); t('開著頻道時收起來', shows(), ''); g.run("$('chat').close();ui()"); t('關掉頻道後還在', shows().endsWith('第7'));
+  g.run('delete W.chat.c7;log()'); t('收回的不見了', shows().includes('第7'), false); g.run('pass(16000);chatLines()'); t('過一陣子消失', shows(), '');
+  hear('c8', 'afu', '<b>x</b>'); t('當成純文字', shows(), '阿甫：<b>x</b>');
+  const late = load(); late.run("join('mama');W.chat={a:{k:'afu',text:'剛剛說的',at:srv()-6e4},b:{k:'afu',text:'昨天說的',at:srv()-9e7}};heard()"); t('進來時補看最近的', late.run("$('ticker').children.length"), 1);
+}
 /* 填好雲端網址後，自己電腦上試玩也不能連到大家的民宿 */
 for (const [host, search, local] of [['localhost', '', true], ['127.0.0.1', '', true], ['192.168.1.5', '', true], ['172.20.10.2', '', true], ['localhost', '?cloud', false], ['yuiliou.github.io', '', false], ['172.200.1.1', '', false]])
   t(`${host}${search} ${local ? '用本機存檔' : '連到雲端'}`, load({ host, search, cloud: 'https://x.firebaseio.com' }).run("DB==='https://x.firebaseio.com'"), !local);

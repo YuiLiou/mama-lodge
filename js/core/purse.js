@@ -10,7 +10,7 @@ function coin(g,x,y){const r=rect(g);r(x+5,y+1,6,14,INK);r(x+3,y+2,10,12,INK);r(
 coin($('coin').querySelector('canvas').getContext('2d'),0,0);
 const price=n=>{const e=document.createElement('span'),[c,g]=mk(16,16);coin(g,0,0);c.className='px';e.className='price';e.append(c,String(n));return e};
 function cash(up){const e=$('coin');e.querySelector('b').textContent=money;e.setAttribute('aria-label',`錢幣 ${money} 枚`);$('purse').replaceChildren(...price(money).childNodes);if(up){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
-function save(now){clearTimeout(saveT);const go=()=>{owed=false;return put(`world/wallet/${me}`,purse(),now?{keepalive:true}:{}).catch(()=>{owed=true})};owed=true;if(now)go();else saveT=setTimeout(()=>queue(go),2500)}
+function save(now){clearTimeout(saveT);const go=()=>{owed=false;return put(`world/wallet/${me}`,purse(),now?{keepalive:true}:{}).catch(()=>{owed=true})};owed=true;if(now)go();else saveT=setTimeout(()=>queue(go),8000)}
 function openPurse(){const o=obj(W.wallet[me]);today=new Date().toLocaleDateString('sv',{timeZone:'Asia/Taipei'});money=Number.isInteger(o.c)?o.c:START;cash();if(!Number.isInteger(o.c))save()}
 /* 付錢（n 可以是負的，代表退錢），同時寫入 map；失敗就把錢還回來 */
 async function pay(n,map){money-=n;cash();try{await queue(()=>commit({...map,['wallet/'+me]:purse()}));owed=false;return true}catch{money+=n;cash();toast('沒有成功，錢已經還給你，請再試一次');return false}}

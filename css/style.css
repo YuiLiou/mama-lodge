@@ -49,7 +49,9 @@ a{color:var(--gold)}
 #folk .abil+.move{margin-top:8px}#mine .move{margin:8px 0 0;font-weight:400;text-align:left;line-height:1.45}.move small{color:var(--mute);margin-left:8px}
 #chatBtn{position:fixed;right:calc(32px + env(safe-area-inset-right));bottom:calc(136px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:3px solid var(--line);background:#15233acc;font-weight:700}
 #chatBtn i{position:absolute;right:-8px;top:-8px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#d9434f;color:#fff;font-style:normal;font-size:.85rem;line-height:26px}
-#ticker{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));max-width:min(420px,calc(100% - 24px));padding:4px 12px;min-height:32px;border:0;background:#0b1320e6;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ticker b{color:var(--gold)}
+/* 頻道最近幾句：電腦在左下角，手機在搖桿上方 */
+#ticker{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));max-width:min(420px,calc(100% - 24px));padding:0;border:0;background:none;text-align:left;font-size:.95rem;line-height:1.4}#ticker span{display:block;width:fit-content;max-width:100%;margin-top:3px;padding:3px 10px;background:#0b1320d9;overflow-wrap:anywhere}#ticker b{color:var(--gold)}
+#ticker.touch{bottom:calc(236px + env(safe-area-inset-bottom));max-width:min(420px,82%)}@media(max-height:480px){#ticker.touch{left:calc(168px + env(safe-area-inset-left));bottom:14px;max-width:calc(100% - 420px)}}
 #chat{margin:0 auto;top:calc(var(--vt,0px) + 12px);height:min(640px,calc(var(--vh,100vh) - 24px));padding:0}#chat[open]{display:flex;flex-direction:column}
 #chat header{display:flex;align-items:center;padding:12px 16px 8px}#chat h2{margin:0 auto 0 0}#chat header button{min-height:44px}
 #log{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:4px 16px 12px;-webkit-overflow-scrolling:touch}
@@ -109,8 +111,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #says .thing{background:#fff1c9}#says .thing::before{content:attr(data-n);display:block;font-size:.75rem;line-height:1.3;color:#7d5539}#says .thing::after{background:#fff1c9}
 #says .thing.under::after{top:-9px;bottom:auto;border-width:3px 0 0 3px}
 
-/* 音樂按鈕：在右上角，頻道訊息條留出它的位置 */
+/* 音樂按鈕：在右上角 */
 #musicBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);background:#0b1320e6;touch-action:manipulation}#musicBtn[aria-pressed=false]{border-color:var(--line)}
 #musicBtn canvas{width:32px;height:32px;pointer-events:none}
-#ticker{max-width:min(420px,calc(100% - 80px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
 #musicVol{padding:0;height:44px;accent-color:var(--gold);border:0;background:none}

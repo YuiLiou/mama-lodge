@@ -1,0 +1,16 @@
+/* 估算 Firebase 免費版（每天下載 360 MB）能玩多久。
+     npm run usage
+   Firebase 把送出去的東西全算進來：給每個人的即時更新，加上每次寫入的回應標頭和加密的額外大小。 */
+'use strict';
+const load = require('../tests/game'), g = load(), size = s => Buffer.byteLength(s);
+g.run("join('huajiang');S.x=336.4;S.y=560.2;swings=123;casts=1231;talked='afu.0ab'");
+const TLS = 29, CHUNK = 6, REPLY = 300 + TLS; /* 2026-12-25 用真的資料庫量到標頭約 260–300 bytes */
+const event = (path, data) => size(`event: put\ndata: ${JSON.stringify({ path, data })}\n\n`) + TLS + CHUNK, at = 1798700000000;
+const move = event('/people/huajiang', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
+const kill = event('/slimes/s11', { n: 123, by: 'huajiang', at }), purse = event('/wallet/huajiang', { c: 1234, d: '2026-12-31' }) + event('/levels/huajiang', { x: 1234, a: 3, b: 3, c: 3 });
+const gaps = JSON.parse(g.run('JSON.stringify(GAPS)')), DAY = 360e6;
+/* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻 */
+const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (gaps[Math.min(8, n)] / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
+const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
+console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n\n線上人數\t一般玩\t一直打怪`);
+for (const n of [2, 4, 6, 8, 11]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}`);
