@@ -1,5 +1,6 @@
 'use strict';
-/* 能力：[智力, 力量, 體力, 靈巧, 說明]，前三項加起來都是 15，只有嘎哥和阿甫是 13（智力各少 2）。
+/* 這個檔案的鍵都是角色，不是人。查自己或別人的要先用 roleOf(k) 換成角色。
+   能力：[智力, 力量, 體力, 靈巧, 說明]，前三項加起來都是 15，只有嘎哥和阿甫是 13（智力各少 2）。
    智力：史萊姆賣得更貴，部分技能更強。力量：每一下打得更痛。體力：血比較多。
    靈巧：被史萊姆撲中時比較容易閃開（迴避率寫在 levels.js 的 GROW.dodge） */
 const ABILITY={
@@ -60,5 +61,5 @@ const SKILL={
 };
 /* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對 */
 const BOOST={kucha:'000',mama:'--0',gage:'0-0',alu:'1-1',zirou:'--0',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'2-2',afu:'0-0'};
-/* 進門畫面和「大家的能力」用的招式清單 */
+/* 進門畫面和「大家的能力」用的招式清單，k 是角色 */
 const moveList=k=>SKILL[k].map(([n,,,info],i)=>el('p',{className:'move'},el('b',{textContent:n}),kindTag(k,i),el('small',{textContent:i?`${UNLOCK[i]} 級學會`:'一開始就會'}),el('br'),info));

@@ -6,7 +6,8 @@ const [swordC,sg]=mk(7,20);{const r=rect(sg);r(1,0,5,14,INK);r(2,1,3,13,'#d9b98a
 const [staffC,stg]=mk(9,24);{const r=rect(stg);r(3,7,3,17,INK);r(4,8,1,15,'#7a5a9a');r(1,0,7,8,INK);r(2,1,5,6,'#b07bff');r(3,2,2,2,'#efe2ff')}
 const [cloudC,clg]=mk(28,14);{const r=rect(clg);r(4,4,21,9,INK);r(8,0,12,13,INK);r(1,6,26,6,INK);r(9,1,10,10,'#7c8698');r(5,5,19,6,'#7c8698');r(2,7,24,4,'#626b7d');r(10,2,5,2,'#a3adbd')}
 const [droneC,dg]=mk(20,10);{const r=rect(dg);r(0,1,8,2,INK);r(12,1,8,2,INK);r(3,2,2,4,INK);r(15,2,2,4,INK);r(5,4,10,6,INK);r(6,5,8,4,'#dfe5ec');r(9,6,3,2,'#e0555f')}
-function peanut(r,cx,cy){const u=aura.huajiang;if(!u||clock>u.until)return;const x=u.x-cx|0,y=u.y-cy|0,grow=Math.min(1,(clock-u.t)*5);
+function peanut(r,cx,cy){for(const id in aura){const u=aura[id];if(u.role==='huajiang'&&!u.slot&&clock<=u.until)peanutFloor(r,u,cx,cy)}}
+function peanutFloor(r,u,cx,cy){const x=u.x-cx|0,y=u.y-cy|0,grow=Math.min(1,(clock-u.t)*5);
  for(const[rad,c]of[[1,'#7d4f24'],[.95,'#b07a42']])for(let j=-52;j<52;j+=4){const v=j/52/rad;if(Math.abs(v)>=1)continue;const w=Math.round((66*rad*Math.sqrt(1-v*v)+Math.sin(j*.35)*4)*grow/2)*2;r(x-w,y+(j*grow|0),w*2,4,c)}
  if(grow===1)for(const[a,b]of[[-40,-14],[-8,-34],[22,6],[-20,18],[34,-14],[2,34]]){r(x+a,y+b,14,2,'#d6a263');r(x+a+3,y+b+2,8,2,'#d6a263')}}
 /* 停住的史萊姆頭上的記號 */
@@ -22,4 +23,4 @@ function blob(g,r,o,cx,cy){const x=Math.round(o.x-cx),y=Math.round(o.y-cy),up=o.
  if(still)daze(g,r,o,mood,x,y-z);
  /* 準備撲過來 */if(o.ms>HOP-450&&prey()&&Math.hypot(o.x-S.x,o.y-S.y)<SIGHT){const Y=y-(o.w?36:30);r(x-2,Y-1,5,11,INK);r(x-1,Y,3,5,'#ff6b63');r(x-1,Y+7,3,2,'#ff6b63')}}
 /* 閃開的殘影：0.35 秒內往史萊姆的另一邊晃出去，慢慢變淡 */
-function ghosts(g,cx,cy){const q=(clock-dodgedAt)/.35;if(REDUCED||q<0||q>1||S.z)return;for(const n of[2,1]){g.globalAlpha=(1-q)*(n===1?.8:.5);person(g,me,Math.round(S.x-cx+dodgeSide*n*(8+q*8)),Math.round(S.y-cy),S.dir,0)}g.globalAlpha=1}
+function ghosts(g,cx,cy){const q=(clock-dodgedAt)/.35;if(REDUCED||q<0||q>1||S.z)return;for(const n of[2,1]){g.globalAlpha=(1-q)*(n===1?.8:.5);person(g,roleOf(me),Math.round(S.x-cx+dodgeSide*n*(8+q*8)),Math.round(S.y-cy),S.dir,0)}g.globalAlpha=1}

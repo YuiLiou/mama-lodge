@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 職業 ─────────
-   職業跟著「角色」走：這裡的函式都收角色代號（lulu、gage……），不看是誰在玩。
+   職業跟著「角色」走：這裡的函式都收角色代號（lulu、gage……），不是人。查某個人的要寫 jobOf(roleOf(人))。
    只決定普通攻擊和招式的分類；三招的內容在 abilities.js、moves.js。改了數字要跑 npm run balance -- skills
 
    n 名稱、info 一句話介紹、arms 武器、hit 普通攻擊的名字（按鈕和加點說明都用它）

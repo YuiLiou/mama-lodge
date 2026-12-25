@@ -31,12 +31,31 @@
 - 名字不能重複。同名的函式會默默蓋掉前一個，`npm test` 會抓。新功能的名字取具體一點，例如 `levelUp`，不要用 `up`。
 - 檔案一載入就執行的程式，只能用排在前面的檔案。寫在函式裡的不受限制。
 
+### 人和角色是兩回事（很重要）
+
+每個人都能扮成別的角色，所以同樣是 `mama` 這種代號，要先分清楚是哪一種：
+
+- **人**：登入時選的「你是誰」。`me`、`P` 和 `aura` 的鍵、存檔裡的 `k` 和 `by` 都是人。錢、藥水、家具、房子、專屬家具、字條、頻道、最近動態看人，名字用 `CAST[k].n`，頭像用 `FACE[k]`。
+- **角色**：現在扮演誰，用 `roleOf(k)` 問。長相（`IMG`、`FACE`）、`ABILITY`、`SKILL`、`MOVE`、`BOOST`、`SPELL`、`HUE`、`LAST` 和對白的鍵都是角色。
+
+| 想做的事 | 要這樣寫 | 不要這樣寫 |
+|---|---|---|
+| 查某個人的能力、招式、走路圖 | `ABILITY[roleOf(k)]` | `ABILITY[k]`、`ABILITY[me]` |
+| 只給 LuLu 的效果 | `roleOf(k)==='lulu'` | `k==='lulu'`、`me==='lulu'` |
+| 只給馬馬本人的東西 | `me==='mama'` | `roleOf(me)==='mama'` |
+| 某一招有沒有效 | `glow('mama')`、`casting(k,'zirou')` | `aura.mama` |
+
+`levelOf(k)`、`stat(k,i)`、`shown(k,i)`、`gained(k,i)` 這些函式要傳**人**，裡面會自己換成角色。自動測試裡直接 `join('lulu')` 就是 LuLu 本人，測不出寫錯的地方，所以新功能至少要再測一次 `join('mama');changeRole('lulu')`。
+
 ### 常用的共用東西
 
 | 名稱 | 在哪 | 用途 |
 |---|---|---|
 | `W` | core/map.js | 雲端資料的本機副本。改完畫面要更新時呼叫 `layout()` 或 `paint()` |
-| `S`、`me`、`P` | core/people.js | 自己、自己的角色代號、畫面上所有人 |
+| `S`、`me`、`P` | core/people.js | 自己、自己是誰（人的代號）、畫面上所有人 |
+| `roleOf(k)`、`nameOf(k)`、`isRole(r)` | core/people.js | 某個人現在的角色、頭上用的名字「馬馬（LuLu）」、是不是 11 個角色之一 |
+| `changeRole(r)`、`roleBlock()`、`showRoles()` | fight/roles.js | 換成某個角色、現在為什麼不能換（空白是可以）、打開選單 |
+| `roleTurned(k)`、`endSpells(k)` | fight/roles.js | 有人換了角色時要做的事、收掉某個人正在放的招式 |
 | `clock` | core/people.js | 進遊戲後經過的秒數，動畫和冷卻都用它 |
 | `srv()`、`NOW` | core/people.js、core/net.js | 估計的伺服器時間；寫入時請伺服器填時間 |
 | `put(path,v)` | core/net.js | 寫一個地方，路徑從 `world/` 開始 |
@@ -46,9 +65,10 @@
 | `toast(m)`、`show(id)`、`open()`、`ui()` | core/ui.js、core/input.js | 提示、開視窗、有沒有視窗開著、更新按鈕 |
 | `el()`、`mk()`、`rect()` | core/base.js | 做網頁元素、開畫布、畫方塊 |
 | `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
-| `stat(k,i)`、`levelOf(k)` | fight/levels.js | 含升級的能力、等級。算傷害和血量用 `stat`，算錢用 `ABILITY` |
+| `stat(k,i)`、`levelOf(k,r)` | fight/levels.js | 含升級的能力、等級。`k` 是人，`r` 是角色，不填就是現在的。算傷害和血量用 `stat`，算錢用 `ABILITY` |
+| `levelKey(k,r)`、`mine(r)`、`saveAllLevels()` | fight/levels.js | 等級存在雲端的哪裡、自己某個角色還沒存好的進度、把每個角色都存好 |
 | `shown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、還有幾點沒加、升級的強度 |
-| `SKILL[k][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每人三招的文字、效果、幾級學會、放第幾招 |
+| `SKILL[r][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每個角色三招的文字、效果、幾級學會、放第幾招 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
@@ -67,6 +87,7 @@
 
 - **錢**：買賣要用 `pay()`，錢和東西才會一起成功或一起失敗。賺錢只能靠打史萊姆，家具要有點貴。
 - **存檔代號**：商品、角色、房間的代號會寫進存檔，上線後不要改名。
+- **人和角色**：人的代號和角色代號長得一樣，用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
 - **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。
 - **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。

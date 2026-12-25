@@ -33,7 +33,7 @@ function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:nul
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
 const FACES=[[0,1],[-1,0],[1,0],[0,-1]];
 /* 普通攻擊：速度、範圍、傷害都看職業（jobs.js 的 JOB）。遠距射出東西，近戰打面前的每一隻 */
-function swing(){const job=jobOf(me);if(S.z||C||landPlan||!outdoors()||clock-swungAt<job.wait)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
- const t=target(job.far?job.reach:job.reach+6);if(t&&(!S.walk||job.far)){const dx=t.x-S.x,dy=t.y-S.y,d=Math.hypot(dx,dy)||1;if(!S.walk)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(job.far)return bolt(S,me,dx/d,dy/d,power(),t.i)}
- const[vx,vy]=FACES[S.dir];if(job.far)return bolt(S,me,vx,vy,power());
+function swing(){const role=roleOf(me),job=jobOf(role);if(S.z||C||landPlan||!outdoors()||clock-swungAt<job.wait)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
+ const t=target(job.far?job.reach:job.reach+6);if(t&&(!S.walk||job.far)){const dx=t.x-S.x,dy=t.y-S.y,d=Math.hypot(dx,dy)||1;if(!S.walk)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(job.far)return bolt(S,role,dx/d,dy/d,power(),t.i)}
+ const[vx,vy]=FACES[S.dir];if(job.far)return bolt(S,role,vx,vy,power());
  for(const o of herd()){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>job.reach||d>15&&dx*vx+dy*vy<d*job.arc)continue;strike(o,power())}}
