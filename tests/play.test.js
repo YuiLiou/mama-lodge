@@ -536,6 +536,64 @@ async function roles() {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), calm = load({ sources: load.scripts(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/^const REDUCED=.*$/m, 'const REDUCED=true;') })) }); calm.run("join('mama');fx.length=0;changeRole('lulu')"); t('減少動態只有文字', calm.run("fx.length+' '+$('toast').textContent"), '0 你現在是LuLu，1 級');
   }
 }
-(async () => { for (const [n, f] of [['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+/* 回首頁：先確認、存好才離開、存不進去要問、繼續和換人都要對 */
+async function homes() {
+  const pics = 'for(const k of KEYS)IMG[k]=FACE[k]=new Image;', inside = 'S.x=19*T;S.y=24*T;', want = "S.x=300;S.y=420;S.dir=2;money=345;flask.h=3;flask.p=2;mine().more=65;setPoints([0,1,1,0]);";
+  /* 每一局都換上假的計時器和重新載入；same 是同一支手機，資料跟著過去 */
+  const start = async (who, same) => { const g = load(), r = c => g.run(c), go = c => r(`(async()=>{${c}})()`);
+    r(`${pics}globalThis.reloads=0;location.reload=()=>{reloads++};globalThis.waits=[];setTimeout=(f,ms)=>{if(typeof f==='function')waits.push([f,ms]);return waits.length};globalThis.wait=ms=>{const a=waits.filter(q=>q[1]===ms);waits=waits.filter(q=>q[1]!==ms);for(const[f]of a)f()};globalThis.rest=async()=>{for(let i=0;i<60;i++)await 0};globalThis.press=n=>$('homeActs').children[n].onclick();globalThis.leaves=0;{const old=leave;leave=()=>{leaves++;old()}}`);
+    if (same) r(`localStorage.setItem('lodge',${JSON.stringify(same.phone)});Object.assign(W,${same.world})`); if (who) r(`store.set({k:'${who}'});join('${who}');${inside}step(2)`); await go('await rest()'); g.writes.length = 0; return { g, r, go, page: () => r("[$('homeTitle').textContent,...$('homeActs').children.map(b=>b.textContent)].join()"), next: w => start(w, { phone: r("localStorage.getItem('lodge')"), world: JSON.stringify(cloud(g, r)) }) }; };
+  const cloud = (g, r) => { const w = JSON.parse(r('JSON.stringify(W)')); for (const [p, v] of g.writes) { const [, a, b] = p.split('/'); (w[a] ??= {})[b] = v && v.at ? { ...v, at: r('srv()') } : v; } return w; };
+  const key = (g, code) => { for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BODY' }, preventDefault() {} }); };
+  /* 真的走 enter()：連線用假的，一接上就有資料 */
+  const walkIn = "read=async()=>null;listen=()=>{online=true;first&&first()};";
+
+  { const { g, r, go, page } = await start('guagua');
+    t('平常看得到按鈕', r("$('homeBtn').hidden"), false); r("$('homeBtn').onclick()"); t('先跳出確認', r("$('goHome').open") && page(), '回到首頁？,回首頁,繼續玩'); t('說進度會保留', r("$('homeText').textContent"), '你的進度都會保留。'); t('預設停在繼續玩', r("$('homeActs').children[1].autofocus")); t('開視窗時按鈕收起來', r("$('homeBtn').hidden"));
+    r('press(1);ui()'); t('繼續玩就關掉，什麼都沒寫', r("!$('goHome').open&&playing&&reloads===0") && g.writes.length, 0);
+    key(g, 'Digit0'); t('按 0 也是先確認', r("$('goHome').open&&playing")); key(g, 'Digit0'); t('再按 0 關掉', r("$('goHome').open"), false); t('說明有 0', r("GUIDE.some(([k,t])=>k[0]==='0'&&t==='回首頁')"));
+    r("S.y=400;S.x=344;tryOut('chair',2)"); t('搬家具時隱藏', r("!!C&&$('homeBtn').hidden")); r('showHome()'); t('搬家具時打不開', r("$('goHome').open"), false); key(g, 'Digit0'); t('快捷鍵也打不開', r("$('goHome').open"), false); r("put_down(false);$('shop').close();ui()"); t('放下就回來', r("$('homeBtn').hidden"), false);
+    r("landStart('wall')"); t('蓋房子時隱藏', r("!!landPlan&&$('homeBtn').hidden")); key(g, 'Digit0'); t('蓋房子時打不開', r("$('goHome').open"), false); r('landStop()');
+    r('S.z=true;deadAt=clock;showHome()'); t('倒下時不能回首頁', r("$('goHome').open+$('toast').textContent"), 'false醒來之後再回首頁'); r('S.z=false;showHome();S.z=true'); await go('press(0);await rest()'); t('視窗開著才倒下也一樣', r("reloads+' '+playing"), '0 true'); }
+
+  /* 存好才離開，再用同一個人繼續 */
+  { const a = await start('guagua'), { g, r, go } = a; r(`${want}hp=7;hurtAt=clock+99;bloodOwed=1;ready=[clock+40,clock+3,0];sipAt=clock+12;changeRole('mama');mine('mama').more=12;hp=7;swings=8;casts=31;`); await go('await rest()'); g.writes.length = 0;
+    r("globalThis.open0=null;{const real=commit;commit=m=>new Promise(ok=>{open0=()=>{real(m);ok()}})}showHome();press(0)"); await go('await rest()'); t('還沒存好不會離開', r("reloads+' '+playing+' '+$('homeTitle').textContent"), '0 false 正在存檔'); t('存檔時沒有按鈕', r("$('homeActs').children.length"), 0); t('音樂也停', r('MUSIC.state.timer'), false);
+    r("$('goHome').close();for(const f of $('goHome').on.close)f()"); t('存檔時關不掉視窗', r("$('goHome').open"));
+    r('globalThis.shut=0;es={close(){shut++}};open0()'); await go('await rest()'); t('存好就回首頁', r("reloads+' '+shut+' '+(es===null)"), '1 1 true');
+    const w = Object.fromEntries(g.writes); t('只寫一次，全部一起', g.writes.map(q => q[0]).sort().join(), 'world/levels/guagua,world/levels/guagua_mama,world/people/guagua,world/wallet/guagua'); t('錢和藥', JSON.stringify([w['world/wallet/guagua'].c, w['world/wallet/guagua'].h, w['world/wallet/guagua'].p]), '[345,3,2]'); t('經驗和加點', JSON.stringify([w['world/levels/guagua'], w['world/levels/guagua_mama']]), '[{"x":65,"a":0,"b":1,"c":1},{"x":12,"a":0,"b":0,"c":0}]'); t('位置和離線', JSON.stringify((({ x, y, d, on, r }) => [x, y, d, on, r])(w['world/people/guagua'])), '[300,420,2,false,"mama"]');
+    const peer = await start('kucha', { phone: '{}', world: JSON.stringify(cloud(g, r)) }); peer.r("W.people.guagua.on=true;crowd('guagua')"); const was = peer.r("here('guagua')"); peer.r("W.people.guagua.on=false;crowd('guagua')"); t('別人看到離線', was && !peer.r("here('guagua')"));
+
+    const b = await a.next(), q = b.r; t('首頁顯示繼續', q("homeStay()+' '+homeBox.hidden+' '+homeOn.children[1]"), 'true false 用呱呱繼續');
+    q(`${walkIn}globalThis.entered=0;{const real=enter;enter=k=>{entered++;return real(k)}}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await b.go('await start();await rest()'); t('停在首頁重新整理，不會自動進去', q("entered+' '+playing+' '+$('form').hidden"), '0 false false');
+    q('pass(10000)'); await b.go("homeContinue('guagua');await rest()"); t('繼續就進遊戲', q("me+' '+playing+' '+$('join').hidden"), 'guagua true true'); t('位置錢藥都在', q('[S.x,S.y,S.dir,money,flask.h,flask.p].join()'), '300,420,2,345,3,2'); t('角色和等級都在', q("[roleOf(me),xpOf(me),xpOf(me,'guagua'),levelOf(me,'guagua'),gained(me,1,'guagua'),gained(me,2,'guagua')].join()"), 'mama,12,65,3,1,1');
+    t('沒有補滿血', q('hp'), 7); t('冷卻接著算', q('[...ready.map(v=>Math.round(v-clock)),Math.round(sipAt-clock)].join()'), '30,0,0,2'); t('招式次數接著數，別人不會看到重放', q('swings+" "+casts'), '8 31'); t('記號拿掉了', q('store.get().home===undefined'));
+    const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'trueguagua');
+
+    /* 換別人登入：前一個人的東西都不在 */
+    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();token=async()=>'t';auth.uid='u1';choose('lulu');$('code').value='2027';$('pin').value='2222'`); await d.go("await $('form').onsubmit({preventDefault(){}});await rest()");
+    t('換成LuLu', e("[me,playing,store.get().k,store.get().home===undefined].join()"), 'lulu,true,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.keys(growing).join()].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,lulu'); t('不會寫到前一個人', d.g.writes.every(([p]) => !/guagua/.test(p)));
+    const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue('guagua');await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/輸入密語和密碼/.test(homeSay.textContent)+' '+homeOn.disabled"), 'false true false');
+    f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue('guagua');await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
+
+  /* 沒登入過：和以前一樣 */
+  { const { r } = await start(); t('沒登入過沒有繼續', r('homeStay()+" "+homeBox.hidden'), 'false true'); }
+
+  /* 存不進去：馬上失敗、一直沒回應 */
+  for (const [name, bad, after] of [['失敗', "commit=async()=>{throw fail('x')}", ''], ['沒回應', 'commit=()=>new Promise((ok,no)=>{globalThis.land=ok;globalThis.drop=no})', 'wait(6000);']]) {
+    const s = await start('guagua'), { g, r, go, page } = s; r(`globalThis.real=commit;${want}`); g.writes.length = 0; r(`${bad};showHome();press(0)`); await go(`await rest();${after}await rest()`);
+    t(name + '：不會默默離開', r("reloads+' '+$('goHome').open") + ' ' + page(), '0 true 進度還沒存好,再試一次,回到遊戲,仍然離開'); t(name + '：進度都還在', r('money+" "+xpOf(me)+" "+gained(me,1)'), '345 65 1');
+    if (after) { r("drop(fail('x'))"); await go('await rest()'); }
+    r('commit=real;press(1)'); t(name + '：可以回到遊戲', r("playing+' '+$('goHome').open+' '+owed+' '+homeStep"), 'true false true '); t(name + '：經驗沒有變多', r('xpOf(me)'), 65);
+    r(`${bad};showHome();press(0)`); await go(`await rest();${after}await rest()`); if (after) { r("drop(fail('x'))"); await go('await rest()'); } g.writes.length = 0; r('commit=real;press(0)'); await go('await rest()'); t(name + '：再試一次就成功', r('reloads') + ' ' + g.writes.find(w => w[0] === 'world/levels/guagua')[1].x + ' ' + g.writes.find(w => w[0] === 'world/wallet/guagua')[1].c, '1 65 345'); }
+  { const { g, r, go } = await start('guagua'); r(`${want}globalThis.gone=[];auth.token='t';fetch=async(u,o)=>{gone.push(u.split('.json')[0].split('/db/')[1]+' '+JSON.parse(o.body).on);return{ok:true}};commit=async()=>{throw fail('x')};showHome();press(0)`); await go('await rest()'); g.writes.length = 0; r('press(2)'); await go('await rest()'); t('仍然離開：盡量送出去', r('gone.join()') + ' ' + g.writes.map(w => w[0]).sort().join(), 'world/people/guagua false world/levels/guagua,world/wallet/guagua'); r('wait(400)'); await go('await rest()'); t('仍然離開：回到首頁', r('reloads+" "+!!store.get().home'), '1 true'); }
+  /* 逾時之後其實有寫進去：經驗不能算兩次 */
+  { const { r, go } = await start('guagua'); r(`${want}commit=()=>new Promise(ok=>{globalThis.land=ok});showHome();press(0)`); await go("await rest();wait(6000);await rest();press(1);W.levels.guagua={x:65,a:0,b:1,c:1};land();await rest()"); t('晚到的存檔不會重複加經驗', r('xpOf(me)+" "+unsaved()+" "+reloads'), '65 false 0'); }
+  /* 存到一半，同一個人在別的地方打開了：不能蓋掉那邊的進度 */
+  { const { g, r, go } = await start('guagua'); r(`${want}showHome();W.people.guagua={x:1,y:1,d:0,on:true,s:session+5,at:srv()};press(0)`); await go('await rest()'); t('別的地方打開了就不存', r('leaves+" "+reloads') + ' ' + g.writes.length, '1 0 0'); }
+  /* 同一個瀏覽器的另一頁換了人 */
+  { const { g, r } = await start('guagua'); r("store.set({k:'guagua'})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:'lulu'})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
+}
+(async () => { for (const [n, f] of [['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

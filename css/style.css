@@ -120,6 +120,10 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 音樂按鈕：在右上角 */
 #musicBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);background:#0b1320e6;touch-action:manipulation}#musicBtn[aria-pressed=false]{border-color:var(--line)}
 #musicBtn canvas{width:32px;height:32px;pointer-events:none}
+/* 回首頁按鈕：在音樂按鈕左邊。首頁上面的「用某某繼續」 */
+#homeBtn{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 52px);top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border:2px solid var(--line);background:#0b1320e6}#homeBtn canvas{width:32px;height:32px;pointer-events:none}
+.homeBox{max-width:360px;margin:0 auto 20px;padding-bottom:18px;border-bottom:2px solid var(--line)}.homeBox .go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;font-size:1.25rem}.homeBox img{width:56px;height:56px;background:#33435a}.homeSay{margin:8px 0 0;text-wrap:balance;color:#ff9d97;font-weight:700}.homeSay:empty{display:none}.homeBox .hint{margin-top:8px}
+#helpList{row-gap:4px} /* 多了一行，800 高的螢幕還是一頁看得完 */
 #musicVol{padding:0;height:44px;accent-color:var(--gold);border:0;background:none}
 
 /* 蓋房子：上面是總價和蓋好，下面是工具。畫面上其他按鈕先收起來 */
