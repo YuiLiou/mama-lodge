@@ -24,6 +24,7 @@
 <div id="potions" role="group" aria-label="藥水" hidden></div>
 <button id="ticker" type="button" aria-label="打開公共頻道" hidden></button>
 <button id="musicBtn" type="button" aria-label="音樂" aria-pressed="true" title="按 M 也可以開關，按住可以調音量" hidden><canvas class="px" width="16" height="16"></canvas></button>
+<button id="homeBtn" type="button" aria-label="回首頁" title="回首頁" hidden><canvas class="px" width="16" height="16"></canvas></button>
 <div id="carry" role="group" aria-label="搬家具" hidden><p id="carryText" aria-live="polite"></p><button class="go" id="drop" type="button">放在這裡</button><button class="alt" id="undo" type="button">放回原位</button><button class="alt" id="sell" type="button">退掉</button></div>
 <div id="landTop" role="group" aria-label="蓋房子" hidden><p id="landText" aria-live="polite"></p><button class="go" id="landOk" type="button">蓋好</button><button class="alt" id="landNo" type="button">取消</button></div>
 <div id="landBar" role="toolbar" aria-label="蓋房子的工具" hidden></div>
@@ -43,6 +44,7 @@
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個人一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
+<dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden autocomplete="off">
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
@@ -92,6 +94,7 @@
 <script src="js/sound/songs.js"></script>
 <script src="js/sound/synth.js"></script>
 <script src="js/sound/music.js"></script>
+<script src="js/core/home.js"></script>
 <script src="js/core/enter.js"></script>
 <script src="unstick.js" data-taps="play" defer></script>
 </body>
