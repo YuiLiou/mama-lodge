@@ -20,12 +20,13 @@ function growth(){const n=levelOf(me),left=spare(me),x=xpOf(me),top=n>GROW.most,
 function teamList(focus){$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image,own=k===me,r=roleOf(k);i.src=FACE[r].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:nameOf(k)}),jobTag(r),el('small',{textContent:own?`血量 ${Math.ceil(hp)}／${full()}`:`${levelOf(k)} 級，${here(k)?'在線上':'不在線上'}`}),el('br'),ABILITY[r][4]),...(own?[el('button',{type:'button',className:'alt turnBtn',textContent:'換角色',onclick:showRoles}),...growth()]:[bars(k,20)]),...moveList(r)))}));
  if(focus>=0){const b=$('folk').querySelectorAll('[data-add]');(b[focus]&&!b[focus].disabled?b[focus]:[...b].find(e=>!e.disabled)||$('folk').querySelector('.takeBack'))?.focus()}}
 $('here').onclick=()=>{if(C||!playing)return;teamList();show('team');$('team').scrollTop=0};
-let hp=1,safe=0,hurtAt=-9,deadAt=0;const WAKE=5;
+let hp=1,safe=0,hurtAt=-9,deadAt=0,fell={by:'',lost:0};const WAKE=5; /* fell：這次被誰打死、掉了幾枚 */
 /* 閃開了：不扣血，和受傷一樣有 0.8 秒不會再被撲中。殘影畫在 art.js，只有自己看得到 */
 let dodgedAt=-9,dodgeSide=1;
 function sidestep(o){safe=clock+.8;dodgedAt=clock;dodgeSide=o.x<S.x?1:-1;fx.push({text:'閃開！',color:'#e3c9ff',x:S.x,y:S.y-45,vy:-18,life:.9})}
 function hurt(o){if(clock<safe||S.z)return;if(glow('jincheng')){safe=clock+.3;return strike(o,30+stat(me,2)*4)}if(Math.random()*100<dodgeRate(me))return sidestep(o);safe=clock+.8;hurtAt=clock;hp-=o.sort.bite;fx.push({text:'-'+o.sort.bite,color:'#ff8a84',x:S.x,y:S.y-26,vy:-18,life:.9});if(hp>0)return;
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */
  hp=0;S.z=true;S.walk=0;deadAt=clock;held=false;keys.clear();stickOff();cues=cues.filter(q=>q.k!==me&&q.o!==me);const lost=Math.min(50,Math.floor(money*.1));if(lost){money-=lost;cash();save()}
- $('dead').firstElementChild.textContent=`你被${o.sort.n}史萊姆打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui();beat(true)}
+ fell={by:o.sort.n,lost};showDead();beat(true)}
+function showDead(){const{by,lost}=fell;$('dead').firstElementChild.textContent=`你被${by}史萊姆打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui()}
 function wake(){S.z=false;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;hp=full();safe=clock+2;$('dead').hidden=true;ui();beat(true);toast('你在玄關醒來了')}

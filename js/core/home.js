@@ -3,7 +3,7 @@
    首頁就是進門畫面。先把進度一次存完，確定存好了才重新載入頁面：
    重新載入最乾淨，換別人登入時，前一個人的錢、招式、對話都不會留著。
    store 的 home 是「停在首頁」的記號，有它就不會自動進遊戲（enter.js 的 start 會問 homeStay），真的進去之後才拿掉。
-   裡面也記了離開時的血量和冷卻，回首頁再進來才不能拿來補血或重置冷卻 */
+   血量和冷卻記在 store 的 body（看下面的「身體狀況」），重新整理和回首頁都不能拿來補血 */
 const HOME_WAIT=6000; /* 最多等幾毫秒，超過就問玩家怎麼辦 */
 let homeStep='',homeRun=0; /* homeStep：空白是沒有要離開，save 正在存，fail 存不進去、等玩家決定，gone 要走了 */
 const homePause=ms=>new Promise(ok=>setTimeout(ok,ms));
@@ -32,17 +32,15 @@ async function homeWrite(){const map={['wallet/'+me]:purse(),['people/'+me]:self
 async function homeSave(run){const late=()=>{if(run!==homeRun)throw fail('late')};
  while(busy||Object.values(growing).some(m=>m.fly)){await homePause(50);late()}
  return queue(()=>{late();if(homeOusted())throw fail('ousted');clearTimeout(saveT);return homeWrite()})}
-/* 離開時的血量和冷卻（還剩幾秒） */
-const homeNote=()=>({hp,owe:bloodOwed,cool:ready.map(v=>Math.max(0,v-clock)),sip:Math.max(0,sipAt-clock)});
 async function homeGo(){if(S.z){$('goHome').close();return toast('醒來之後再回首頁')}
  const run=++homeRun;homeStep='save';playing=false;ui();MUSIC.sync();homePage(); /* 遊戲先停住，存的時候才不會又變 */
  try{await Promise.race([homeSave(run),homePause(HOME_WAIT).then(()=>{throw fail('timeout')})])}
  catch{if(run!==homeRun)return;homeRun++;if(homeOusted()){homeStep='';return leave()}homeStep='fail';return homePage()}
- homeExit(homeNote())}
-function homeExit(more){homeStep='gone';if(es)es.close();es=null;clearTimeout(againT);store.set({home:{...more,k:me,at:Date.now()}});location.reload()}
+ homeExit()}
+function homeExit(){homeStep='gone';bodySave();if(es)es.close();es=null;clearTimeout(againT);store.set({home:true});location.reload()}
 /* 存不進去，玩家還是要走：盡量送出去，和直接關掉網頁一樣 */
 function homeDump(){if(homeOusted())return;owed=true;playing=true;away();playing=false}
-async function homeForce(){const more=homeNote();homeStep='gone';homePage();homeDump();await homePause(400);homeExit(more)}
+async function homeForce(){homeStep='gone';homePage();homeDump();await homePause(400);homeExit()}
 function homePlay(){homeRun++;homeStep='';$('goHome').close();if(homeOusted())return leave();playing=true;sentAt=-1e9;save();ui();MUSIC.sync()}
 /* 存到一半就關掉網頁或切走 */
 addEventListener('pagehide',()=>{if(homeStep==='save'||homeStep==='fail')homeDump()});
@@ -59,14 +57,28 @@ async function homeContinue(k){const b=$('enter');if(homeOn.disabled||choice&&b.
  catch(x){homeSay.textContent=x.status===401?`這裡已經不是用${CAST[k].n}登入了，請在下面輸入密語和密碼。`:'連不上民宿，請檢查網路後再試一次。';if(x.status===401)choose(k)}
  homeOn.disabled=false;b.disabled=!choice}
 /* 進到遊戲時由 enter.js 呼叫。揮劍和招式的次數接著數，別人才不會看到我一進來就放招 */
-function homeResume(k){const h=obj(store.get().home),o=obj(W.people[k]),gone=Math.max(0,(Date.now()-h.at)/1000)||0,left=v=>clock+Math.max(0,(+v||0)-gone);
+function homeResume(k){const o=obj(W.people[k]);
  if(Number.isInteger(o.w))swings=o.w;if(Number.isInteger(o.q))casts=o.q;
- if(h.k===k&&h.hp>0){hp=Math.min(full(),h.hp);bloodOwed=+h.owe||0;ready=ready.map((_,i)=>left(obj(h.cool)[i]));sipAt=left(h.sip)}
- store.set({home:undefined})}
+ bodyBack(k);store.set({home:undefined})}
+
+/* ── 身體狀況 ── 血量、冷卻、倒下只有自己知道，沒有寫到雲端。所以每秒在這支裝置記一次，離開頁面時再記一次；
+   進遊戲時接回來，離開了幾秒就照遊戲的規則過幾秒。這樣重新整理、關掉再開、回首頁，都和站著等一樣，不會比較划算。
+   每個人分開記，換人登入再換回來也一樣。時間都存成「還剩幾秒」 */
+const bodyNote=()=>{const left=t=>Math.max(0,t-clock);return{at:Date.now(),hp,owe:bloodOwed,calm:left(hurtAt+CALM),cool:ready.map(left),sip:left(sipAt),brew:left(perk.brew),...(S.z?{down:left(deadAt+WAKE),...fell}:{})}};
+function bodySave(){if(me&&S)store.set({body:{...store.get().body,[me]:bodyNote()}})}
+function bodyBack(k){const h=obj(obj(store.get().body)[k]),num=v=>Math.max(0,+v||0);if(!num(h.at))return;
+ const gone=num((Date.now()-h.at)/1000),rest=v=>Math.max(0,num(v)-gone),left=v=>clock+rest(v);
+ ready=ready.map((_,i)=>left(obj(h.cool)[i]));sipAt=left(h.sip);perk.brew=left(h.brew);
+ if('down'in h){const wait=Math.min(WAKE,rest(h.down));if(wait){hp=0;S.z=true;deadAt=clock-WAKE+wait;fell={by:String(h.by||''),lost:num(h.lost)};showDead()}
+  else{S.x=cam.x=DOOR[0]*T+8;S.y=cam.y=DOOR[1]*T+10;S.dir=0} /* 等的時間已經過了，直接在玄關醒來 */
+  return}
+ if(num(h.hp)){hp=Math.min(full(),num(h.hp)+mend()*(outdoors()?num(gone-num(h.calm)):gone));bloodOwed=num(h.owe);hurtAt=left(h.calm)-CALM}}
+setInterval(()=>{if(playing&&!document.hidden)bodySave()},1000);
+addEventListener('pagehide',()=>{if(playing)bodySave()});
 /* 同一個瀏覽器開了兩個分頁，另一頁換了人登入：這一頁已經存不了東西，先停下來 */
 addEventListener('storage',()=>{const{k}=store.get();if(playing&&CAST[k]&&k!==me)leave()});
 /* 被請出去時也可以回首頁。進度在另一邊，這裡不存 */
-$('takeover').after(el('button',{type:'button',className:'alt',textContent:'回首頁',onclick:()=>homeExit({})}));
+$('takeover').after(el('button',{type:'button',className:'alt',textContent:'回首頁',onclick:homeExit}));
 
 /* ── 快捷鍵和圖示 ── */
 WINDOWS.Digit0=['goHome',showHome];GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),0,[['0'],'回首頁']);

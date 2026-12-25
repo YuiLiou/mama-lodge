@@ -567,7 +567,7 @@ async function homes() {
     const b = await a.next(), q = b.r; t('首頁顯示繼續', q("homeStay()+' '+homeBox.hidden+' '+homeOn.children[1]"), 'true false 用呱呱繼續');
     q(`${walkIn}globalThis.entered=0;{const real=enter;enter=k=>{entered++;return real(k)}}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await b.go('await start();await rest()'); t('停在首頁重新整理，不會自動進去', q("entered+' '+playing+' '+$('form').hidden"), '0 false false');
     q('pass(10000)'); await b.go("homeContinue('guagua');await rest()"); t('繼續就進遊戲', q("me+' '+playing+' '+$('join').hidden"), 'guagua true true'); t('位置錢藥都在', q('[S.x,S.y,S.dir,money,flask.h,flask.p].join()'), '300,420,2,345,3,2'); t('角色和等級都在', q("[roleOf(me),xpOf(me),xpOf(me,'guagua'),levelOf(me,'guagua'),gained(me,1,'guagua'),gained(me,2,'guagua')].join()"), 'mama,12,65,3,1,1');
-    t('沒有補滿血', q('hp'), 7); t('冷卻接著算', q('[...ready.map(v=>Math.round(v-clock)),Math.round(sipAt-clock)].join()'), '30,0,0,2'); t('招式次數接著數，別人不會看到重放', q('swings+" "+casts'), '8 31'); t('記號拿掉了', q('store.get().home===undefined'));
+    t('在屋裡離開 10 秒，和站著等一樣會回血', q('hp===full()')); t('冷卻接著算', q('[...ready.map(v=>Math.round(v-clock)),Math.round(sipAt-clock)].join()'), '30,0,0,2'); t('招式次數接著數，別人不會看到重放', q('swings+" "+casts'), '8 31'); t('記號拿掉了', q('store.get().home===undefined'));
     const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'trueguagua');
 
     /* 換別人登入：前一個人的東西都不在 */
@@ -575,6 +575,21 @@ async function homes() {
     t('換成LuLu', e("[me,playing,store.get().k,store.get().home===undefined].join()"), 'lulu,true,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.keys(growing).join()].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,lulu'); t('不會寫到前一個人', d.g.writes.every(([p]) => !/guagua/.test(p)));
     const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue('guagua');await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/輸入密語和密碼/.test(homeSay.textContent)+' '+homeOn.disabled"), 'false true false');
     f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue('guagua');await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
+
+  /* 重新整理：不能補血、重置冷卻、跳過倒下 */
+  { const yard = 'S.x=22*T;S.y=33*T;', enters = `${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`, near = (a, b) => Math.abs(a - b) < .08; /* 兩局的時鐘差兩格，約 0.07 秒 */
+    const again = async (set, sec) => { const a = await start('guagua'); a.r(`${yard}hp=full();${set};auth.token='t';fetch=async(u,o)=>{record('world/people/guagua',JSON.parse(o.body));return{ok:true}}`); for (const f of a.g.events.pagehide) f({}); const b = await a.next(); b.r(`${enters};pass(${sec * 1000})`); await b.go('await start();await rest()'); return b.r; };
+    let r = await again('hp=7;hurtAt=clock;ready=[clock+40,clock+3,0];sipAt=clock+12;perk.brew=clock+20;bloodOwed=2', 2);
+    t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'trueguagua true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [38, 1, 0, 10, 18][i])));
+    r('safe=clock+99;step(60)'); t('離開戰鬥滿 5 秒前不回血', r('hp'), 7); r('step(60)'); t('滿 5 秒之後才開始回', r('hp>7&&hp<9'));
+    r = await again('hp=7;hurtAt=clock', 10); t('戶外離開 10 秒，只回 5 秒的血', near(r('hp'), r('Math.min(full(),7+full()*.04*5)')));
+    r = await again('hp=7;hurtAt=clock', 3600); t('隔很久再來是滿血', r('hp===full()'));
+    const die = "hp=1;safe=0;money=200;Math.random=()=>.999;hurt({x:S.x+5,y:S.y,sort:SORT.green})", kind = "SORT.green.n";
+    r = await again(die, 2); t('倒下時重新整理：還是倒著', r("S.z+' '+hp+' '+$('dead').hidden"), 'true 0 false'); t('倒下時重新整理：畫面一樣', r(`$('dead').firstElementChild.textContent===\`你被\${${kind}}史萊姆打死了\`&&$('dead').dataset.lost`), '掉了 20 枚，'); t('錢只扣一次', r('money'), 180);
+    r('step(80)'); t('時間還沒到不會醒', r('S.z')); r('step(15)'); t('等滿 5 秒才在玄關醒來', r("S.z+' '+(hp===full())+' '+outdoors()"), 'false true false');
+    r = await again(die, 30); t('倒下後很久才回來：已經在玄關醒了', r("!!S.z+' '+(hp===full())+' '+outdoors()+' '+[S.x,S.y].join()+' '+money"), `false true false ${r('[DOOR[0]*T+8,DOOR[1]*T+10].join()')} 180`);
+    { const a = await start('guagua'); a.r(`${yard}hp=5;hurtAt=clock;bodySave()`); const b = await a.next('lulu'); b.r('bodySave()'); t('每個人分開記', b.r("[store.get().body.guagua.hp,store.get().body.lulu.hp===full()].join()"), '5,true'); }
+    { const a = await start('guagua'); a.r("store.set({body:{guagua:{at:'x',hp:'y',cool:3}}});homeResume('guagua')"); t('紀錄壞掉就當作沒有', a.r('hp===full()&&!ready.some(v=>v>clock)')); a.r("store.set({body:{guagua:{at:Date.now()+9e9,hp:3}}});homeResume('guagua')"); t('手機時間往回調也不會多回血', a.r('hp'), 3); } }
 
   /* 沒登入過：和以前一樣 */
   { const { r } = await start(); t('沒登入過沒有繼續', r('homeStay()+" "+homeBox.hidden'), 'false true'); }
