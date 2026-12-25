@@ -19,7 +19,7 @@
 <div id="toast" role="status"></div>
 <div id="stick" class="idle" hidden><b></b></div>
 <button id="act" type="button" hidden>靠近家具</button>
-<button id="skill" type="button" title="按 Q 也可以" hidden></button>
+<div id="skills" role="group" aria-label="招式" hidden></div>
 <button id="chatBtn" type="button" title="按 T 也可以打開" hidden>頻道<i hidden></i></button>
 <button id="ticker" type="button" hidden></button>
 <button id="musicBtn" type="button" aria-label="音樂" aria-pressed="true" title="按 M 也可以開關，按住可以調音量" hidden><canvas class="px" width="16" height="16"></canvas></button>
@@ -35,6 +35,7 @@
 <dialog id="shop" aria-labelledby="shopTitle"><header><h2 id="shopTitle">商店</h2><span class="price" id="purse"></span><button class="alt" type="button" data-close style="min-height:44px">關閉</button></header><div id="tabs" role="tablist"></div><div id="shelf" role="tabpanel"></div></dialog>
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個角色一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden autocomplete="off">
@@ -68,12 +69,14 @@
 <script src="js/fight/health.js"></script>
 <script src="js/fight/slimes.js"></script>
 <script src="js/fight/skills.js"></script>
+<script src="js/fight/moves.js"></script>
 <script src="js/fight/combat.js"></script>
 <script src="js/house/shop.js"></script>
 <script src="js/core/input.js"></script>
 <script src="js/core/update.js"></script>
 <script src="js/core/scene.js"></script>
 <script src="js/fight/art.js"></script>
+<script src="js/fight/spells.js"></script>
 <script src="js/core/render.js"></script>
 <script src="js/sound/songs.js"></script>
 <script src="js/sound/synth.js"></script>

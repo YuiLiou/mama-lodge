@@ -26,7 +26,7 @@ const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
 /* 打中一隻：扣血、跳數字，沒血就倒下 */
-function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n=Math.round(n);
+function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n=Math.round(n*might());
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
  fx.push({text:String(n),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>0)return splat(o,4);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}

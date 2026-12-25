@@ -3,7 +3,7 @@
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a']];
 const bars=k=>el('div',{className:'abil'},...NAMES.flatMap(([n,c],i)=>{const v=stat(k,i),b=el('i');b.style.setProperty('--v',v*10+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v})]}));
 const smart=()=>1+ABILITY[me][0]*.05,mage=()=>me==='lulu',power=()=>Math.round((5+stat(me,mage()?0:1))*(glow('zirou')?1.5:1)),full=()=>20+stat(me,2)*4;
-$('here').onclick=()=>{if(C||!playing)return;$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image;i.src=FACE[k].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:CAST[k].n}),el('small',{textContent:k===me?`血量 ${Math.ceil(hp)}／${full()}`:here(k)?'在線上':'不在線上'}),el('br'),ABILITY[k][3]),bars(k),el('p',{style:'margin-top:4px'},el('b',{textContent:SKILL[k][0]+'：'}),SKILL[k][3])))}));show('team');$('team').scrollTop=0};
+$('here').onclick=()=>{if(C||!playing)return;$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image;i.src=FACE[k].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:CAST[k].n}),el('small',{textContent:k===me?`血量 ${Math.ceil(hp)}／${full()}`:here(k)?'在線上':'不在線上'}),el('br'),ABILITY[k][3]),bars(k),...moveList(k)))}));show('team');$('team').scrollTop=0};
 let hp=1,safe=0,hurtAt=-9,deadAt=0;const WAKE=5;
 function hurt(o){if(clock<safe||S.z)return;if(glow('jincheng')){safe=clock+.3;return strike(o,30+stat(me,2)*4)}safe=clock+.8;hurtAt=clock;hp-=o.sort.bite;fx.push({text:'-'+o.sort.bite,color:'#ff8a84',x:S.x,y:S.y-26,vy:-18,life:.9});if(hp>0)return;
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */

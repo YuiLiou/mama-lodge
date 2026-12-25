@@ -34,7 +34,19 @@ a{color:var(--gold)}
 #says{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #says span{position:absolute;left:0;top:0;width:max-content;max-width:min(15em,72vw);padding:5px 10px;background:#fff;color:#1b1626;border:3px solid #1b1626;font-weight:700;line-height:1.4;overflow-wrap:anywhere;will-change:transform}
 #says span::after{content:'';position:absolute;left:var(--tip,50%);bottom:-9px;width:8px;height:8px;margin-left:-4px;background:#fff;border:solid #1b1626;border-width:0 3px 3px 0;transform:rotate(45deg)}
-#skill{position:fixed;right:calc(120px + env(safe-area-inset-right));bottom:calc(32px + env(safe-area-inset-bottom));width:68px;height:68px;padding:4px;border-radius:50%;border:3px solid #b79be8;background:#4a3380;font-weight:700;font-size:.85rem;line-height:1.2;text-wrap:balance;touch-action:none}#skill.wait{background:#15233acc;border-color:var(--line);color:var(--mute);font-size:1.3rem}
+/* 三招的圓鈕：沿著攻擊鈕左邊往上排，避開頻道鈕和左下搖桿 */
+#skills button{position:fixed;width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid #b79be8;background:#4a3380;font-weight:700;font-size:.8rem;line-height:1.15;touch-action:none;display:grid;place-items:center}
+#skills button span{max-width:3.2em;text-wrap:balance}
+#skills button:nth-child(1){right:calc(117px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+#skills button:nth-child(2){right:calc(114px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
+#skills button:nth-child(3){right:calc(106px + env(safe-area-inset-right));bottom:calc(152px + env(safe-area-inset-bottom))}
+#skills button:nth-child(3):not(.wait,.lock){background:#8a5a14;border-color:var(--gold)}
+#skills .wait{background:conic-gradient(#0f1a2bdd var(--left),#4a3380cc 0);border-color:var(--line);font-size:1.4rem}
+#skills .lock{background:#15233acc;border-color:var(--line);color:var(--mute)}
+#skills kbd{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/22px system-ui,sans-serif}
+#helpList{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:0}#helpList dt{display:flex;flex-wrap:wrap;gap:4px;max-width:11em}#helpList dd{margin:0}
+#helpList kbd{min-width:28px;padding:1px 7px;border:2px solid var(--line);border-bottom-width:4px;background:#0f1a2b;font:700 .9rem/1.5 system-ui,sans-serif;text-align:center}
+#folk .abil+.move{margin-top:8px}#mine .move{margin:8px 0 0;font-weight:400;text-align:left;line-height:1.45}.move small{color:var(--mute);margin-left:8px}
 #chatBtn{position:fixed;right:calc(32px + env(safe-area-inset-right));bottom:calc(136px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:3px solid var(--line);background:#15233acc;font-weight:700}
 #chatBtn i{position:absolute;right:-8px;top:-8px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#d9434f;color:#fff;font-style:normal;font-size:.85rem;line-height:26px}
 #ticker{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));max-width:min(420px,calc(100% - 24px));padding:4px 12px;min-height:32px;border:0;background:#0b1320e6;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ticker b{color:var(--gold)}

@@ -4,7 +4,7 @@ function tag(k,x,y,cls,text){let e=TAG[k];if(!e){e=TAG[k]=document.createElement
 function render(){
  const g=cv,r=rect(g),t=REDUCED?0:clock,s=S;
  /* 小地圖比畫面大時跟著人；底部留白，按鈕才不會蓋住民宿 */
- const top=Math.ceil(BAR/scale),bot=touch?40:0;let cx=Math.round(cam.x-VW/2),cy=Math.round(cam.y-12-VH/2);
+ const top=Math.ceil(BAR/scale),bot=touch?70:0;let cx=Math.round(cam.x-VW/2),cy=Math.round(cam.y-12-VH/2);
  cx=VW>MW*T?-(VW-MW*T>>1):clamp(cx,0,MW*T-VW);cy=VH>MH*T+top+bot?-(top+(VH-top-MH*T>>1)):clamp(cy,-top,MH*T-VH+bot);VX=cx;VY=cy;
  r(0,0,VW,VH,'#0a0f1a');g.drawImage(bgC,-cx,-cy);water(g,r,cx,cy,t);g.drawImage(bgC,28*T,22*T,12*T,T,28*T-cx,22*T-cy,12*T,T);
  const held=new Set(KEYS.filter(k=>k!==me&&here(k)&&P[k].c).map(k=>P[k].c)),pic=(f,x,y)=>g.drawImage(f.img,x*T-cx,(y+f.d)*T-f.h-cy);
