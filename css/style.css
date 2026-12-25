@@ -168,3 +168,5 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #roles .jobTag{font-weight:400;font-size:.8rem}#roles .jobCard{margin:0 0 4px}
 /* 通往介紹頁的連結 */
 .guideLink{margin:-6px 0 14px}.guideLink a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}#help a.alt{display:inline-flex;align-items:center;color:inherit;font-weight:700;text-decoration:none}
+/* 用方向鍵選到的那一個，已經選起來的色票也要看得出來 */
+#item button:focus-visible,#itemMore .sw button:focus-visible,#goHome button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}

@@ -12,7 +12,9 @@ const lostMsg=f=>f.n+(f.gone?'剛剛被收進倉庫了':'剛剛被銷毀了');
 function freeNow(f){const w=mover(f.id);if(housed(f)&&!w)return true;if($('item').open)$('item').close();toast(w?`${CAST[w].n}正在搬${f.n}`:lostMsg(f));return false}
 /* 選單的每一頁都用同一個視窗：說明、中間的內容、按鈕。itemNow 是現在這件和打開時的顏色 */
 let itemNow=null;
-function itemPage(f,text,more,acts,close='關閉'){itemNow={f,c:f.c,dye:false};$('itemName').textContent=f.n;$('itemText').textContent=text;$('itemMore').replaceChildren(...more);$('itemActs').replaceChildren(...acts);$('itemClose').textContent=close;$('itemClose').className=close==='不換了'?'alt':'go';if(!$('item').open)show('item')}
+/* 同一頁重畫時（例如選了別的顏色），記得焦點在哪一顆，鍵盤才能接著選 */
+const itemSpot=()=>{for(const id of['itemMore','itemActs']){const i=[...$(id).querySelectorAll('button')].indexOf(document.activeElement);if(i>=0)return()=>{const b=$(id).querySelectorAll('button')[i];if(b)b.focus()}}return()=>{}};
+function itemPage(f,text,more,acts,close='關閉'){const refocus=$('item').open?itemSpot():()=>{};itemNow={f,c:f.c,dye:false};$('itemName').textContent=f.n;$('itemText').textContent=text;$('itemMore').replaceChildren(...more);$('itemActs').replaceChildren(...acts);$('itemClose').textContent=close;$('itemClose').className=close==='不換了'?'alt':'go';if(!$('item').open)show('item');refocus()}
 const itemBtn=(text,fn,className='alt')=>el('button',{type:'button',className,textContent:text,onclick:fn});
 function openItem(f){if(!housed(f))return;const own=f.made&&CAST[f.k]&&CAST[f.k].n;
  itemPage(f,!own?'民宿原本就有的，大家都能換顏色或收起來':f.k===me?'你買的':`${own}買的，只有${own}能換顏色或銷毀`,[],[...ITEM].sort((a,b)=>a.order-b.order).map(q=>[q,q.label(f)]).filter(([,t])=>t).map(([q,t])=>itemBtn(t,()=>{$('item').close();if(housed(f))q.run(f);else toast(lostMsg(f))})))}

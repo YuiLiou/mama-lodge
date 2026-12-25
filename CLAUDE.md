@@ -54,6 +54,7 @@
 | `W` | core/map.js | 雲端資料的本機副本。改完畫面要更新時呼叫 `layout()` 或 `paint()` |
 | `S`、`me`、`P` | core/people.js | 自己、自己是誰（人的代號）、畫面上所有人 |
 | `roleOf(k)`、`nameOf(k)`、`isRole(r)` | core/people.js | 某個人現在的角色、頭上用的名字「馬馬（LuLu）」、是不是 11 個角色之一 |
+| `MENUS`、`menuKey(e,d)` | core/input.js | 可以用方向鍵選按鈕的視窗；新的選單視窗只有按鈕時，把 id 加進 `MENUS` 就好 |
 | `showHome()`、`homeStay()`、`homeResume(k)` | core/home.js | 打開回首頁的確認視窗、是不是停在首頁、進遊戲時接回上次的狀況 |
 | `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
 | `changeRole(r)`、`roleBlock()`、`showRoles()` | fight/roles.js | 換成某個角色、現在為什麼不能換（空白是可以）、打開選單 |

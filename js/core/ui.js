@@ -4,7 +4,7 @@ let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add(
 const open=()=>!!document.querySelector('dialog[open]');
 function ago(at){const s=Math.max(0,(srv()-at)/1000);return s<60?'剛剛':s<3600?`${s/60|0} 分鐘前`:s<86400?`${s/3600|0} 小時前`:`${s/86400|0} 天前`}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d&&d.id!=='kicked'){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>{document.activeElement&&document.activeElement.blur();ui()})});
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d&&d.id!=='kicked'){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>{if(!open()&&document.activeElement)document.activeElement.blur();ui()})});
 function show(d){keys.clear();stickOff();$(d).showModal();ui()}
 function card(k,text,when,note){$('who').querySelector('img').src=FACE[k].src;$('whoName').textContent=CAST[k].n;$('whoText').textContent=text;$('whoWhen').textContent=when;const t=$('tear');t.hidden=!(note&&k===me);t.onclick=async()=>{$('talk').close();try{await put('world/notes/'+note,null);toast('字條撕掉了')}catch{toast('沒有成功，請再試一次')}};show('talk')}
 $('noteBtn').onclick=()=>{if(C)return;$('msgText').value=W.msgs[me]||'';$('msgText').placeholder=CAST[me].line;show('write')};

@@ -609,6 +609,19 @@ async function homes() {
   /* 同一個瀏覽器的另一頁換了人 */
   { const { g, r } = await start('guagua'); r("store.set({k:'guagua'})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:'lulu'})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
 }
-(async () => { for (const [n, f] of [['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+/* 選單用方向鍵：第一排四顆，第二排一顆「關閉」在中間 */
+async function menus() {
+  const g = load(), r = c => g.run(c), box = (left, top) => ({ left, top, width: 80, height: 44 }), rows = JSON.stringify([box(0, 0), box(90, 0), box(180, 0), box(270, 0), box(135, 58)]), go = (i, d, b = rows) => r(`menuNext(${b},${i},'${d}')`);
+  t('右一個', go(0, 'r'), 1); t('左一個', go(2, 'l'), 1); t('最右邊再往右到下一顆', go(3, 'r'), 4); t('最後一顆往右繞回第一顆', go(4, 'r'), 0); t('第一顆往左到最後一顆', go(0, 'l'), 4);
+  t('往下到關閉', go(0, 'd') + go(3, 'd'), 8); t('往上回到最近的', [1, 2].includes(go(4, 'u'))); t('最下面再往下繞回第一顆', go(4, 'd'), 0); t('最上面再往上到最後一顆', go(1, 'u'), 4); t('還沒選時從頭開始', go(-1, 'r') + ' ' + go(-1, 'u'), '0 4');
+  const grid = JSON.stringify([...Array(12)].map((_, i) => box(i % 4 * 90, (i / 4 | 0) * 58))); t('色票往下一排，同一欄', go(1, 'd', grid), 5); t('色票往上一排，同一欄', go(10, 'u', grid), 6);
+  /* 真的按鍵：假的按鈕記得誰被選到 */
+  r(`join('mama');step();globalThis.hits=[];globalThis.btns=['聊聊','搬動','換顏色','收進倉庫','關閉'].map((n,i)=>({n,focus(){document.activeElement=this},click(){hits.push(n)},getBoundingClientRect:()=>${rows}[i]}));openItem(F.sofa);$('item').querySelectorAll=()=>btns;btns[0].focus()`);
+  const key = (code, more = {}) => { let stop = false; for (const f of g.events.keydown) f({ code, key: '', target: { tagName: 'BUTTON' }, preventDefault() { stop = true; }, ...more }); return stop; }, now = () => r('document.activeElement.n');
+  t('打開選單後方向鍵有用', key('ArrowRight') && now(), '搬動'); key('ArrowRight'); t('再按一次', now(), '換顏色'); key('KeyA'); t('A 和 D 也可以', now(), '搬動'); t('人沒有跟著走', r('keys.size'), 0);
+  key('KeyE'); t('E 可以選', r('hits.join()'), '搬動'); t('空白鍵和 Enter 交給按鈕自己處理', key('Space') || key('Enter'), false); t('按著不放不會選到', key('Space', { repeat: true }) && key('KeyE', { repeat: true }) && r('hits.length'), 1);
+  r("$('item').close();$('shop').open=true"); t('別的視窗方向鍵維持原樣', key('ArrowDown'), false); r("$('shop').open=false;document.activeElement=null"); t('關掉選單就能走路', key('ArrowRight') && r("keys.has('r')"));
+}
+(async () => { for (const [n, f] of [['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });
