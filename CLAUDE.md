@@ -43,6 +43,7 @@
 | `SKILL[k][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每人三招的文字、效果、幾級學會、放第幾招 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
+| `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
 | `LAND`、`onLand()`、`landInside()` | house/land.js | 空地從第幾列開始、我在不在空地、我在不在玩家蓋的屋內 |
