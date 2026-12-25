@@ -17,18 +17,23 @@ function token(fresh){
    if(r.ok){const j=await r.json();v={t:j.id_token,r:j.refresh_token,e:j.expires_in,u:j.user_id}}else if(r.status!==400)throw fail('auth',r.status)}
   if(!v){const r=await fetch(`${ID}/accounts:signUp?key=${CLOUD.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});if(!r.ok)throw fail('auth',r.status);const j=await r.json();v={t:j.idToken,r:j.refreshToken,e:j.expiresIn,u:j.localId}}
   auth.token=v.t;auth.uid=v.u;auth.exp=Date.now()+(+v.e*1000)*.9;store.set({r:v.r});return v.t})().finally(()=>auth.wait=null)}
+/* 資料庫裡某個地方的網址。帳號有中文，路徑要先編碼 */
+const dbUrl=path=>`${DB}/${encodeURI(path)}.json`;
 /* 用 POST 加上覆寫參數，瀏覽器就不必每次先問一次能不能寫 */
 async function put(path,v,opt={},again=true){
- const t=await token(),r=await fetch(`${DB}/${path}.json?x-http-method-override=PUT&print=silent&auth=${t}`,{method:'POST',body:JSON.stringify(v),...opt});
+ const t=await token(),r=await fetch(`${dbUrl(path)}?x-http-method-override=PUT&print=silent&auth=${t}`,{method:'POST',body:JSON.stringify(v),...opt});
  if(r.ok)return;if(r.status===401&&again&&Date.now()>auth.exp-6e4){await token(true);return put(path,v,opt,false)}throw fail('put',r.status)}
 /* 一次改好幾個地方：不是全部成功，就是全部沒改（付錢和拿到家具才不會只成功一半） */
-async function commit(map,again=true){
- const t=await token(),r=await fetch(`${DB}/world.json?x-http-method-override=PATCH&print=silent&auth=${t}`,{method:'POST',body:JSON.stringify(map)});
- if(r.ok)return;if(r.status===401&&again&&Date.now()>auth.exp-6e4){await token(true);return commit(map,false)}throw fail('patch',r.status)}
-async function read(path){const r=await fetch(`${DB}/${path}.json?auth=${await token()}`);if(!r.ok)throw fail('get',r.status);return r.json()}
+async function commit(map){return patchAt('world',map)}
+async function patchAt(path,map,again=true){
+ const t=await token(),r=await fetch(`${dbUrl(path)}?x-http-method-override=PATCH&print=silent&auth=${t}`,{method:'POST',body:JSON.stringify(map)});
+ if(r.ok)return;if(r.status===401&&again&&Date.now()>auth.exp-6e4){await token(true);return patchAt(path,map,false)}throw fail('patch',r.status)}
+async function read(path){const r=await fetch(`${dbUrl(path)}?auth=${await token()}`);if(!r.ok)throw fail('get',r.status);return r.json()}
 
+/* 官方沒有寫明通知裡的中文路徑會不會編碼，兩種都認得。我們的代號都不會有 % */
+const plainKey=q=>{if(q.includes('%'))try{return decodeURIComponent(q)}catch{}return q};
 function patch(path,v){
- const k=path.split('/').filter(Boolean);
+ const k=path.split('/').filter(Boolean).map(plainKey);
  if(!k.length){for(const q in W)W[q]=obj(obj(v)[q])}
  else if(!Object.hasOwn(W,k[0]))return;
  else if(k.length===1)W[k[0]]=obj(v);

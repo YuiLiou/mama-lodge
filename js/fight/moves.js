@@ -39,7 +39,7 @@ const MOVE={
    end(p,u,mine){if(mine)for(const o of herd())if(u.hit[o.i]===o.n)strike(o,28+STR()*6)}}],
  zirou:[
   {},
-  {r:90,go(p,u,mine){if(!besideMe(p,90))return;perk.might=clock+8;if(!mine)toast(`${CAST[u.k].n}幫你上了戰鬥妝，傷害變高`)}},
+  {r:90,go(p,u,mine){if(!besideMe(p,90))return;perk.might=clock+8;if(!mine)toast(`${nick(u.k)}幫你上了戰鬥妝，傷害變高`)}},
   {r:105,need:true,every:.5,first:.4,tick(p,u,mine){const a=around(105,p);if(!a.length)return;const o=a[u.n%Math.min(3,a.length)];mark(u,o,{who:u.n%5});freeze(o,.35);if(mine)strike(o,4+INT())}}],
  ange:[
   {r:80,go(p,u,mine){if(mine||besideMe(p,80))heal()}},

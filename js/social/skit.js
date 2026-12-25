@@ -3,7 +3,7 @@
    按「聊聊」會演一段固定對白。先演這一對專屬的，再聊就換對方的口頭禪。
    只要把「找誰、第幾段」跟著位置傳出去，旁邊的人就會看到同一段；離線的人用說夢話的 */
 const BUB={},met={};let cues=[],talked='',linesAt=0;
-/* 對話的雙方用代號表示：人是角色代號，物品是 # 加上物品代號。
+/* 對話的雙方用代號表示：人是帳號（@ 開頭），物品是 # 加上物品代號。
    standing 回傳還擺在屋裡的物品；被退掉、收起來或正拿在自己手上就沒有 */
 const standing=id=>{const f=id[0]==='#'&&F[id.slice(1)];return f&&FURN.includes(f)&&!(C&&C.f.id===f.id)?f:null};
 function say(k,text,sec){let b=BUB[k];if(!b){b=BUB[k]={e:document.createElement('span')};if(k[0]==='#'){b.e.className='thing';b.e.dataset.n=F[k.slice(1)].n}$('says').append(b.e)}b.e.textContent=text;b.e.hidden=false;b.w=b.e.offsetWidth;b.h=b.e.offsetHeight;b.o='';b.until=clock+sec}
@@ -16,16 +16,16 @@ const talking=k=>cues.find(q=>(q.k===k&&q.o===me)||(q.k===me&&q.o===k));
 /* 聊到一半再按一次就跳到下一句；沒有在聊就回傳 false */
 function skipLine(k){const n=talking(k);if(!n)return false;const d=n.t-clock;for(const q of cues)if(q.k===me||q.o===me)q.t-=d;return true}
 /* a、b 是人，ra、rb 是他們當時的角色：台詞看角色，泡泡和留言跟著人。兩個人角色一樣時講 TWINS */
-function skit(a,b,v,ra=roleOf(a),rb=roleOf(b)){if(!Object.hasOwn(CAST,b))return;const l=[],i=KEYS.indexOf(a),j=KEYS.indexOf(b);
+function skit(a,b,v,ra=roleOf(a),rb=roleOf(b)){if(!isAccount(a)||!isAccount(b))return;const l=[],i=whoNo(a),j=whoNo(b);
  if(v%3===0&&ra===rb)for(const x of TWINS[(i+j+(i>j?2:0)+v/3)%TWINS.length])l.push([x[0]==='a'?a:b,selfWord(ra,x.slice(2))]);
  else if(v%3===0){const flip=KEYS.indexOf(ra)>KEYS.indexOf(rb),d=DUET[flip?rb+' '+ra:ra+' '+rb]||[];for(const x of d)l.push([(x[0]==='a')!==flip?a:b,x.slice(2)])}
  else l.push([b,[CAST[rb].line,...SOLO[rb]][{1:0,2:1,4:2,5:0}[v]||0]],[a,ECHO[ra][v>>1&1]]);
  if(typeof W.msgs[b]==='string')l.push([b,'留言：'+W.msgs[b]]);
  perform(a,b,l)}
-/* 傳出去的對話：「對象.第幾段加兩個亂碼」。有人扮成別人時，後面再加兩個人的角色（KEYS 的第幾個），
-   對方就算剛好在換角色，每支手機看到的還是同一段。沒寫就是本人 */
-const roleMark=(...a)=>a.every(k=>roleOf(k)===k)?'':a.map(k=>KEYS.indexOf(roleOf(k)).toString(36)).join('');
-const talkRole=(v,i,k)=>KEYS[parseInt(v[i],36)]||k;
+/* 傳出去的對話：「對象.第幾段加兩個亂碼」，後面再加兩個人的角色（KEYS 的第幾個），
+   對方就算剛好在換角色，每支手機看到的還是同一段。沒寫就看現在的角色。整段最多 24 個字，規則也有限制 */
+const roleMark=(...a)=>a.map(k=>KEYS.indexOf(roleOf(k)).toString(36)).join('');
+const talkRole=(v,i,k)=>KEYS[parseInt(v[i],36)]||roleOf(k);
 /* LuLu 和嘎哥不說「我」。大家共用的台詞要換掉 */
 const selfWord=(role,s)=>{const w={lulu:'吾',gage:'本席'}[role];return w?s.replace(/我/g,w):s};
 function greet(k){if(skipLine(k))return;

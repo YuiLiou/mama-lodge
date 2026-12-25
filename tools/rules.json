@@ -2,27 +2,42 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "rules2": { ".read": true },
+    "doors": {
+      "$uid": {
+        ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
+        ".validate": "newData.isString()"
+      }
+    },
     "members": {
       "$uid": {
-        ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.child('code').val() === root.child('secret/code').val() && (!root.child('pins/' + newData.child('k').val()).exists() || root.child('pins/' + newData.child('k').val()).val() === newData.child('pin').val())",
+        ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.child('code').val() === root.child('secret/code').val() && newData.child('k').isString() && newData.child('pin').isString() && newData.parent().parent().child('pins/' + newData.child('k').val()).val() === newData.child('pin').val()",
         ".validate": "newData.hasChildren(['code', 'k', 'pin'])",
         "code": { ".validate": "newData.isString()" },
-        "k": { ".validate": "newData.isString() && newData.val().matches(/^(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/)" },
-        "pin": { ".validate": "newData.isString() && newData.val().matches(/^[0-9][0-9][0-9][0-9]$/)" },
+        "k": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 11 && !newData.val().contains('/') && newData.val().matches(/^@[^ -.:-`{-~]+$/)" },
+        "pin": { ".validate": "newData.isString() && newData.val().length === 64 && newData.val().matches(/^[0-9a-f]+$/)" },
         "$other": { ".validate": false }
       }
     },
     "pins": {
       "$k": {
-        ".write": "auth !== null && newData.exists() && (!data.exists() || data.val() === newData.val()) && root.child('members/' + auth.uid + '/k').val() === $k && root.child('members/' + auth.uid + '/pin').val() === newData.val()"
+        ".write": "auth !== null && !data.exists() && newData.exists() && newData.parent().parent().child('members/' + auth.uid + '/k').val() === $k && newData.parent().parent().child('members/' + auth.uid + '/pin').val() === newData.val() && newData.parent().parent().child('world/names/' + $k).exists()",
+        ".validate": "newData.isString()"
       }
     },
     "world": {
-      ".read": "auth !== null && root.child('members/' + auth.uid).exists()",
+      ".read": "auth !== null && root.child('secret/code').exists() && root.child('members/' + auth.uid + '/code').val() === root.child('secret/code').val()",
+      "names": {
+        "$k": {
+          ".read": "auth !== null && root.child('secret/code').exists() && root.child('doors/' + auth.uid).val() === root.child('secret/code').val()",
+          ".write": "auth !== null && !data.exists() && newData.exists() && newData.parent().parent().parent().child('members/' + auth.uid + '/k').val() === $k",
+          ".validate": "newData.isString() && '@' + newData.val().toLowerCase() === $k"
+        }
+      },
       "people": {
         "$k": {
           ".write": "auth !== null && newData.exists() && root.child('members/' + auth.uid + '/k').val() === $k",
-          ".validate": "newData.hasChildren(['x', 'y', 'd', 'on', 's', 'at'])",
+          ".validate": "$k.beginsWith('@') && newData.hasChildren(['x', 'y', 'd', 'on', 's', 'at', 'r'])",
           "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 672" },
           "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1216" },
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
@@ -80,6 +95,7 @@
           "py": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 76 && newData.val() % 1 === 0" },
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now" },
+          "gone": { ".validate": "newData.isBoolean() && !newData.parent().child('k').val().beginsWith('@')" },
           "$other": { ".validate": false }
         }
       },
@@ -100,7 +116,7 @@
       },
       "levels": {
         "$k": {
-          ".write": "auth !== null && newData.exists() && (root.child('members/' + auth.uid + '/k').val() === $k || ($k.matches(/^(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)_(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/) && $k === root.child('members/' + auth.uid + '/k').val() + '_' + $k.replace(root.child('members/' + auth.uid + '/k').val() + '_', '') && $k !== root.child('members/' + auth.uid + '/k').val() + '_' + root.child('members/' + auth.uid + '/k').val()))",
+          ".write": "auth !== null && newData.exists() && $k.matches(/^@[^_]+_(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/) && $k.beginsWith(root.child('members/' + auth.uid + '/k').val() + '_')",
           ".validate": "newData.hasChildren(['x', 'a', 'b', 'c']) && (!data.exists() || newData.child('x').val() >= data.child('x').val()) && ((!newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + 1)) || (newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val() + 1)))",
           "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000 && newData.val() % 1 === 0" },
           "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0" },

@@ -40,8 +40,8 @@ const FURN=[
  ['deck','露台桌',30,20,1,1,6,'一壺紅茶，已經涼了。'],
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
-/* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是人，扮成別人時是 人_角色）、land 玩家蓋的房子、notes 字條、chat 公共頻道 */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},chat:{},notes:{}};
+/* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、notes 字條、chat 公共頻道 */
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},chat:{},notes:{},names:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});
@@ -64,7 +64,7 @@ const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
 /* 依照雲端資料重排家具。同一件一直用同一個物件，搬到一半或選單打開時才不會認錯 */
 function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy;f.gone=!!ok&&o.gone===true;f.c=ok&&COLORS[o.c]?o.c:null;f.img=basicPic(f,f.c);if(!f.gone)FURN.push(f)}
  for(const id in F)if(F[id].made&&!W.made[id])delete F[id];
- for(const id in W.made){const o=W.made[id];if(!o||!Object.hasOwn(GOODS,o.t)||!COLORS[o.c]||!Number.isInteger(o.x)||!Number.isInteger(o.y)||Object.hasOwn(F,id)&&!F[id].made)continue;const f=F[id]??=goods(o.t,o.c,isArt(o.art)?o.art:'',id);if(f.c!==o.c){f.c=o.c;f.img=goodsPic(f.t,f.c,f.art)}f.x=o.x;f.y=o.y;f.k=o.k;FURN.push(f)}
+ for(const id in W.made){const o=W.made[id];if(!o||!Object.hasOwn(GOODS,o.t)||!COLORS[o.c]||!Number.isInteger(o.x)||!Number.isInteger(o.y)||Object.hasOwn(F,id)&&!F[id].made)continue;const f=F[id]??=goods(o.t,o.c,isArt(o.art)?o.art:'',id);if(f.c!==o.c){f.c=o.c;f.img=goodsPic(f.t,f.c,f.art)}f.x=o.x;f.y=o.y;f.k=o.k;f.gone=o.gone===true&&isOldWho(o.k);if(!f.gone)FURN.push(f)}
  if(C&&!C.fresh){const f=C.f,why=!F[f.id]?'剛剛被銷毀了':!!f.gone===!!C.out?'':f.gone?'剛剛被收進倉庫了':'剛剛被別人拿出來了';if(why){C=null;ui();toast(f.n+why)}}
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
@@ -73,8 +73,8 @@ function problem(f,x,y){
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
  const m=fill(new Uint8Array(MW*MH),f);if(own.some(([a,b])=>m[at(a,b)]))return'和其他家具重疊了';
- const people=KEYS.filter(k=>P[k]).map(k=>[k,P[k].x/T|0,P[k].y/T|0]);
- const hit=people.find(([,a,b])=>own.some(([i,j])=>i===a&&j===b));if(hit)return hit[0]===me?'你站在這裡':CAST[hit[0]].n+'在這裡';
+ const people=crew().map(k=>[k,P[k].x/T|0,P[k].y/T|0]);
+ const hit=people.find(([,a,b])=>own.some(([i,j])=>i===a&&j===b));if(hit)return hit[0]===me?'你站在這裡':nick(hit[0])+'在這裡';
  if(own.some(([a,b])=>a===DOOR[0]&&b===DOOR[1]))return'大門口要留空';
  if(own.some(([a,b])=>landDoorBy(a,b)))return'會擋住門口';
  for(const[a,b]of own)m[at(a,b)]=1;

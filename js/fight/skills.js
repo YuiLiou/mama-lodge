@@ -2,12 +2,12 @@
 /* ───────── 招式 ─────────
    只傳「第幾次*10+第幾招」（casts），效果由每個人自己的畫面演。
    這裡管冷卻、解鎖、按鈕和每一格的更新；每一招做什麼寫在 moves.js 的 MOVE */
-/* 正在放的招式，鍵是「人」加第幾招（第一招不加數字），兩個人同時用同一個角色才不會互相蓋掉。
-   bid 也用來查 SPELL，那時候第一個參數是角色 */
-const aura={},bid=(k,slot)=>slot?k+slot:k;
+/* 正在放的招式，鍵 auraId 是「人」加第幾招，中間用斜線隔開（帳號最後一個字可能是數字），兩個人同時用同一個角色才不會互相蓋掉。
+   bid 是「角色」加第幾招（第一招不加數字），只用來查 SPELL */
+const aura={},auraId=(k,slot)=>k+'/'+slot,bid=(role,slot)=>slot?role+slot:role;
 let ready=[0,0,0],casts=0;
 /* 某個人扮演 role 時的那一招還有沒有效；glow 是問自己 */
-const casting=(k,role,slot=0)=>{const u=aura[bid(k,slot)];return!!u&&u.role===role&&clock<u.until},glow=(role,slot=0)=>casting(me,role,slot);
+const casting=(k,role,slot=0)=>{const u=aura[auraId(k,slot)];return!!u&&u.role===role&&clock<u.until},glow=(role,slot=0)=>casting(me,role,slot);
 const around=(r,p=S)=>herd().map(o=>({o,d:Math.hypot(o.x-p.x,o.y-p.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d).map(a=>a.o);
 /* 讓史萊姆停在某個地方幾秒；mood 是牠頭上的樣子：z 睡著、dance 跳舞、lag 斷線、ask 疑惑，沒寫就是頭暈 */
 const freeze=(o,sec,x=o.x,y=o.y,mood='')=>{const p=path[o.i];if(p&&p.n===o.n){p.till=Math.max(p.stuck&&p.till||0,clock+sec);p.stuck=[clamp(x,1.6*T,40.4*T),clamp(y,(x>27.5*T?30.6:29.7)*T,44.6*T)];p.mood=mood}};
@@ -20,7 +20,7 @@ const besideMe=(p,r)=>playing&&!S.z&&Math.hypot(p.x-S.x,p.y-S.y)<r;
 const soon=[],later=(sec,f)=>soon.push({t:clock+sec,f}); /* 過幾秒再做 */
 
 /* 某個人放了第幾招：自己和別人都走這裡。go 是放出來的瞬間，最後一個參數代表是不是自己放的（只有自己放的才扣血） */
-function shine(k,slot=0){const p=P[k],role=roleOf(k),q=SKILL[role]&&SKILL[role][slot];if(!p||!q)return;const m=MOVE[role][slot],u=aura[bid(k,slot)]={k,role,slot,t:clock,until:clock+q[2],x:p.x,y:p.y,dir:p.dir|0,next:clock+(m.first??.3),n:0,shots:[],hit:{}};
+function shine(k,slot=0){const p=P[k],role=roleOf(k),q=SKILL[role]&&SKILL[role][slot];if(!p||!q)return;const m=MOVE[role][slot],u=aura[auraId(k,slot)]={k,role,slot,t:clock,until:clock+q[2],x:p.x,y:p.y,dir:p.dir|0,next:clock+(m.first??.3),n:0,shots:[],hit:{}};
  cues=cues.filter(q=>q.k!==k&&q.o!==k);say(k,q[4],1.6);if(m.go)m.go(p,u,k===me)}
 function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[role][slot])return;if(!outdoors())return toast('走到院子裡才能放招式');
  const[name,cool]=SKILL[role][slot],m=MOVE[role][slot];if(levelOf(me)<UNLOCK[slot])return toast(`「${name}」要 ${UNLOCK[slot]} 級才學得會`);if(clock<ready[slot])return;

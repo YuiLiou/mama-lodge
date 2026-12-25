@@ -33,27 +33,36 @@
 
 ### 人和角色是兩回事（很重要）
 
-每個人都能扮成別的角色，所以同樣是 `mama` 這種代號，要先分清楚是哪一種：
+人是自己取的帳號，角色是現在扮演的人物，兩者完全分開，代號也長得不一樣：
 
-- **人**：登入時選的「你是誰」。`me`、`P` 和 `aura` 的鍵、存檔裡的 `k` 和 `by` 都是人。錢、藥水、家具、房子、專屬家具、字條、頻道、最近動態看人，名字用 `CAST[k].n`，頭像用 `FACE[k]`。
-- **角色**：現在扮演誰，用 `roleOf(k)` 問。長相（`IMG`、`FACE`）、`ABILITY`、`SKILL`、`MOVE`、`BOOST`、`SPELL`、`HUE`、`LAST`、`ROLE_JOB` 和對白的鍵都是角色。
+- **人**：登入的帳號，代號是 `@` 加上整理過的帳號，例如 `@阿明`、`@lulu`。`me`、`P` 的鍵、存檔裡的 `k` 和 `by` 都是人。錢、藥水、家具、房子、字條、頻道、最近動態看人，名字用 `nick(k)`，頭像用 `FACE[roleOf(k)]`。
+- **改版前的人**：代號就是角色（`mama`）。家具、字條、房子、頻道裡還會看到，所以讀這些資料時用 `isWho(k)` 檢查，不要用 `isAccount(k)`。他們不會出現在畫面和名單上，也不能再登入。
+- **角色**：現在扮演誰，代號是 `mama` 這種，用 `roleOf(k)` 問。專屬家具能不能買、長相（`IMG`、`FACE`）、`ABILITY`、`SKILL`、`MOVE`、`BOOST`、`SPELL`、`HUE`、`LAST`、`ROLE_JOB` 和對白的鍵都是角色。`KEYS` 只是 11 個角色，**不是人的名單**；畫面上的每個人用 `crew()`。
 
 | 想做的事 | 要這樣寫 | 不要這樣寫 |
 |---|---|---|
 | 查某個人的能力、招式、走路圖 | `ABILITY[roleOf(k)]` | `ABILITY[k]`、`ABILITY[me]` |
 | 只給 LuLu 的效果 | `roleOf(k)==='lulu'` | `k==='lulu'`、`me==='lulu'` |
-| 只給馬馬本人的東西 | `me==='mama'` | `roleOf(me)==='mama'` |
-| 某一招有沒有效 | `glow('mama')`、`casting(k,'zirou')` | `aura.mama` |
+| 某個人的名字 | `nick(k)` | `CAST[k].n` |
+| 對畫面上的每個人做事 | `for(const k of crew())` | `for(const k of KEYS)` |
+| 讓每個人有點不一樣 | `whoNo(k)` | `KEYS.indexOf(k)` |
+| 某一招有沒有效 | `glow('mama')`、`casting(k,'zirou')` | `aura.mama`（鍵是 `auraId(人,第幾招)`） |
 
-`levelOf(k)`、`stat(k,i)`、`shown(k,i)`、`gained(k,i)` 這些函式要傳**人**，裡面會自己換成角色。自動測試裡直接 `join('lulu')` 就是 LuLu 本人，測不出寫錯的地方，所以新功能至少要再測一次 `join('mama');changeRole('lulu')`。
+`levelOf(k)`、`stat(k,i)`、`shown(k,i)`、`gained(k,i)` 這些函式要傳**人**，裡面會自己換成角色。自動測試的 `join('lulu')` 是帳號 `@lulu` 扮演 LuLu，`WHO.lulu` 是那個帳號；新功能至少要再測一次帳號和角色不同的情況：`join('lulu','@阿明')`。
+
+帳號是別人取的字，可能是 `constructor` 這種程式自己的名字，所以代號前面一定有 `@`。拿存檔裡的字去查 `F`、`CAST` 這些表時，要用 `Object.hasOwn`、`isWho` 或 `isRole` 先檢查。
 
 ### 常用的共用東西
 
 | 名稱 | 在哪 | 用途 |
 |---|---|---|
 | `W` | core/map.js | 雲端資料的本機副本。改完畫面要更新時呼叫 `layout()` 或 `paint()` |
-| `S`、`me`、`P` | core/people.js | 自己、自己是誰（人的代號）、畫面上所有人 |
-| `roleOf(k)`、`nameOf(k)`、`isRole(r)` | core/people.js | 某個人現在的角色、頭上用的名字「馬馬（LuLu）」、是不是 11 個角色之一 |
+| `S`、`me`、`P` | core/people.js | 自己、自己的帳號代號、畫面上所有人 |
+| `roleOf(k)`、`nameOf(k)`、`isRole(r)` | core/people.js | 某個人現在的角色、「阿明（LuLu）」、是不是 11 個角色之一 |
+| `nick(k)`、`isAccount(k)`、`isWho(k)`、`isOldWho(k)` | core/account.js | 帳號給人看的寫法、是不是帳號、是不是人（含改版前的）、是不是改版前的人 |
+| `crew()`、`here(k)`、`whoNo(k)` | core/people.js | 畫面上的每個人、是不是在線上、每人固定的一個數字 |
+| `knock()`、`openAccount()`、`pinOf()` | core/account.js、pin.js | 登入、建立帳號、把密碼算成 64 個字。只有 enter.js 會用 |
+| `shared(f)` | house/item.js | 是不是大家都能收進倉庫的家具（民宿原有的、改版前的人買的） |
 | `MENUS`、`menuKey(e,d)` | core/input.js | 可以用方向鍵選按鈕的視窗；新的選單視窗只有按鈕時，把 id 加進 `MENUS` 就好 |
 | `showHome()`、`homeStay()`、`homeResume(k)` | core/home.js | 打開回首頁的確認視窗、是不是停在首頁、進遊戲時接回上次的狀況 |
 | `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
@@ -93,17 +102,18 @@
 
 - **錢**：買賣要用 `pay()`，錢和東西才會一起成功或一起失敗。賺錢只能靠打史萊姆，家具要有點貴。
 - **存檔代號**：商品、角色、房間的代號會寫進存檔，上線後不要改名。
-- **人和角色**：人的代號和角色代號長得一樣，用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
+- **人和角色**：用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
+- **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。房間密碼和密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
 - **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。
 - **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
-- **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。
+- **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。上線時**先請專案主人重貼規則，再放新網頁**。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。
 - **畫面**：先看 375 寬的手機。鏡頭跟著人，不要顯示整棟全景。按鈕至少 44px。角色名字不要推測性別。
 - 不要放第二季劇本的內容或真相，也不要放密碼、信箱等個人資料。
 
 ## 交件前
 
-1. `npm test` 全部通過。新功能要在 `tests/play.test.js` 或 `tests/rules.test.js` 加檢查。
+1. `npm test` 全部通過。新功能要在 `tests/play.test.js` 或 `tests/rules.test.js` 加檢查；和登入、好幾個人一起玩有關的放 `tests/account.test.js`，它會連到真的本機伺服器。
 2. 改到打怪、能力、技能、價錢時跑 `npm run balance`，把前後數字寫進回報。
 3. 用瀏覽器在 375×812 實際看過。測試要用別的 port 和存檔，不要動到試玩的進度：
    `PORT=8781 LODGE_DB=/tmp/某個資料夾/world.json npm start`

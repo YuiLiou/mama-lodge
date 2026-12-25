@@ -11,19 +11,19 @@ const thingFan=(k,f,r=roleOf(k))=>f.made?(GOODS[f.t].own===r||f.t==='art'&&f.k==
 const thingData=f=>obj((f.made?W.made:W.items)[f.id]);
 const justDyed=o=>o.px===0&&o.py===0; /* 換顏色時民宿組會把 px、py 都寫成 0（屋裡沒有這一格） */
 /* 物品旁邊兩格半內，離得最近的離線的人 */
-function napper(k,f){let who='',best=40;for(const j of KEYS){const p=P[j];if(j===k||!p||here(j))continue;const x=p.tx??p.x,y=p.ty??p.y,d=Math.hypot(x-clamp(x,f.x*T,(f.x+f.w)*T),y-clamp(y,f.y*T,(f.y+f.d)*T));if(d<best){best=d;who=j}}return who}
+function napper(k,f){let who='',best=40;for(const j of crew()){const p=P[j];if(j===k||here(j))continue;const x=p.tx??p.x,y=p.ty??p.y,d=Math.hypot(x-clamp(x,f.x*T,(f.x+f.w)*T),y-clamp(y,f.y*T,(f.y+f.d)*T));if(d<best){best=d;who=j}}return who}
 function thingHas(k,f,v){const o=thingData(f);
- return v<4?v<thingBase(f).length:v===4?!!thingFan(k,f):v===5?!!CAST[o.by]&&!justDyed(o)&&(o.x!==o.px||o.y!==o.py)&&srv()-o.at<6e5:v===6?!!(f.made&&CAST[f.k]):v===7?!!COLORS[o.c]&&(!f.made||justDyed(o)):v===8&&!!napper(k,f)}
+ return v<4?v<thingBase(f).length:v===4?!!thingFan(k,f):v===5?isWho(o.by)&&!justDyed(o)&&(o.x!==o.px||o.y!==o.py)&&srv()-o.at<6e5:v===6?!!(f.made&&isWho(f.k)):v===7?!!COLORS[o.c]&&(!f.made||justDyed(o)):v===8&&!!napper(k,f)}
 const thingDice=s=>[...s].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7);
 /* 這一段的台詞：[[誰('i' 物品、'p' 搭話的人), 說什麼], …] */
 function thingTalk(k,f,v,r=roleOf(k)){
  const o=thingData(f),base=thingBase(f),pick=a=>a[thingDice(f.id)%a.length],nap=v===8?napper(k,f):'',by=v===5?o.by:v===6?f.k:nap;
  const a=v<4?base[v%base.length]:v===4&&thingFan(k,f,r)||v===5&&pick(STATE_TALK[by===k?'mover':'moved'])||v===6&&f.made&&pick(STATE_TALK[by===k?'buyer':'bought'])||v===7&&COLORS[o.c]&&pick(STATE_TALK.color)||v===8&&pick(STATE_TALK.asleep)||base[0];
- const c=(COLORS[o.c]||['新顏色'])[0],fill={n:CAST[by]?CAST[by].n:'有人',p:f.p,c:c.endsWith('色')?c:c+'色',w:THING_DREAM[roleOf(nap)]||'好睏'},[mood,...l]=a;
+ const c=(COLORS[o.c]||['新顏色'])[0],fill={n:nick(by),p:f.p,c:c.endsWith('色')?c:c+'色',w:THING_DREAM[roleOf(nap)]||'好睏'},[mood,...l]=a;
  const talk=l.map(x=>{let s=x.slice(2).replace(/\{(\w)\}/g,(_,q)=>fill[q]);if(mood&&x[0]==='p')s=selfWord(r,s);return[x[0],s]});
  if(mood){const l=THING_REPLY[r][mood];talk.push(['p',l[thingDice(f.id+v)%l.length]])}
  return talk}
-function chatter(k,f,v,r=roleOf(k)){const id='#'+f.id;if(!Object.hasOwn(CAST,k)||!P[k]||!standing(id))return;
+function chatter(k,f,v,r=roleOf(k)){const id='#'+f.id;if(!isAccount(k)||!P[k]||!standing(id))return;
  perform(k,id,thingTalk(k,f,v,r).map(([w,s])=>[w==='i'?id:k,s]))}
 function talkTo(f){const id='#'+f.id;if(S.z||!standing(id)||skipLine(id))return;
  let i=THING_ORDER.indexOf(thingTold[f.id]);do i=(i+1)%THING_ORDER.length;while(!thingHas(me,f,THING_ORDER[i]));

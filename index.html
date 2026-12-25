@@ -44,19 +44,22 @@
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
-<dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個人一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
+<dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個帳號一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 <dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
 
-<div id="join"><p id="wait">載入中</p><form id="form" hidden autocomplete="off">
+<div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
  <p class="guideLink"><a href="guide.html">先看角色、職業和招式介紹</a></p>
- <h2 class="ask" id="ask">你是誰？</h2><p class="hint askHint">錢和家具會記在這個名字下，<br>進去之後隨時可以換角色玩。</p>
- <div class="cast" id="pick" role="group" aria-labelledby="ask"></div>
- <div id="mine"></div>
- <div class="two"><label>通關密語<input id="code" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label>我的 4 位數密碼<input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label></div>
- <p class="hint" style="margin:0 0 8px">第一次進來就自己設一組密碼，換手機時會用到。請不要用平常的密碼。</p>
- <p class="hint" id="localHint" hidden>本機試玩：通關密語是 2027</p>
- <div id="goIn"><p id="err" role="alert"></p><button class="go" id="enter" type="submit" disabled>先選你是誰</button></div>
+ <section id="signIn" aria-labelledby="ask"><h2 class="ask" id="ask">登入</h2><p class="hint askHint">第一次來也填這裡，帳號和密碼自己取就好。</p>
+  <div class="fields"><label>房間密碼<input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="codeHint"><span class="hint" id="codeHint">大家共用的那一組，問找你來玩的人</span></label>
+  <label>帳號<input id="account" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="accountHint"><span class="hint" id="accountHint">中文、英文、數字，最多 10 個字</span></label>
+  <div class="pinBox"><label for="pin">密碼</label><div class="peek"><input id="pin" name="password" type="password" autocomplete="current-password" enterkeyhint="go" aria-describedby="pinHint"><button class="alt" id="peek" type="button" aria-pressed="false" aria-label="顯示密碼">顯示</button></div><span class="hint" id="pinHint">4 到 30 個字，忘了沒辦法找回。<br>請不要用你其他網站的密碼</span></div></div>
+  <p class="hint" id="localHint" hidden>本機試玩：房間密碼是 2027</p></section>
+ <section id="makeNew" aria-labelledby="newTitle" hidden><h2 class="ask" id="newTitle"></h2><p class="hint askHint">如果你以前玩過，可能是帳號打錯了，請回去改。</p>
+  <div class="fields"><label>再輸入一次密碼<input id="pinAgain" type="password" autocomplete="new-password" enterkeyhint="go"></label></div></section>
+ <section id="firstRole" aria-labelledby="roleTitle" hidden><h2 class="ask" id="roleTitle"></h2><p class="hint askHint">進去之後隨時可以換，每個角色分開練，錢和家具都是你的。</p>
+  <div class="cast" id="pick" role="group" aria-labelledby="roleTitle"></div><div id="mine"></div></section>
+ <div id="goIn"><p id="err" role="alert"></p><button class="go" id="enter" type="submit">進入民宿</button><button class="alt" id="doorBack" type="button" hidden></button></div>
 </form></div>
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
@@ -65,6 +68,8 @@
 <script src="js/house/goods.js?v=d4c75fac"></script>
 <script src="js/house/art.js?v=975e2c61"></script>
 <script src="js/core/net.js?v=3750cb64"></script>
+<script src="js/core/pin.js"></script>
+<script src="js/core/account.js"></script>
 <script src="js/core/people.js?v=555acbff"></script>
 <script src="js/core/ui.js?v=4e2e2b9e"></script>
 <script src="js/social/lines.js?v=fa8124e0"></script>

@@ -1,6 +1,6 @@
 /* 檢查 Firebase 有沒有設定好：讀 js/core/base.js 裡的 CLOUD，實際連過去試試看。
      npm run cloud
-   只會建立一個匿名身分，不會改到民宿的資料，也不需要通關密語。 */
+   只會建立一個匿名身分，不會改到民宿的資料，也不需要房間密碼。 */
 'use strict';
 const fs = require('fs'), path = require('path');
 const code = fs.readFileSync(path.join(__dirname, '../js/core/base.js'), 'utf8').match(/^const CLOUD=(\{.*?\});/m);
@@ -18,8 +18,12 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   if (!say(u.s === 200, '可以匿名登入', /ADMIN_ONLY|NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(why) ? '到 Authentication 的「登入方式」開啟「匿名」' : `檢查金鑰有沒有貼錯（${why || '連不上'}）`)) return;
   const me = u.j.localId, get = p => ask(`${DB}/${p}.json?auth=${u.j.idToken}`), put = (p, v) => ask(`${DB}/${p}.json?x-http-method-override=PUT&auth=${u.j.idToken}`, v);
   const fix = '規則和 tools/rules.json 不一樣，請整份重貼一次並發布';
-  say((await get('world')).s === 401, '沒有通關密語的人看不到民宿', fix);
-  say((await get('secret')).s === 401, '通關密語不會被讀到', fix);
+  /* rules2 是只有新規則才開放的空位置，拿來分辨貼的是不是帳號制的新版。沒貼就放新網頁，大家都會登入不了 */
+  say((await get('rules2')).s === 200, '規則是帳號制的新版', '後台還是舊的規則。' + fix);
+  say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
+  say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);
-  say((await put('members/' + me, { code: '不是這個 ' + Math.random(), k: 'mama', pin: '0000' })).s === 401, '亂猜密語進不去', fix);
-})().then(() => { console.log(bad ? '還沒好，先處理上面打 ✗ 的' : '都設定好了。最後用正確的通關密語登入一次遊戲，就能確認規則貼對了'); process.exitCode = bad ? 1 : 0; });
+  say((await get('world/names/' + encodeURIComponent('@試試看'))).s === 401, '沒有房間密碼的人查不到帳號', fix);
+  const wrong = '不是這個 ' + Math.random();
+  say((await put('members/' + me, { code: wrong, k: '@試試看', pin: '0'.repeat(64) })).s === 401 && (await put('doors/' + me, wrong)).s === 401, '亂猜房間密碼進不去', fix);
+})().then(() => { console.log(bad ? '還沒好，先處理上面打 ✗ 的' : '都設定好了。最後用正確的房間密碼登入一次遊戲，就能確認規則貼對了'); process.exitCode = bad ? 1 : 0; });

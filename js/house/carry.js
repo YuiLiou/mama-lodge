@@ -1,7 +1,7 @@
 'use strict';
 /* ───────── 搬家具 ───────── */
-const mover=id=>KEYS.find(k=>k!==me&&here(k)&&P[k].c===id);
-function lift(f){if(f.gone||f.made&&!F[f.id])return;const w=mover(f.id);if(w)return toast(`${CAST[w].n}正在搬${f.n}`);C={f,x:f.x,y:f.y,why:''};hold()}
+const mover=id=>crew().find(k=>k!==me&&here(k)&&P[k].c===id);
+function lift(f){if(f.gone||f.made&&!F[f.id])return;const w=mover(f.id);if(w)return toast(`${nick(w)}正在搬${f.n}`);C={f,x:f.x,y:f.y,why:''};hold()}
 /* C.fresh 是還沒付錢的新家具，C.out 是剛從倉庫拿出來的原有家具 */
 function hold(){keys.clear();stickOff();$('undo').textContent=C.fresh?'不買了':C.out?'放回倉庫':'放回原位';$('sell').hidden=!(C.f.made&&!C.fresh&&C.f.k===me);$('sell').textContent=`退 ${back(C.f)}`;$('drop').textContent=C.fresh?`買 ${C.f.p}`:'放在這裡';$('sell').setAttribute('aria-label',`退掉，拿回 ${back(C.f)} 枚`);$('drop').setAttribute('aria-label',C.fresh?`放在這裡，花 ${C.f.p} 枚買下`:'放在這裡');ui();aim(C.x,C.y);beat()}
 function aim(x,y){const f=C.f;C.x=clamp(x,0,MW-f.w);C.y=clamp(y,0,MH-f.d);C.why=problem(f,C.x,C.y);const e=$('carryText');e.textContent=C.why||(touch?`拖曳${f.n}到想放的地方`:`用方向鍵或滑鼠移動${f.n}`);e.classList.toggle('bad',!!C.why);$('drop').disabled=!!C.why}
@@ -16,10 +16,11 @@ function roomFor(f){const[a,b]=S.y>=(YARD-2)*T&&!landInside()?DOOR:[S.x/T|0,S.y/
    左上角 (0,0) 是牆外，家具不可能從那裡搬過來，所以拿來當換顏色的記號 */
 const DYED=0;
 const keepHue=f=>f.c===null?{}:{c:f.c}; /* 原有家具每次都要整筆重寫，顏色要一起帶著 */
+const keepMade=f=>{const{gone,...o}=W.made[f.id];return o}; /* 買來的也是整筆重寫，只有倉庫的記號不能跟著帶 */
 /* 先改自己的畫面，再存到雲端；沒存成功就還原，但這段時間別人又改過的話以別人的為準。
    v 是 null 代表刪掉；cost 是要付的錢（負的代表退錢），不用錢就不填。所有寫入都排隊，先做的先存 */
 async function saveItem(f,v,cost=0){const box=f.made?'made':'items',old=W[box][f.id],set=o=>{if(o)W[box][f.id]=o;else delete W[box][f.id];layout()},saved=v&&{...v,at:NOW};set(v);
  const ok=cost?await pay(cost,{[`${box}/${f.id}`]:saved}):await queue(()=>put(`world/${box}/${f.id}`,saved)).then(()=>true,()=>{toast('沒有存到，請再試一次');return false});
  if(!ok&&(W[box][f.id]??null)===v)set(old);return ok}
 async function place(f,x,y){if(f.made&&!W.made[f.id])return toast(`${f.n}剛剛被銷毀了`);
- if(await saveItem(f,{...(f.made?W.made[f.id]:keepHue(f)),x,y,px:f.x,py:f.y,by:me,at:srv(),...(f.gone?{gone:false}:{})}))toast(`${f.n}放好了`)}
+ if(await saveItem(f,{...(f.made?keepMade(f):keepHue(f)),x,y,px:f.x,py:f.y,by:me,at:srv(),...(f.gone?{gone:false}:{})}))toast(`${f.n}放好了`)}

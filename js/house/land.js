@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 空地：玩家蓋的房子 ─────────
-   W.land['x_y'] = {x,y,t,by,at}，每格一件，只有 by 本人能換掉或拆掉。
+   W.land['x_y'] = {x,y,t,by,at}，每格一件，只有 by 那個人能換掉或拆掉。
    t 會寫進存檔，上線後不能改名改號，只能往後加：
      0–9   地板：0 木地板 1 磁磚 2 紅地毯 3 藍地毯 4 木棧板 5 榻榻米 6 黑白格 7 草地 8 粉紅地毯 9 石板
      10–17 牆  ：10 木牆 11 白牆 12 藍牆 13 粉牆 14 綠牆 15 夜色 16 磚牆 17 石牆（18、19 保留）
@@ -27,7 +27,7 @@ const onLand=()=>!!S&&S.y>=(LAND-.6)*T,landInside=()=>!!S&&!!LAND_ROOF[landAt(S.
 let landPlan=null; /* 正在蓋房子時的草稿，見 land-plan.js */
 
 /* ───────── 資料 ───────── 壞掉、代號不認得、位置不對的格子一律跳過 */
-function landRead(id){const o=Object.hasOwn(W.land,id)&&W.land[id];return o&&typeof o==='object'&&Number.isInteger(o.x)&&Number.isInteger(o.y)&&id===landId(o.x,o.y)&&landSpot(o.x,o.y)&&Number.isInteger(o.t)&&LAND_OF[o.t]&&typeof o.by==='string'&&Object.hasOwn(CAST,o.by)?o.t:-1}
+function landRead(id){const o=Object.hasOwn(W.land,id)&&W.land[id];return o&&typeof o==='object'&&Number.isInteger(o.x)&&Number.isInteger(o.y)&&id===landId(o.x,o.y)&&landSpot(o.x,o.y)&&Number.isInteger(o.t)&&LAND_OF[o.t]&&isWho(o.by)?o.t:-1}
 /* 把 W.land 更新到地圖上，只重畫有變的格子。沒給 ids 就全部對一遍（剛進來或重新連上） */
 function landSync(...ids){const next=new Map();
  if(ids[0]===undefined){for(let i=LAND*MW;i<built.length;i++)if(built[i])next.set(i,0);for(const id in W.land){const t=landRead(id);if(t>=0)next.set(at(W.land[id].x,W.land[id].y),t+1)}}
@@ -40,7 +40,7 @@ const landMine=()=>{let n=0;for(const id in W.land)if(obj(W.land[id]).by===me)n+
 /* 最近動態：同一個人半小時內蓋的合併成一則 */
 function landDeeds(){const last={},all=[];
  for(const o of Object.keys(W.land).filter(id=>landRead(id)>=0&&Number.isFinite(W.land[id].at)).map(id=>W.land[id]).sort((a,b)=>b.at-a.at)){const d=last[o.by];if(d&&d.from-o.at<18e5){d.n++;d.from=o.at}else all.push(last[o.by]={k:o.by,at:o.at,from:o.at,n:1})}
- return all.map(d=>({k:d.k,at:d.at,t:`${CAST[d.k].n}在空地蓋了東西（${d.n} 格）`}))}
+ return all.map(d=>({k:d.k,at:d.at,t:`${nick(d.k)}在空地蓋了東西（${d.n} 格）`}))}
 
 /* ───────── 畫圖 ───────── */
 const landDice=(x,y)=>{let s=(x*7919+y*104729+77)%2147483647;s=s*16807%2147483647;return()=>(s=s*16807%2147483647)/2147483647}; /* 每格固定的亂數，單獨重畫時樣子不變 */
@@ -83,7 +83,7 @@ function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{c
  return e})()}
 const landSides=(x,y,t,see)=>{const f=LAND_OF[t]==='fence'?o=>LAND_OF[o]==='fence'||landWall(o):landWall,down=LAND_OF[t]==='fence'?f:landHigh;return(f(see(x-1,y))?1:0)|(f(see(x+1,y))?2:0)|(f(see(x,y-1))?4:0)|(down(see(x,y+1))?8:0)};
 /* 門前後有人就打開 */
-const landAjar=(x,y)=>KEYS.some(k=>P[k]&&here(k)&&Math.abs(P[k].x-(x+.5)*T)<15&&Math.abs(P[k].y-(y+.7)*T)<19);
+const landAjar=(x,y)=>crew().some(k=>here(k)&&Math.abs(P[k].x-(x+.5)*T)<15&&Math.abs(P[k].y-(y+.7)*T)<19);
 function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;g.drawImage(landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16)}
 const landTall=t=>LAND_SHUT[t+1]||LAND_OF[t]==='door';
 

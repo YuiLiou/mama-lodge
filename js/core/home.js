@@ -47,19 +47,20 @@ addEventListener('pagehide',()=>{if(homeStep==='save'||homeStep==='fail')homeDum
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(homeStep==='save'||homeStep==='fail'))homeDump()});
 
 /* ── 首頁 ── 停在首頁時，上面多一顆「用某某繼續」 */
-const homeOn=el('button',{type:'button',className:'go'}),homeSay=el('p',{className:'homeSay'}),homeBox=el('div',{className:'homeBox',hidden:true},homeOn,homeSay,el('p',{className:'hint',textContent:'想換人玩，就在下面選名字，再輸入密語和密碼。'}));
+const homeOn=el('button',{type:'button',className:'go'}),homeSay=el('p',{className:'homeSay'}),homeBox=el('div',{className:'homeBox',hidden:true},homeOn,homeSay,el('p',{className:'hint',textContent:'想換帳號，就在下面重新登入。'}));
 homeSay.setAttribute('role','alert');$('ask').before(homeBox);
-function homeStay(){const{k,home}=store.get();if(!home||!CAST[k])return false;const i=new Image;i.src=FACE[k].src;i.alt='';i.className='px';
- homeOn.replaceChildren(i,`用${CAST[k].n}繼續`);homeOn.onclick=()=>homeContinue(k);homeSay.textContent='';homeBox.hidden=false;return true}
-async function homeContinue(k){const b=$('enter');if(homeOn.disabled||choice&&b.disabled)return;homeOn.disabled=b.disabled=true;homeSay.textContent='';
- /* 把留言原樣寫回去，確認這支裝置現在登入的還是這個人，不然進去以後什麼都存不了 */
+/* store 記著上次登入的帳號：k 代號、n 給人看的寫法、as 最後扮演的角色 */
+function homeStay(){const{k,n,as,home}=store.get();if(!home||!isAccount(k))return false;const i=new Image;i.src=FACE[isRole(as)?as:KEYS[0]].src;i.alt='';i.className='px';
+ homeOn.replaceChildren(i,el('span',{textContent:`用${nickFrom(k,n)}繼續`}));homeOn.onclick=()=>homeContinue(k);homeSay.textContent='';homeBox.hidden=false;return true}
+async function homeContinue(k){if(doorBusy)return;doorWait(true);homeSay.textContent='';
+ /* 把留言原樣寫回去，確認這支裝置現在登入的還是這個帳號，不然進去以後什麼都存不了 */
  try{const at='world/msgs/'+k;await put(at,await read(at));await enter(k)}
- catch(x){homeSay.textContent=x.status===401?`這裡已經不是用${CAST[k].n}登入了，請在下面輸入密語和密碼。`:'連不上民宿，請檢查網路後再試一次。';if(x.status===401)choose(k)}
- homeOn.disabled=false;b.disabled=!choice}
+ catch(x){homeSay.textContent=x.status===401?`要重新登入才能用「${nickFrom(k,store.get().n)}」，請填下面的欄位。`:'連不上民宿，請檢查網路後再試一次。';if(x.status===401)doorFill(k)}
+ doorWait(false)}
 /* 進到遊戲時由 enter.js 呼叫。揮劍和招式的次數接著數，別人才不會看到我一進來就放招 */
 function homeResume(k){const o=obj(W.people[k]);
  if(Number.isInteger(o.w))swings=o.w;if(Number.isInteger(o.q))casts=o.q;
- bodyBack(k);store.set({home:undefined})}
+ bodyBack(k);store.set({home:undefined,as:roleOf(k)})}
 
 /* ── 身體狀況 ── 血量、冷卻、倒下只有自己知道，沒有寫到雲端。所以每秒在這支裝置記一次，離開頁面時再記一次；
    進遊戲時接回來，離開了幾秒就照遊戲的規則過幾秒。這樣重新整理、關掉再開、回首頁，都和站著等一樣，不會比較划算。
@@ -75,8 +76,8 @@ function bodyBack(k){const h=obj(obj(store.get().body)[k]),num=v=>Math.max(0,+v|
  if(num(h.hp)){hp=Math.min(full(),num(h.hp)+mend()*(outdoors()?num(gone-num(h.calm)):gone));bloodOwed=num(h.owe);hurtAt=left(h.calm)-CALM}}
 setInterval(()=>{if(playing&&!document.hidden)bodySave()},1000);
 addEventListener('pagehide',()=>{if(playing)bodySave()});
-/* 同一個瀏覽器開了兩個分頁，另一頁換了人登入：這一頁已經存不了東西，先停下來 */
-addEventListener('storage',()=>{const{k}=store.get();if(playing&&CAST[k]&&k!==me)leave()});
+/* 同一個瀏覽器開了兩個分頁，另一頁換了帳號登入：這一頁已經存不了東西，先停下來 */
+addEventListener('storage',()=>{const{k}=store.get();if(playing&&isAccount(k)&&k!==me)leave()});
 /* 被請出去時也可以回首頁。進度在另一邊，這裡不存 */
 $('takeover').after(el('button',{type:'button',className:'alt',textContent:'回首頁',onclick:homeExit}));
 
