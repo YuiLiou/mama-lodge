@@ -1,10 +1,47 @@
 'use strict';
 /* ───────── 升級 ─────────
    雲端 world/levels/角色 = {x:經驗, a:智力加點, b:力量加點, c:體力加點}
-   加 n 點要有 10*n*(n+1) 的經驗，規則也照這個算，兩邊要一起改 */
-const GROW={most:14,each:10}; /* 最多加 14 點（15 級），每項最多加 10 點 */
+   加 n 點要有 10*n*(n+1) 的經驗，規則也照這個算，兩邊要一起改。
+   most 最多加幾點（14 點就是 15 級），each 每項最多加幾點。
+   hit、tough：智力和力量、體力每加 1 點，實際只算多少點。數字調大會讓錢變好賺，改了要跑 npm run balance -- 14 */
+const GROW={most:14,each:10,hit:.3,tough:.5};
 const xpFor=n=>10*n*(n+1);
-const gained=(k,i)=>clamp(obj(W.levels[k])['abc'[i]]|0,0,GROW.each);
-/* 目前的能力（0 智力 1 力量 2 體力），含升級加的。只有賺錢的加成用原本的 ABILITY，升級不會讓錢變好賺 */
-const stat=(k,i)=>ABILITY[k][i]+gained(k,i);
-const levelOf=k=>{const x=obj(W.levels[k]).x|0;let n=0;while(n<GROW.most&&x>=xpFor(n+1))n++;return n+1};
+/* 自己的進度：雲端那份隨時會被收到的消息蓋過去，所以還沒存好的部分另外記。
+   more 還沒送出的經驗，fly 正在送的那一筆，pick 還沒存好的加點，at 幾時送，fails 連續失敗幾次 */
+const growing={},mine=()=>growing[me]??={more:0,fly:null,pick:null,at:0,fails:0};
+const cloudXp=k=>Math.max(0,obj(W.levels[k]).x|0);
+const xpOf=k=>{const x=cloudXp(k);if(k!==me)return x;const m=mine();return Math.max(x,m.fly?m.fly.x:0)+m.more};
+/* 加了幾點（0 智力 1 力量 2 體力） */
+const gained=(k,i)=>clamp(k===me&&mine().pick?mine().pick[i]:obj(W.levels[k])['abc'[i]]|0,0,GROW.each);
+/* shown 是給人看的能力，stat 是算傷害和血量用的。賺錢的加成只用原本的 ABILITY，升級不會讓錢變好賺 */
+const shown=(k,i)=>ABILITY[k][i]+gained(k,i);
+const stat=(k,i)=>ABILITY[k][i]+gained(k,i)*(i<2?GROW.hit:GROW.tough);
+const levelOf=k=>{const x=xpOf(k);let n=0;while(n<GROW.most&&x>=xpFor(n+1))n++;return n+1};
+/* 用掉幾點、還有幾點沒加 */
+const used=k=>gained(k,0)+gained(k,1)+gained(k,2),spare=k=>Math.max(0,levelOf(k)-1-used(k));
+
+/* 打倒史萊姆得到經驗，數字飄在金錢數字的下面。滿級就不再累積，少傳一點資料 */
+function gainXp(w){const m=mine(),was=levelOf(me),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
+ if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:-16,life:1.1});if(levelOf(me)>was)levelUp()}
+function levelUp(){const n=levelOf(me);toast(`升到 ${n} 級！按左上角可以加 1 點`);fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
+ if(!REDUCED){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#fff6d0',x:S.x+Math.cos(a)*8,y:S.y-10+Math.sin(a)*6,vx:Math.cos(a)*75,vy:Math.sin(a)*58,life:.7})}
+  for(let i=0;i<18;i++)fx.push({c:['#f0c96d','#fff6d0','#9fd8ff'][i%3],x:S.x-15+i*11%30,y:S.y+4-i%8,vx:0,vy:-24-i*17%42,life:.8+i*7%9/10})}
+ if($('team').open)teamList()}
+
+/* 加點和重新分配。體力變了，目前的血量跟著加減同樣的差額；
+   收回時最少留 1 滴，沒扣到的記在 bloodOwed，加回來時先扣掉，才不能拿重新分配來補血 */
+let bloodOwed=0;
+function setPoints(pick){const was=full(),m=mine();m.pick=pick;if(!m.fails)m.at=clock+1.5;const d=full()-was;if(S.z)return;
+ if(d>0){const q=Math.min(bloodOwed,d);bloodOwed-=q;hp+=d-q}else if(hp+d<1){bloodOwed+=1-hp-d;hp=1}else hp+=d}
+function addPoint(i){if(spare(me)<1||gained(me,i)>=GROW.each)return false;setPoints([0,1,2].map(j=>gained(me,j)+(j===i?1:0)));return true}
+function takeBack(){if(!used(me))return false;setPoints([0,0,0]);return true}
+
+/* 存到雲端：幾秒合併成一筆，失敗就越等越久再試。經驗只會加在雲端的數字上面，不會蓋掉比較大的 */
+const unsaved=()=>{const m=mine();return m.more>0||!!m.pick&&!(m.fly&&m.fly.pick===m.pick)};
+function saveLevels(now){const m=mine(),k=me,old=m.fly;if(old&&(!now||old.now&&!unsaved())||!old&&!unsaved())return;
+ const v={x:xpOf(k),a:gained(k,0),b:gained(k,1),c:gained(k,2)},f=m.fly={x:v.x,n:m.more+(old?old.n:0),pick:m.pick,now};m.more=0;
+ return put('world/levels/'+k,v,now?{keepalive:true}:{}).then(()=>{if(cloudXp(k)<=v.x)W.levels[k]=v;if(m.fly!==f)return;m.fly=null;m.fails=0;if(m.pick===f.pick)m.pick=null},
+  ()=>{if(m.fly!==f)return;m.fly=null;if(cloudXp(k)<f.x)m.more+=f.n;m.at=clock+Math.min(60,4*2**m.fails++)})}
+/* 每一格都會跑：時間到了就存、有點數沒加就在左上角提醒 */
+function levelTick(){if(bloodOwed&&hp>=full())bloodOwed=0;if(clock>=mine().at&&unsaved())saveLevels();
+ const n=spare(me),e=$('here'),m=n?`可加 ${n} 點`:'';if(e.dataset.point!==m){e.dataset.point=m;e.classList.toggle('point',n>0)}}
