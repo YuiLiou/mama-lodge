@@ -40,7 +40,7 @@ t('換地板',await pat(c,{'styles/r1':{f:7,w:2,by:'afu',at:N}}),204);t('沒這�
 
 const sl=(a,id,n,by)=>put(a,'world/slimes/'+id,{n,by,at:N});
 t('打倒',await sl(a,'s3',1,'mama'),204);t('同一隻再打',await sl(c,'s3',1,'afu'),401);t('還沒重生',await sl(c,'s3',2,'afu'),401);t('冒名打',await sl(c,'s4',1,'mama'),401);t('跳號',await sl(c,'s4',5,'afu'),401);t('沒這隻',await sl(c,'s12',1,'afu'),401);t('未加入打',await sl(d,'s4',1,'afu'),401);t('刪紀錄',await put(c,'world/slimes/s3',null),401);
-t('在戶外',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,w:3,at:N}),204);t('倒下',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:true,at:N}),204);t('用技能',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:'x',at:N}),401);t('太遠',await put(c,'world/people/afu',{x:300,y:800,d:0,on:true,s:1,at:N}),401);
+t('在戶外',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,w:3,at:N}),204);t('倒下',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:true,at:N}),204);t('用技能',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:'x',at:N}),401);t('太遠',await put(c,'world/people/afu',{x:300,y:1300,d:0,on:true,s:1,at:N}),401);
 
 const ch=(a,id,k,text)=>pat(a,{['chat/'+id]:{k,text,at:N}});
 t('說話',await ch(a,'cabc','mama','嗨'),204);t('冒名說話',await ch(c,'cabd','mama','嗨'),401);t('改別人的話',await ch(c,'cabc','afu','x'),401);t('改自己的話',await ch(a,'cabc','mama','x'),401);t('刪別人的話',await put(c,'world/chat/cabc',null),401);t('清掉不存在的',await pat(c,{'chat/czzz':null,'chat/cabe':{k:'afu',text:'安',at:N}}),204);t('太長',await ch(a,'cabf','mama','字'.repeat(81)),401);t('空白',await ch(a,'cabf','mama',''),401);t('未加入說話',await ch(d,'cabf','afu','x'),401);t('收回',await put(a,'world/chat/cabc',null),204);
@@ -49,6 +49,9 @@ t('經驗',await lv(a,'mama',25,1,0,0),204);t('加太多點',await lv(a,'mama',5
 t('原有家具換色',await put(a,'world/items/tv',{...it,c:3}),204);t('原有家具收起來',await put(c,'world/items/tv',{...it,by:'afu',c:3,gone:true}),204);t('沒這顏色',await put(a,'world/items/tv',{...it,c:8}),401);
 t('買來換色用',await pat(a,{'wallet/mama':{c:140,d:D},'made/mdye':mk}),204);t('主人換色',await pat(a,{'wallet/mama':{c:120,d:D},'made/mdye':{...mk,c:2}}),204);t('別人不能換色',await put(c,'world/made/mdye',{...mk,c:4,by:'afu'}),401);
 t('跟物品聊天',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,e:'mabcdefgh1234.0ab',at:N}),204);t('第三招',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,q:9992,at:N}),204);
+t('藥水',await pat(a,{'wallet/mama':{c:100,d:D,h:2,p:1}}),204);t('藥水太多',await pat(a,{'wallet/mama':{c:100,d:D,h:10}}),401);t('藥水半瓶',await pat(a,{'wallet/mama':{c:100,d:D,p:.5}}),401);
+const ld=(a,id,x,y,by,t=1)=>pat(a,{['land/'+id]:{x,y,t,by,at:N}});
+t('蓋房子',await ld(a,'5_50',5,50,'mama'),204);t('主人改',await ld(a,'5_50',5,50,'mama',2),204);t('改別人的',await ld(c,'5_50',5,50,'afu'),401);t('拆別人的',await pat(c,{'land/5_50':null}),401);t('冒名蓋',await ld(c,'6_50',6,50,'mama'),401);t('蓋在草地外',await ld(a,'5_45',5,45,'mama'),401);t('蓋出地圖',await ld(a,'41_50',41,50,'mama'),401);t('格子不符',await ld(a,'7_50',8,50,'mama'),401);t('未加入蓋',await ld(d,'9_50',9,50,'mama'),401);t('主人拆',await pat(a,{'land/5_50':null}),204);t('家具放新地',await put(a,'world/items/tv',{...it,y:60,py:60}),204);
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);
