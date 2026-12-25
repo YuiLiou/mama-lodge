@@ -1,16 +1,19 @@
 'use strict';
 /* ───────── 能力與血量 ───────── 血量只留在自己這邊，倒下時才告訴大家 */
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a']];
-/* 能力條：top 是滿格代表多少，超過就停在滿格；加點加出來的那一段是金色。more(i) 可以在每一項後面多放一個東西 */
-const bars=(k,top=10,more)=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[k][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?[more(i)]:[])]}));
+/* 能力條：top 是滿格代表多少，超過就停在滿格；加點加出來的那一段是金色。more(i) 可以在每一項後面多放一些東西 */
+const bars=(k,top=10,more)=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[k][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
 const smart=()=>1+ABILITY[me][0]*.05,mage=()=>me==='lulu',power=()=>(5+stat(me,mage()?0:1))*(glow('zirou')?1.5:1),full=()=>20+stat(me,2)*4;
+/* 某一項加 1 點，對自己有什麼效果；沒有效果就是空白 */
+function pointGain(i){const moves=SKILL[me].flatMap(([n],s)=>BOOST[me][s]===String(i)?[`「${n}」`+(levelOf(me)<UNLOCK[s]?`（${UNLOCK[s]} 級學會）`:'')]:[]);
+ return[i===2?`血量上限 +${GROW.tough*4}`:i===(mage()?0:1)?`${mage()?'魔法彈':'揮劍'}傷害 +${GROW.hit}`:'',moves.length?moves.join('')+'更痛':''].filter(Boolean).join('，')}
 /* 自己那一列：等級、經驗、加點 */
 function growth(){const n=levelOf(me),left=spare(me),x=xpOf(me),top=n>GROW.most,a=xpFor(n-1),b=xpFor(n),v=top?100:(x-a)/(b-a)*100,
   bar=el('i',{className:'xp'});bar.style.setProperty('--v',v+'%');bar.setAttribute('role','img');bar.setAttribute('aria-label',top?'已經滿級':`經驗 ${x-a}／${b-a}`);
  const back=el('button',{type:'button',className:'alt takeBack',textContent:'重新分配',disabled:!used(me),onclick(){if(takeBack()){teamList(0);toast('點數全部收回來了，可以重新加')}}});
  return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':`再 ${b-x} 經驗升級`})),bar,
   el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),
-  bars(me,20,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點`);return e}),
+  bars(me,20,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||'對你沒有效果，不用加';e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${mage()?'魔法彈':'揮劍'}傷害 ${+power().toFixed(1)}，血量上限 ${full()}`),back]}
 /* 重畫名單；focus 是剛剛按的那一項，畫完把焦點放回去 */
 function teamList(focus){$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image,own=k===me;i.src=FACE[k].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:CAST[k].n}),el('small',{textContent:own?`血量 ${Math.ceil(hp)}／${full()}`:`${levelOf(k)} 級，${here(k)?'在線上':'不在線上'}`}),el('br'),ABILITY[k][3]),...(own?growth():[bars(k,20)]),...moveList(k)))}));
