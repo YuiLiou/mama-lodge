@@ -51,6 +51,11 @@ function saveLevels(now,r=roleOf(me)){const m=mine(r),k=me,id=levelKey(k,r),old=
   ()=>{if(m.fly!==f)return;m.fly=null;if(cloudXp(id)<f.x)m.more+=f.n;m.at=clock+Math.min(60,4*2**m.fails++)})}
 /* 我練過的每個角色都存。沒有寫 now 就只存時間到的 */
 function saveAllLevels(now){for(const id in growing){const{k,r,at}=growing[id];if(k===me&&(now||clock>=at&&unsaved(r)))saveLevels(now,r)}}
-/* 每一格都會跑：時間到了就存、有點數沒加就在左上角提醒 */
-function levelTick(){if(bloodOwed&&hp>=full())bloodOwed=0;saveAllLevels();
+/* 這一級練到哪裡：n 等級、top 滿級了沒、got 這一級拿了多少、need 這一級總共要多少、v 百分比 */
+function xpStep(){const n=levelOf(me),x=xpOf(me),top=n>GROW.most,a=xpFor(n-1),need=xpFor(n)-a;return{n,top,got:x-a,need,v:top?100:(x-a)/need*100}}
+/* 畫面上方的經驗條，有變才更新 */
+let xpSeen='';
+function xpBar(){const{n,top,got,need,v}=xpStep(),e=$('xpBar'),text=top?`Lv.${n}　已經滿級`:`Lv.${n}　經驗 ${got}／${need}`;if(text===xpSeen)return;xpSeen=text;e.firstElementChild.style.width=v+'%';e.lastElementChild.textContent=text;e.setAttribute('aria-label',text)}
+/* 每一格都會跑：時間到了就存、更新經驗條、有點數沒加就在左上角提醒 */
+function levelTick(){xpBar();if(bloodOwed&&hp>=full())bloodOwed=0;saveAllLevels();
  const n=spare(me),e=$('here'),m=n?`可加 ${n} 點`:'';if(e.dataset.point!==m){e.dataset.point=m;e.classList.toggle('point',n>0)}}

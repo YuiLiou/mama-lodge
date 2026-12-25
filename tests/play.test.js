@@ -224,7 +224,7 @@ async function levels() {
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +2，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`me='${k}';pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`me='${k}';pointGain(${i})`), want);
   r("me='kucha'");
   t('名單畫得出來', r("teamList();$('folk').children.length"), 11);
   r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
@@ -435,7 +435,7 @@ async function roles() {
   for (const k of KEYS) { const g = load(); g.run(pics + `join('${k}');step(3)`); for (const r of KEYS) try {
     const long = (KEYS.indexOf(k) + 1) % 11 === KEYS.indexOf(r); /* 每個角色挑一個人演完整招，其他只看前面幾格 */
     g.run(`${clear}${indoors}S.z=false;W.levels={};for(const i in growing)delete growing[i];hp=full();changeRole('${r}')`); const name = `${k} 扮 ${r}`;
-    t(name + ' 換得過去', g.run('roleOf(me)+" "+me+" "+levelOf(me)'), `${r} ${k} 1`); t(name + ' 傳出去的角色', g.run("self(true).r||'沒寫'"), k === r ? '沒寫' : r); t(name + ' 能力', g.run(`stat(me,1)===ABILITY.${r}[1]&&full()===20+ABILITY.${r}[2]*4&&smart()===1+ABILITY.${r}[0]*.05`));
+    t(name + ' 換得過去', g.run('roleOf(me)+" "+me+" "+levelOf(me)'), `${r} ${k} 1`); t(name + ' 傳出去的角色', g.run("self(true).r||'沒寫'"), k === r ? '沒寫' : r); t(name + ' 能力', g.run(`stat(me,1)===ABILITY.${r}[1]&&full()===50+ABILITY.${r}[2]*6&&smart()===1+ABILITY.${r}[0]*.05`));
     g.run(`W.levels[levelKey(me,'${r}')]={x:2100,a:0,b:0,c:0};step(2);${yard}safe=clock+99;step(1);globalThis.was=swings;swing()`); t(name + ' 攻擊', g.run('swings!==was&&bolts.length'), ['lulu', 'gage', 'kucha', 'afu'].includes(r) ? 1 : 0); t(name + ' 名字', g.run('render();TAG[me].textContent'), g.run(`CAST.${k}.n+${k === r ? "''" : `'（'+CAST.${r}.n+'）'`}+'${k === r ? ' ' : ''}Lv.15'`));
     for (const slot of [0, 1, 2]) { g.run(`${clear}${yard}cast(${slot})`); t(`${name} 第 ${slot + 1} 招`, g.run(`ready[${slot}]>clock&&aura[bid(me,${slot})].role`), r); g.run(`for(let i=0;i<${long ? 32 : 3};i++){safe=clock+99;step(8,false);render()}`); }
     t(name + ' 狀態正常', g.run('Number.isFinite(hp+S.x+S.y)&&hp>0&&hp<=full()&&!block(S.x,S.y)'));
@@ -581,8 +581,8 @@ async function homes() {
     const again = async (set, sec) => { const a = await start('guagua'); a.r(`${yard}hp=full();${set};auth.token='t';fetch=async(u,o)=>{record('world/people/guagua',JSON.parse(o.body));return{ok:true}}`); for (const f of a.g.events.pagehide) f({}); const b = await a.next(); b.r(`${enters};pass(${sec * 1000})`); await b.go('await start();await rest()'); return b.r; };
     let r = await again('hp=7;hurtAt=clock;ready=[clock+40,clock+3,0];sipAt=clock+12;perk.brew=clock+20;bloodOwed=2', 2);
     t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'trueguagua true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [38, 1, 0, 10, 18][i])));
-    r('safe=clock+99;step(60)'); t('離開戰鬥滿 5 秒前不回血', r('hp'), 7); r('step(60)'); t('滿 5 秒之後才開始回', r('hp>7&&hp<9'));
-    r = await again('hp=7;hurtAt=clock', 10); t('戶外離開 10 秒，只回 5 秒的血', near(r('hp'), r('Math.min(full(),7+full()*.04*5)')));
+    r('safe=clock+99;step(60)'); t('離開戰鬥滿 5 秒前不回血', r('hp'), 7); r('step(60)'); t('滿 5 秒之後才開始回', r('hp>7&&hp<7+full()*.1'));
+    r = await again('hp=7;hurtAt=clock', 10); t('戶外離開 10 秒，只回 5 秒的血', near(r('(hp-7)/(full()*.04)'), 5));
     r = await again('hp=7;hurtAt=clock', 3600); t('隔很久再來是滿血', r('hp===full()'));
     const die = "hp=1;safe=0;money=200;Math.random=()=>.999;hurt({x:S.x+5,y:S.y,sort:SORT.green})", kind = "SORT.green.n";
     r = await again(die, 2); t('倒下時重新整理：還是倒著', r("S.z+' '+hp+' '+$('dead').hidden"), 'true 0 false'); t('倒下時重新整理：畫面一樣', r(`$('dead').firstElementChild.textContent===\`你被\${${kind}}史萊姆打死了\`&&$('dead').dataset.lost`), '掉了 20 枚，'); t('錢只扣一次', r('money'), 180);
@@ -609,6 +609,13 @@ async function homes() {
   /* 同一個瀏覽器的另一頁換了人 */
   { const { g, r } = await start('guagua'); r("store.set({k:'guagua'})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:'lulu'})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
 }
+/* 上方的經驗條，還有最脆弱的人也挨得住幾下 */
+async function bars() {
+  const g = load(), r = c => g.run(c), bar = () => r("$('xpBar').lastElementChild.textContent+' '+$('xpBar').firstElementChild.style.width"); r("join('guagua');step()");
+  t('經驗條看得到', r("$('xpBar').hidden"), false); t('一開始是空的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=5;step()'); t('打到經驗就變長', bar(), 'Lv.1　經驗 5／20 25%'); r('mine().more=40;step()'); t('升級後重新算', bar(), 'Lv.2　經驗 25／40 62.5%');
+  r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.15　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
+  t('每個人都挨得住藍色史萊姆 6 下', r("KEYS.filter(k=>{me=k;S=P[k]={x:0,y:0,dir:0,walk:0,c:''};return full()<=SORT.blue.bite*6}).join()"), '');
+}
 /* 選單用方向鍵：第一排四顆，第二排一顆「關閉」在中間 */
 async function menus() {
   const g = load(), r = c => g.run(c), box = (left, top) => ({ left, top, width: 80, height: 44 }), rows = JSON.stringify([box(0, 0), box(90, 0), box(180, 0), box(270, 0), box(135, 58)]), go = (i, d, b = rows) => r(`menuNext(${b},${i},'${d}')`);
@@ -622,6 +629,6 @@ async function menus() {
   key('KeyE'); t('E 可以選', r('hits.join()'), '搬動'); t('空白鍵和 Enter 交給按鈕自己處理', key('Space') || key('Enter'), false); t('按著不放不會選到', key('Space', { repeat: true }) && key('KeyE', { repeat: true }) && r('hits.length'), 1);
   r("$('item').close();$('shop').open=true"); t('別的視窗方向鍵維持原樣', key('ArrowDown'), false); r("$('shop').open=false;document.activeElement=null"); t('關掉選單就能走路', key('ArrowRight') && r("keys.has('r')"));
 }
-(async () => { for (const [n, f] of [['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+(async () => { for (const [n, f] of [['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

@@ -17,7 +17,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   class El {
     constructor(tag = 'div') { Object.assign(this, { tagName: tag.toUpperCase(), children: [], childNodes: [], dataset: {}, attrs: {}, textContent: '', className: '', value: '', hidden: false, open: false, offsetWidth: 60, scrollHeight: 0, scrollTop: 0, clientHeight: 0, on: {} });
       this.style = { setProperty() {} }; this.classList = { add() {}, remove() {}, toggle() {} }; }
-    get firstElementChild() { return this.children[0] ??= new El(); }
+    get firstElementChild() { return this.children[0] ??= new El(); } get lastElementChild() { return this.children[1] ??= (this.firstElementChild, new El()); }
     append(...c) { this.children.push(...c); } before() {} after() {} replaceChildren(...c) { this.children = c; }
     setAttribute(k, v) { this.attrs[k] = v; } getAttribute(k) { return this.attrs[k] ?? null; } removeAttribute(k) { delete this.attrs[k]; }
     addEventListener(k, f) { (this.on[k] ??= []).push(f); }
