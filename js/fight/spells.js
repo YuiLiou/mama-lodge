@@ -71,7 +71,7 @@ const spellArgs=(g,r,cx,cy,u,p)=>({g,r,u,p,s:clock-u.t,X:u.x-cx,Y:u.y-cy,x:p.x-c
 const showing=u=>clock<u.until+((SPELL[bid(u.k,u.slot)]||{}).tail||0);
 
 /* 地上的部分：花生醬、火鍋、舞池…… */
-function puddle(r,cx,cy){peanut(r,cx,cy);for(const id in aura){const u=aura[id],p=P[u.k],q=SPELL[id];if(q&&q.ground&&p&&showing(u))q.ground(spellArgs(cv,r,cx,cy,u,p))}}
+function puddle(r,cx,cy){peanut(r,cx,cy);ghosts(cv,cx,cy);for(const id in aura){const u=aura[id],p=P[u.k],q=SPELL[id];if(q&&q.ground&&p&&showing(u))q.ground(spellArgs(cv,r,cx,cy,u,p))}}
 /* 上面的部分。每一招都先有一圈向外擴散的光，第一招的樣子直接寫在這裡 */
 function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id],k=u.k,p=P[k],q=(clock-u.t)/.55;if(!p||q>1&&!showing(u))continue;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),R=MOVE[k][u.slot].r||34,X=u.x-cx,Y=u.y-cy-6;
   if(q<=1){g.strokeStyle=HUE[k];g.lineWidth=3;g.globalAlpha=1-q;g.beginPath();g.ellipse(X,Y,R*q,R*q*.8,0,0,7);g.stroke();if(id==='lulu'){g.fillStyle='#5a2fb0';g.globalAlpha=.55*(1-q);g.fill()}g.globalAlpha=1}
