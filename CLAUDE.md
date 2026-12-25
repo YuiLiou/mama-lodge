@@ -39,6 +39,13 @@
 | `el()`、`mk()`、`rect()` | core/base.js | 做網頁元素、開畫布、畫方塊 |
 | `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
 | `stat(k,i)`、`levelOf(k)` | fight/levels.js | 含升級的能力、等級。算傷害和血量用 `stat`，算錢用 `ABILITY` |
+| `shown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、還有幾點沒加、升級的強度 |
+| `SKILL[k][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每人三招的文字、效果、幾級學會、放第幾招 |
+| `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
+| `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
+| `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
+| `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
+| `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
 | `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆 |
 

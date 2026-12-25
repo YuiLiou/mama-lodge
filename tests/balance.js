@@ -3,6 +3,7 @@
      npm run balance            1 級
      npm run balance -- 14      和加了 14 點之後比較：先加攻擊用的能力（每項最多 10 點），剩下的加體力
      npm run balance -- 14 ca   自己決定順序：a 智力、b 力量、c 體力
+      ONLY=mama,lulu npm run balance   只算這幾位，調整時比較快
      TIMES=12 npm run balance   多打幾次，數字比較穩 */
 'use strict';
 const load = require('./game'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), MIN = 6, TIMES = +process.env.TIMES || 4, SKILLS = process.argv.includes('skills') || !!(workerData && workerData.skills);
