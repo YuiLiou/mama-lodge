@@ -2,8 +2,8 @@
    金額是扣掉「被打死掉錢」之後真正留下來的。改了史萊姆、能力、技能或價錢之後看一下。
      npm run balance */
 'use strict';
-const load = require('./game'), MIN = 6, TIMES = 4, rows = [];
-for (const k of load().run('KEYS.join()').split(',')) {
+const load = require('./game'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), MIN = 6, TIMES = 4;
+function play(k) {
   const sum = { net: 0, dead: 0, low: 1e9, high: 0 };
   for (let seed = 1; seed <= TIMES; seed++) {
   const g = load({ seed }); /* 每次都用全新的世界 */
@@ -15,6 +15,12 @@ for (const k of load().run('KEYS.join()').split(',')) {
   return JSON.stringify({n:CAST['${k}'].n,net:money,dead})})()`));
   sum.n = o.n; sum.net += o.net / TIMES; sum.dead += o.dead / TIMES; sum.low = Math.min(sum.low, o.net / MIN); sum.high = Math.max(sum.high, o.net / MIN);
   }
-  rows.push(sum);
+  return sum;
 }
-rows.sort((a, b) => b.net - a.net).forEach(r => console.log(`${r.n}\t每分鐘 ${Math.round(r.net / MIN)} 枚（${Math.round(r.low)}–${Math.round(r.high)}），每分鐘死 ${(r.dead / MIN).toFixed(1)} 次`));
+/* 一個角色一個執行緒，最多同時用掉一半的核心 */
+if (!isMainThread) { parentPort.postMessage(play(workerData)); return; }
+(async () => {
+  const todo = load().run('KEYS.join()').split(','), rows = [], lane = async () => { for (let k; k = todo.pop();) rows.push(await new Promise((ok, no) => new Worker(__filename, { workerData: k }).once('message', ok).once('error', no))); };
+  await Promise.all(Array.from({ length: Math.max(1, require('os').cpus().length >> 1) }, lane));
+  rows.sort((a, b) => b.net - a.net).forEach(r => console.log(`${r.n}\t每分鐘 ${Math.round(r.net / MIN)} 枚（${Math.round(r.low)}–${Math.round(r.high)}），每分鐘死 ${(r.dead / MIN).toFixed(1)} 次`));
+})();

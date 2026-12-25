@@ -1,7 +1,7 @@
 /* 存取規則：誰能寫什麼。自己開一台暫時的伺服器，不會動到試玩的存檔 */
 'use strict';
 const os=require('os'),path=require('path'),fs=require('fs'),{spawn}=require('child_process');
-const PORT=8791,DB=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'mama-lodge-')),'world.json');
+const PORT=20000+process.pid%40000,DB=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'mama-lodge-')),'world.json');
 const server=spawn(process.execPath,[path.join(__dirname,'../tools/serve.js')],{env:{...process.env,PORT,LODGE_DB:DB},stdio:['ignore','pipe','inherit']});
 const B='http://127.0.0.1:'+PORT,N={'.sv':'timestamp'};let bad=0,n=0;
 const su=async()=>{const j=await(await fetch(B+'/auth/accounts:signUp',{method:'POST'})).json();return{t:j.idToken,u:j.localId,r:j.refreshToken}};
