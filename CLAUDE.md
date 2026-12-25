@@ -28,7 +28,7 @@
 每個人都能扮成別的角色，所以同樣是 `mama` 這種代號，要先分清楚是哪一種：
 
 - **人**：登入時選的「你是誰」。`me`、`P` 和 `aura` 的鍵、存檔裡的 `k` 和 `by` 都是人。錢、藥水、家具、房子、專屬家具、字條、頻道、最近動態看人，名字用 `CAST[k].n`，頭像用 `FACE[k]`。
-- **角色**：現在扮演誰，用 `roleOf(k)` 問。長相（`IMG`、`FACE`）、`ABILITY`、`SKILL`、`MOVE`、`BOOST`、`SPELL`、`HUE`、`LAST` 和對白的鍵都是角色。
+- **角色**：現在扮演誰，用 `roleOf(k)` 問。長相（`IMG`、`FACE`）、`ABILITY`、`SKILL`、`MOVE`、`BOOST`、`SPELL`、`HUE`、`LAST`、`ROLE_JOB` 和對白的鍵都是角色。
 
 | 想做的事 | 要這樣寫 | 不要這樣寫 |
 |---|---|---|
@@ -61,6 +61,9 @@
 | `levelKey(k,r)`、`mine(r)`、`saveAllLevels()` | fight/levels.js | 等級存在雲端的哪裡、自己某個角色還沒存好的進度、把每個角色都存好 |
 | `shown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、還有幾點沒加、升級的強度 |
 | `SKILL[r][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每個角色三招的文字、效果、幾級學會、放第幾招 |
+| `jobOf(r)`、`myJob()`、`skillKind(r,i)` | fight/jobs.js、health.js | 某個角色的職業（名稱、武器、攻擊方式）、自己現在的職業、某一招的類別。`r` 是**角色**，查人要寫 `jobOf(roleOf(k))` |
+| `jobTag(r)`、`jobCard(r)`、`jobIcon(r,倍)`、`kindTag(r,i)` | fight/jobs.js | 畫面上的職業小標籤、職業卡、小圖示、招式類別的小標籤。每次都給新的元素 |
+| `bolt()`、`showHit(r,p)`、`slash()` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |

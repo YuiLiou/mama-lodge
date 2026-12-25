@@ -47,7 +47,7 @@ a{color:var(--gold)}
 #skills button:nth-child(3){right:calc(106px + env(safe-area-inset-right));bottom:calc(152px + env(safe-area-inset-bottom))}
 #skills button:nth-child(3):not(.wait,.lock){box-shadow:0 0 0 2px var(--gold)}
 #skills .wait{background:conic-gradient(#0f1a2bdd var(--left),var(--tone) 0);border-color:var(--line);font-size:1.4rem}
-#skills i{position:absolute;right:-6px;top:-5px;width:26px;height:26px;border-radius:50%;border:2px solid #0b1320;background:var(--kind);display:grid;place-items:center;pointer-events:none}#skills .lock i{background:var(--mute)}
+#skills i{position:absolute;right:-8px;top:-8px;width:25px;height:25px;border-radius:50%;border:2px solid #0b1320;background:var(--kind);display:grid;place-items:center;pointer-events:none}#skills .lock i{background:var(--mute)}
 #skills .lock{background:#15233acc;border-color:var(--line);color:var(--mute)}
 #skills kbd{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/22px system-ui,sans-serif}
 #helpList{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:0}#helpList dt{display:flex;flex-wrap:wrap;gap:4px;max-width:11em}#helpList dd{margin:0}
@@ -149,9 +149,9 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 職業：選角色的按鈕、職業卡、能力視窗，還有招式的類別 */
 .jobTag{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;line-height:1.3;white-space:nowrap}
 .cast .jobTag{display:flex;justify-content:center;font-weight:400}
-#folk .jobTag{margin-left:8px;color:var(--gold);font-weight:700}#folk .jobTag canvas,#mine canvas{vertical-align:middle;flex:none}
+#folk .jobTag{margin-left:8px;vertical-align:bottom;line-height:1.65;color:var(--gold);font-weight:700}#folk .jobTag canvas,#mine canvas{vertical-align:middle;flex:none}
 .jobCard{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:8px 10px;background:#1b2c42}.jobCard b{display:block;color:var(--gold);line-height:1.3}.jobCard small{display:block;font-size:.85rem;line-height:1.45}
-.kindTag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--kind);font-size:.8rem;font-weight:700;white-space:nowrap;vertical-align:middle}.kindTag canvas{width:14px!important}
+.kindTag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--kind);font-size:.8rem;font-weight:700;white-space:nowrap;vertical-align:middle}.kindTag canvas{width:13.5px!important}
 /* 進入按鈕固定在畫面下面，內容變長也找得到 */
 #join{scroll-padding-bottom:90px}#goIn{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:0 -4px;padding:8px 4px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}#goIn #err:empty{display:none}
 /* 換角色：名單和能力 */
@@ -160,4 +160,4 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #roles .cast{margin:0}#roles .cast button{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}#roles .cast small{font-weight:400;font-size:.85rem}#roles .cast .mark{min-height:1.25em;color:var(--gold);font-weight:700;font-size:.8rem}#roles .cast [aria-pressed=true] .mark{color:var(--dark)}
 .roleLook{display:flex;gap:12px;margin:0 0 10px}.roleLook img{width:72px;height:72px;flex:none;background:#33435a}.roleLook>div{flex:1;min-width:0}.roleLook p{margin:0 0 6px;line-height:1.4}
 #roles .move{margin:8px 0 0;line-height:1.45}#roles #roleActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:10px 0 18px;background:var(--panel)}
-#roles .jobTag{font-weight:400;font-size:.8rem}#roles .jobCard{margin:0 0 4px}
+#roles .jobTag{font-weight:400;font-size:.8rem}#roles .cast .mark{word-break:keep-all}#roles .jobCard{margin:0 0 4px}

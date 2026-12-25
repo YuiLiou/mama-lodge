@@ -19,7 +19,7 @@ const JOB={
   kinds:{cut:['斬擊','#ffb27a'],guard:['防守','#b9d2ee'],counter:['反擊','#ff948a']}},
  bow:{n:'弓箭手',info:'躲得遠遠的射箭，一箭比較輕。',arms:'弓箭',hit:'射箭',use:1,dmg:.8,wait:.7,reach:85,far:true,fly:135,speed:320,shot:'arrow',pose:{t:.3},tone:'#48561c',
   kinds:{volley:['連射','#d5ea7a'],trap:['陷阱','#a9d8ff'],snipe:['狙擊','#ff9d8a']}},
- nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:1.25,wait:.5,reach:36,arc:.6,pose:{t:.24,stab:13},tone:'#17595e',
+ nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:1.25,wait:.5,reach:36,arc:.6,pose:{t:.24,stab:10},tone:'#17595e',
   kinds:{heal:['治療','#9cf0a0'],jab:['打針','#a6e6f5']}},
  pirate:{n:'海盜',info:'彎刀揮得慢，但是一刀掃過一大片。',arms:'彎刀',hit:'彎刀',use:1,dmg:1.25,wait:.56,reach:40,arc:-.2,pose:{t:.3,turn:1.9},tone:'#214579',
   kinds:{cannon:['砲擊','#ffb57a'],order:['船長號令','#ffe08a'],storm:['風暴','#9fd8ff']}}
@@ -89,7 +89,7 @@ const SHOT={
 function slash(g,p,x,y,role){const job=jobOf(role),{t,turn=0,stab=0}=job.pose,q=(clock-(p.sw??-9))/t;if(q<0||q>1)return;const pic=ARMS[ROLE_JOB[role][0]];
  g.save();g.translate(x,y-11);g.rotate([Math.PI,-Math.PI/2,Math.PI/2,0][p.dir]+(q*2-1)*turn*(p.dir===1?-1:1));
  if(!pic)job===JOB.mage?g.drawImage(staffC,-4,-31):g.drawImage(swordC,-3,-29);
- else g.drawImage(pic,-(pic.width>>1),job.far?-20:-pic.height-7-Math.round(Math.sin(q*Math.PI)*stab));
+ else g.drawImage(pic,-(pic.width>>1),job.far?-20:-pic.height-(stab?3:7)-Math.round(Math.sin(q*Math.PI)*stab));
  g.restore()}
 /* 飛在空中的東西，(x,y) 是畫面上的位置 */
 function drawShot(g,r,b,x,y){if(b.look==='orb'){r(x-4,y-2,9,5,'#5a2fb0');r(x-2,y-4,5,9,'#5a2fb0');r(x-2,y-2,5,5,'#c9a2ff');r(x-1,y-1,2,2,'#fff');return}
