@@ -8,11 +8,27 @@ function interact(){if(armed())return swing();if(!playing||S.z||C||open()||!near
  if(o.k)return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
  openItem(o)}
-addEventListener('keydown',e=>{if(!playing||open()||e.isComposing)return;const d=MAP[e.code];
- if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(['Space','Enter','KeyE'].includes(e.code)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)put_down(true)}return}
- if(e.code==='KeyT'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();showChat()}else if(e.code==='KeyQ'){e.preventDefault();if(!e.repeat)cast()}else if(d){keys.add(d);e.preventDefault()}else if(['Space','Enter','KeyE'].includes(e.code)&&(e.target.tagName!=='BUTTON'||e.target===$('act'))){e.preventDefault();if(!e.repeat){if(armed()){held=true;swing()}else interact()}}});
-addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(['Space','Enter','KeyE'].includes(e.code))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
-function ui(){const p=playing&&!C&&!open();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;if(!p)$('ticker').hidden=true;const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z);if(joy.id===null)stickHome()}
+/* ───────── 快捷鍵 ─────────
+   PRESS：按一下做一件事。WINDOWS：開視窗，開著同一個視窗時再按一次就關掉 */
+const tapOn=id=>{const b=$(id);if(!b.disabled&&b.onclick)b.onclick()};
+const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>cast(2),Numpad1:()=>cast(0),Numpad2:()=>cast(1),Numpad3:()=>cast(2),KeyM:()=>toggleMusic()};
+const WINDOWS={KeyB:['shop',()=>tapOn('shopBtn')],KeyN:['write',()=>tapOn('noteBtn')],KeyV:['news',()=>tapOn('feedBtn')],KeyC:['team',()=>tapOn('here')],KeyT:['chat',()=>showChat()],KeyH:['help',()=>showKeys()]};
+/* 畫面上的說明：[按鍵, 做什麼]。名稱會變的（招式）用函式 */
+const GUIDE=[[['W','A','S','D'],'走路，方向鍵也可以'],[['空白','E','Enter'],'攻擊，或是跟旁邊的人和東西互動'],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[me][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),[['B'],'商店'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['T'],'公共頻道'],[['M'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
+function showKeys(){if(!playing||C||open())return;$('helpList').replaceChildren(...GUIDE.flatMap(([k,t])=>[el('dt',{},...k.map(c=>el('kbd',{textContent:c}))),el('dd',{textContent:typeof t==='string'?t:t()})]));show('help')}
+const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].includes(e.target&&e.target.tagName)||!!(e.target&&e.target.isContentEditable);
+const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();held=false;return}if(!playing||typing(e))return;
+ const d=MAP[e.code],code=e.key==='?'||e.key==='？'?'KeyH':e.code,w=WINDOWS[code],button=e.target&&e.target.tagName==='BUTTON';
+ if(open()){if(w&&!e.repeat&&$(w[0]).open){e.preventDefault();$(w[0]).close()}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
+ if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(isUse(e)&&!button){e.preventDefault();if(!e.repeat)put_down(true)}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
+ if(d){keys.add(d);e.preventDefault()}
+ else if(w||PRESS[code]){e.preventDefault();if(!e.repeat)(w?w[1]:PRESS[code])()}
+ else if(isUse(e)&&(!button||e.target===$('act'))){e.preventDefault();if(!e.repeat){if(armed()){held=true;swing()}else interact()}}});
+/* 電腦上第一次進來，提醒一次有快捷鍵。等進門的提示消失、沒有視窗開著才說 */
+let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
+addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(isUse(e))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
+function ui(){const p=playing&&!C&&!open();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;if(!p)$('ticker').hidden=true;const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z);if(joy.id===null)stickHome();hintKeys()}
 function stickHome(){const s=$('stick');s.classList.add('idle');s.style.left='calc(88px + env(safe-area-inset-left))';s.style.top=innerHeight-90+'px';s.firstElementChild.style.transform=''}
 function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];
@@ -22,5 +38,7 @@ view.addEventListener('pointerdown',e=>{if(!playing||open())return;if(e.pointerT
 function dragTo(e){drag.e={clientX:e.clientX,clientY:e.clientY};const[a,b]=spot(e),x=Math.round(a-drag.dx),y=Math.round(b-drag.dy);if(x!==C.x||y!==C.y)aim(x,y)}
 view.addEventListener('pointermove',e=>{if(C&&drag&&e.pointerId===drag.id)return dragTo(e);if(e.pointerId!==joy.id)return;let x=e.clientX-joy.bx,y=e.clientY-joy.by;const d=Math.hypot(x,y),m=44;if(d>m){x*=m/d;y*=m/d}$('stick').firstElementChild.style.transform=`translate(${x}px,${y}px)`;joy.x=d<8?0:x/m;joy.y=d<8?0:y/m});
 for(const t of['pointerup','pointercancel'])view.addEventListener(t,e=>{if(drag&&e.pointerId===drag.id)drag=null;if(e.pointerId===joy.id)stickOff()});
-$('skill').addEventListener('pointerdown',e=>{e.preventDefault();cast()});$('skill').addEventListener('click',e=>{if(!e.detail)cast()});let struck=false;$('act').addEventListener('pointerdown',e=>{e.preventDefault();if(struck=armed()){held=true;swing()}});for(const t of['pointerup','pointercancel','pointerleave'])$('act').addEventListener(t,()=>{held=false});
+SLOTS.forEach(({b},i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();cast(i)});b.addEventListener('click',e=>{if(!e.detail)cast(i)})});
+let struck=false;$('act').addEventListener('pointerdown',e=>{e.preventDefault();if(struck=armed()){held=true;swing()}});for(const t of['pointerup','pointercancel','pointerleave'])$('act').addEventListener(t,()=>{held=false});
 $('act').addEventListener('click',e=>{if(e.detail&&struck)return;interact()});
+for(const[id,k]of[['shopBtn','B'],['noteBtn','N'],['feedBtn','V'],['here','C'],['chatBtn','T']])$(id).title=`快捷鍵 ${k}`;

@@ -2,7 +2,7 @@
 /* ───────── 進門 ───────── */
 let choice='';
 KEYS.forEach(k=>{const b=document.createElement('button'),i=new Image;b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed','false');i.src=`images/pixel/face/${k}.png`;i.alt='';i.className='px';b.append(i,CAST[k].n);b.onclick=()=>choose(k);$('pick').append(b)});
-function choose(k){choice=k;for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('enter').disabled=false;$('enter').textContent=`用${CAST[k].n}進入`;$('mine').replaceChildren(el('p',{textContent:ABILITY[k][3]}),bars(k),el('p',{style:'margin:8px 0 0;font-weight:400',textContent:`技能「${SKILL[k][0]}」：${SKILL[k][3]}`}))}
+function choose(k){choice=k;for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('enter').disabled=false;$('enter').textContent=`用${CAST[k].n}進入`;$('mine').replaceChildren(el('p',{textContent:ABILITY[k][3]}),bars(k),...moveList(k))}
 function door(msg=''){$('wait').hidden=true;$('form').hidden=false;$('localHint').hidden=!LOCAL;$('err').textContent=msg}
 $('form').onsubmit=async e=>{e.preventDefault();if(!choice)return;const b=$('enter'),k=choice,pin=$('pin').value;b.disabled=true;$('err').textContent='';
  try{await put('members/'+(await token(),auth.uid),{code:$('code').value.trim(),k,pin});await put('pins/'+k,pin);store.set({k});await enter(k)}
