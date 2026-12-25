@@ -147,6 +147,6 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 換角色：名單和能力 */
 .ask{margin:0;font-size:1.2rem}.askHint{margin:0 auto 10px;text-wrap:balance}
 .turnBtn{min-height:44px;margin:0 0 8px}
-#roles .cast{margin:0}#roles .cast button{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}#roles .cast small{font-weight:400;font-size:.85rem}#roles .cast .mark{min-height:1.25em;color:var(--gold);font-weight:700;font-size:.8rem}#roles .cast [aria-pressed=true] .mark{color:var(--dark)}
+#roles .cast{margin:0}#roles .cast button{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}#roles .cast small{font-weight:400;font-size:.85rem}#roles .cast .mark{word-break:keep-all;min-height:1.25em;color:var(--gold);font-weight:700;font-size:.8rem}#roles .cast [aria-pressed=true] .mark{color:var(--dark)}
 .roleLook{display:flex;gap:12px;margin:0 0 10px}.roleLook img{width:72px;height:72px;flex:none;background:#33435a}.roleLook>div{flex:1;min-width:0}.roleLook p{margin:0 0 6px;line-height:1.4}
 #roles .move{margin:8px 0 0;line-height:1.45}#roles #roleActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:10px 0 18px;background:var(--panel)}
