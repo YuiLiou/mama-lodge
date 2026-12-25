@@ -24,8 +24,8 @@ function showRoles(){if(!playing)return;const why=roleBlock();if(why){if($('team
 function rolePage(title,hint,more,acts){$('rolesTitle').textContent=title;$('rolesHint').textContent=hint;$('roleMore').replaceChildren(...more);$('roleActs').replaceChildren(...acts)}
 const rolePic=r=>{const i=new Image;i.src=FACE[r].src;i.alt='';i.className='px';return i};
 function roleList(){const now=roleOf(me);
- rolePage('換角色','每個角色分開練，換回來等級還在。錢和家具都是你的，不會變。',[el('div',{className:'cast'},...KEYS.map(r=>{const marks=[r===now?'使用中':'',r===me?'本人':''].filter(Boolean),b=el('button',{type:'button',onclick:()=>roleLook(r)},rolePic(r),CAST[r].n,el('small',{textContent:`${levelOf(me,r)} 級`}),el('small',{className:'mark',textContent:marks.join('・')}));
+ rolePage('換角色','每個角色分開練，換回來等級還在。錢和家具都是你的，不會變。',[el('div',{className:'cast'},...KEYS.map(r=>{const marks=[r===now?'使用中':'',r===me?'本人':''].filter(Boolean),b=el('button',{type:'button',onclick:()=>roleLook(r)},rolePic(r),CAST[r].n,el('small',{textContent:`${levelOf(me,r)} 級`}),el('small',{className:'mark',textContent:marks.join(' ')}));
   b.dataset.r=r;b.setAttribute('aria-pressed',r===now);return b}))],[itemBtn('關閉',()=>$('roles').close(),'go')])}
 function roleLook(r){const now=r===roleOf(me),n=levelOf(me,r);
- rolePage(CAST[r].n,`你練到 ${n} 級`+(xpOf(me,r)?'':'，換過去就從 1 級開始練'),[el('div',{className:'roleLook'},rolePic(r),el('div',{},el('p',{textContent:ABILITY[r][4]}),bars(me,20,null,r))),...moveList(r)],
+ rolePage(CAST[r].n,xpOf(me,r)?`你練到 ${n} 級`:'你還沒練過，從 1 級開始',[el('div',{className:'roleLook'},rolePic(r),el('div',{},el('p',{textContent:ABILITY[r][4]}),bars(me,20,null,r))),...moveList(r)],
   [Object.assign(itemBtn(now?'使用中':`換成${CAST[r].n}`,()=>{$('roles').close();changeRole(r)},'go'),{disabled:now}),itemBtn('看別的角色',()=>{roleList();$('roles').scrollTop=0})]);$('roles').scrollTop=0}
