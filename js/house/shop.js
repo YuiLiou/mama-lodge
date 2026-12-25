@@ -1,0 +1,47 @@
+'use strict';
+/* ───────── 商店 ───────── */
+const mineCount=()=>Object.values(W.made).filter(o=>o.k===me).length;
+/* 先拿在手上擺擺看，放下時才付錢 */
+function tryOut(t,c,art=''){const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
+ $('shop').close();const f=goods(t,c,art,'new');f.k=me;const[a,b]=S.y>=(YARD-2)*T?DOOR:[S.x/T|0,S.y/T|0];let best=[a,b],bd=1e9;
+ for(let y=b-5;y<=b+5;y++)for(let x=a-6;x<=a+6;x++){const d=Math.hypot(x+f.w/2-a-.5,y+f.d/2-b-1.5);if(d<bd&&!problem(f,x,y)){bd=d;best=[x,y]}}
+ C={f,x:best[0],y:best[1],why:'',fresh:true};hold()}
+async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
+ if(await pay(f.p,{['made/'+id]:{...v,at:NOW}}))toast(`${f.n}擺好了`);else if(W.made[id]===v){delete W.made[id];layout()}}
+$('sell').onclick=async()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f,old=W.made[f.id];C=null;ui();delete W.made[f.id];layout();if(await pay(-back(f),{['made/'+f.id]:null}))toast(`退掉${f.n}，拿回 ${back(f)} 枚`);else{W.made[f.id]=old;layout()}};
+const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫'};
+let tab='goods',hue=0,mineHue=-1,pickF=-1,pickW=-1,ink=0,drawing=isArt(store.get().art)?store.get().art:'1'.repeat(256);
+for(const k in TABS){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=TABS[k];b.onclick=()=>{tab=k;pickF=pickW=-1;stock();$('shelf').scrollTop=0};$('tabs').append(b)}
+const pressed=(b,v)=>(b.setAttribute('aria-pressed',v),b);
+function showShop(){if(C)return;stock();show('shop')}$('shopBtn').onclick=showShop;
+function tile(img,name,p,fn,on){const c=el('canvas',{width:img.width,height:img.height,className:'px'}),z=Math.min(2,92/img.width);c.getContext('2d').drawImage(img,0,0);c.style.width=img.width*z+'px';const b=el('button',{type:'button',onclick:fn},c,name);if(typeof p==='string')b.append(el('span',{className:'hint',style:'margin:0'},p));else if(p!==null)b.append(price(p));if(p>money)b.classList.add('poor');if(on!==undefined)pressed(b,on);return b}
+const hues=(now=hue,pick=i=>{hue=i})=>el('div',{className:'sw'},...COLORS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){pick(i);stock()}}),i===now);b.setAttribute('aria-label',c[0]);b.style.background=c[1];return b}));
+const roomNow=()=>S?look[at(S.x/T|0,S.y/T|0)]:-1;
+/* 地板和牆壁的小樣本：直接從畫好的民宿規則畫一塊 */
+function sample(kind,i){const[c,g]=mk(48,32),r=rect(g);if(kind==='w'){const a=WALLS[i];r(0,0,48,32,a[1]);r(0,0,48,3,a[2]);r(0,22,48,10,a[3]);r(0,22,48,1,a[4]);for(let x=8;x<48;x+=16)r(x,3,1,19,a[5]);return c}
+ const p=[null,['#94663f','#8a5d39'],['#c9cfd3','#a9b8bd'],['#7f323d','#762d38'],['#4f6a86','#567290'],['#7d6a55','#74614d'],['#c3bd7f','#b4ae70'],['#e6e8ee','#33364a'],['#5d9a55','#569050'],['#d98fa5','#dc97ac']][i||ROOMS[Math.max(0,roomNow())][5]];for(let y=0;y<2;y++)for(let x=0;x<3;x++)r(x*16,y*16,16,16,p[(x+y)%2]);return c}
+function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',Object.keys(TABS)[i]===tab));cash();const e=$('shelf');e.textContent='';
+ if(tab==='goods'){e.append(hues(),el('div',{className:'goods'},...Object.keys(GOODS).filter(t=>!GOODS[t].own&&t!=='art').map(t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue)))))}
+ else if(tab==='own'){const t=Object.keys(GOODS).find(k=>GOODS[k].own===me),rest=Object.keys(GOODS).filter(k=>GOODS[k].own&&k!==t),h=mineHue<0?GOODS[t].hue:mineHue;
+  e.append(el('h3',{textContent:`只有${CAST[me].n}買得到`}),hues(h,i=>{mineHue=i}),el('div',{className:'goods'},tile(goodsPic(t,h),GOODS[t].n,GOODS[t].p,()=>tryOut(t,h))),el('h3',{textContent:'要請本人來擺'}),el('div',{className:'goods'},...rest.map(k=>tile(goodsPic(k,GOODS[k].hue),`${CAST[GOODS[k].own].n}的${GOODS[k].n}`,null,()=>toast(`這要請${CAST[GOODS[k].own].n}來擺`)))))}
+ else if(tab==='room'){const i=roomNow();if(i<0)return e.append(el('p',{textContent:'先走進一個房間，再來換地板和牆壁。'}));
+  const now=obj(W.styles['r'+i]),f=pickF<0?now.f|0:pickF,w=pickW<0?now.w|0:pickW,p=(f!==(now.f|0)?FLOOR_P:0)+(w!==(now.w|0)?WALL_P:0);
+  const go=el('button',{type:'button',className:'go',disabled:!p,onclick:()=>restyle(i,f,w,p)},p?`換上，${p} 枚`:'選一個新樣式');
+  e.append(el('h3',{textContent:`${ROOMS[i][0]}的地板`}),el('div',{className:'goods'},...FLOORS.map((n,j)=>tile(sample('f',j),n,j===(now.f|0)?'目前':FLOOR_P,()=>{pickF=j;stock()},j===f))),el('h3',{textContent:`${ROOMS[i][0]}的牆壁`}),el('div',{className:'goods'},...WALLS.map((a,j)=>tile(sample('w',j),a[0],j===(now.w|0)?'目前':WALL_P,()=>{pickW=j;stock()},j===w))));
+  go.style.width='100%';e.append(el('div',{className:'foot'},go))}
+ else studio(e)}
+async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
+ if(await pay(p,{['styles/'+id]:{...v,at:NOW}}))toast(`${ROOMS[i][0]}換新樣子了`);else if(W.styles[id]===v){if(old)W.styles[id]=old;else delete W.styles[id];paint()}}
+/* 畫畫：16×16 的像素畫，草稿留在這支手機 */
+let bucket=false;
+function studio(e){const pad=el('canvas',{id:'pad',width:16,height:16,className:'px'}),g=pad.getContext('2d'),draw=()=>{for(let i=0;i<256;i++){g.fillStyle=INKS[parseInt(drawing[i],16)];g.fillRect(i%16,i/16|0,1,1)}},keep=()=>store.set({art:drawing});pad.setAttribute('aria-label','畫布，16 乘 16 格');draw();
+ let on=null,lx,ly;const set=(x,y)=>{if(x<0||y<0||x>15||y>15)return;const i=y*16+x;drawing=drawing.slice(0,i)+ink.toString(16)+drawing.slice(i+1)};
+ const cell=v=>{const r=pad.getBoundingClientRect();return[Math.floor((v.clientX-r.left)/r.width*16),Math.floor((v.clientY-r.top)/r.height*16)]};
+ const flood=(x,y)=>{const was=drawing[y*16+x];if(!was||was===ink.toString(16))return;const q=[[x,y]];for(const[a,b]of q){if(a<0||b<0||a>15||b>15||drawing[b*16+a]!==was)continue;set(a,b);q.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}};
+ pad.onpointerdown=v=>{if(on!==null)return;const[x,y]=cell(v);if(bucket)flood(clamp(x,0,15),clamp(y,0,15));else{on=v.pointerId;try{pad.setPointerCapture(on)}catch{}set(x,y);lx=x;ly=y}draw();keep()};
+ pad.onpointermove=v=>{if(v.pointerId!==on)return;const[x,y]=cell(v),n=Math.max(Math.abs(x-lx),Math.abs(y-ly));for(let i=1;i<=n;i++)set(Math.round(lx+(x-lx)*i/n),Math.round(ly+(y-ly)*i/n));lx=x;ly=y;draw()};
+ pad.onpointerup=pad.onpointercancel=v=>{if(v.pointerId===on){on=null;keep()}};
+ const inks=el('div',{className:'inks'},...INKS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){ink=i;[...inks.children].forEach((q,j)=>pressed(q,j===i))}}),i===ink);b.style.background=c;b.setAttribute('aria-label',`顏色 ${i+1}`);return b}));
+ const fillB=pressed(el('button',{type:'button',className:'alt',onclick(){bucket=!bucket;fillB.textContent=bucket?'改用畫筆':'改用填滿'}},bucket?'改用畫筆':'改用填滿'),false);fillB.removeAttribute('aria-pressed');
+ e.append(pad,inks,el('div',{className:'row',style:'margin:0 0 16px'},fillB,el('button',{type:'button',className:'alt',onclick(){drawing=ink.toString(16).repeat(256);draw();keep()}},'整張塗滿')),el('h3',{textContent:'畫框顏色'}),hues(),el('button',{type:'button',className:'go',style:'width:100%',onclick:()=>{keep();tryOut('art',hue,drawing)}},`擺進民宿，${GOODS.art.p} 枚`))}
+$('drop').onclick=()=>put_down(true);$('undo').onclick=()=>put_down(false);

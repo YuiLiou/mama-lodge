@@ -1,20 +1,21 @@
-/* 民宿改造的本機試玩伺服器：模擬 Firebase 的 REST 介面，並執行 lodge-rules.json 的存取規則。
+/* 民宿改造的本機試玩伺服器：模擬 Firebase 的 REST 介面，並執行 rules.json 的存取規則。
    只給開發用，不需要安裝任何套件。
 
-     node tools/lodge_dev.js          只有這台電腦連得到
-     node tools/lodge_dev.js --lan    同一個 Wi-Fi 的手機也連得到
-     node tools/lodge_dev.js --reset  清掉存檔重新開始
+     npm start                 只有這台電腦連得到
+     npm start -- --lan        同一個 Wi-Fi 的手機也連得到
+     npm start -- --reset      清掉存檔重新開始
 
-   通關密語固定是 2027。存檔放在系統暫存資料夾，不會進到專案裡。 */
+   通關密語固定是 2027。存檔放在 .save/world.json，不會進到 git。 */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8770, LAN = process.argv.includes('--lan');
-const FILE = process.env.LODGE_DB || path.join(os.tmpdir(), 'lodge-dev.json');
-const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'lodge-rules.json'), 'utf8')).rules;
+const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8780, LAN = process.argv.includes('--lan');
+const FILE = process.env.LODGE_DB || path.join(ROOT, '.save', 'world.json');
+const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules.json'), 'utf8')).rules;
 const TTL = +process.env.LODGE_TTL || 3600; /* 登入憑證幾秒後過期，和 Firebase 一樣預設一小時 */
 
 /* ── 資料 ── */
 const fresh = () => ({ secret: { code: '2027' } });
+fs.mkdirSync(path.dirname(FILE), { recursive: true });
 let db = fresh(), users = {}, tokens = {};
 if (!process.argv.includes('--reset')) try { ({ db, users } = JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch {}
 let timer; const save = () => { clearTimeout(timer); timer = setTimeout(() => fs.writeFileSync(FILE, JSON.stringify({ db, users })), 200); };
@@ -103,7 +104,7 @@ function notifyPatch(keys, map) {
 }
 
 /* ── HTTP ── */
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webp': 'image/webp' };
 const json = (res, code, v) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(v)); };
 const read = req => new Promise((ok, no) => { let b = ''; req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); }); req.on('end', () => ok(b)); req.on('error', no); });
 const issue = uid => { const t = crypto.randomUUID(); tokens[t] = { uid, exp: Date.now() + TTL * 1000 }; return t; };
@@ -145,11 +146,11 @@ http.createServer(async (req, res) => {
       return json(res, 200, v);
     }
     /* 只開放遊戲用得到的檔案，草稿和劇本不會被同一個 Wi-Fi 的人看到 */
-    const file = p === '/' ? '/lodge.html' : p;
-    if (!/^\/(lodge\.html|lodge-goods\.js|lodge-talk\.js|unstick\.js|favicon\.(ico|png)|images\/pixel\/(face\/)?[a-z]+\.png)$/.test(file)) return json(res, 404, { error: 'not found' });
+    const file = p === '/' ? '/index.html' : p;
+    if (!/^\/(index\.html|css\/[a-z-]+\.css|js\/[a-z]+\/[a-z-]+\.js|unstick\.js|favicon\.(ico|png)|images\/pixel\/(face\/)?[a-z]+\.png)$/.test(file)) return json(res, 404, { error: 'not found' });
     fs.readFile(path.join(ROOT, file), (e, b) => { if (e) return json(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': TYPE[path.extname(file)], 'Cache-Control': 'no-store' }); res.end(b); });
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server error' }); }
 }).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
-  console.log(`民宿改造試玩：http://localhost:${PORT}/lodge.html　通關密語 2027`);
-  if (LAN) for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`手機打開：http://${a.address}:${PORT}/lodge.html`);
+  console.log(`民宿改造試玩：http://localhost:${PORT}/　通關密語 2027`);
+  if (LAN) for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`手機打開：http://${a.address}:${PORT}/`);
 });

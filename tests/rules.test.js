@@ -1,0 +1,50 @@
+/* 存取規則：誰能寫什麼。自己開一台暫時的伺服器，不會動到試玩的存檔 */
+'use strict';
+const os=require('os'),path=require('path'),fs=require('fs'),{spawn}=require('child_process');
+const PORT=8791,DB=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'mama-lodge-')),'world.json');
+const server=spawn(process.execPath,[path.join(__dirname,'../tools/serve.js')],{env:{...process.env,PORT,LODGE_DB:DB},stdio:['ignore','pipe','inherit']});
+const B='http://127.0.0.1:'+PORT,N={'.sv':'timestamp'};let bad=0,n=0;
+const su=async()=>{const j=await(await fetch(B+'/auth/accounts:signUp',{method:'POST'})).json();return{t:j.idToken,u:j.localId,r:j.refreshToken}};
+const put=async(a,p,v)=>(await fetch(`${B}/db/${p}.json?x-http-method-override=PUT&print=silent${a?'&auth='+a.t:''}`,{method:'POST',body:JSON.stringify(v)})).status;
+const get=async(a,p)=>{const r=await fetch(`${B}/db/${p}.json${a?'?auth='+a.t:''}`);return[r.status,await r.json()]};
+const t=(name,got,want)=>{n++;if(got!==want){bad++;console.log('✗',name,got,'!=',want)}};
+(async()=>{
+await new Promise((ok,no)=>{server.stdout.once('data',ok);server.once('exit',()=>no(new Error('伺服器沒有開起來')))});
+const a=await su(),b=await su(),c=await su(),d=await su();
+t('匿名讀',(await get(null,'world'))[0],401);t('未加入讀',(await get(a,'world'))[0],401);
+t('密語錯',await put(a,'members/'+a.u,{code:'x',k:'mama',pin:'1234'}),401);
+t('pin 格式錯',await put(a,'members/'+a.u,{code:'2027',k:'mama',pin:'12'}),401);
+t('角色不存在',await put(a,'members/'+a.u,{code:'2027',k:'bob',pin:'1234'}),401);
+t('替別人加入',await put(a,'members/'+b.u,{code:'2027',k:'mama',pin:'1234'}),401);
+t('加入',await put(a,'members/'+a.u,{code:'2027',k:'mama',pin:'1234'}),204);t('設 pin',await put(a,'pins/mama','1234'),204);t('重送 pin',await put(a,'pins/mama','1234'),204);
+t('冒用角色',await put(b,'members/'+b.u,{code:'2027',k:'mama',pin:'9999'}),401);
+t('換手機',await put(b,'members/'+b.u,{code:'2027',k:'mama',pin:'1234'}),204);
+t('改 pin',await put(b,'pins/mama','9999'),401);
+t('c 加入',await put(c,'members/'+c.u,{code:'2027',k:'afu',pin:'0000'}),204);t('c pin',await put(c,'pins/afu','0000'),204);
+t('讀 pin',(await get(a,'pins'))[0],401);t('讀密語',(await get(a,'secret'))[0],401);t('讀成員',(await get(a,'members'))[0],401);t('改密語',await put(a,'secret/code','z'),401);t('清空世界',await put(a,'world',null),401);t('清空家具',await put(a,'world/items',null),401);
+const it={x:5,y:9,px:4,py:8,by:'mama',at:N};
+t('搬家具',await put(a,'world/items/sofa',it),204);t('未加入搬',await put(d,'world/items/sofa',it),401);t('冒名搬',await put(a,'world/items/sofa',{...it,by:'afu'}),401);t('超出地圖',await put(a,'world/items/sofa',{...it,x:42}),401);t('小數',await put(a,'world/items/sofa',{...it,x:1.5}),401);t('假時間',await put(a,'world/items/sofa',{...it,at:1}),401);t('多餘欄位',await put(a,'world/items/sofa',{...it,z:1}),401);t('刪家具',await put(a,'world/items/sofa',null),401);
+const nt={k:'mama',text:'嗨',x:3,y:4,at:N};
+t('貼字條',await put(a,'world/notes/nabc1',nt),204);t('別人撕',await put(c,'world/notes/nabc1',null),401);t('別人改',await put(c,'world/notes/nabc1',{...nt,k:'afu'}),401);t('冒名貼',await put(c,'world/notes/nabc2',nt),401);t('太長',await put(a,'world/notes/nabc3',{...nt,text:'字'.repeat(61)}),401);t('自己撕',await put(a,'world/notes/nabc1',null),204);
+const pe={x:9,y:9,d:0,on:true,s:1,at:N};t('走動',await put(a,'world/people/mama',pe),204);t('替別人走',await put(a,'world/people/afu',pe),401);t('留言',await put(a,'world/msgs/mama','哈'),204);t('刪留言',await put(a,'world/msgs/mama',null),204);t('改別人留言',await put(a,'world/msgs/afu','哈'),401);
+for(const f of['tools/rules.json','.save/world.json','CLAUDE.md','tests/game.js','.git/config','images/../tools/serve.js'])t('不外流 '+f,(await fetch(B+'/'+f)).status,404);
+
+const pat=async(a,m)=>(await fetch(`${B}/db/world.json?x-http-method-override=PATCH&print=silent&auth=${a.t}`,{method:'POST',body:JSON.stringify(m)})).status;
+const D='2026-12-25',mk={t:'chair',c:1,k:'mama',x:5,y:5,px:5,py:5,by:'mama',at:N};
+t('買',await pat(a,{'wallet/mama':{c:170,d:D},'made/mabc':mk}),204);t('買到',(await get(a,'world/made/mabc'))[1].t,'chair');
+t('冒名買',await pat(c,{'made/mabd':mk}),401);t('改別人錢包',await pat(c,{'wallet/mama':{c:9,d:D}}),401);t('負錢',await pat(a,{'wallet/mama':{c:-1,d:D}}),401);
+t('一半失敗全退',await pat(c,{'wallet/afu':{c:5,d:D},'made/mabc':null}),401);t('錢沒動',(await get(c,'world/wallet/afu'))[1],null);
+t('別人搬',await put(c,'world/made/mabc',{...mk,x:6,by:'afu'}),204);t('別人換主人',await put(c,'world/made/mabc',{...mk,k:'afu',by:'afu'}),401);t('別人改色',await put(c,'world/made/mabc',{...mk,c:2,by:'afu'}),401);t('別人退',await put(c,'world/made/mabc',null),401);t('本人退',await pat(a,{'wallet/mama':{c:200,d:D},'made/mabc':null}),204);t('真的退了',(await get(a,'world/made/mabc'))[1],null);
+t('畫',await pat(a,{'made/mart1':{...mk,t:'art',art:'0123456789abcdef'.repeat(16)}}),204);t('壞畫',await pat(a,{'made/mart2':{...mk,t:'art',art:'zz'}}),401);t('別人改畫',await put(c,'world/made/mart1',{...mk,t:'art',art:'1'.repeat(256),by:'afu'}),401);
+t('換地板',await pat(c,{'styles/r1':{f:7,w:2,by:'afu',at:N}}),204);t('沒這房間',await pat(c,{'styles/r7':{f:7,w:2,by:'afu',at:N}}),401);t('沒這地板',await pat(c,{'styles/r1':{f:10,w:2,by:'afu',at:N}}),401);t('未加入改',await pat(d,{'styles/r1':{f:7,w:2,by:'afu',at:N}}),401);t('整批清空',await put(a,'world/made',null),401);
+
+const sl=(a,id,n,by)=>put(a,'world/slimes/'+id,{n,by,at:N});
+t('打倒',await sl(a,'s3',1,'mama'),204);t('同一隻再打',await sl(c,'s3',1,'afu'),401);t('還沒重生',await sl(c,'s3',2,'afu'),401);t('冒名打',await sl(c,'s4',1,'mama'),401);t('跳號',await sl(c,'s4',5,'afu'),401);t('沒這隻',await sl(c,'s12',1,'afu'),401);t('未加入打',await sl(d,'s4',1,'afu'),401);t('刪紀錄',await put(c,'world/slimes/s3',null),401);
+t('在戶外',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,w:3,at:N}),204);t('倒下',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:true,at:N}),204);t('用技能',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,z:'x',at:N}),401);t('太遠',await put(c,'world/people/afu',{x:300,y:800,d:0,on:true,s:1,at:N}),401);
+
+const ch=(a,id,k,text)=>pat(a,{['chat/'+id]:{k,text,at:N}});
+t('說話',await ch(a,'cabc','mama','嗨'),204);t('冒名說話',await ch(c,'cabd','mama','嗨'),401);t('改別人的話',await ch(c,'cabc','afu','x'),401);t('改自己的話',await ch(a,'cabc','mama','x'),401);t('刪別人的話',await put(c,'world/chat/cabc',null),401);t('清掉不存在的',await pat(c,{'chat/czzz':null,'chat/cabe':{k:'afu',text:'安',at:N}}),204);t('太長',await ch(a,'cabf','mama','字'.repeat(81)),401);t('空白',await ch(a,'cabf','mama',''),401);t('未加入說話',await ch(d,'cabf','afu','x'),401);t('收回',await put(a,'world/chat/cabc',null),204);
+/* 憑證過期後自動換新 */
+const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
+for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);
+console.log(`規則 ${n-bad}/${n} 通過`);process.exitCode=bad?1:0})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());
