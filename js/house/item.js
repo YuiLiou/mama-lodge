@@ -1,6 +1,41 @@
 'use strict';
 /* ───────── 物品選單 ───────── 走到物品旁邊按按鈕就會打開
    各組用 ITEM.push 加動作：order 小的排前面；label(f) 回傳按鈕文字，空字串代表這件物品不能這樣做；run(f) 是按下去做的事 */
-const ITEM=[{order:20,label:()=>'搬動',run:f=>lift(f)}];
-function openItem(f){if(!F[f.id])return;$('itemName').textContent=f.n;$('itemText').textContent=f.made&&CAST[f.k]?`${CAST[f.k].n}買的`:'民宿原本就有的';
- $('itemActs').replaceChildren(...[...ITEM].sort((a,b)=>a.order-b.order).map(q=>[q,q.label(f)]).filter(([,t])=>t).map(([q,t])=>el('button',{type:'button',className:'alt',textContent:t,onclick(){$('item').close();if(F[f.id])q.run(f)}})));show('item')}
+const DYE_P=20; /* 換一次顏色的價錢 */
+const ITEM=[{order:20,label:()=>'搬動',run:f=>lift(f)},
+ {order:30,label:f=>mayDye(f)?'換顏色':'',run:f=>dyePage(f)},
+ {order:40,label:f=>!f.made?'收進倉庫':f.k===me?`銷毀，拿回 ${back(f)} 枚`:'',run:f=>f.made?scrapPage(f):stash(f)}];
+const mayDye=f=>!f.made||f.k===me; /* 買來的只有主人能換顏色 */
+const housed=f=>F[f.id]===f&&!f.gone; /* 還擺在屋裡：沒被銷毀，也沒收進倉庫 */
+const lostMsg=f=>f.n+(f.gone?'剛剛被收進倉庫了':'剛剛被銷毀了');
+/* 能不能動這件東西；不能就說明原因 */
+function freeNow(f){const w=mover(f.id);if(housed(f)&&!w)return true;if($('item').open)$('item').close();toast(w?`${CAST[w].n}正在搬${f.n}`:lostMsg(f));return false}
+/* 選單的每一頁都用同一個視窗：說明、中間的內容、按鈕。itemNow 是現在這件和打開時的顏色 */
+let itemNow=null;
+function itemPage(f,text,more,acts,close='關閉'){itemNow={f,c:f.c,dye:false};$('itemName').textContent=f.n;$('itemText').textContent=text;$('itemMore').replaceChildren(...more);$('itemActs').replaceChildren(...acts);$('itemClose').textContent=close;$('itemClose').className=close==='不換了'?'alt':'go';if(!$('item').open)show('item')}
+const itemBtn=(text,fn,className='alt')=>el('button',{type:'button',className,textContent:text,onclick:fn});
+function openItem(f){if(!housed(f))return;const own=f.made&&CAST[f.k]&&CAST[f.k].n;
+ itemPage(f,!own?'民宿原本就有的，大家都能換顏色或收起來':f.k===me?'你買的':`${own}買的，只有${own}能換顏色或銷毀`,[],[...ITEM].sort((a,b)=>a.order-b.order).map(q=>[q,q.label(f)]).filter(([,t])=>t).map(([q,t])=>itemBtn(t,()=>{$('item').close();if(housed(f))q.run(f);else toast(lostMsg(f))})))}
+/* 雲端資料變了：看到一半的東西不見就關掉，被換了顏色就更新 */
+function itemSync(){if($('shop').open&&tab==='depot')stock();if(!$('item').open||!itemNow)return;const{f,c,dye}=itemNow;if(!housed(f)){$('item').close();toast(lostMsg(f))}else if(dye&&f.c!==c)dyePage(f)}
+
+/* ───────── 換顏色 ───────── 先預覽，按確定才付錢。c 是 null 代表原色，只有原有家具才有 */
+function dyePage(f,c=f.c){if(!mayDye(f)||!freeNow(f))return;
+ const img=f.made?goodsPic(f.t,c,f.art):basicPic(f,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),z=Math.max(2,Math.min(4,Math.floor(150/Math.max(img.width,img.height)))),same=c===f.c,poor=c===null?0:DYE_P-money;
+ pad.getContext('2d').drawImage(img,0,0);pad.style.width=img.width*z+'px';pad.setAttribute('aria-label','換色後的樣子');
+ const more=[el('div',{className:'dyed'},pad),hues(c,i=>dyePage(f,i),()=>{})];
+ if(!f.made&&f.c!==null)more.push(pressed(itemBtn('原本的顏色',()=>dyePage(f,null),'alt was'),c===null));
+ itemPage(f,!same&&poor>0?`還差 ${poor} 枚，出大門打史萊姆賺錢吧`:`換一次 ${DYE_P} 枚`+(f.made?'':'，恢復原色免費'),more,
+  [Object.assign(itemBtn(same?'選一個新顏色':c===null?'恢復原色，免費':`換成${COLORS[c][0]}，${DYE_P} 枚`,()=>{$('item').close();dye(f,c)},'go'),{disabled:same||poor>0})],'不換了');
+ itemNow.dye=true}
+async function dye(f,c){const p=c===null?0:DYE_P;if(c===f.c||!mayDye(f)||!freeNow(f))return;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);
+ const v={...(f.made?W.made[f.id]:{x:f.x,y:f.y}),px:DYED,py:DYED,by:me,at:srv(),...(p?{c}:{})};
+ if(await saveItem(f,v,p))toast(p?`${f.n}換成${COLORS[c][0]}了`:`${f.n}恢復原色了`)}
+
+/* ───────── 銷毀與收起來 ───────── 買來的只有主人能銷毀；原有家具大家共用，只能收進倉庫，隨時可以拿出來 */
+function scrapPage(f){if(!freeNow(f))return;const t=Date.now(); /* 剛跳出來時不算，免得連點兩下就銷毀 */
+ itemPage(f,'銷毀後就沒有了，不能復原。',[],[itemBtn(`確定銷毀，拿回 ${back(f)} 枚`,()=>{if(Date.now()-t<500)return;$('item').close();scrap(f)},'alt danger')],'留著')}
+async function scrap(f,word='銷毀'){if(!f.made||f.k!==me||!freeNow(f))return;if(await saveItem(f,null,-back(f)))toast(`${word}${f.n}，拿回 ${back(f)} 枚`)}
+async function stash(f){if(f.made||!freeNow(f))return;if(await saveItem(f,{...keepHue(f),x:f.x,y:f.y,px:f.x,py:f.y,by:me,at:srv(),gone:true}))toast(`${f.n}收好了，在商店的「倉庫」拿得回來`)}
+function takeOut(f){const w=mover(f.id);if(!f.gone)return toast(`${f.n}已經被拿出來了`);if(w)return toast(`${CAST[w].n}正在搬${f.n}`);
+ for(const d of['shop','news'])if($(d).open)$(d).close();const[x,y]=roomFor(f);C={f,x,y,why:'',out:true};hold()}

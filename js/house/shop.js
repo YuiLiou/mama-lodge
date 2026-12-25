@@ -3,19 +3,17 @@
 const mineCount=()=>Object.values(W.made).filter(o=>o.k===me).length;
 /* 先拿在手上擺擺看，放下時才付錢 */
 function tryOut(t,c,art=''){const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
- $('shop').close();const f=goods(t,c,art,'new');f.k=me;const[a,b]=S.y>=(YARD-2)*T?DOOR:[S.x/T|0,S.y/T|0];let best=[a,b],bd=1e9;
- for(let y=b-5;y<=b+5;y++)for(let x=a-6;x<=a+6;x++){const d=Math.hypot(x+f.w/2-a-.5,y+f.d/2-b-1.5);if(d<bd&&!problem(f,x,y)){bd=d;best=[x,y]}}
- C={f,x:best[0],y:best[1],why:'',fresh:true};hold()}
+ $('shop').close();const f=goods(t,c,art,'new');f.k=me;const[x,y]=roomFor(f);C={f,x,y,why:'',fresh:true};hold()}
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}}))toast(`${f.n}擺好了`);else if(W.made[id]===v){delete W.made[id];layout()}}
-$('sell').onclick=async()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f,old=W.made[f.id];C=null;ui();delete W.made[f.id];layout();if(await pay(-back(f),{['made/'+f.id]:null}))toast(`退掉${f.n}，拿回 ${back(f)} 枚`);else{W.made[f.id]=old;layout()}};
-const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫'};
+$('sell').onclick=()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f;C=null;ui();scrap(f,'退掉')};
+const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫'};
 let tab='goods',hue=0,mineHue=-1,pickF=-1,pickW=-1,ink=0,drawing=isArt(store.get().art)?store.get().art:'1'.repeat(256);
 for(const k in TABS){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=TABS[k];b.onclick=()=>{tab=k;pickF=pickW=-1;stock();$('shelf').scrollTop=0};$('tabs').append(b)}
 const pressed=(b,v)=>(b.setAttribute('aria-pressed',v),b);
 function showShop(){if(C)return;stock();show('shop')}$('shopBtn').onclick=showShop;
 function tile(img,name,p,fn,on){const c=el('canvas',{width:img.width,height:img.height,className:'px'}),z=Math.min(2,92/img.width);c.getContext('2d').drawImage(img,0,0);c.style.width=img.width*z+'px';const b=el('button',{type:'button',onclick:fn},c,name);if(typeof p==='string')b.append(el('span',{className:'hint',style:'margin:0'},p));else if(p!==null)b.append(price(p));if(p>money)b.classList.add('poor');if(on!==undefined)pressed(b,on);return b}
-const hues=(now=hue,pick=i=>{hue=i})=>el('div',{className:'sw'},...COLORS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){pick(i);stock()}}),i===now);b.setAttribute('aria-label',c[0]);b.style.background=c[1];return b}));
+const hues=(now=hue,pick=i=>{hue=i},then=stock)=>el('div',{className:'sw'},...COLORS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){pick(i);then()}}),i===now);b.setAttribute('aria-label',c[0]);b.style.background=c[1];return b}));
 const roomNow=()=>S?look[at(S.x/T|0,S.y/T|0)]:-1;
 /* 地板和牆壁的小樣本：直接從畫好的民宿規則畫一塊 */
 function sample(kind,i){const[c,g]=mk(48,32),r=rect(g);if(kind==='w'){const a=WALLS[i];r(0,0,48,32,a[1]);r(0,0,48,3,a[2]);r(0,22,48,10,a[3]);r(0,22,48,1,a[4]);for(let x=8;x<48;x+=16)r(x,3,1,19,a[5]);return c}
@@ -29,6 +27,7 @@ function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-sel
   const go=el('button',{type:'button',className:'go',disabled:!p,onclick:()=>restyle(i,f,w,p)},p?`換上，${p} 枚`:'選一個新樣式');
   e.append(el('h3',{textContent:`${ROOMS[i][0]}的地板`}),el('div',{className:'goods'},...FLOORS.map((n,j)=>tile(sample('f',j),n,j===(now.f|0)?'目前':FLOOR_P,()=>{pickF=j;stock()},j===f))),el('h3',{textContent:`${ROOMS[i][0]}的牆壁`}),el('div',{className:'goods'},...WALLS.map((a,j)=>tile(sample('w',j),a[0],j===(now.w|0)?'目前':WALL_P,()=>{pickW=j;stock()},j===w))));
   go.style.width='100%';e.append(el('div',{className:'foot'},go))}
+ else if(tab==='depot'){const a=BASICS.filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
  else studio(e)}
 async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
  if(await pay(p,{['styles/'+id]:{...v,at:NOW}}))toast(`${ROOMS[i][0]}換新樣子了`);else if(W.styles[id]===v){if(old)W.styles[id]=old;else delete W.styles[id];paint()}}
