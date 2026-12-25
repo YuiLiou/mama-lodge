@@ -23,7 +23,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     addEventListener(k, f) { (this.on[k] ??= []).push(f); }
     querySelector() { return this.kid ??= new El('canvas'); } querySelectorAll() { return []; } closest() { return new El('dialog'); }
     getContext() { return this.pen ??= pen(); } getBoundingClientRect() { return { left: 0, top: 0, right: width, bottom: height, width, height }; }
-    showModal() { this.open = true; } close() { this.open = false; } focus() {} blur() {} setPointerCapture() {}
+    showModal() { this.open = true; } close() { this.open = false; } focus() {} blur() {} remove() {} setPointerCapture() {}
   }
   const document = { hidden: false, activeElement: null, documentElement: new El(), getElementById: id => ids[id] ??= new El(), createElement: t => new El(t),
     querySelectorAll: () => [], querySelector: q => q === 'dialog[open]' ? Object.values(ids).find(e => e.open) || null : null, addEventListener() {} };
