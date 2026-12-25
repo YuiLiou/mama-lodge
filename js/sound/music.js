@@ -10,7 +10,7 @@ const MUSIC=(()=>{
  const Audio=()=>window.AudioContext||window.webkitAudioContext;
  const want=()=>on&&playing&&!document.hidden;
  const late=()=>{const h=(srv()/36e5+8)%24;return h>=23||h<5}; /* 台灣時間深夜 */
- const pick=()=>outdoors()?'yard':late()?'night':'home';
+ const pick=()=>outdoors()?'yard':afloat()||late()?'night':'home'; /* 湖上放安靜的那首 */
  const glide=(p,v,s)=>{const x=p.value;p.cancelScheduledValues(now());p.setValueAtTime(x,now());p.setTargetAtTime(v,now(),s)};
  const quiet=f=>{try{const p=f();if(p&&p.catch)p.catch(()=>{})}catch{}};
 

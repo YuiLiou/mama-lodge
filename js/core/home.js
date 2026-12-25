@@ -72,7 +72,7 @@ function bodyBack(k){const h=obj(obj(store.get().body)[k]),num=v=>Math.max(0,+v|
  if('down'in h){const wait=Math.min(WAKE,rest(h.down));if(wait){hp=0;S.z=true;deadAt=clock-WAKE+wait;fell={by:String(h.by||''),lost:num(h.lost)};showDead()}
   else{S.x=cam.x=DOOR[0]*T+8;S.y=cam.y=DOOR[1]*T+10;S.dir=0} /* 等的時間已經過了，直接在玄關醒來 */
   return}
- if(num(h.hp)){hp=Math.min(full(),num(h.hp)+mend()*(outdoors()?num(gone-num(h.calm)):gone));bloodOwed=num(h.owe);hurtAt=left(h.calm)-CALM}}
+ if(num(h.hp)){hp=Math.min(full(),num(h.hp)+mend()*(wild()?num(gone-num(h.calm)):gone));bloodOwed=num(h.owe);hurtAt=left(h.calm)-CALM}}
 setInterval(()=>{if(playing&&!document.hidden)bodySave()},1000);
 addEventListener('pagehide',()=>{if(playing)bodySave()});
 /* 同一個瀏覽器開了兩個分頁，另一頁換了人登入：這一頁已經存不了東西，先停下來 */

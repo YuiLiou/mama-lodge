@@ -1,12 +1,12 @@
 'use strict';
 /* ───────── 地圖與家具（和三分鐘停電同一間民宿） ───────── */
-const MW=42,MH=76,YARD=29,LAND=46,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
-/* 1 木地板 2 廚房磚 3 走廊地毯 4 房間地毯 5 露台木棧板 6 湖水 7 門口石板 8 草地 9 泥土路。YARD 這一列以下是戶外；LAND 這一列以下是可以蓋房子的空地，和院子隔著一排樹叢，從 x 30、31 的泥土路走過去 */
+const LODGE=42,MW=108,MH=76,YARD=29,LAND=46,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
+/* 1 木地板 2 廚房磚 3 走廊地毯 4 房間地毯 5 露台木棧板 6 湖水 7 門口石板 8 草地 9 泥土路 10 碼頭。LODGE 這一欄以東是日月潭，只有船能到，湖的形狀在 lake/lake.js；存檔記的是座標，所以地圖只能往東或往南加。YARD 這一列以下是戶外；LAND 這一列以下是可以蓋房子的空地，和院子隔著一排樹叢，從 x 30、31 的泥土路走過去 */
 const ROOMS=[['廚房',2,3,12,11,2],['客廳',14,3,27,11,1],['器材室',29,3,39,11,1],['走廊',2,14,39,16,3],['客房',2,19,12,26,4],['玄關',14,19,27,26,1],['露台',29,19,39,22,5]];
 const carve=(x0,y0,x1,y1,f)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)floor[at(x,y)]=f};
 ROOMS.forEach(r=>carve(...r.slice(1)));
 [[8,12,9,13,3],[20,12,21,13,3],[33,12,34,13,3],[6,17,7,18,3],[20,17,21,18,3],[33,17,34,18,3],[13,8,13,9,1],[28,8,28,9,1],[28,21,28,22,5]].forEach(d=>carve(...d));
-carve(28,23,41,29,6);carve(1,29,27,29,8);carve(1,30,40,44,8);carve(20,27,21,28,7);carve(20,29,21,36,9);carve(9,36,33,37,9);carve(1,LAND,40,MH-2,8);carve(30,38,31,LAND+1,9);
+carve(28,23,41,29,6);carve(35,23,36,25,10);carve(1,29,27,29,8);carve(1,30,40,44,8);carve(20,27,21,28,7);carve(20,29,21,36,9);carve(9,36,33,37,9);carve(1,LAND,40,MH-2,8);carve(30,38,31,LAND+1,9);
 const TREES=[[3,36],[9,34],[16,33],[25,32],[23,39],[29,39],[30,36],[37,37],[9,42],[3,46],[13,46],[22,46],[39,47],[1,55],[40,58],[1,68],[40,70],[10,74],[24,74],[35,74]],GATE=[21,YARD+1];
 
 /* 家具：[id,名稱,x,y,寬,深,立面高,沒東西時的描述] */
@@ -69,7 +69,7 @@ function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
 function problem(f,x,y){
- const own=tiles(f,x,y);if(own.some(([a,b])=>b>=YARD-2&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':y>=LAND?'要放在蓋好的地板上':'家具要放在屋裡';
+ const own=tiles(f,x,y);if(own.some(([a,b])=>floor[at(a,b)]===10))return'碼頭要留空';if(own.some(([a,b])=>b>=YARD-2&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':y>=LAND?'要放在蓋好的地板上':'家具要放在屋裡';
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
  const m=fill(new Uint8Array(MW*MH),f);if(own.some(([a,b])=>m[at(a,b)]))return'和其他家具重疊了';
@@ -80,5 +80,5 @@ function problem(f,x,y){
  for(const[a,b]of own)m[at(a,b)]=1;
  const seen=reachOf(m);
  const near=(a,b,ok=seen)=>[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].some(([i,j])=>walk(i,j)&&ok[at(i,j)]),was=reached??=reachOf(solid); /* 本來就被圍住的不算，才不會害別的家具都搬不了 */
- if(!seen[at(...GATE)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
+ if(!seen[at(...GATE)]||was[at(35,23)]&&!seen[at(35,23)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
  return''}

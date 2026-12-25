@@ -8,10 +8,15 @@ g.run("join('huajiang');S.r='jincheng';S.x=336.4;S.y=560.2;swings=123;casts=1231
 const TLS = 29, CHUNK = 6, REPLY = 300 + TLS; /* 2026-12-25 用真的資料庫量到標頭約 260–300 bytes */
 const event = (path, data) => size(`event: put\ndata: ${JSON.stringify({ path, data })}\n\n`) + TLS + CHUNK, at = 1798700000000;
 const move = event('/people/huajiang', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
+/* 坐船：船長多傳船號、號碼牌、方向，乘客不動就 10 秒一次。兩艘船都有人一直開，是最花流量的情況 */
+g.run("S.x=584;S.y=390;boatBoard(0);S.b.t=999;BOATS[0].x=1234;BOATS[0].y=1111;BOATS[0].crew=[me]");
+const sail = event('/people/huajiang', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
+g.run("BOATS[0].crew=['mama',me]"); const ride = event('/people/huajiang', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
 const kill = event('/slimes/s11', { n: 123, by: 'huajiang', at }), purse = event('/wallet/huajiang', { c: 1234, d: '2026-12-31', h: 9, p: 9 }) + event('/levels/huajiang_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
 const gaps = JSON.parse(g.run('JSON.stringify(GAPS)')), DAY = 360e6;
 /* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻 */
 const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (gaps[Math.min(8, n)] / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
+const boats = (n, caps = Math.min(2, n)) => { const one = b => REPLY + n * b, per = 60 / (gaps[Math.min(8, n)] / 1000); return caps * per * one(sail) + (n - caps) * 6 * one(ride); };
 const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
-console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n\n線上人數\t一般玩\t一直打怪`);
-for (const n of [2, 4, 6, 8, 11]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}`);
+console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n\n線上人數\t一般玩\t一直打怪\t坐船`);
+for (const n of [2, 4, 6, 8, 11]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}`);

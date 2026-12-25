@@ -19,7 +19,7 @@ function crowd(only){
   if(r!==p.r){const turned=p.r!==undefined;p.r=r;if(turned)roleTurned(k)}
   p.tx=x;p.ty=y;p.dir=clamp(o.d|0,0,3);p.on=o.on===true;p.z=o.z===true;p.at=+o.at||0;p.c=F[o.c]?o.c:'';if(Number.isInteger(o.w)&&o.w!==p.w){if(p.w!==undefined)showHit(roleOf(k),p);p.w=o.w}
   if(Number.isInteger(o.q)&&o.q!==p.q){if(p.q!==undefined)shine(k,o.q%10);p.q=o.q}
-  if(typeof o.e==='string'&&o.e!==p.e){const[a,v]=o.e.split('.');if(p.e!==undefined&&a!==k&&v){if(CAST[a])skit(k,a,v[0]|0,talkRole(v,3,k),talkRole(v,4,a));else if(F[a])chatter(k,F[a],v[0]|0,talkRole(v,3,k))}}p.e=o.e||'';if(Math.hypot(p.x-x,p.y-y)>80)p.x=x,p.y=y;p.v=Math.hypot(x-p.x,y-p.y)/(gap()/1000+.03)}
+  if(typeof o.e==='string'&&o.e!==p.e){const[a,v]=o.e.split('.');if(p.e!==undefined&&a!==k&&v){if(CAST[a])skit(k,a,v[0]|0,talkRole(v,3,k),talkRole(v,4,a));else if(F[a])chatter(k,F[a],v[0]|0,talkRole(v,3,k));else if(a==='~egg')eggSay(k,v[0]|0,talkRole(v,3,k))}}p.e=o.e||'';if(Math.hypot(p.x-x,p.y-y)>80)p.x=x,p.y=y;p.v=Math.hypot(x-p.x,y-p.y)/(gap()/1000+.03)}
  roll()}
 /* 上方列出誰在線上 */
 let rolled='';function roll(){if(!playing)return;const a=KEYS.filter(here),id=a.map(k=>k+roleOf(k)).join();if(id===rolled)return;rolled=id;const e=$('here');e.textContent='';
@@ -30,7 +30,7 @@ let rolled='';function roll(){if(!playing)return;const a=KEYS.filter(here),id=a.
    每傳一次，線上每個人都要下載一份，所以人越多傳得越慢，免費版的流量才夠用（算法見 npm run usage） */
 const GAPS=[0,1000,300,300,450,450,600,600,800],gap=()=>GAPS[Math.min(8,KEYS.filter(here).length)]||300;
 let sent='',sentAt=-1e9,busy=false;
-const self=on=>({x:Math.round(S.x),y:Math.round(S.y),d:S.dir,on,...(S.r?{r:S.r}:{}),s:session,w:swings,q:casts,...(talked?{e:talked}:{}),...(S.z?{z:true}:{}),at:NOW,...(C&&!C.fresh?{c:C.f.id}:{})});
+const self=on=>({x:Math.round(S.x),y:Math.round(S.y),d:S.dir,on,...(S.r?{r:S.r}:{}),s:session,w:swings,q:casts,...(talked?{e:talked}:{}),...(S.z?{z:true}:{}),at:NOW,...(C&&!C.fresh?{c:C.f.id}:{}),...boatSelf(on)}); /* 坐船時的位置和座位見 lake/boat.js */
 async function beat(force){
  if(!playing||busy||!force&&!online)return;const v=self(!document.hidden),id=JSON.stringify(v),t=performance.now();
  if(!force&&t-sentAt<(id===sent?10000:gap()))return;busy=true;sentAt=t;

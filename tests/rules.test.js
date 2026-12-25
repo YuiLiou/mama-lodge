@@ -59,6 +59,12 @@ t('LuLu 的等級沒有被動到',(await get(a,'world/levels/lulu'))[1],null);t(
 t('別人寫我的',await nd(c,'mama_lulu',{...l0,x:99}),401);t('別人用自己的名字當角色寫我的',await nd(c,'mama_afu',{...l0,x:99}),401);t('自己的也寫得到',await nd(c,'afu_mama',l0),204);t('還沒加入的人',await nd(d,'mama_lulu',{...l0,x:99}),401);t('匿名寫',await nd(null,'mama_lulu',{...l0,x:99}),401);
 for(const k of['mama_mama','mama_bob','mama_','_lulu','mama_lulu_afu','mama_mama_lulu','mamalulu','mama_LULU','lulu','bob','xmama_lulu','mama__lulu'])t('亂寫的代號 '+k,await nd(a,k,l0),401);
 t('角色經驗倒退',await nd(a,'mama_lulu',{x:59,a:0,b:0,c:0}),401);t('角色加點超過',await nd(a,'mama_lulu',{x:60,a:2,b:1,c:0}),401);t('角色單項超過',await nd(a,'mama_lulu',{x:9999,a:11,b:0,c:0}),401);t('角色含靈巧超過',await nd(a,'mama_lulu',{x:9999,a:5,b:5,c:0,d:5}),401);t('角色滿級',await nd(a,'mama_lulu',{x:2100,a:10,b:0,c:0,d:4}),204);t('刪掉角色等級',await nd(a,'mama_lulu',null),401);t('多餘欄位',await nd(a,'mama_lulu',{x:2100,a:0,b:0,c:0,r:'lulu'}),401);
+/* 坐船：b 是船號、號碼牌、船頭方向；湖在東邊，x 最大到 1728 */
+const bo=(a,k,o)=>put(a,'world/people/'+k,{x:1300,y:780,d:2,on:true,s:1,at:N,...o});
+for(const b of['01','01a','112p','0999','1999p'])t('坐船 '+b,await bo(a,'mama',{b}),204);t('讀回船號',(await get(c,'world/people/mama'))[1].b,'1999p');t('坐船又扮成別人',await bo(a,'mama',{b:'02',r:'lulu',e:'~egg.1abd'}),204);
+for(const b of['','2','21','0','00','00a','01q','01A','01aa','01000','1 1','x01','01a ',1,true,{n:0}])t('亂寫的船號 '+JSON.stringify(b),await bo(a,'mama',{b}),401);
+t('替別人坐船',await bo(c,'mama',{b:'01'}),401);t('還沒加入就坐船',await bo(d,'mama',{b:'01'}),401);t('湖的最東邊',await bo(a,'mama',{x:1728,b:'01a'}),204);t('超出湖',await bo(a,'mama',{x:1729,b:'01a'}),401);t('超出湖的南邊',await bo(a,'mama',{y:1217,b:'01a'}),401);t('家具不能放湖上',await put(a,'world/items/sofa',{...it,x:60}),401);
+t('下船就沒有船號',await bo(a,'mama',{x:576,y:384}),204);t('船號清掉了',(await get(c,'world/people/mama'))[1].b,undefined);
 /* 規則只能用官方文件列出的方法，本機伺服器連不存在的 JS 方法也會照跑，所以在這裡擋 */
 {const ok=['child','parent','val','exists','hasChild','hasChildren','isString','isNumber','isBoolean','getPriority','matches','contains','beginsWith','endsWith','replace','toLowerCase','toUpperCase'],all=[];(function walk(o){for(const k in o)typeof o[k]==='string'?all.push(o[k]):walk(o[k])})(JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/rules.json'),'utf8')));
 t('只用官方的方法',all.flatMap(s=>[...s.replace(/\/\^.*?\$\//g,'/x/').matchAll(/\.(\w+)(\()?/g)]).filter(m=>m[2]?!ok.includes(m[1]):!['length','uid'].includes(m[1])).map(m=>m[0]).join(),'')}

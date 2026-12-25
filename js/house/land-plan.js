@@ -42,7 +42,7 @@ function landReview(){const p=landPlan,s=landScene(),h=p.house;p.want=new Map(p.
  if(!p.why&&p.n)p.why=landSealed(p.want,p.drops,p.bad);if(!p.why&&p.cost>money)p.why=`還差 ${p.cost-money} 枚，去打史萊姆賺錢吧`}
 
 /* ───────── 開始與結束 ───────── */
-function landStart(tool='wall',house=0){if(!playing||S.z||C)return;
+function landStart(tool='wall',house=0){if(!playing||S.z||C||boatBusy())return;
  if(!landPlan){const[x,y]=onLand()?[S.x/T|0,S.y/T|0]:[30,51];landPlan={tool:'wall',cells:new Map(),drops:new Set(),want:new Map(),bad:new Set(),house:null,why:'',n:0,cost:0,x,y:clamp(y,LAND,MH-2),tx:(x+.5)*T,ty:(y+.5)*T,stroke:null,brush:false,cursor:false,hint:'',till:0,next:0,foot:0}}
  keys.clear();stickOff();held=false;near=null;landFingers.clear();
  if(tool==='house'){const[,w,h]=LAND_HOUSES[house];landPlan.house={i:house,w,h,cells:landHouse(house,landPick.look,landPick.floor),x:0,y:0};landPlan.tool='house';[landPlan.house.x,landPlan.house.y]=landRoom(landPlan.house)}else landUse(tool);
@@ -51,8 +51,8 @@ function landStop(){landPlan=null;landFingers.clear();ui()}
 /* 換工具。還沒放定的小屋會變成草稿，可以再擦掉或改幾格 */
 function landUse(tool){const p=landPlan;if(p.house){for(const[a,b,t]of p.house.cells){const x=p.house.x+a,y=p.house.y+b;if(landSpot(x,y))p.cells.set(landId(x,y),{x,y,t})}p.house=null}p.tool=tool;p.hint='';p.stroke=null;landRefresh()}
 /* 離鏡頭最近、整間都放得下的位置 */
-function landRoom(h){const p=landPlan,s=landScene(),cx=Math.round(p.tx/T-h.w/2),cy=Math.round(p.ty/T-h.h/2);let best=[clamp(cx,1,MW-1-h.w),clamp(cy,LAND,MH-1-h.h)],bd=1e9;
- for(let y=LAND;y<MH-h.h;y++)for(let x=1;x<MW-h.w;x++){const d=Math.hypot(x-cx,y-cy);if(d<bd&&h.cells.every(([a,b,t])=>!W.land[landId(x+a,y+b)]&&!landWhy(x+a,y+b,t,s))){bd=d;best=[x,y]}}
+function landRoom(h){const p=landPlan,s=landScene(),cx=Math.round(p.tx/T-h.w/2),cy=Math.round(p.ty/T-h.h/2);let best=[clamp(cx,1,LODGE-1-h.w),clamp(cy,LAND,MH-1-h.h)],bd=1e9;
+ for(let y=LAND;y<MH-h.h;y++)for(let x=1;x<LODGE-h.w;x++){const d=Math.hypot(x-cx,y-cy);if(d<bd&&h.cells.every(([a,b,t])=>!W.land[landId(x+a,y+b)]&&!landWhy(x+a,y+b,t,s))){bd=d;best=[x,y]}}
  p.tx=(best[0]+h.w/2)*T;p.ty=(best[1]+h.h/2)*T;return best}
 
 /* ───────── 畫草稿 ───────── */
@@ -67,12 +67,12 @@ function landMark(x,y,s){const p=landPlan,id=landId(x,y),o=W.land[id];if(!landIn
  if(full())return;p.drops.delete(id);p.cells.set(id,{x,y,t})}
 /* 從上一格一格一格走到 (x,y)，不走斜的，牆才不會有縫 */
 function landLine(x,y){const k=landPlan.stroke,s=landScene();for(;;){landMark(k.x,k.y,s);if(k.x===x&&k.y===y)break;if(Math.abs(x-k.x)>=Math.abs(y-k.y))k.x+=Math.sign(x-k.x);else k.y+=Math.sign(y-k.y)}landRefresh()}
-const landTo=(x,y)=>{const p=landPlan;p.x=clamp(x,1,MW-2);p.y=clamp(y,LAND,MH-2)};
-const landHold=(x,y)=>{const h=landPlan.house;h.x=clamp(x,1,MW-1-h.w);h.y=clamp(y,LAND,MH-1-h.h)};
+const landTo=(x,y)=>{const p=landPlan;p.x=clamp(x,1,LODGE-2);p.y=clamp(y,LAND,MH-2)};
+const landHold=(x,y)=>{const h=landPlan.house;h.x=clamp(x,1,LODGE-1-h.w);h.y=clamp(y,LAND,MH-1-h.h)};
 function landMove(e){const p=landPlan,k=p.stroke,[a,b]=spot(e);k.e={clientX:e.clientX,clientY:e.clientY};
  if(p.house){const x=Math.round(a-k.dx),y=Math.round(b-k.dy);if(x!==p.house.x||y!==p.house.y){landHold(x,y);landRefresh()}return}
  const x=Math.floor(a),y=Math.floor(b);if(x!==k.x||y!==k.y){landLine(x,y);landTo(x,y)}}
-const landPan=(x,y)=>{const p=landPlan;cam.x=p.tx=clamp(cam.x-x,Math.min(VW/2,MW*T/2),Math.max(MW*T-VW/2,MW*T/2));cam.y=p.ty=clamp(cam.y-y,(LAND-3)*T,(MH-2)*T)};
+const landPan=(x,y)=>{const p=landPlan;cam.x=p.tx=clamp(cam.x-x,Math.min(VW/2,LODGE*T/2),Math.max(LODGE*T-VW/2,LODGE*T/2));cam.y=p.ty=clamp(cam.y-y,(LAND-3)*T,(MH-2)*T)};
 view.addEventListener('pointerdown',e=>{const p=landPlan;if(!p||open()||e.button>0)return;if(e.pointerType!=='mouse'&&!touch){touch=true;ui()}try{view.setPointerCapture(e.pointerId)}catch{}
  landFingers.set(e.pointerId,{x:e.clientX,y:e.clientY});p.cursor=false;
  /* 第二根手指放上來：剛剛那一筆不算，改成移動畫面 */
@@ -130,7 +130,7 @@ function landCamera(dt){const p=landPlan,k=p.stroke;
 let landCheckAt=0,landLost=0; /* 下次檢查的時間、連續幾次走不到大門口 */
 function landTick(){if(landPlan&&clock>=landPlan.next)landRefresh();
  /* 兩個人同時蓋，可能剛好把人圍住：走不到大門口超過一秒，就讓他直接回去 */
- if(clock<landCheckAt)return;landCheckAt=clock+.5;landLost=!S.z&&!canReach(S.x/T|0,S.y/T|0)?landLost+1:0;$('landOut').hidden=landLost<3||!!C||!!landPlan||open()}
+ if(clock<landCheckAt)return;landCheckAt=clock+.5;landLost=!S.z&&!S.b&&!canReach(S.x/T|0,S.y/T|0)?landLost+1:0;$('landOut').hidden=landLost<3||!!C||!!landPlan||open()}
 $('landOut').onclick=()=>{if(!playing||S.z||C||landPlan)return;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;landLost=0;$('landOut').hidden=true;beat(true);toast('你回到大門口了')};
 /* 草稿的地面和格線，畫在家具和人下面 */
 function landUnder(g,r,cx,cy){const p=landPlan;if(!p)return;const[x0,y0,x1,y1]=landSeen(cx,cy);

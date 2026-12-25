@@ -12,7 +12,7 @@ async function enter(k){
  await read('world/msgs/'+k); /* 先確認有權限，沒有就回到進門畫面 */
  me=k;await new Promise((ok,no)=>{const t=setTimeout(()=>{first=null;no(fail('timeout'))},12000);first=()=>{first=null;clearTimeout(t);ok()};retry=0;listen()});
  const o=W.people[k];S=P[k]={x:DOOR[0]*T+8+(KEYS.indexOf(k)%5-2)*9,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r:o&&isRole(o.r)&&o.r!==k?o.r:''}; /* 沿用上次的角色 */
- if(o&&walk(o.x/T|0,o.y/T|0)&&!LAND_SHUT[built[at(o.x/T|0,o.y/T|0)]]){S.x=o.x;S.y=o.y;S.dir=clamp(o.d|0,0,3)}
+ if(o&&walk(o.x/T|0,o.y/T|0)&&!LAND_SHUT[built[at(o.x/T|0,o.y/T|0)]]){S.x=o.x;S.y=o.y;S.dir=clamp(o.d|0,0,3)}else if(o&&lakeSpot(o.x,o.y))[S.x,S.y]=pierSpot(k); /* 上次停在水上又沒有船了 */
  session=Math.max(Date.now(),(o&&o.s||0)+1);playing=true;cam.x=S.x;cam.y=S.y;$('join').hidden=true;document.activeElement&&document.activeElement.blur();
  openPurse();hp=full();homeResume(k);safe=clock+2;resize();roll();beat(true);toast(o?'歡迎回來，看看哪裡變了':'打開商店，挑一件喜歡的家具吧')}
 async function start(){

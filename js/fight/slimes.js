@@ -8,7 +8,9 @@ const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
 /* 在有史萊姆的院子裡。空地（LAND 以南）和玩家蓋的房子都不算，史萊姆不會過去；界線留在樹叢缺口中間，才不能站在咬不到的地方打 */
-const outdoors=()=>!!S&&S.y>=YARD*T&&!onLand();
+const outdoors=()=>!!S&&!afloat()&&S.y>=YARD*T&&!onLand();
+/* 在船上（S.b）或湖的那一邊：打不到史萊姆，史萊姆也咬不到。wild 是在戶外，回血比較慢 */
+const afloat=()=>!!S&&(!!S.b||S.x>=LODGE*T),wild=()=>outdoors()||afloat();
 const stime=()=>Date.now()+tick;
 const path={},LEAP=520,SIGHT=72;
 const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou');
@@ -27,7 +29,7 @@ const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
 /* 打中一隻：扣血、跳數字，沒血就倒下 */
-function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
+function strike(o,n){if(afloat())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
  fx.push({text:String(Math.round(n)),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,4);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
