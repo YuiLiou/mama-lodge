@@ -120,3 +120,18 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #musicBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);background:#0b1320e6;touch-action:manipulation}#musicBtn[aria-pressed=false]{border-color:var(--line)}
 #musicBtn canvas{width:32px;height:32px;pointer-events:none}
 #musicVol{padding:0;height:44px;accent-color:var(--gold);border:0;background:none}
+
+/* 藥水圓鈕：直拿和電腦在頻道鈕上方，靠右邊。訊息要讓出位置 */
+#potions button{position:fixed;right:calc(10px + env(safe-area-inset-right));width:48px;height:48px;padding:0;border-radius:50%;border:3px solid #6fae7a;background:#1f4a35;display:grid;place-items:center;touch-action:none}
+#potions .h{bottom:calc(214px + env(safe-area-inset-bottom))}#potions .p{bottom:calc(270px + env(safe-area-inset-bottom));border-color:#e08a6a;background:#5a2420}
+#potions canvas,#potions span{grid-area:1/1;pointer-events:none}#potions span{font-size:1.2rem;font-weight:700;text-shadow:0 0 3px #000,0 0 3px #000}
+#potions b{position:absolute;right:-6px;bottom:-5px;min-width:20px;padding:0 4px;border-radius:10px;background:var(--ink);color:var(--dark);font-size:.8rem;line-height:20px}
+#potions kbd{position:absolute;left:-7px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/20px system-ui,sans-serif}
+#potions .wait{background:conic-gradient(#0f1a2bdd var(--left),#1f4a35 0);border-color:var(--line)}#potions .wait canvas{opacity:.35}
+#potions~#ticker.touch{max-width:min(420px,calc(100% - 84px))}
+/* 橫拿手機：右上角放不下，改放在招式鈕左邊 */
+@media(max-height:480px){#potions button{right:calc(190px + env(safe-area-inset-right))}#potions .h{bottom:calc(16px + env(safe-area-inset-bottom))}#potions .p{bottom:calc(72px + env(safe-area-inset-bottom))}#potions~#ticker.touch{max-width:calc(100% - 420px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
+/* 商店分頁：有幾個就平分幾格 */
+#tabs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.potion{display:grid;grid-template-columns:56px 1fr auto;gap:8px 12px;align-items:center;margin:0 0 10px;padding:12px;background:#1b2c42}.potion canvas{margin:auto}#shelf .potion h3{margin:0}#shelf .potion p{margin:2px 0 4px;line-height:1.45}.potion small{color:var(--mute);font-size:.9rem}.potion .go{padding:0 14px;white-space:nowrap}.potion .poor{opacity:.6}#shelf .potionNote{min-height:1.6em;color:var(--gold);font-weight:700}
+@media(max-width:480px){.potion{grid-template-columns:48px 1fr}.potion .go{grid-column:1/-1}}

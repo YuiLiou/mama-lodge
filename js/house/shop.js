@@ -7,7 +7,7 @@ function tryOut(t,c,art=''){const p=GOODS[t].p;if(money<p)return toast(`還差 $
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}}))toast(`${f.n}擺好了`);else if(W.made[id]===v){delete W.made[id];layout()}}
 $('sell').onclick=()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f;C=null;ui();scrap(f,'退掉')};
-const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫'};
+const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫',potion:'藥水'};
 let tab='goods',hue=0,mineHue=-1,pickF=-1,pickW=-1,ink=0,drawing=isArt(store.get().art)?store.get().art:'1'.repeat(256);
 for(const k in TABS){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=TABS[k];b.onclick=()=>{tab=k;pickF=pickW=-1;stock();$('shelf').scrollTop=0};$('tabs').append(b)}
 const pressed=(b,v)=>(b.setAttribute('aria-pressed',v),b);
@@ -28,6 +28,7 @@ function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-sel
   e.append(el('h3',{textContent:`${ROOMS[i][0]}的地板`}),el('div',{className:'goods'},...FLOORS.map((n,j)=>tile(sample('f',j),n,j===(now.f|0)?'目前':FLOOR_P,()=>{pickF=j;stock()},j===f))),el('h3',{textContent:`${ROOMS[i][0]}的牆壁`}),el('div',{className:'goods'},...WALLS.map((a,j)=>tile(sample('w',j),a[0],j===(now.w|0)?'目前':WALL_P,()=>{pickW=j;stock()},j===w))));
   go.style.width='100%';e.append(el('div',{className:'foot'},go))}
  else if(tab==='depot'){const a=BASICS.filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
+ else if(tab==='potion')potionShelf(e);
  else studio(e)}
 async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
  if(await pay(p,{['styles/'+id]:{...v,at:NOW}}))toast(`${ROOMS[i][0]}換新樣子了`);else if(W.styles[id]===v){if(old)W.styles[id]=old;else delete W.styles[id];paint()}}

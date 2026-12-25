@@ -8,10 +8,11 @@ const glow=(k,slot=0)=>{const u=aura[bid(k,slot)];return me===k&&!!u&&clock<u.un
 const around=(r,p=S)=>herd().map(o=>({o,d:Math.hypot(o.x-p.x,o.y-p.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d).map(a=>a.o);
 /* 讓史萊姆停在某個地方幾秒；mood 是牠頭上的樣子：z 睡著、dance 跳舞、lag 斷線、ask 疑惑，沒寫就是頭暈 */
 const freeze=(o,sec,x=o.x,y=o.y,mood='')=>{const p=path[o.i];if(p&&p.n===o.n){p.till=Math.max(p.stuck&&p.till||0,clock+sec);p.stuck=[clamp(x,1.6*T,40.4*T),clamp(y,(x>27.5*T?30.6:29.7)*T,44.6*T)];p.mood=mood}};
-const heal=(part=.5)=>{if(S.z)return;const n=Math.min(full()-hp,full()*part);if(n<=0)return;hp+=n;if(n>=1)fx.push({text:'+'+Math.round(n),color:'#8ee88a',x:S.x,y:S.y-28,vy:-16,life:1})};
+const heal=(part=.5)=>{if(S.z)return;const n=Math.min(full()-hp,full()*part);if(n<=0)return;hp+=n;if(n>=1)fx.push({text:'+'+Math.round(n),color:'#8ee88a',x:S.x,y:S.y-42,vy:-12,life:1})};
 const zap=(x,y,o,c)=>fx.push({zap:[x,y,o.x,o.y-7],color:c,x:0,y:0,vy:0,life:.16});
-/* 隊友給的加成，記到什麼時候結束：might 傷害 1.3 倍、haste 攻擊變快、fast 跑得快 */
-const perk={might:0,haste:0,fast:0},might=()=>clock<perk.might?1.3:1;
+/* 身上的加成，記到什麼時候結束。隊友給的：might 傷害 1.3 倍、haste 攻擊變快、fast 跑得快；自己喝的：brew 傷害 1.5 倍。
+   戰鬥妝和攻擊藥可以一起用，合計最多 MIGHT_TOP 倍 */
+const MIGHT_TOP=1.8,perk={might:0,haste:0,fast:0,brew:0},might=()=>Math.min(MIGHT_TOP,(clock<perk.might?1.3:1)*(clock<perk.brew?1.5:1));
 const besideMe=(p,r)=>playing&&!S.z&&Math.hypot(p.x-S.x,p.y-S.y)<r;
 const soon=[],later=(sec,f)=>soon.push({t:clock+sec,f}); /* 過幾秒再做 */
 
@@ -34,7 +35,7 @@ function magic(dt){for(const b of bolts){const a=b.i===undefined?null:slime(b.i)
   if(m.frame)m.frame(p,u,mine,dt);if(m.tick&&clock>=u.next){u.next+=m.every;m.tick(p,u,mine);u.n++}}
  if(clock<perk.haste)swungAt-=dt*.3;
  const dx=S.x-wasX,dy=S.y-wasY;if(clock<perk.fast&&S.walk&&Math.hypot(dx,dy)<6){if(!block(S.x+dx*.35,S.y))S.x+=dx*.35;if(!block(S.x,S.y+dy*.35))S.y+=dy*.35}wasX=S.x;wasY=S.y;
- skillButtons()}
+ skillButtons();potionButtons()}
 
 /* 三個圓鈕：可以放、冷卻中（剩幾秒）、還沒學會（幾級） */
 const SLOTS=UNLOCK.map((_,i)=>{const t=el('span'),n=el('kbd',{textContent:i+1}),b=el('button',{type:'button'},t,n);n.setAttribute('aria-hidden','true');$('skills').append(b);return{b,t,n,lock:null,key:''}});

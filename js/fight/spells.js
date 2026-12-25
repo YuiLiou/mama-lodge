@@ -88,7 +88,7 @@ function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id]
  for(const b of bolts){const x=b.x-cx|0,y=b.y-cy-10|0;r(x-4,y-2,9,5,'#5a2fb0');r(x-2,y-4,5,9,'#5a2fb0');r(x-2,y-2,5,5,'#c9a2ff');r(x-1,y-1,2,2,'#fff')}
  perks(g,r,cx,cy);if(star)cutIn(g,r,star)}
 /* 自己身上的加成：頭旁邊的小記號 */
-function perks(g,r,cx,cy){if(!S||S.z)return;const x=Math.round(S.x-cx)+12,y=Math.round(S.y-cy)-8;[['might','#ff6b8f'],['haste','#ffe98a'],['fast','#8fd0ff']].forEach(([n,c],i)=>{if(clock>=perk[n])return;const Y=y-i*8-(clock*3|0)%2;r(x-1,Y-1,7,6,INK);r(x+2,Y,1,1,c);r(x+1,Y+1,3,1,c);r(x,Y+2,5,1,c);r(x+2,Y+3,1,1,c)})}
+function perks(g,r,cx,cy){if(!S||S.z)return;const x=Math.round(S.x-cx)+12,y=Math.round(S.y-cy)-8;[['might','#ff6b8f'],['haste','#ffe98a'],['fast','#8fd0ff']].forEach(([n,c],i)=>{if(clock>=perk[n])return;const Y=y-i*8-(clock*3|0)%2;r(x-1,Y-1,7,6,INK);r(x+2,Y,1,1,c);r(x+1,Y+1,3,1,c);r(x,Y+2,5,1,c);r(x+2,Y+3,1,1,c)});brewMark(g,r,cx,cy)}
 /* 第三招：一條光帶帶出大頭和招式名稱，放在提示文字的下面 */
 function cutIn(g,r,u){const s=clock-u.t,q=REDUCED?1:Math.min(1,s*6),out=REDUCED||s<.8?0:(s-.8)*5,h=38,y=Math.round((innerHeight>500?148:62)/scale),x=Math.round((1-q-out)*-VW),c=HUE[u.k],name=SKILL[u.k][u.slot][0],size=Math.min(22,(VW-56)/name.length|0);
  r(x,y,VW,h,'#0b1320e0');r(x,y,VW,2,c);r(x,y+h-2,VW,2,c);if(!REDUCED)for(let i=0;i<8;i++)r(x+(odd(i)*VW+s*260)%VW|0,y+5+i*4,18,1,c);r(x+8,y+3,32,32,'#33435a');g.drawImage(FACE[u.k],x+8,y+3,32,32);word(g,name,x+44+(VW-50)/2,y+h/2+size*.36,size,c)}

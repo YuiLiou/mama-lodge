@@ -12,10 +12,10 @@ function interact(){if(armed())return swing();if(!playing||S.z||C||open()||!near
 /* ───────── 快捷鍵 ─────────
    PRESS：按一下做一件事。WINDOWS：開視窗，開著同一個視窗時再按一次就關掉 */
 const tapOn=id=>{const b=$(id);if(!b.disabled&&b.onclick)b.onclick()};
-const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>cast(2),Numpad1:()=>cast(0),Numpad2:()=>cast(1),Numpad3:()=>cast(2),KeyM:()=>toggleMusic()};
+const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>cast(2),Numpad1:()=>cast(0),Numpad2:()=>cast(1),Numpad3:()=>cast(2),Digit4:()=>drink('h'),Digit5:()=>drink('p'),Numpad4:()=>drink('h'),Numpad5:()=>drink('p'),KeyM:()=>toggleMusic()};
 const WINDOWS={KeyB:['shop',()=>tapOn('shopBtn')],KeyN:['write',()=>tapOn('noteBtn')],KeyV:['news',()=>tapOn('feedBtn')],KeyC:['team',()=>tapOn('here')],KeyT:['chat',()=>showChat()],KeyH:['help',()=>showKeys()]};
 /* 畫面上的說明：[按鍵, 做什麼]。名稱會變的（招式）用函式 */
-const GUIDE=[[['W','A','S','D'],'走路，方向鍵也可以'],[['空白','E','Enter'],'攻擊，或是跟旁邊的人和東西互動'],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[me][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),[['B'],'商店'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['T'],'公共頻道'],[['M'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
+const GUIDE=[[['W','A','S','D'],'走路，方向鍵也可以'],[['空白','E','Enter'],'攻擊，或是跟旁邊的人和東西互動'],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[me][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),...['h','p'].map(k=>[[POTION[k].key],()=>`喝${POTION[k].n}（${POTION[k].kind}），剩 ${flask[k]} 瓶`]),[['B'],'商店'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['T'],'公共頻道'],[['M'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
 function showKeys(){if(!playing||C||open())return;$('helpList').replaceChildren(...GUIDE.flatMap(([k,t])=>[el('dt',{},...k.map(c=>el('kbd',{textContent:c}))),el('dd',{textContent:typeof t==='string'?t:t()})]));show('help')}
 const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].includes(e.target&&e.target.tagName)||!!(e.target&&e.target.isContentEditable);
 const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
