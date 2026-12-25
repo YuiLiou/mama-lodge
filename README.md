@@ -14,4 +14,6 @@
 
 不用安裝任何套件，只需要 Node 20 以上。試玩的存檔在 `.save/`，不會進到 git。
 
+角色、職業和招式的介紹在 `guide.html`，不用登入就能看；網址後面加 `#lulu` 會直接打開那個角色。內容直接讀遊戲的檔案，不用另外更新。
+
 要改程式先看 [CLAUDE.md](CLAUDE.md)，接下來要做什麼看 [docs/roadmap.md](docs/roadmap.md)。

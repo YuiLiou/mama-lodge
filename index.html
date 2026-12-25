@@ -40,11 +40,12 @@
 <dialog id="landPick" aria-labelledby="landPickTitle"><h2 id="landPickTitle">換樣式</h2><div id="landPickList"></div><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
-<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個角色一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden autocomplete="off">
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
+ <p class="guideLink"><a href="guide.html">先看角色、職業和招式介紹</a></p>
  <div class="cast" id="pick" role="group" aria-label="選角色"></div>
  <div id="mine"></div>
  <div class="two"><label>通關密語<input id="code" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label>我的 4 位數密碼<input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label></div>

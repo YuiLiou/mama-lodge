@@ -147,7 +147,7 @@ http.createServer(async (req, res) => {
     }
     /* 只開放遊戲用得到的檔案，草稿和劇本不會被同一個 Wi-Fi 的人看到 */
     const file = p === '/' ? '/index.html' : p;
-    if (!/^\/(index\.html|css\/[a-z-]+\.css|js\/[a-z]+\/[a-z-]+\.js|unstick\.js|favicon\.(ico|png)|images\/pixel\/(face\/)?[a-z]+\.png)$/.test(file)) return json(res, 404, { error: 'not found' });
+    if (!/^\/((?:index|guide)\.html|css\/[a-z-]+\.css|js\/[a-z]+\/[a-z-]+\.js|unstick\.js|favicon\.(ico|png)|images\/pixel\/(face\/)?[a-z]+\.png)$/.test(file)) return json(res, 404, { error: 'not found' });
     fs.readFile(path.join(ROOT, file), (e, b) => { if (e) return json(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': TYPE[path.extname(file)], 'Cache-Control': 'no-store' }); res.end(b); });
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server error' }); }
 }).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
