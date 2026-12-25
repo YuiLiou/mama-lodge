@@ -52,7 +52,7 @@ function stepStage(dt){clock+=dt;act.t+=dt;onTime();
 function drawStage(g,w,h){cv=g;VW=w;VH=h;scale=(innerHeight>500?148:62)/6;const r=rect(g),cx=Math.round(cam.x-w/2),cy=Math.round(cam.y-h*.7);
  g.globalAlpha=1;yard(g,cx,cy,w,h);puddle(r,cx,cy);
  [...TREES.map(([x,y])=>({y:(y+.8)*T,d:()=>pine(g,x*T+8-cx,(y+1)*T-cy)})),...herd().map(o=>({y:o.y,d:()=>blob(g,r,o,cx,cy)})),
-  ...Object.keys(P).map(k=>({y:P[k].y,d(){const p=P[k],x=Math.round(p.x-cx),y=Math.round(p.y-cy);p.mage=k==='lulu';if(p.dir===3)slash(g,p,x,y,k);if(k===me&&glow('zirou'))g.globalAlpha=.5;person(g,k,x,y,p.dir,0);g.globalAlpha=1;if(p.dir!==3)slash(g,p,x,y,k);
+  ...Object.keys(P).map(k=>({y:P[k].y,d(){const p=P[k],x=Math.round(p.x-cx),y=Math.round(p.y-cy);if(p.dir===3)slash(g,p,x,y,k);if(k===me&&glow('zirou'))g.globalAlpha=.5;person(g,k,x,y,p.dir,0);g.globalAlpha=1;if(p.dir!==3)slash(g,p,x,y,k);
    if(k===me){const v=hp/full();r(x-13,y+3,26,5,INK);r(x-12,y+4,24,3,'#4a4456');r(x-12,y+4,Math.ceil(24*v),3,v>.5?'#6fcf6a':v>.25?'#f0c96d':'#e0555f')}}}))].sort((a,b)=>a.y-b.y).forEach(o=>o.d());
  snow(g,-cx,Math.floor(cy/h)*h-cy,MW*T,h*2,150,clock,.75);spell(g,r,cx,cy,clock);
  for(const f of fx){const x=Math.round(f.x-cx),y=Math.round(f.y-cy);if(f.coin){g.save();g.translate(x-5,y-5);g.scale(.65,.65);coin(g,0,0);g.restore()}else if(f.text)word(g,f.text,x,y,11,f.color||'#ffdf80');

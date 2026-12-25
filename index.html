@@ -51,7 +51,7 @@
  <div class="two"><label>通關密語<input id="code" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label>我的 4 位數密碼<input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label></div>
  <p class="hint" style="margin:0 0 8px">第一次進來就自己設一組密碼，換手機時會用到。請不要用平常的密碼。</p>
  <p class="hint" id="localHint" hidden>本機試玩：通關密語是 2027</p>
- <p id="err" role="alert"></p><button class="go" id="enter" type="submit" disabled>選一個角色</button>
+ <div id="goIn"><p id="err" role="alert"></p><button class="go" id="enter" type="submit" disabled>選一個角色</button></div>
 </form></div>
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
@@ -72,6 +72,7 @@
 <script src="js/social/things.js"></script>
 <script src="js/core/purse.js"></script>
 <script src="js/fight/abilities.js"></script>
+<script src="js/fight/jobs.js"></script>
 <script src="js/fight/levels.js"></script>
 <script src="js/fight/health.js"></script>
 <script src="js/fight/slimes.js"></script>

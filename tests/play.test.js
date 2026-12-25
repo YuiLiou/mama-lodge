@@ -224,7 +224,7 @@ async function levels() {
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +2，「深夜火鍋」（6 級學會）更痛']]) t(`${k} 加點說明 ${i}`, r(`me='${k}';pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +2，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`me='${k}';pointGain(${i})`), want);
   r("me='kucha'");
   t('名單畫得出來', r("teamList();$('folk').children.length"), 11);
   r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
@@ -240,7 +240,7 @@ async function levels() {
   /* 送出途中先收到雲端的回音，經驗不能算兩次 */
   r("W.levels.kucha={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
   t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels.afu={x:2100,a:10,b:4,c:0};bars('afu');bars('afu',20);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
-  const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(k)===1&&shown(k,0)===ABILITY[k][0]&&$('mine').children[0].textContent===ABILITY[k][4]&&$('mine').children[1].children.length===12})"));
+  const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(k)===1&&shown(k,0)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
 }
 /* 空地：蓋房子、拆房子、換掉、付錢、封路、家具、連線 */
 async function land() {
@@ -388,6 +388,44 @@ async function potions() {
     t(name + ' 碎片', h.run('fx.some(f=>f.c)'), !calm); t(name + ' 前 25 秒一直亮', h.run('seen(30,5.1)'), 'true,false'); t(name + ' 最後 5 秒', h.run('seen(4.9,0)'), calm ? 'true,false' : 'true,true'); t(name + ' 結束就不見', h.run('seen(-.1,-2)'), 'false,true');
   }
 }
-(async () => { for (const [n, f] of [['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+/* 職業：每人都有、招式有類別、六種武器的傷害和範圍、箭不亂飛、別人攻擊只有畫面 */
+function jobs() {
+  const g = load(), r = c => g.run(c), want = { lulu: '法師', gage: '法師', zirou: '俠盜', alu: '劍士', jincheng: '劍士', kucha: '弓箭手', afu: '弓箭手', ange: '護士', mama: '海盜', huajiang: '海盜', guagua: '海盜' };
+  r("for(const k of KEYS)IMG[k]=FACE[k]=new Image;globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('')");
+  for (const k of KEYS) { t(k + ' 的職業', r(`jobOf('${k}').n`), want[k]); t(k + ' 三招都有類別', r(`[0,1,2].every(i=>{const q=skillKind('${k}',i);return q.n&&/^#[0-9a-f]{6}$/.test(q.c)&&KIND_ICON[q.id]})`)); }
+  t('六種職業都有人', r('new Set(KEYS.map(jobOf)).size===6&&Object.keys(JOB).length===6')); t('每個職業 2～3 類，都用得到', r("Object.keys(JOB).every(j=>{const a=Object.keys(JOB[j].kinds);return a.length>=2&&a.length<=3&&a.every(q=>KEYS.some(k=>ROLE_JOB[k][0]===j&&ROLE_JOB[k].slice(1,4).includes(q)))})"));
+  t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
+  /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
+  const setup = (k, dx, dy, dir = 2) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}');S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
+  const one = { lulu: 14, gage: 12, zirou: 8 * .65, alu: 10, jincheng: 7, kucha: 9 * .8, afu: 8 * .8, ange: 9 * 1.25, mama: 8 * 1.25, huajiang: 9 * 1.25, guagua: 13 * 1.25 };
+  for (const k of KEYS) {
+    setup(k, 18, 0); r('swing();step(12,false)'); t(k + ' 一下的傷害', near2(lost(), one[k]), true);
+    const use = r(`jobOf('${k}').use`), dmg = r(`jobOf('${k}').dmg`), base = r('power()');
+    for (const i of [0, 1, 2, 3]) { r(`W.levels.${k}={x:2100,a:0,b:0,c:0,['abcd'[${i}]]:10}`); t(`${k} 加能力 ${i} 對攻擊`, near2(r('power()') - base, i === use ? 3 * dmg : 0), true); }
+    const wait = r(`jobOf('${k}').wait`), before = r('swings'); r('swungAt=-9;swing();swing()'); t(k + ' 不能連點加快', r('swings'), (before + 1) % 1000); r(`clock=swungAt+${wait}-.02;swing()`); t(k + ' 間隔沒到', r('swings'), (before + 1) % 1000); r(`clock=swungAt+${wait}+.001;swing()`); t(k + ' 間隔到了', r('swings'), (before + 2) % 1000);
+    const reach = r(`jobOf('${k}').reach`), far = r(`!!jobOf('${k}').far`);
+    setup(k, reach - 2, 0); r('swing();step(20,false)'); t(k + ' 打得到範圍內', lost() > 0); setup(k, far ? r(`jobOf('${k}').fly`) + 30 : reach + 3, 0); r('swing();step(30,false)'); t(k + ' 打不到範圍外', lost(), 0); t(k + ' 射出去的會消失', r('bolts.length'), 0);
+    for (const [why, on, off] of [['倒下', 'S.z=true', 'S.z=false'], ['蓋房子', "landStart('wall')", 'landStop()'], ['搬家具', "C={f:F.tv,x:19,y:3,why:''}", 'C=null'], ['在屋裡', 'S.y=400', 'S.y=560'], ['在空地', 'S.y=52*T', 'S.y=560']]) { setup(k, 18, 0); r(`${on};swings=5;swing();step(3,false)`); t(`${k} ${why}時不能攻擊`, r('swings+" "+bolts.length') + ' ' + lost(), '5 0 0'); r(off); }
+    /* 別人攻擊：武器和飛出去的東西看得到，史萊姆不扣血，也不多傳東西 */
+    const me = k === 'alu' ? 'ange' : 'alu'; setup(me, 40, 0); r(`W.people.${k}={x:346,y:560,d:2,on:true,s:1,w:3,q:0,at:srv()};crowd('${k}')`); t(k + ' 進門時不重播攻擊', r(`P.${k}.sw===undefined&&bolts.length===0`));
+    r(`W.people.${k}={...W.people.${k},w:4,at:srv()};crowd('${k}')`); t(k + ' 看得到別人攻擊', r(`P.${k}.sw===clock&&bolts.length`), far ? 1 : 0); if (far) t(k + ' 飛出去的樣子', r('bolts[0].look'), { lulu: 'orb', gage: 'paper', kucha: 'arrow', afu: 'arrow' }[k]);
+    r(`globalThis.drew=0;{const real=ARMS[ROLE_JOB.${k}[0]]||(jobOf('${k}').n==='法師'?staffC:swordC),G=new Proxy({},{get:(o,q)=>q==='drawImage'?i=>{if(i===real)drew++}:()=>{},set:()=>true});clock+=.05;slash(G,P.${k},50,50,'${k}');clock+=.5;slash(G,P.${k},50,50,'${k}')}`); t(k + ' 拿對武器，揮完收起來', r('drew'), 1);
+    r('step(20)'); t(k + ' 別人的攻擊不扣血', lost() + r('" "+Object.keys(wounds).length'), '0 0'); r(`delete W.people.${k};delete P.${k}`);
+    /* 按鈕、能力視窗、進門畫面 */
+    setup(k, 300, 0); r('near=null;step(2)'); const hit = r(`jobOf('${k}').hit`); t(k + ' 按鈕文字', r("$('act').textContent"), hit); t(k + ' 能力視窗', r("growth().map(text).join('')").includes(`${hit}傷害 ${+one[k].toFixed(1)}，`)); t(k + ' 按鍵說明', r('GUIDE[1][1]()').includes(hit));
+    t(k + ' 圓鈕念得出類別', r(`SLOTS.every((e,i)=>e.b.attrs['aria-label'].startsWith(SKILL.${k}[i][0]+'，'+skillKind('${k}',i).n)&&e.b.badge.children.length===1)`));
+    t(k + ' 進門按鈕有職業', r(`text($('pick').children.find(b=>b.dataset.k==='${k}'))`), r(`CAST.${k}.n`) + want[k]); r(`choose('${k}')`); const card = r("text($('mine').children[0])"); t(k + ' 職業卡', [want[k], r(`jobOf('${k}').info`), '武器：' + r(`jobOf('${k}').arms`), ...r(`Object.values(jobOf('${k}').kinds).map(q=>q[0]).join()`).split(',')].every(s => card.includes(s)));
+    t(k + ' 招式寫出類別', r(`moveList('${k}').every((e,i)=>text(e).includes(skillKind('${k}',i).n))`));
+  }
+  t('大家的能力都有職業', r("join('mama');teamList();$('folk').children.every(e=>Object.values(JOB).some(j=>text(e).includes(j.n)))"));
+  /* 近戰的寬窄：海盜打得到正旁邊，劍士打不到，背後大家都打不到 */
+  for (const [k, dx, dy, ok] of [['mama', 0, 28, true], ['alu', 0, 28, false], ['ange', 0, 28, false], ['mama', -30, 0, false], ['zirou', -24, 0, false]]) { setup(k, dx, dy); r('S.walk=1;swing()'); t(`${k} 面向右打 ${dx},${dy}`, lost() > 0, ok); }
+  /* 箭：不進屋、不過湖、不進空地、不出地圖；玩家蓋的牆在空地上，所以也不會穿 */
+  for (const k of ['kucha', 'lulu', 'gage']) for (const [x, y, dir, name] of [[344, 480, 3, '屋裡'], [560, 500, 3, '湖上'], [496, 710, 0, '空地'], [30, 560, 1, '左邊外面'], [640, 560, 2, '右邊外面']]) {
+    r(`${clear}join('${k}');for(const q of herd())W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};bolts.length=0;S.x=${x};S.y=${y};S.dir=${dir};swungAt=-9;swing();globalThis.out=0;for(let i=0;i<30;i++){step(1,false);S.x=${x};S.y=${y};for(const b of bolts)if(boltGone(b.x,b.y))out++}`); t(`${k} 射不到${name}`, r('swings>0&&out+" "+bolts.length'), '0 0');
+  }
+  r(`${clear}join('kucha');S.x=336;S.y=560`); t('攻擊不多傳欄位', r("Object.keys(self(true)).sort().join()"), 'at,d,on,q,s,w,x,y');
+}
+(async () => { for (const [n, f] of [['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

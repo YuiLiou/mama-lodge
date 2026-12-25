@@ -4,8 +4,8 @@
    這裡自己寫的只有 FIT：給新手的建議，不寫數字，招式大改時再看一下還對不對 */
 const FIT={
  kucha:'想先讓整群停下來，再慢慢收拾的人。史萊姆常常愣在原地，手忙腳亂時很好用。',
- mama:'想快點存錢買家具的人。自己打得不算痛，但是錢加倍的那幾秒很有感。',
- gage:'喜歡讓招式出力的人。揮劍很輕，可是公文和議事槌一下去就是一群。',
+ mama:'想快點存錢買家具的人。招式不怎麼痛，但是錢加倍的那幾秒很有感。',
+ gage:'喜歡站遠遠出招的人。公文自己會飛過去，議事槌一下去就是一群。',
  alu:'喜歡正面開打的人。招式會把史萊姆推開或排整齊，被包圍時很好脫身。',
  zirou:'常常跟朋友一起打的人。上妝之後旁邊的人也變強，落單時還能讓史萊姆認不出來。',
  ange:'第一次玩，或想照顧大家的人。血多又會補血，打錯了也救得回來。',
@@ -22,8 +22,8 @@ function pixelWord(text,size,zoom,color){const[m,mg]=mk(1,1);mg.font=`bold ${siz
  const[c,o]=mk(w,h+1);for(const[x,y]of[[-1,0],[1,0],[0,-1],[0,1],[-1,1],[1,1],[0,2]])o.drawImage(a,x,y);o.globalCompositeOperation='source-in';o.fillStyle=INK;o.fillRect(0,0,w,h+1);o.globalCompositeOperation='source-over';o.drawImage(a,0,0);
  c.className='px';c.style.width=w*zoom+'px';c.setAttribute('aria-hidden','true');return[c,el('span',{className:'sr',textContent:text})]}
 
-/* 職業：把 js/fight/jobs.js 的 JOB 和 ROLE_JOB 整理成這一頁要的樣子。沒有那個檔案時是空的，職業的部分就不顯示 */
-const BOOK=typeof JOB==='undefined'?[]:Object.entries(JOB).map(([id,j])=>({id,n:j.n,text:j.info,who:KEYS.filter(k=>ROLE_JOB[k][0]===id),
+/* 職業：把 js/fight/jobs.js 的 JOB 和 ROLE_JOB 整理成這一頁要的樣子 */
+const BOOK=Object.entries(JOB).map(([id,j])=>({id,n:j.n,text:j.info,who:KEYS.filter(k=>ROLE_JOB[k][0]===id),
  arms:`${j.arms}，${j.far?'遠':'近'}距離，傷害看${NAMES[j.use][0]}`,
  kinds:Object.values(j.kinds)}));
 const bookOf=k=>BOOK.find(j=>j.who.includes(k));
@@ -67,17 +67,17 @@ function filmOf(k,slot,name){const c=el('canvas',{className:'px'}),box=el('div',
 
 /* ───────── 角色 ───────── */
 /* 遊戲裡的血量、傷害公式都是算「自己」，所以先當一下那個角色 */
-function vitals(k){const was=[me,S];me=k;S={x:0,y:0};const v=[['血量',full()],[`${BOOK.length?jobOf(k).hit:mage()?'魔法彈':'揮劍'}一下`,+power().toFixed(1)],['迴避率',dodgeRate(k)+'%']];[me,S]=was;return v}
+function vitals(k){const was=[me,S];me=k;S={x:0,y:0};const v=[['血量',full()],[`${jobOf(k).hit}一下`,+power().toFixed(1)],['迴避率',dodgeRate(k)+'%']];[me,S]=was;return v}
 let shownRole='',films=[];
 function moveCard(k,slot){const[name,cool,,info,shout]=SKILL[k][slot],film=filmOf(k,slot,name);films.push(film);
- return el('li',{className:'move'},film.box,el('div',{className:'about'},el('h4',{textContent:name}),el('p',{className:'facts'},...(BOOK.length?[kindTag(k,slot)]:[]),el('span',{textContent:slot?`${UNLOCK[slot]} 級學會`:'一開始就會'}),el('span',{textContent:`冷卻 ${cool} 秒`})),el('p',{textContent:info}),el('p',{className:'shout',textContent:shout})))}
+ return el('li',{className:'move'},film.box,el('div',{className:'about'},el('h4',{textContent:name}),el('p',{className:'facts'},kindTag(k,slot),el('span',{textContent:slot?`${UNLOCK[slot]} 級學會`:'一開始就會'}),el('span',{textContent:`冷卻 ${cool} 秒`})),el('p',{textContent:info}),el('p',{className:'shout',textContent:shout})))}
 function showRole(k){if(k===shownRole)return;stopLive();const old=$('sheet').portrait;if(old)dropScene(old);shownRole=k;films=[];
  const j=bookOf(k),e=$('sheet'),c=el('canvas',{className:'px'}),name=el('h2',{id:'who',textContent:CAST[k].n}),list=rolesNow().length>2?rolesNow():KEYS,at=list.indexOf(k),step=n=>list[(at+n+list.length)%list.length];
  c.setAttribute('aria-hidden','true');e.portrait=c;e.style.setProperty('--hue',HUE[k]);
  const copy=el('button',{type:'button',className:'alt',textContent:'複製這個角色的網址',onclick(){copyLink(k,copy)}});copy.setAttribute('aria-live','polite');
  e.replaceChildren(
   el('div',{className:'face'},el('div',{className:'portrait'},c,el('p',{className:'bubble',textContent:CAST[k].line})),
-   el('div',{className:'id'},name,...(j?[el('p',{className:'job'},badge(j.id,2),j.n)]:[]),el('p',{className:'who',textContent:ABILITY[k][4]}),
+   el('div',{className:'id'},name,el('p',{className:'job'},badge(j.id,2),j.n),el('p',{className:'who',textContent:ABILITY[k][4]}),
     bars(k,10),el('dl',{className:'vitals'},...vitals(k).map(([n,v])=>el('div',{},el('dt',{textContent:n}),el('dd',{textContent:v})))),
     el('h3',{textContent:'適合這樣的你'}),el('p',{textContent:FIT[k]}),copy)),
   el('div',{className:'skills'},el('h3',{textContent:'特殊招式'}),el('ol',{},...SKILL[k].map((_,i)=>moveCard(k,i)))),
@@ -110,7 +110,7 @@ let sized=0;addEventListener('resize',()=>{if(innerWidth===sized)return;sized=in
 /* ───────── 開始 ───────── 文字先出來，圖片載入完再畫 */
 let titled=0;function drawTitle(){const z=roomy()?5:3;if(z!==titled){titled=z;$('title').replaceChildren(...pixelWord('一起改造民宿',18,z,'#f0c96d'))}}
 drawTitle();
-$('roster').replaceChildren(...KEYS.map(k=>{const j=bookOf(k),p=el('span',{className:'walker'}),a=el('a',{href:'#'+k},p,el('b',{textContent:CAST[k].n}),...(j?[el('small',{textContent:j.n})]:[]));p.style.backgroundImage=`url(images/pixel/${k}.png)`;a.dataset.k=k;return a}));
-if(BOOK.length){$('jobs').hidden=false;$('jobPick').replaceChildren(...BOOK.map(j=>{const b=el('button',{type:'button',onclick:()=>pickJob(j.id)},badge(j.id,3),j.n);b.dataset.j=j.id;return b}));pickJob('')}
+$('roster').replaceChildren(...KEYS.map(k=>{const j=bookOf(k),p=el('span',{className:'walker'}),a=el('a',{href:'#'+k},p,el('b',{textContent:CAST[k].n}),el('small',{textContent:j.n}));p.style.backgroundImage=`url(images/pixel/${k}.png)`;a.dataset.k=k;return a}));
+$('jobPick').replaceChildren(...BOOK.map(j=>{const b=el('button',{type:'button',onclick:()=>pickJob(j.id)},badge(j.id,3),j.n);b.dataset.j=j.id;return b}));pickJob('');
 showRole(asked()||KEYS[0]);if(asked())goTo(true);
 Promise.all(KEYS.flatMap(k=>[[IMG,`images/pixel/${k}.png`],[FACE,`images/pixel/face/${k}.png`]].map(([o,u])=>new Promise(ok=>{const i=new Image;i.onload=i.onerror=ok;i.src=u;o[k]=i})))).then(()=>{pictures=true;sized=innerWidth;scene($('parade'),parade);drawRole();if(asked())goTo(true);if(!REDUCED)requestAnimationFrame(turn)});

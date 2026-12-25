@@ -30,19 +30,16 @@ for (const k of KEYS) for (const s of [data.ABILITY[k][4], data.CAST[k].line, ..
 { const h = open((f, code) => f.endsWith('abilities.js') ? code.replace("'閃光燈',14", "'測試招式',77") : code); h.run("location.hash='#kucha';goTo()"); t('改了招式就跟著變', /測試招式.*冷卻 77 秒/.test(words(h.ids.sheet))); }
 
 /* 職業 */
-if (fs.existsSync(path.join(ROOT, 'js/fight/jobs.js'))) t('guide.html 要在 levels.js 前面加上 js/fight/jobs.js', files.includes('js/fight/jobs.js'));
-if (g.run("typeof JOB!=='undefined'")) {
-  t('看得到職業', g.ids.jobs.hidden, false); t('6 個職業', g.ids.jobPick.children.map(words).map(s => s.split('｜').pop()).join(), g.run('Object.values(JOB).map(j=>j.n).join()'));
-  t('每人剛好一個職業', g.run('BOOK.flatMap(j=>j.who).sort().join()'), [...KEYS].sort().join());
-  for (const id of g.run('Object.keys(JOB).join()').split(',')) {
-    const j = JSON.parse(g.run(`pickJob('');pickJob('${id}');JSON.stringify({...JOB.${id},who:KEYS.filter(k=>ROLE_JOB[k][0]==='${id}')})`)), info = words(g.ids.jobInfo);
-    for (const s of [j.info, j.arms, ...Object.values(j.kinds).map(k => k[0]), ...j.who.map(k => data.CAST[k].n)]) t(`${j.n}寫了 ${s}`, info.includes(s));
-    t(j.n + '只留自己的角色', g.ids.roster.children.filter(a => !a.hidden).map(a => a.dataset.k).join(), j.who.join()); t(j.n + '換到自己的角色', g.run('BOOK.find(j=>j.id===jobNow).who.includes(shownRole)'));
-  }
-  g.run('$("allRoles").onclick()'); t('看全部', g.ids.roster.children.every(a => !a.hidden));
-  for (const k of KEYS) { g.run(`showRole('${k}')`); for (const i of [0, 1, 2]) t(`${k} 第 ${i + 1} 招有類別`, sheet().includes(g.run(`skillKind('${k}',${i}).n`))); }
-  g.run("pickJob('mage');location.hash='#ange';goTo()"); t('網址指到別的職業時取消篩選', g.run('jobNow+shownRole'), 'ange');
-} else t('沒有職業資料就不顯示', /id="jobs"[^>]*hidden/.test(html));
+t('6 個職業', g.ids.jobPick.children.map(words).map(s => s.split('｜').pop()).join(), g.run('Object.values(JOB).map(j=>j.n).join()'));
+t('每人剛好一個職業', g.run('BOOK.flatMap(j=>j.who).sort().join()'), [...KEYS].sort().join());
+for (const id of g.run('Object.keys(JOB).join()').split(',')) {
+  const j = JSON.parse(g.run(`pickJob('');pickJob('${id}');JSON.stringify({...JOB.${id},who:KEYS.filter(k=>ROLE_JOB[k][0]==='${id}')})`)), info = words(g.ids.jobInfo);
+  for (const s of [j.info, j.arms, ...Object.values(j.kinds).map(k => k[0]), ...j.who.map(k => data.CAST[k].n)]) t(`${j.n}寫了 ${s}`, info.includes(s));
+  t(j.n + '只留自己的角色', g.ids.roster.children.filter(a => !a.hidden).map(a => a.dataset.k).join(), j.who.join()); t(j.n + '換到自己的角色', g.run('BOOK.find(j=>j.id===jobNow).who.includes(shownRole)'));
+}
+g.run('$("allRoles").onclick()'); t('看全部', g.ids.roster.children.every(a => !a.hidden));
+for (const k of KEYS) { g.run(`showRole('${k}')`); for (const i of [0, 1, 2]) t(`${k} 第 ${i + 1} 招有類別`, sheet().includes(g.run(`skillKind('${k}',${i}).n`))); }
+g.run("pickJob('mage');location.hash='#ange';goTo()"); t('網址指到別的職業時取消篩選', g.run('jobNow+shownRole'), 'ange');
 
 /* 每一招從頭演到尾，每一格都畫。招式要真的放得出來，人不能倒下 */
 for (const k of KEYS) for (const i of [0, 1, 2]) try {
