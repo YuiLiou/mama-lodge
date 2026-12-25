@@ -34,6 +34,7 @@
  <label>貼一張字條在腳邊<textarea id="noteText" rows="2" maxlength="60" placeholder="例如：沙發這樣擺才對"></textarea></label><div class="row" style="margin:0 0 20px"><button class="go" id="stickNote" type="button">貼上字條</button></div>
  <label>我的留言<textarea id="msgText" rows="2" maxlength="60"></textarea><p class="hint">別人來找你聊聊，最後會聽到這句話。</p></label><div class="row" style="margin:0"><button class="go" id="saveMsg" type="button">儲存留言</button><button class="alt" type="button" data-close>關閉</button></div></dialog>
 <dialog id="team" aria-labelledby="teamTitle"><h2 id="teamTitle">大家的能力</h2><p class="hint" style="margin:0 0 8px">智力高，史萊姆賣得貴，部分技能更強。力量高，打得痛。體力高，血比較多。靈巧高，比較容易閃開攻擊。打倒史萊姆會得到經驗，每升一級可以加 1 點。加點不會讓史萊姆賣得更貴。</p><ul id="folk"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
+<dialog id="roles" aria-labelledby="rolesTitle"><h2 id="rolesTitle"></h2><p id="rolesHint" class="hint" style="margin:0 0 10px"></p><div id="roleMore"></div><div class="row" id="roleActs"></div></dialog>
 <dialog id="chat" aria-labelledby="chatTitle"><header><h2 id="chatTitle">公共頻道</h2><button class="alt" type="button" data-close>關閉</button></header><ul id="log" aria-live="polite"></ul><form id="chatForm" autocomplete="off"><input id="chatText" maxlength="80" aria-label="要說的話" placeholder="跟大家說點什麼" enterkeyhint="send"><button class="go" type="submit">送出</button></form></dialog>
 <dialog id="news" aria-labelledby="newsTitle"><h2 id="newsTitle">最近動態</h2><ul id="feed"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="shop" aria-labelledby="shopTitle"><header><h2 id="shopTitle">商店</h2><span class="price" id="purse"></span><button class="alt" type="button" data-close style="min-height:44px">關閉</button></header><div id="tabs" role="tablist"></div><div id="shelf" role="tabpanel"></div></dialog>
@@ -41,16 +42,17 @@
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
-<dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個角色一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
+<dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個人一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden autocomplete="off">
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
- <div class="cast" id="pick" role="group" aria-label="選角色"></div>
+ <h2 class="ask" id="ask">你是誰？</h2><p class="hint askHint">錢和家具會記在這個名字下，<br>進去之後隨時可以換角色玩。</p>
+ <div class="cast" id="pick" role="group" aria-labelledby="ask"></div>
  <div id="mine"></div>
  <div class="two"><label>通關密語<input id="code" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label>我的 4 位數密碼<input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label></div>
  <p class="hint" style="margin:0 0 8px">第一次進來就自己設一組密碼，換手機時會用到。請不要用平常的密碼。</p>
  <p class="hint" id="localHint" hidden>本機試玩：通關密語是 2027</p>
- <p id="err" role="alert"></p><button class="go" id="enter" type="submit" disabled>選一個角色</button>
+ <p id="err" role="alert"></p><button class="go" id="enter" type="submit" disabled>先選你是誰</button>
 </form></div>
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
@@ -76,6 +78,7 @@
 <script src="js/fight/slimes.js"></script>
 <script src="js/fight/skills.js"></script>
 <script src="js/fight/moves.js"></script>
+<script src="js/fight/roles.js"></script>
 <script src="js/fight/combat.js"></script>
 <script src="js/fight/potions.js"></script>
 <script src="js/house/shop.js"></script>
