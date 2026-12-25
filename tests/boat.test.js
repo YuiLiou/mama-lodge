@@ -119,7 +119,7 @@ async function race() {
   t('最後只有一位船長', w.same('搶完的座位', CREW), 'afu+mama,'); w.close2('搶完位置一樣', 1.5);
   for (const k of ['lulu', 'gage', 'alu', 'ange']) w.on(k, 'boatBoard(0)'); await w.tick(3); const crew = w.same('四個人搶兩個位子', CREW); t('剛好坐滿', crew, 'afu+mama+alu+ange,'); t('沒搶到的人在碼頭上', ['lulu', 'gage'].every(k => w.on(k, '!S.b&&onPier()')) && w.see('!lakeSpot(P.lulu.x,P.lulu.y)&&!lakeSpot(P.gage.x,P.gage.y)').every(Boolean)); t('有告訴沒搶到的人', w.on('lulu', 'words()').includes('坐滿'));
   /* 兩艘船一起開，在湖上碰到也不會疊在一起太久 */
-  w.on('lulu', 'boatBoard(1)'); await w.tick(1); w.on('afu', 'joy.x=1'); w.on('lulu', 'joy.x=1'); await w.tick(6); w.on('afu', 'joy.x=0'); w.on('lulu', 'joy.x=0'); await w.tick(5); w.close2('兩艘船都一樣', 1.5); t('兩艘船沒有疊住', w.on('afu', 'Math.hypot(BOATS[0].x-BOATS[1].x,BOATS[0].y-BOATS[1].y)>20')); t('船都在水上', w.see('BOATS.every(b=>boatFits(b.x,b.y))').every(Boolean));
+  w.on('lulu', 'boatBoard(1)'); await w.tick(1); w.on('afu', 'joy.x=1'); w.on('lulu', 'joy.x=1'); await w.tick(6); w.on('afu', 'joy.x=0'); w.on('lulu', 'joy.x=0'); await w.tick(5); w.close2('兩艘船都一樣', 1.5); t('兩艘船沒有疊住', w.on('afu', 'Math.hypot(BOATS[0].x-BOATS[1].x,BOATS[0].y-BOATS[1].y)>40')); t('船都在水上', w.see('BOATS.every(b=>boatFits(b.x,b.y))').every(Boolean));
   /* 船長一個人在船上短暫斷線：船還是他的 */
   w.cut('lulu'); await w.tick(18); t('一個人斷線，別人看到空船', w.on('gage', 'BOATS[1].crew.length'), 0); w.back('lulu'); await w.tick(3); t('回來後還在開', w.same('單人回來', CREW), 'afu+mama+alu+ange,lulu'); await w.tick(2); w.close2('單人回來位置一樣', 2);
 }

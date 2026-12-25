@@ -70,7 +70,7 @@ function boatSteer(b,dt,mx,my){const m=Math.min(1,Math.hypot(mx,my));let want=0;
  if(m>.15){const gap=angleGap(b.h,Math.atan2(my,mx));b.h+=clamp(gap,-3.1*dt,3.1*dt);want=BOAT_TOP*m*Math.max(.3,Math.cos(gap))}
  b.sp+=(want-b.sp)*Math.min(1,dt*(want>b.sp?1.7:.9));if(Math.abs(b.sp)<1.5&&!want)b.sp=0;
  let x=b.x+Math.cos(b.h)*b.sp*dt,y=b.y+Math.sin(b.h)*b.sp*dt;
- for(const o of BOATS)if(o!==b){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy)||1;if(d<34){const k=(34-d)*Math.min(1,dt*6)/d;x+=dx*k;y+=dy*k;if(b.sp>45&&clock>b.bump){b.bump=clock+2;fx.push({text:'叩！',color:'#fff1b0',x:b.x,y:b.y-34,vy:-14,life:.9});b.sp*=.4}}}
+ for(const o of BOATS)if(o!==b){const dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy)||1;if(d<46){const k=(46-d)*Math.min(1,dt*6)/d;x+=dx*k;y+=dy*k;if(b.sp>45&&clock>b.bump){b.bump=clock+2;fx.push({text:'叩！',color:'#fff1b0',x:b.x,y:b.y-34,vy:-14,life:.9});b.sp*=.4}}}
  const ok=(x,y)=>boatFits(x,y)&&lakeWet((x+Math.cos(b.h)*BOAT_NOSE)/T|0,(y+Math.sin(b.h)*BOAT_NOSE)/T|0); /* 船頭也不能衝上岸；轉向不受限，所以不會卡住 */
  if(ok(x,y)){b.x=x;b.y=y}else if(ok(x,b.y)){b.x=x;b.sp*=1-Math.min(1,dt*1.5)}else if(ok(b.x,y)){b.y=y;b.sp*=1-Math.min(1,dt*1.5)}else b.sp*=1-Math.min(1,dt*6)}
 /* 別人開：照上次的速度往前推一點點，下一筆來了再修正，看起來才不會一頓一頓。
