@@ -68,27 +68,27 @@ const SPELL={
  afu2:{tail:.5,top({g,r,u,s,x,y,cx,cy}){const X=x|0,Y=Math.max(34,y-112)|0;g.drawImage(satC,X-24,Y+(REDUCED?0:Math.sin(clock*3)*2|0));if(s<.5)word(g,'定位中',X,Y+34,10,'#ff8a84');for(const q of u.shots){const h=clock-q.t,a=q.x-cx,b=q.y-cy-4;if(h<.3)fade(g,1-h*3,()=>{for(const[w,c]of[[13,'#3f78c4'],[7,'#8fd0ff'],[3,'#fff']]){g.strokeStyle=c;g.lineWidth=w*(1-h*2);g.beginPath();g.moveTo(X,Y+18);g.lineTo(a,b);g.stroke()}});if(h<.5)fade(g,1-h*2,()=>{oval(g,a,b,8+h*44,6+h*32,'#d6ecff',3);r(a-14|0,b|0,28,1,'#ff6b63');r(a|0,b-12|0,1,24,'#ff6b63')})}}}
 };
 const spellArgs=(g,r,cx,cy,u,p)=>({g,r,u,p,s:clock-u.t,X:u.x-cx,Y:u.y-cy,x:p.x-cx,y:p.y-cy,cx,cy});
-const showing=u=>clock<u.until+((SPELL[bid(u.k,u.slot)]||{}).tail||0);
+const showing=u=>clock<u.until+((SPELL[bid(u.role,u.slot)]||{}).tail||0);
 
 /* 地上的部分：花生醬、火鍋、舞池…… */
-function puddle(r,cx,cy){peanut(r,cx,cy);ghosts(cv,cx,cy);for(const id in aura){const u=aura[id],p=P[u.k],q=SPELL[id];if(q&&q.ground&&p&&showing(u))q.ground(spellArgs(cv,r,cx,cy,u,p))}}
+function puddle(r,cx,cy){peanut(r,cx,cy);ghosts(cv,cx,cy);for(const id in aura){const u=aura[id],p=P[u.k],q=SPELL[bid(u.role,u.slot)];if(q&&q.ground&&p&&showing(u))q.ground(spellArgs(cv,r,cx,cy,u,p))}}
 /* 上面的部分。每一招都先有一圈向外擴散的光，第一招的樣子直接寫在這裡 */
-function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id],k=u.k,p=P[k],q=(clock-u.t)/.55;if(!p||q>1&&!showing(u))continue;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),R=MOVE[k][u.slot].r||34,X=u.x-cx,Y=u.y-cy-6;
-  if(q<=1){g.strokeStyle=HUE[k];g.lineWidth=3;g.globalAlpha=1-q;g.beginPath();g.ellipse(X,Y,R*q,R*q*.8,0,0,7);g.stroke();if(id==='lulu'){g.fillStyle='#5a2fb0';g.globalAlpha=.55*(1-q);g.fill()}g.globalAlpha=1}
-  if(u.slot){if(here(k)&&!p.z&&showing(u)&&SPELL[id].top)SPELL[id].top(spellArgs(g,r,cx,cy,u,p));if(u.slot===2&&clock-u.t<1&&x>-20&&x<VW+20&&y>-20&&y<VH+40&&(!star||star.t<u.t))star=u;continue}
-  if(k==='lulu'&&q<1.6){g.globalAlpha=Math.max(0,1-q/1.6);for(let i=0;i<9;i++){const a=i*.7+1,d=R*.8*((i*37%10)/10+.1),h=26+i*7%20;r(X+Math.cos(a)*d-1|0,Y+Math.sin(a)*d*.8-h|0,3,h,i%2?'#b07bff':'#6a3fd0')}g.globalAlpha=1}
-  if(k==='kucha'&&q<.7&&!REDUCED){g.globalAlpha=.6*(1-q/.7);r(0,0,VW,VH,'#fff');g.globalAlpha=1}
+function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id],k=u.k,role=u.role,p=P[k],q=(clock-u.t)/.55;if(!p||q>1&&!showing(u))continue;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),R=MOVE[role][u.slot].r||34,X=u.x-cx,Y=u.y-cy-6;
+  if(q<=1){g.strokeStyle=HUE[role];g.lineWidth=3;g.globalAlpha=1-q;g.beginPath();g.ellipse(X,Y,R*q,R*q*.8,0,0,7);g.stroke();if(role==='lulu'&&!u.slot){g.fillStyle='#5a2fb0';g.globalAlpha=.55*(1-q);g.fill()}g.globalAlpha=1}
+  if(u.slot){if(here(k)&&!p.z&&showing(u)&&SPELL[bid(role,u.slot)].top)SPELL[bid(role,u.slot)].top(spellArgs(g,r,cx,cy,u,p));if(u.slot===2&&clock-u.t<1&&x>-20&&x<VW+20&&y>-20&&y<VH+40&&(!star||star.t<u.t))star=u;continue}
+  if(role==='lulu'&&q<1.6){g.globalAlpha=Math.max(0,1-q/1.6);for(let i=0;i<9;i++){const a=i*.7+1,d=R*.8*((i*37%10)/10+.1),h=26+i*7%20;r(X+Math.cos(a)*d-1|0,Y+Math.sin(a)*d*.8-h|0,3,h,i%2?'#b07bff':'#6a3fd0')}g.globalAlpha=1}
+  if(role==='kucha'&&q<.7&&!REDUCED){g.globalAlpha=.6*(1-q/.7);r(0,0,VW,VH,'#fff');g.globalAlpha=1}
   if(clock>u.until||!here(k)||p.z)continue;const b=Math.sin(clock*4)*2|0;
-  if(k==='mama'){g.save();g.translate(x+13,y-26+b);g.scale(.6,.6);coin(g,0,0);g.restore()}
-  if(k==='zirou')for(let i=0;i<4;i++)r(x-14+i*9,y-8-(clock*20+i*9)%28|0,2,2,'#ffd3e6');
-  if(k==='ange')for(let i=0;i<5;i++){const c=x-16+i*8,d=y-6-(clock*26+i*7)%26|0;r(c-2,d,5,1,'#8ee88a');r(c,d-2,1,5,'#8ee88a')}
-  if(k==='guagua')g.drawImage(cloudC,x-14,y-62+b);
-  if(k==='afu')g.drawImage(droneC,x+6,y-52+b);
-  if(k==='jincheng'){g.strokeStyle='#ff9d8f';g.lineWidth=2;g.globalAlpha=.6+.3*Math.sin(clock*9);g.beginPath();g.ellipse(x,y-12,19,21,0,0,7);g.stroke();g.globalAlpha=1}}
+  if(role==='mama'){g.save();g.translate(x+13,y-26+b);g.scale(.6,.6);coin(g,0,0);g.restore()}
+  if(role==='zirou')for(let i=0;i<4;i++)r(x-14+i*9,y-8-(clock*20+i*9)%28|0,2,2,'#ffd3e6');
+  if(role==='ange')for(let i=0;i<5;i++){const c=x-16+i*8,d=y-6-(clock*26+i*7)%26|0;r(c-2,d,5,1,'#8ee88a');r(c,d-2,1,5,'#8ee88a')}
+  if(role==='guagua')g.drawImage(cloudC,x-14,y-62+b);
+  if(role==='afu')g.drawImage(droneC,x+6,y-52+b);
+  if(role==='jincheng'){g.strokeStyle='#ff9d8f';g.lineWidth=2;g.globalAlpha=.6+.3*Math.sin(clock*9);g.beginPath();g.ellipse(x,y-12,19,21,0,0,7);g.stroke();g.globalAlpha=1}}
  for(const b of bolts){drawShot(g,r,b,b.x-cx|0,b.y-cy-10|0)}
  perks(g,r,cx,cy);if(star)cutIn(g,r,star)}
 /* 自己身上的加成：頭旁邊的小記號 */
 function perks(g,r,cx,cy){if(!S||S.z)return;const x=Math.round(S.x-cx)+12,y=Math.round(S.y-cy)-8;[['might','#ff6b8f'],['haste','#ffe98a'],['fast','#8fd0ff']].forEach(([n,c],i)=>{if(clock>=perk[n])return;const Y=y-i*8-(clock*3|0)%2;r(x-1,Y-1,7,6,INK);r(x+2,Y,1,1,c);r(x+1,Y+1,3,1,c);r(x,Y+2,5,1,c);r(x+2,Y+3,1,1,c)});brewMark(g,r,cx,cy)}
 /* 第三招：一條光帶帶出大頭和招式名稱，放在提示文字的下面 */
-function cutIn(g,r,u){const s=clock-u.t,q=REDUCED?1:Math.min(1,s*6),out=REDUCED||s<.8?0:(s-.8)*5,h=38,y=Math.round((innerHeight>500?148:62)/scale),x=Math.round((1-q-out)*-VW),c=HUE[u.k],name=SKILL[u.k][u.slot][0],size=Math.min(22,(VW-56)/name.length|0);
- r(x,y,VW,h,'#0b1320e0');r(x,y,VW,2,c);r(x,y+h-2,VW,2,c);if(!REDUCED)for(let i=0;i<8;i++)r(x+(odd(i)*VW+s*260)%VW|0,y+5+i*4,18,1,c);r(x+8,y+3,32,32,'#33435a');g.drawImage(FACE[u.k],x+8,y+3,32,32);word(g,name,x+44+(VW-50)/2,y+h/2+size*.36,size,c)}
+function cutIn(g,r,u){const s=clock-u.t,q=REDUCED?1:Math.min(1,s*6),out=REDUCED||s<.8?0:(s-.8)*5,h=38,y=Math.round((innerHeight>500?148:62)/scale),x=Math.round((1-q-out)*-VW),c=HUE[u.role],name=SKILL[u.role][u.slot][0],size=Math.min(22,(VW-56)/name.length|0);
+ r(x,y,VW,h,'#0b1320e0');r(x,y,VW,2,c);r(x,y+h-2,VW,2,c);if(!REDUCED)for(let i=0;i<8;i++)r(x+(odd(i)*VW+s*260)%VW|0,y+5+i*4,18,1,c);r(x+8,y+3,32,32,'#33435a');g.drawImage(FACE[u.role],x+8,y+3,32,32);word(g,name,x+44+(VW-50)/2,y+h/2+size*.36,size,c)}

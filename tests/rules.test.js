@@ -49,6 +49,19 @@ t('經驗',await lv(a,'mama',25,1,0,0),204);t('加太多點',await lv(a,'mama',5
 const nd=(a,k,v)=>put(a,'world/levels/'+k,v);
 t('沒有靈巧',await nd(c,'afu',{x:60,a:1,b:1,c:0}),204);t('加靈巧',await nd(c,'afu',{x:60,a:1,b:0,c:0,d:1}),204);t('讀回靈巧',(await get(a,'world/levels/afu'))[1].d,1);t('靈巧經驗不夠',await nd(c,'afu',{x:60,a:1,b:1,c:0,d:1}),401);t('靈巧剛好夠',await nd(c,'afu',{x:120,a:1,b:1,c:0,d:1}),204);t('別人的靈巧',await nd(a,'afu',{x:200,a:0,b:0,c:0,d:1}),401);
 t('靈巧超過 10',await nd(c,'afu',{x:9999,a:0,b:0,c:0,d:11}),401);t('含靈巧超過 14',await nd(c,'afu',{x:9999,a:5,b:5,c:0,d:5}),401);t('靈巧小數',await nd(c,'afu',{x:9999,a:0,b:0,c:0,d:1.5}),401);t('靈巧負的',await nd(c,'afu',{x:9999,a:5,b:5,c:5,d:-1}),401);t('靈巧文字',await nd(c,'afu',{x:9999,a:0,b:0,c:0,d:'1'}),401);t('只有靈巧',await nd(c,'afu',{x:9999,d:1}),401);t('靈巧滿點',await nd(c,'afu',{x:2100,a:4,b:0,c:0,d:10}),204);t('收回靈巧',await nd(c,'afu',{x:2100,a:4,b:0,c:0}),204);t('真的收回',(await get(a,'world/levels/afu'))[1].d,undefined);
+/* 換角色：r 可有可無；等級分開存在 人_角色，只有本人能寫。這裡 a 是馬馬、c 是阿甫、d 還沒加入 */
+const ro=(a,k,r)=>put(a,'world/people/'+k,{...pe,...(r===undefined?{}:{r})});
+t('扮成別人',await ro(a,'mama','lulu'),204);t('讀回角色',(await get(c,'world/people/mama'))[1].r,'lulu');t('變回本人就不寫',await ro(a,'mama'),204);t('角色清掉了',(await get(c,'world/people/mama'))[1].r,undefined);
+for(const r of['bob','','lulu ','LULU','lulu_mama',3,true,{x:1}])t('亂寫的角色 '+JSON.stringify(r),await ro(a,'mama',r),401);t('替別人換角色',await ro(c,'mama','lulu'),401);
+const l0={x:60,a:1,b:1,c:0};
+for(const k of['kucha','gage','alu','zirou','ange','huajiang','lulu','guagua','jincheng','afu'])t('馬馬練 '+k,await nd(a,'mama_'+k,l0),204);
+t('LuLu 的等級沒有被動到',(await get(a,'world/levels/lulu'))[1],null);t('本人的等級沒有被動到',(await get(a,'world/levels/mama'))[1].x,2100);
+t('別人寫我的',await nd(c,'mama_lulu',{...l0,x:99}),401);t('別人用自己的名字當角色寫我的',await nd(c,'mama_afu',{...l0,x:99}),401);t('自己的也寫得到',await nd(c,'afu_mama',l0),204);t('還沒加入的人',await nd(d,'mama_lulu',{...l0,x:99}),401);t('匿名寫',await nd(null,'mama_lulu',{...l0,x:99}),401);
+for(const k of['mama_mama','mama_bob','mama_','_lulu','mama_lulu_afu','mama_mama_lulu','mamalulu','mama_LULU','lulu','bob','xmama_lulu','mama__lulu'])t('亂寫的代號 '+k,await nd(a,k,l0),401);
+t('角色經驗倒退',await nd(a,'mama_lulu',{x:59,a:0,b:0,c:0}),401);t('角色加點超過',await nd(a,'mama_lulu',{x:60,a:2,b:1,c:0}),401);t('角色單項超過',await nd(a,'mama_lulu',{x:9999,a:11,b:0,c:0}),401);t('角色含靈巧超過',await nd(a,'mama_lulu',{x:9999,a:5,b:5,c:0,d:5}),401);t('角色滿級',await nd(a,'mama_lulu',{x:2100,a:10,b:0,c:0,d:4}),204);t('刪掉角色等級',await nd(a,'mama_lulu',null),401);t('多餘欄位',await nd(a,'mama_lulu',{x:2100,a:0,b:0,c:0,r:'lulu'}),401);
+/* 規則只能用官方文件列出的方法，本機伺服器連不存在的 JS 方法也會照跑，所以在這裡擋 */
+{const ok=['child','parent','val','exists','hasChild','hasChildren','isString','isNumber','isBoolean','getPriority','matches','contains','beginsWith','endsWith','replace','toLowerCase','toUpperCase'],all=[];(function walk(o){for(const k in o)typeof o[k]==='string'?all.push(o[k]):walk(o[k])})(JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/rules.json'),'utf8')));
+t('只用官方的方法',all.flatMap(s=>[...s.replace(/\/\^.*?\$\//g,'/x/').matchAll(/\.(\w+)(\()?/g)]).filter(m=>m[2]?!ok.includes(m[1]):!['length','uid'].includes(m[1])).map(m=>m[0]).join(),'')}
 /* 真的 Firebase 不能拿 null 去加，試玩伺服器卻可以；所以另外檢查：不存在的欄位不能被讀出來 */
 {const rule=new Function('newData','data','return '+JSON.parse(fs.readFileSync(path.join(__dirname,'../tools/rules.json'),'utf8')).rules.world.levels.$k['.validate']),snap=o=>({exists:()=>o!==null,hasChildren:a=>a.every(k=>k in o),child:k=>({exists:()=>k in o,val(){if(!(k in o))throw Error('讀了不存在的 '+k);return o[k]}})}),run=v=>{try{return rule(snap(v),snap(null))}catch(e){return e.message}};
 t('規則不會拿空的去加',run({x:60,a:1,b:1,c:0}),true);t('規則有算靈巧',run({x:60,a:1,b:1,c:0,d:1}),false)}

@@ -15,13 +15,21 @@ function perform(a,b,l){stopTalk(a);stopTalk(b);let t=clock;for(const[k,text]of 
 const talking=k=>cues.find(q=>(q.k===k&&q.o===me)||(q.k===me&&q.o===k));
 /* 聊到一半再按一次就跳到下一句；沒有在聊就回傳 false */
 function skipLine(k){const n=talking(k);if(!n)return false;const d=n.t-clock;for(const q of cues)if(q.k===me||q.o===me)q.t-=d;return true}
-function skit(a,b,v){if(!Object.hasOwn(CAST,b))return;const l=[];
- if(v%3===0){const flip=KEYS.indexOf(a)>KEYS.indexOf(b),d=DUET[flip?b+' '+a:a+' '+b]||[];for(const x of d)l.push([(x[0]==='a')!==flip?a:b,x.slice(2)])}
- else l.push([b,[CAST[b].line,...SOLO[b]][{1:0,2:1,4:2,5:0}[v]||0]],[a,ECHO[a][v>>1&1]]);
+/* a、b 是人，ra、rb 是他們當時的角色：台詞看角色，泡泡和留言跟著人。兩個人角色一樣時講 TWINS */
+function skit(a,b,v,ra=roleOf(a),rb=roleOf(b)){if(!Object.hasOwn(CAST,b))return;const l=[],i=KEYS.indexOf(a),j=KEYS.indexOf(b);
+ if(v%3===0&&ra===rb)for(const x of TWINS[(i+j+(i>j?2:0)+v/3)%TWINS.length])l.push([x[0]==='a'?a:b,selfWord(ra,x.slice(2))]);
+ else if(v%3===0){const flip=KEYS.indexOf(ra)>KEYS.indexOf(rb),d=DUET[flip?rb+' '+ra:ra+' '+rb]||[];for(const x of d)l.push([(x[0]==='a')!==flip?a:b,x.slice(2)])}
+ else l.push([b,[CAST[rb].line,...SOLO[rb]][{1:0,2:1,4:2,5:0}[v]||0]],[a,ECHO[ra][v>>1&1]]);
  if(typeof W.msgs[b]==='string')l.push([b,'留言：'+W.msgs[b]]);
  perform(a,b,l)}
+/* 傳出去的對話：「對象.第幾段加兩個亂碼」。有人扮成別人時，後面再加兩個人的角色（KEYS 的第幾個），
+   對方就算剛好在換角色，每支手機看到的還是同一段。沒寫就是本人 */
+const roleMark=(...a)=>a.every(k=>roleOf(k)===k)?'':a.map(k=>KEYS.indexOf(roleOf(k)).toString(36)).join('');
+const talkRole=(v,i,k)=>KEYS[parseInt(v[i],36)]||k;
+/* LuLu 和嘎哥不說「我」。大家共用的台詞要換掉 */
+const selfWord=(role,s)=>{const w={lulu:'吾',gage:'本席'}[role];return w?s.replace(/我/g,w):s};
 function greet(k){if(skipLine(k))return;
- const v=(met[k]??-1)+1;met[k]=v%6;talked=`${k}.${v%6}${Math.random().toString(36).slice(2,4)}`;S.dir=Math.abs(P[k].x-S.x)>=Math.abs(P[k].y-S.y)?(P[k].x<S.x?1:2):(P[k].y<S.y?3:0);skit(me,k,v%6);beat()}
+ const v=(met[k]??-1)+1;met[k]=v%6;talked=`${k}.${v%6}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me,k)}`;S.dir=Math.abs(P[k].x-S.x)>=Math.abs(P[k].y-S.y)?(P[k].x<S.x?1:2):(P[k].y<S.y?3:0);skit(me,k,v%6);beat()}
 function lines(){const dt=clock-linesAt;linesAt=clock;
  if(open()){for(const q of cues)if(q.k===me||q.o===me)q.t+=dt;for(const k in BUB)if(k===me||BUB[k].o===me)BUB[k].until+=dt} /* 開著視窗看不到泡泡，自己的對話先暫停 */
  for(const q of cues)if((q.k[0]==='#'&&!standing(q.k))||(q.o[0]==='#'&&!standing(q.o)))q.gone=true;
