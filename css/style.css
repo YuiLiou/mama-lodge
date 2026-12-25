@@ -40,13 +40,14 @@ a{color:var(--gold)}
 #says span{position:absolute;left:0;top:0;width:max-content;max-width:min(15em,72vw);padding:5px 10px;background:#fff;color:#1b1626;border:3px solid #1b1626;font-weight:700;line-height:1.4;overflow-wrap:anywhere;will-change:transform}
 #says span::after{content:'';position:absolute;left:var(--tip,50%);bottom:-9px;width:8px;height:8px;margin-left:-4px;background:#fff;border:solid #1b1626;border-width:0 3px 3px 0;transform:rotate(45deg)}
 /* 三招的圓鈕：沿著攻擊鈕左邊往上排，避開頻道鈕和左下搖桿 */
-#skills button{position:fixed;width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid #b79be8;background:#4a3380;font-weight:700;font-size:.8rem;line-height:1.15;touch-action:none;display:grid;place-items:center}
+#skills button{position:fixed;width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid var(--kind);background:var(--tone);font-weight:700;font-size:.8rem;line-height:1.15;touch-action:none;display:grid;place-items:center}
 #skills button span{max-width:3.2em;text-wrap:balance}
 #skills button:nth-child(1){right:calc(117px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
 #skills button:nth-child(2){right:calc(114px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
 #skills button:nth-child(3){right:calc(106px + env(safe-area-inset-right));bottom:calc(152px + env(safe-area-inset-bottom))}
-#skills button:nth-child(3):not(.wait,.lock){background:#8a5a14;border-color:var(--gold)}
-#skills .wait{background:conic-gradient(#0f1a2bdd var(--left),#4a3380cc 0);border-color:var(--line);font-size:1.4rem}
+#skills button:nth-child(3):not(.wait,.lock){box-shadow:0 0 0 2px var(--gold)}
+#skills .wait{background:conic-gradient(#0f1a2bdd var(--left),var(--tone) 0);border-color:var(--line);font-size:1.4rem}
+#skills i{position:absolute;right:-6px;top:-5px;width:26px;height:26px;border-radius:50%;border:2px solid #0b1320;background:var(--kind);display:grid;place-items:center;pointer-events:none}#skills .lock i{background:var(--mute)}
 #skills .lock{background:#15233acc;border-color:var(--line);color:var(--mute)}
 #skills kbd{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/22px system-ui,sans-serif}
 #helpList{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:0}#helpList dt{display:flex;flex-wrap:wrap;gap:4px;max-width:11em}#helpList dd{margin:0}
@@ -144,3 +145,12 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 @media(max-height:480px){#potions button{right:calc(190px + env(safe-area-inset-right))}#potions .h{bottom:calc(16px + env(safe-area-inset-bottom))}#potions .p{bottom:calc(72px + env(safe-area-inset-bottom))}#potions~#ticker.touch{max-width:calc(100% - 420px - env(safe-area-inset-left) - env(safe-area-inset-right))}}
 .potion{display:grid;grid-template-columns:56px 1fr auto;gap:8px 12px;align-items:center;margin:0 0 10px;padding:12px;background:#1b2c42}.potion canvas{margin:auto}#shelf .potion h3{margin:0}#shelf .potion p{margin:2px 0 4px;line-height:1.45}.potion small{color:var(--mute);font-size:.9rem}.potion .go{padding:0 14px;white-space:nowrap}.potion .poor{opacity:.6}#shelf .potionNote{min-height:1.6em;color:var(--gold);font-weight:700}
 @media(max-width:480px){.potion{grid-template-columns:48px 1fr}.potion .go{grid-column:1/-1}}
+
+/* 職業：選角色的按鈕、職業卡、能力視窗，還有招式的類別 */
+.jobTag{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;line-height:1.3;white-space:nowrap}
+.cast .jobTag{display:flex;justify-content:center;font-weight:400}
+#folk .jobTag{margin-left:8px;color:var(--gold);font-weight:700}#folk .jobTag canvas,#mine canvas{vertical-align:middle;flex:none}
+.jobCard{display:flex;gap:12px;align-items:center;margin:0 0 10px;padding:8px 10px;background:#1b2c42}.jobCard b{display:block;color:var(--gold);line-height:1.3}.jobCard small{display:block;font-size:.85rem;line-height:1.45}
+.kindTag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:var(--kind);font-size:.8rem;font-weight:700;white-space:nowrap;vertical-align:middle}.kindTag canvas{width:14px!important}
+/* 進入按鈕固定在畫面下面，內容變長也找得到 */
+#join{scroll-padding-bottom:90px}#goIn{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));margin:0 -4px;padding:8px 4px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}#goIn #err:empty{display:none}

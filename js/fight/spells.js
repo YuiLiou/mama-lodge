@@ -85,7 +85,7 @@ function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id]
   if(k==='guagua')g.drawImage(cloudC,x-14,y-62+b);
   if(k==='afu')g.drawImage(droneC,x+6,y-52+b);
   if(k==='jincheng'){g.strokeStyle='#ff9d8f';g.lineWidth=2;g.globalAlpha=.6+.3*Math.sin(clock*9);g.beginPath();g.ellipse(x,y-12,19,21,0,0,7);g.stroke();g.globalAlpha=1}}
- for(const b of bolts){const x=b.x-cx|0,y=b.y-cy-10|0;r(x-4,y-2,9,5,'#5a2fb0');r(x-2,y-4,5,9,'#5a2fb0');r(x-2,y-2,5,5,'#c9a2ff');r(x-1,y-1,2,2,'#fff')}
+ for(const b of bolts){drawShot(g,r,b,b.x-cx|0,b.y-cy-10|0)}
  perks(g,r,cx,cy);if(star)cutIn(g,r,star)}
 /* 自己身上的加成：頭旁邊的小記號 */
 function perks(g,r,cx,cy){if(!S||S.z)return;const x=Math.round(S.x-cx)+12,y=Math.round(S.y-cy)-8;[['might','#ff6b8f'],['haste','#ffe98a'],['fast','#8fd0ff']].forEach(([n,c],i)=>{if(clock>=perk[n])return;const Y=y-i*8-(clock*3|0)%2;r(x-1,Y-1,7,6,INK);r(x+2,Y,1,1,c);r(x+1,Y+1,3,1,c);r(x,Y+2,5,1,c);r(x+2,Y+3,1,1,c)});brewMark(g,r,cx,cy)}

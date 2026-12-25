@@ -23,7 +23,7 @@ function update(dt){
   for(const f of FURN){const x=clamp(s.x,f.x*T,(f.x+f.w)*T),y=clamp(s.y-3,f.y*T,(f.y+f.d)*T);if(Math.hypot(x-s.x,y-s.y+3)<18)test(f,x,y,f.flat?-9:0)}
   for(const id in W.notes){const n=W.notes[id];if(CAST[n.k])test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7)}
- const a=$('act'),hitName=mage()?'魔法彈':'揮劍',w=armed()?hitName:near?near.k?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:onLand()?'蓋房子':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',!!near||outdoors()||onLand());
+ const a=$('act'),hitName=jobOf(me).hit,w=armed()?hitName:near?near.k?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:onLand()?'蓋房子':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',!!near||outdoors()||onLand());
  /* 拖到畫面邊緣時，鏡頭跟著移動 */
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
