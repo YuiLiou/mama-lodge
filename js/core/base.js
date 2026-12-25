@@ -2,7 +2,7 @@
 /* ───────── 雲端設定 ─────────
    在自己電腦上試玩（npm start）一律用本機的存檔，不會連到這裡。
    正式上線要填入 Firebase 專案的資料庫網址和網頁 API 金鑰；金鑰本來就是公開的，擋人靠的是存取規則 */
-const CLOUD={db:'',key:''};
+const CLOUD={db:'https://mama-mmo-14a70-default-rtdb.asia-southeast1.firebasedatabase.app',key:'AIzaSyA7oTK6vKBn0hzlQPFSqcYSCOLKCBNJaqw'};
 
 const $=id=>document.getElementById(id),T=16,INK='#1b1626';
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
