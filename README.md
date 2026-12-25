@@ -7,6 +7,8 @@
 | `npm start` | 在 http://localhost:8780/ 試玩，通關密語 `2027` |
 | `npm start -- --lan` | 同一個 Wi-Fi 的手機也連得到 |
 | `npm test` | 檢查檔案、每個角色玩一輪、存取規則 |
+| `npm run cloud` | 檢查 Firebase 有沒有設定好 |
+| `npm run stamp` | 上線前加上檔案版本號 |
 | `npm run balance` | 模擬每個角色每分鐘賺多少、死幾次 |
 
 不用安裝任何套件，只需要 Node 20 以上。試玩的存檔在 `.save/`，不會進到 git。

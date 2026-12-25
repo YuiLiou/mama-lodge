@@ -1,7 +1,7 @@
 'use strict';
 /* ───────── 雲端設定 ─────────
-   db 和 key 都空白時，連到本機的試玩伺服器（npm start）。
-   要正式上線，填入 Firebase 專案的資料庫網址和網頁 API 金鑰；金鑰本來就是公開的，擋人靠的是存取規則 */
+   在自己電腦上試玩（npm start）一律用本機的存檔，不會連到這裡。
+   正式上線要填入 Firebase 專案的資料庫網址和網頁 API 金鑰；金鑰本來就是公開的，擋人靠的是存取規則 */
 const CLOUD={db:'',key:''};
 
 const $=id=>document.getElementById(id),T=16,INK='#1b1626';

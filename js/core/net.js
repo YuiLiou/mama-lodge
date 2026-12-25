@@ -1,6 +1,8 @@
 'use strict';
 /* ───────── 連線：Firebase 的 REST 介面 ───────── */
-const LOCAL=!CLOUD.db,DB=LOCAL?location.origin+'/db':CLOUD.db.replace(/\/+$/,'');
+/* 在自己電腦或同一個 Wi-Fi 試玩時，一律用本機的存檔，不碰大家的民宿；網址加上 ?cloud 才會連到雲端 */
+const LOCAL=!CLOUD.db||/^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)&&!/[?&]cloud\b/.test(location.search);
+const DB=LOCAL?location.origin+'/db':CLOUD.db.replace(/\/+$/,'');
 const ID=LOCAL?location.origin+'/auth':'https://identitytoolkit.googleapis.com/v1',TOKEN=LOCAL?location.origin+'/auth/token':'https://securetoken.googleapis.com/v1/token';
 const NOW={'.sv':'timestamp'};
 const store={get(){try{return JSON.parse(localStorage.getItem('lodge'))||{}}catch{return{}}},set(v){try{localStorage.setItem('lodge',JSON.stringify({...store.get(),...v}))}catch{}}};

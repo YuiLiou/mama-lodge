@@ -5,9 +5,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..');
-const scripts = html => [...html.matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]);
+const scripts = html => [...html.matchAll(/<script src="(js\/[^"?]+)[^"]*"/g)].map(m => m[1]);
 
-module.exports = function load({ sources, width = 375, height = 812, hash = false, seed = 0 } = {}) {
+module.exports = function load({ sources, width = 375, height = 812, hash = false, seed = 0, host = 'localhost', search = '', cloud = '' } = {}) {
   sources ??= scripts(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
   const ids = {}, writes = [], digest = crypto.createHash('sha1'), events = {};
   const pen = () => new Proxy({}, {
@@ -29,12 +29,12 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     querySelectorAll: () => [], querySelector: q => q === 'dialog[open]' ? Object.values(ids).find(e => e.open) || null : null, addEventListener() {} };
   const never = () => new Promise(() => {}), saved = {};
   const ctx = vm.createContext({ document, console, URLSearchParams, Image: class extends El {}, EventSource: class { addEventListener() {} close() {} }, fetch: never,
-    localStorage: { getItem: k => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } }, location: { origin: 'http://test' }, matchMedia: () => ({ matches: false }),
+    localStorage: { getItem: k => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } }, location: { origin: 'http://test', hostname: host, search }, matchMedia: () => ({ matches: false }),
     innerWidth: width, innerHeight: height, performance: { now: () => 0 }, requestAnimationFrame() {}, setInterval() {}, setTimeout: () => 0, clearTimeout() {},
     addEventListener: (k, f) => (events[k] ??= []).push(f), record: (p, v) => writes.push([p, JSON.parse(JSON.stringify(v))]) });
   ctx.window = ctx.top = ctx;
   vm.runInContext('{let s=' + (20271231 + seed) + ';Math.random=()=>(s=s*16807%2147483647)/2147483647;let t=Date.UTC(2026,11,31,12)+' + seed * 36e5 + ';Date.now=()=>t;globalThis.pass=ms=>{t+=ms}}', ctx);
-  for (const { f, code } of sources) vm.runInContext(code, ctx, { filename: f });
+  for (const { f, code } of sources) vm.runInContext(cloud ? code.replace(/^const CLOUD=.*$/m, `const CLOUD={db:'${cloud}',key:'x'};`) : code, ctx, { filename: f });
   vm.runInContext(`put=async(p,v)=>record(p,v);commit=async m=>{for(const k in m)record('world/'+k,m[k])};
     function join(k){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:''};playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
     function step(n=1,draw=true){for(let i=0;i<n;i++){pass(1000/30);update(1/30);if(draw)render()}}`, ctx);
