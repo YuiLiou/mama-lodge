@@ -4,7 +4,7 @@ const KEEP=60,known=new Set();let tickT,readAt=store.get().read||0;
 const talks=()=>Object.entries(W.chat).filter(([,o])=>o&&CAST[o.k]&&typeof o.text==='string').sort((a,b)=>a[1].at-b[1].at);
 function heard(id){const o=id&&W.chat[id];
  if(!id)for(const i in W.chat)known.add(i);
- else if(o&&CAST[o.k]&&typeof o.text==='string'&&!known.has(id)){known.add(id);cues=cues.filter(q=>q.k!==o.k&&q.o!==o.k);if(BUB[o.k])hush(BUB[o.k].o);if(P[o.k]&&here(o.k))say(o.k,o.text,3+o.text.length*.1);
+ else if(o&&CAST[o.k]&&typeof o.text==='string'&&!known.has(id)){known.add(id);stopTalk(o.k);if(P[o.k]&&here(o.k))say(o.k,o.text,3+o.text.length*.1);
   if(o.k!==me&&playing&&!$('chat').open){const e=$('ticker'),b=document.createElement('b');b.textContent=CAST[o.k].n;e.replaceChildren(b,'：'+o.text);e.hidden=false;clearTimeout(tickT);tickT=setTimeout(()=>{e.hidden=true},7000)}}
  log()}
 function log(){const a=talks();if($('chat').open){const e=$('log'),end=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.textContent='';
