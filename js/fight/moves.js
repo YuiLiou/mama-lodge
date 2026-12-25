@@ -26,7 +26,7 @@ const MOVE={
  mama:[
   {},
   {r:90,need:true,aim:true,go(p,u){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2})})}},
-  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)strike(o,10+INT()*2)}}}],
+  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)strike(o,8+INT())}}}],
  gage:[
   {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120).slice(0,3)){for(let i=0;i<5;i++)fx.push({c:'#fff',big:true,x:o.x+(i-2)*5,y:o.y-46-i*5,vx:0,vy:110,life:.4});strike(o,15+INT()*4)}}},
   {r:90,need:true,go(p,u){for(const o of around(90,p))freeze(o,4,o.x,o.y,'z')}},

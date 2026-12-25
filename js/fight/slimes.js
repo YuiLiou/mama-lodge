@@ -4,7 +4,7 @@
    有人靠近時，牠在那個人的畫面上會撲過去，離開後再跳回原路。雲端只記「第幾次被打倒、什麼時候」。
    扣血算在自己這邊，打倒時所有打過牠的人都拿得到錢 */
 const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,33],[38,34],[34,40],[38,42]],REST=40000,HOP=1500;
-const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,c:['#f3c94f','#fff0ae','#b5842a']}};
+const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']}};
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
 const outdoors=()=>!!S&&S.y>=YARD*T;
@@ -26,9 +26,9 @@ const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
 /* 打中一隻：扣血、跳數字，沒血就倒下 */
-function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n=Math.round(n*might());
+function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
- fx.push({text:String(n),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>0)return splat(o,4);
+ fx.push({text:String(Math.round(n)),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,4);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
 const FACES=[[0,1],[-1,0],[1,0],[0,-1]],bolts=[];
 function swing(){if(clock-swungAt<(mage()?.85:.4)||S.z)return;swungAt=S.sw=clock;swings=(swings+1)%1000;

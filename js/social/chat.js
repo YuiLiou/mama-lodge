@@ -7,9 +7,9 @@ function heard(id){const o=id&&W.chat[id];
  else if(o&&CAST[o.k]&&typeof o.text==='string'&&!known.has(id)){known.add(id);fresh.set(id,Date.now()+STAY);stopTalk(o.k);if(P[o.k]&&here(o.k))say(o.k,o.text,3+o.text.length*.1)}
  log()}
 /* 畫面左下角直接顯示最近 4 句（手機 3 句），每句留 15 秒；點一下打開頻道 */
-const STAY=15000,fresh=new Map();let shown='';
+const STAY=15000,fresh=new Map();let lately='';
 function chatLines(){const e=$('ticker'),now=Date.now(),a=talks().filter(([i])=>fresh.get(i)>now).slice(touch?-3:-4),id=a.map(q=>q[0]).join();
- e.hidden=!a.length||!playing||!!C||open();e.classList.toggle('touch',touch);if(id===shown)return;shown=id;e.replaceChildren(...a.map(([,o])=>el('span',{},el('b',{textContent:CAST[o.k].n}),'：'+o.text)))}
+ e.hidden=!a.length||!playing||!!C||open();e.classList.toggle('touch',touch);if(id===lately)return;lately=id;e.replaceChildren(...a.map(([,o])=>el('span',{},el('b',{textContent:CAST[o.k].n}),'：'+o.text)))}
 setInterval(()=>{if(open())for(const[i,t]of fresh)fresh.set(i,t+1000);for(const[i,t]of fresh)if(t<Date.now())fresh.delete(i);chatLines()},1000); /* 開著視窗看不到，先不計時 */
 function log(){chatLines();const a=talks();if($('chat').open){const e=$('log'),end=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.textContent='';
   if(!a.length)e.append(el('li',{textContent:'還沒有人說話，來說第一句吧。'}));

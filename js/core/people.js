@@ -29,7 +29,7 @@ async function beat(force){
  if(!force&&t-sentAt<(id===sent?10000:gap()))return;busy=true;sentAt=t;
  try{await put('world/people/'+me,v);sent=id}catch{sentAt=performance.now()+1500}finally{busy=false}}
 /* 離開或切到別的 App：立刻通知大家 */
-function away(){if(!playing||!auth.token)return;fetch(`${DB}/world/people/${me}.json?x-http-method-override=PUT&print=silent&auth=${auth.token}`,{method:'POST',body:JSON.stringify({...self(false),c:undefined}),keepalive:true}).catch(()=>{});sent='';if(owed)save(true)}
+function away(){if(!playing||!auth.token)return;fetch(`${DB}/world/people/${me}.json?x-http-method-override=PUT&print=silent&auth=${auth.token}`,{method:'POST',body:JSON.stringify({...self(false),c:undefined}),keepalive:true}).catch(()=>{});sent='';if(owed)save(true);saveLevels(true)}
 addEventListener('pagehide',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(playing){sentAt=-1e9;if(!online){retry=0;again()}}});
 function leave(){playing=false;if(es)es.close();es=null;C=null;$('carry').hidden=true;ui();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('kicked').showModal()}
