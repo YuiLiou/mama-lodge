@@ -32,5 +32,5 @@ async function beat(force){
 function away(){if(!playing||!auth.token)return;fetch(`${DB}/world/people/${me}.json?x-http-method-override=PUT&print=silent&auth=${auth.token}`,{method:'POST',body:JSON.stringify({...self(false),c:undefined}),keepalive:true}).catch(()=>{});sent='';if(owed)save(true);saveLevels(true)}
 addEventListener('pagehide',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else if(playing){sentAt=-1e9;if(!online){retry=0;again()}}});
-function leave(){playing=false;if(es)es.close();es=null;C=null;$('carry').hidden=true;ui();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('kicked').showModal()}
+function leave(){playing=false;if(es)es.close();es=null;C=landPlan=null;$('carry').hidden=true;ui();document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('kicked').showModal()}
 $('kicked').addEventListener('cancel',e=>e.preventDefault());$('takeover').onclick=()=>location.reload();

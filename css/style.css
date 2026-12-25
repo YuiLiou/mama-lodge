@@ -120,3 +120,15 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #musicBtn{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border:2px solid var(--gold);background:#0b1320e6;touch-action:manipulation}#musicBtn[aria-pressed=false]{border-color:var(--line)}
 #musicBtn canvas{width:32px;height:32px;pointer-events:none}
 #musicVol{padding:0;height:44px;accent-color:var(--gold);border:0;background:none}
+
+/* 蓋房子：上面是總價和蓋好，下面是工具。畫面上其他按鈕先收起來 */
+#tabs{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+#view.planning~:is(#hud,#skills,#ticker,#musicBtn){display:none!important}
+#landTop{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:8px;min-height:58px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:var(--panel);border-bottom:2px solid var(--gold);z-index:1}
+#landTop p{margin:0 auto 0 0;min-width:0;line-height:1.3;font-size:.95rem}#landTop p b{display:block;color:var(--gold)}#landTop .bad{color:#ff9d97;font-weight:700}#landTop button{min-height:44px;padding:0 14px;white-space:nowrap}
+#landBar{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--panel);border-top:2px solid var(--line);z-index:1}
+#landBar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;min-width:0;padding:0 3px;border:2px solid var(--line);background:#0f1a2b;font-size:.9rem;font-weight:700;line-height:1.15}#landBar button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--dark)}#landBar canvas{height:28px;width:auto;flex:none}#landBar span{max-width:3.2em;text-wrap:balance}
+@media(min-width:700px){#landBar{grid-template-columns:repeat(10,1fr)}}
+#landOut{position:fixed;left:50%;top:calc(116px + env(safe-area-inset-top));transform:translateX(-50%);z-index:1}
+#landPickList h3{margin:14px 0 8px;font-size:1.05rem}#landPick .row{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:10px 0 18px;background:var(--panel)}
+.goods.small{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.goods.small button{min-height:88px}.goods.small button>canvas{max-width:80px}

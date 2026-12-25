@@ -204,6 +204,104 @@ async function levels() {
   t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels.afu={x:2100,a:10,b:4,c:0};bars('afu');bars('afu',20);document.createElement=real;wide.length===6&&wide.every(v=>v<=100)}"));
   const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(k)===1&&shown(k,0)===ABILITY[k][0]})"));
 }
-(async () => { for (const [n, f] of [['物品', items], ['升級', levels]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
+/* 空地：蓋房子、拆房子、換掉、付錢、封路、家具、連線 */
+async function land() {
+  const fresh = () => { const g = load(); g.run("for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('mama');step(3);money=2000;var realCommit=commit;var press=(code,more={})=>({code,key:'',target:{tagName:'BODY'},preventDefault(){},...more})"); return g; };
+  const g = fresh(), r = c => g.run(c), go = code => g.run(`(async()=>{${code}})()`), text = () => r("$('landText').children.map(e=>e.textContent).join('｜')"), say = () => r("$('toast').textContent");
+  const draw = (cells, tool = 'wall') => r(`landStart('${tool}');for(const[x,y,t]of ${JSON.stringify(cells)})landPlan.cells.set(landId(x,y),{x,y,t});landRefresh()`);
+  const put = (x, y, t2, by = 'afu') => r(`W.land['${x}_${y}']={x:${x},y:${y},t:${t2},by:'${by}',at:srv()};landSync('${x}_${y}')`);
+
+  /* 地圖 */
+  t('舊地圖不變、往南加長', r('MH===76&&LAND===46&&YARD===29&&DOOR.join()==="21,24"')); t('從大門走得到空地', r('canReach(30,46)&&canReach(1,46)&&canReach(40,74)'));
+  t('代號對照沒有變', r("LAND_OF.map(k=>k[0]||'-').join('')"), 'ffffffffffwwwwwwww--dddddddd--wwwwwwwwfp'); t('樣式名稱沒有變', r('[...LAND_FLOORS,...LAND_LOOKS.map(c=>c[0])].join()'), '木地板,磁磚,紅地毯,藍地毯,木棧板,榻榻米,黑白格,草地,粉紅地毯,石板,木牆,白牆,藍牆,粉牆,綠牆,夜色,磚牆,石牆');
+  t('可以蓋的格子夠多', r('{let n=0;for(let y=LAND;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);n>1100}')); t('可以蓋的都在規則範圍內', r('{let ok=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&!(x>=1&&x<=40&&y>=46&&y<=74))ok=false;ok}'));
+  t('價錢', r("['floor','wall','window','door'].map(k=>LAND_KINDS[k].p).join()"), '5,8,10,30');
+
+  /* 一鍵小屋：人在屋裡就能開始蓋 */
+  r("landStart('house',0);step(60)"); t('鏡頭移到空地，人沒動', r('cam.y>LAND*T&&S.y<YARD*T&&!block(S.x,S.y)')); t('看得到總價', text().startsWith('共 25 格，199 枚')); t('有地方放', r('landPlan.why'), '');
+  r("landHold(10,50);landRefresh()"); g.writes.length = 0; await go('await landBuild()');
+  t('扣錢', r('money'), 1801); t('一次寫入', g.writes.length + ' ' + g.writes.filter(w => /^world\/land\/\d+_\d+$/.test(w[0])).length, '26 25'); t('寫入的欄位', JSON.stringify(g.writes.find(w => w[0] === 'world/land/10_50')[1]), '{"x":10,"y":50,"t":10,"by":"mama","at":{".sv":"timestamp"}}');
+  t('牆擋路，門和地板可以走', r('solid[at(10,50)]+","+solid[at(12,54)]+","+solid[at(12,52)]+","+solid[at(11,54)]'), '1,0,0,1'); t('屋裡走得到', r('canReach(12,52)')); r('landStop()');
+  r('for(let i=0;i<9;i++)step(30)'); t('畫得出來', r('landItems(cv,rect(cv),8*T,48*T).length>10'));
+
+  /* 屋裡：沒有史萊姆、不能打、按鈕是互動 */
+  r('S.x=12.5*T;S.y=52.8*T;near=null;step(2)'); t('屋裡不算戶外', r('outdoors()'), false); t('屋裡不攻擊', r('armed()'), false); t('屋裡沒人時按鈕是蓋房子', r("$('act').textContent"), '蓋房子'); t('按下去開蓋房子分頁', r("interact();$('shop').open&&tab==='land'")); r("$('shop').close();$('shelf').children=[];tab='room';stock()");
+  t('換地板分頁有說明', r("$('shelf').children[0].textContent").includes('自己蓋的房子')); r("tab='goods'");
+  r('S.y=55.9*T;step()'); t('空地的草地上也沒有史萊姆', r('outdoors()+","+prey()'), 'false,false'); r('S.x=31*T;S.y=45.2*T;safe=0;step()'); t('缺口還是院子', r('outdoors()'));
+  t('史萊姆不進空地', r('{let far=0;S.y=47*T;S.x=31*T;hp=full();for(let i=0;i<900;i++){step(1,false);for(const o of herd())far=Math.max(far,o.y)}far<=44.6*T&&hp===full()}'));
+  t('缺口站不出咬不到的地方', r('(LAND-.6)*T-44.6*T<14'));
+  t('雪不會畫在屋裡', r(`{let bad=0;const G=new Proxy({},{get:(o,k)=>k==='fillRect'?(x,y)=>{const[a,b]=[Math.floor(x/T),Math.floor((y+LAND*T)/T)];if(LAND_ROOF[landAt(a,b)+1])bad++}:o[k],set:()=>true});for(let i=0;i<400;i++)landSnow(G,0,LAND*T,i*.7);bad}`), 0);
+
+  /* 不能蓋的地方 */
+  const why = (x, y, k) => r(`landWhy(${x},${y},${k})`);
+  t('院子不能蓋', why(12, 40, 0), '只能蓋在空地的草地上'); t('入口不能蓋', why(30, 46, 0), '只能蓋在空地的草地上'); t('樹上不能蓋', why(13, 46, 0), '這裡有樹'); t('地圖外不能蓋', why(41, 60, 0) !== '' && why(5, 75, 0) !== '');
+  put(20, 60, 25); t('別人的不能蓋', why(20, 60, 10), '這是阿甫蓋的'); t('別人的門口不能擋', why(20, 61, 10), '會擋住阿甫的門口'); t('別人的門口可以鋪地板', why(20, 61, 0), '');
+  r('S.x=25.5*T;S.y=60.8*T'); t('自己站著不能蓋牆', why(25, 60, 10), '你站在這裡'); t('身體碰到的格子也不行', r('S.x=25.05*T;landWhy(24,60,10)'), '你站在這裡'); t('腳下可以鋪地板', why(25, 60, 0), '');
+  r('P.afu={x:28.5*T,y:60.5*T,tx:0,ty:0,dir:0,walk:0,on:false,at:0,v:0};W.notes.n1={k:"afu",text:"嗨",x:29,y:62,at:srv()}'); t('睡著的人也不能壓', why(28, 60, 10), '阿甫在這裡'); t('字條上不能蓋牆', why(29, 62, 10), '這裡貼了字條'); t('字條上可以鋪地板', why(29, 62, 0), ''); r('delete P.afu;W.notes={}');
+
+  /* 封路 */
+  const ring = (x, y, k = 10) => { const a = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) a.push([x + i, y + j, k]); return a; };
+  draw(ring(33, 60)); t('沒留門不能蓋', r('landPlan.why'), '圍起來會進不去，要留一個門'); t('標出進不去的格子', r('[...landPlan.bad].join()'), '34_61'); t('按鈕不能按', r("$('landOk').disabled")); await go('await landBuild()'); t('真的蓋不下去', r('landAt(33,60)'), -1);
+  r("landPlan.cells.set('34_62',{x:34,y:62,t:20});landRefresh()"); t('加了門就可以', r('landPlan.why'), ''); r('landStop()');
+  draw([[29, 46, 38], [29, 47, 38], [29, 48, 38], [30, 48, 38], [31, 48, 38], [32, 48, 38], [32, 47, 38], [32, 46, 38]]); t('不能把空地入口封起來', r('landPlan.why'), '圍起來會進不去，要留一個門'); r('landStop()');
+
+  /* 錢不夠、付款失敗 */
+  r('money=20'); draw([[5, 60, 10], [6, 60, 10], [7, 60, 10]]); t('錢不夠', r('landPlan.why').startsWith('還差 4 枚') && r("$('landOk').disabled")); await go('await landBuild()'); t('錢不夠沒有蓋', r('money+" "+landAt(5,60)'), '20 -1');
+  await go('money=100;landRefresh();commit=async()=>{throw 0};await landBuild()'); t('付款失敗錢還在', r('money'), 100); t('付款失敗地上沒東西', r("landAt(5,60)+' '+solid[at(5,60)]+' '+('5_60' in W.land)"), '-1 0 false'); t('草稿還在，可以再試', r('landPlan.n'), 3); t('失敗後可以再按', r('landBusy'), false);
+  await go('commit=realCommit;await landBuild()'); t('再按一次成功', r('money+" "+landAt(5,60)'), '76 10');
+  /* 存檔中不能連按，也不能趁機拆掉換錢 */
+  await go("let ok;commit=()=>new Promise((_,no)=>{ok=no});landPlan.cells.set('8_60',{x:8,y:60,t:20});landRefresh();const p=landBuild();landPlan.drops.add('8_60');landRefresh();await landBuild();globalThis.mid=money+' '+landPlan.drops.size;await null;await null;await null;ok();await p;commit=realCommit"); t('存檔中不能再送', r('mid'), '46 1'); t('失敗後錢剛好', r('money+" "+landAt(8,60)'), '76 -1'); r('landStop()');
+
+  /* 換掉自己的、拆除、不能賺錢 */
+  draw([[5, 60, 35]]); t('換掉等於拆舊蓋新', r('landPlan.cost'), 10 - 4); await go('await landBuild()'); t('換好了', r('money+" "+landAt(5,60)'), '70 35');
+  draw([[5, 60, 35]]); t('一樣的不用錢', r('landPlan.n+" "+landPlan.cost'), '0 0'); r('landStop()');
+  r("landStart('drop');landPlan.stroke={x:5,y:60};landLine(7,60)"); t('拆三格的錢', text().startsWith('共 3 格，拿回 13 枚')); t('按鈕寫拆掉', r("$('landOk').textContent"), '拆掉'); g.writes.length = 0; await go('await landBuild()'); t('拆掉退一半', r('money+" "+landAt(5,60)+" "+solid[at(6,60)]'), '83 -1 0'); t('拆掉寫成空的', g.writes.filter(w => w[0].startsWith('world/land/') && w[1] === null).length, 3);
+  r("landPlan.stroke={x:20,y:60};landLine(20,60)"); t('不能拆別人的', r('landPlan.drops.size+" "+landPlan.hint'), '0 這是阿甫蓋的'); r("landPlan.drops.add('20_60')"); await go('await landBuild()'); t('硬塞也拆不了', r('landAt(20,60)+" "+money'), '25 83');
+  t('任何買賣順序都不會賺', r(`{let ok=true;for(let a=0;a<40;a++)for(let b=0;b<40;b++){if(!LAND_OF[a]||!LAND_OF[b])continue;const spend=landPrice(a)+(landPrice(b)-landBack(a))-landBack(b);if(spend<=0||landBack(a)*2>landPrice(a))ok=false}ok}`));
+  r('landStop()');
+
+  /* 上限 */
+  r('money=9000'); draw(Array.from({ length: 61 }, (_, i) => [1 + i % 31, 71 + (i / 31 | 0), 0])); t('一次最多 60 格', r('landPlan.why'), '一次最多 60 格'); r("landPlan.cells=new Map([...landPlan.cells].slice(0,60));landRefresh()"); t('60 格可以', r('landPlan.why'), '');
+  r("landPlan.stroke={x:1,y:69};landUse('wall');landPlan.stroke={x:2,y:69};landLine(4,69)"); t('畫到 60 格就停', r('landPlan.cells.size+" "+landPlan.hint'), '60 一次最多 60 格，先蓋好再繼續'); r('landStop()');
+  r(`{let n=landMine();for(let y=64;y<=70&&n<199;y++)for(let x=2;x<39&&n<199;x++){W.land[landId(x,y)]={x,y,t:0,by:'mama',at:srv()};n++}landSync()}`); draw([[5, 58, 0]]); t('第 200 格可以', r('landPlan.why'), ''); draw([[5, 58, 0], [6, 58, 0]]); t('第 201 格不行', r('landPlan.why'), '每個人最多蓋 200 格');
+  r("landPlan.cells.clear();landPlan.cells.set('2_64',{x:2,y:64,t:1});landRefresh()"); t('滿了還是能換樣式', r('landPlan.why'), ''); r("landStop();for(const id in W.land)if(W.land[id].y>=64)delete W.land[id];landSync()");
+
+  /* 家具和字條 */
+  r("S.x=12.5*T;S.y=52.6*T;step();tryOut('chair',1)"); t('在自己蓋的房子裡，家具放腳邊', r('C.why===""&&C.y>50&&C.y<54')); r('aim(11,51);put_down(true)'); await go('await line'); t('家具放在蓋好的地板上', r("FURN.some(f=>f.t==='chair'&&f.x===11&&f.y===51)"));
+  const at = (x, y, f = 'F.sofa') => r(`problem(${f},${x},${y})`); t('不能放草地', at(20, 65), '要放在蓋好的地板上'); t('不能放院子', at(10, 40), '家具要放在屋裡'); t('不能放門上', at(12, 54, 'F.umb'), '門口要留空'); t('不能擋門口', at(12, 53, 'F.umb'), '會擋住門口'); t('牆上不能放', at(10, 52, 'F.umb') !== ''); t('地墊也不能放草地', r("problem(goods('seat',0,'','x'),20,65)"), '要放在蓋好的地板上'); t('地墊可以放屋裡', r("problem(goods('seat',0,'','x'),12,53)"), '');
+  t('有家具的地板不能拆', r("landStart('drop');landPlan.stroke={x:11,y:51};landLine(11,51);landPlan.drops.size+' '+landPlan.hint"), '0 上面有椅子，要先搬走'); r("landPlan.drops.add('11_51');landRefresh()"); t('硬塞也不能拆', r('landPlan.why'), '上面有椅子，要先搬走'); r('landStop()');
+  t('有家具可以換地板', why(11, 51, 6), ''); t('有家具不能改成牆', why(11, 51, 10), '這裡放著椅子');
+  r("$('noteText').value='我家'"); g.writes.length = 0; await go("await $('stickNote').onclick()"); t('字條貼得到空地', g.writes[0][1].y > 46 && g.writes[0][1].y < 76);
+
+  /* 被圍住可以脫困，也不會害別人搬不了家具 */
+  r("landStop();S.x=34.5*T;S.y=61.6*T;step()"); for (const [x, y, k] of ring(33, 60)) put(x, y, k); r('step(90)'); t('被圍住會出現按鈕', r("canReach(34,61)+' '+$('landOut').hidden"), 'false false'); t('別的家具還是能搬', at(19, 8), '');
+  r("$('landOut').onclick();step(2)"); t('回到大門口', r('Math.floor(S.x/T)+","+Math.floor(S.y/T)+" "+canReach(21,24)+" "+$("landOut").hidden'), '21,24 true true'); r('step(120)'); t('平常沒有按鈕', r("$('landOut').hidden"));
+
+  /* 雲端資料：壞掉的跳過、別人改了馬上看到、斷線重連 */
+  r(`patch('/',{people:{},land:{'5_50':{x:5,y:50,t:11,by:'afu',at:1},'6_50':{x:7,y:50,t:11,by:'afu',at:1},'7_51':{x:7,y:51,t:18,by:'afu',at:1},'8_51':{x:8,y:51,t:'1',by:'afu',at:1},'9_51':{x:9,y:51,t:1,by:'nobody',at:1},'30_46':{x:30,y:46,t:10,by:'afu',at:1},'13_46':{x:13,y:46,t:0,by:'afu',at:1},'5_40':{x:5,y:40,t:10,by:'afu',at:1},x:3,'10_51':null,constructor:7}})`);
+  t('壞掉的格子跳過', r("[...built].filter(Boolean).length+' '+landAt(5,50)"), '1 11'); t('重連後舊的不見', r('landAt(12,54)+" "+solid[at(10,50)]'), '-1 0'); r('step(3);landDeeds()');
+  r("patch('/land/5_50',{x:5,y:50,t:0,by:'afu',at:2})"); t('別人換掉馬上更新', r('landAt(5,50)+" "+solid[at(5,50)]'), '0 0'); r("patch('//land/5_50',null)"); t('別人拆掉馬上更新', r('landAt(5,50)'), -1);
+  r("patch('/',{people:{}})"); t('沒有 land 的舊存檔照常', r('[...built].every(v=>!v)&&FURN.length===28')); r('step(3)');
+  r("landStart('wall');landPlan.cells.set('5_52',{x:5,y:52,t:10});landRefresh();patch('/land/5_52',{x:5,y:52,t:10,by:'afu',at:srv()});step(2)"); t('草稿的位置被別人先蓋了', r('landPlan.why'), '這是阿甫蓋的'); r('landStop()');
+
+  /* 最近動態合併 */
+  r("W.land={};for(let i=0;i<40;i++)W.land[landId(2+i%30,60+(i/30|0))]={x:2+i%30,y:60+(i/30|0),t:0,by:'mama',at:srv()-i*6e4};W.land['3_70']={x:3,y:70,t:0,by:'mama',at:srv()-9e7};W.land['4_70']={x:4,y:70,t:0,by:'afu',at:srv()};landSync()"); t('同一陣子的合成一則', r('landDeeds().map(d=>d.t).join()'), '馬馬在空地蓋了東西（40 格）,阿甫在空地蓋了東西（1 格）,馬馬在空地蓋了東西（1 格）');
+  r("$('feed').children=[];$('feedBtn').onclick();$('news').close()"); t('動態看得到', r("$('feed').children.some(l=>l.children[1].textContent==='馬馬在空地蓋了東西（40 格）')"));
+
+  /* 操作：滑鼠拖曳、不走斜的、鍵盤、Esc、商店分頁 */
+  const k = fresh(), q = c => k.run(c), ev = (type, id, x, y, more = '') => q(`for(const f of view.on.${type})f({pointerId:${id},pointerType:'mouse',button:0,clientX:(${x}*T-VX)*scale,clientY:(${y}*T-VY)*scale${more}})`), key = (code, d = 'keydown') => q(`globalThis.sentKey=press('${code}')`) && k.events[d].forEach(f => f(q('sentKey')));
+  q("landStart('wall');step(90)"); ev('pointerdown', 1, 28.5, 50.5); ev('pointermove', 1, 31.5, 53.5); ev('pointerup', 1, 31.5, 53.5); t('拖曳畫出連著的牆', q('landPlan.n'), 7); ev('pointermove', 1, 25.5, 50.5); t('放開就不畫', q('landPlan.n'), 7);
+  q("landUse('erase')"); ev('pointerdown', 1, 28.5, 50.5); ev('pointerup', 1, 28.5, 50.5); t('擦掉一格', q('landPlan.n'), 6);
+  q("landUse('floor')"); ev('pointerdown', 1, 27.5, 55.5); ev('pointermove', 1, 28.5, 55.5); const was = q('cam.x'); ev('pointerdown', 2, 30.5, 55.5); t('第二根手指取消這一筆', q('landPlan.n'), 6); ev('pointermove', 2, 32.5, 55.5); t('兩指移動畫面', q('cam.x') < was); ev('pointerup', 1, 0, 0); ev('pointerup', 2, 0, 0);
+  q("landStop();landStart('path');landPlan.x=20;landPlan.y=55"); key('Space'); key('ArrowRight'); key('KeyD'); key('Space', 'keyup'); key('ArrowRight'); t('鍵盤邊走邊畫', q('[...landPlan.cells.keys()].join()'), '20_55,21_55,22_55'); t('人沒有跟著走', q('keys.size'), 0); key('Digit1'); key('KeyB'); t('蓋房子時不開別的', q("$('shop').open"), false);
+  key('Enter'); await k.run('Promise.resolve().then(()=>line)'); t('Enter 蓋好', q('landAt(21,55)'), 39); key('Escape'); t('Esc 離開', q('landPlan'), null);
+  q("landStart('house',1)"); const hx = q('landPlan.house.x'); key('ArrowLeft'); t('方向鍵移動小屋', q('landPlan.house.x'), hx - 1); q("landUse('window')"); t('小屋可以變成草稿再改', q('landPlan.house===null&&landPlan.cells.size'), 42); q('landStop()');
+  q("tab='land';stock()"); t('商店有蓋房子分頁', q("TABS.land==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
+  q("S.z=true;landStart('wall')"); t('倒下時不能蓋', q('landPlan'), null); q("S.z=false;landStart('wall');leave()"); t('被踢下線會收掉', q('landPlan'), null);
+  /* 一次最多畫很多格也不能卡：600 格的空地，算一次草稿要在一格畫面的時間內 */
+  const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:KEYS[2+hx],at:1};c++}}landSync();landStart('house',2)}");
+  const t0 = process.hrtime.bigint(); big.run('for(let i=0;i<50;i++){landPlan.house.x=1+i%30;landRefresh()}'); t('600 格時不卡', Number(process.hrtime.bigint() - t0) / 5e7 < 8);
+}
+(async () => { for (const [n, f] of [['物品', items], ['升級', levels], ['空地', land]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 4).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });
