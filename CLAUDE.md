@@ -44,6 +44,10 @@
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
+| `LAND`、`onLand()`、`landInside()` | house/land.js | 空地從第幾列開始、我在不在空地、我在不在玩家蓋的屋內 |
+| `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
+| `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
+| `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地整片都是 `false` |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
@@ -53,6 +57,7 @@
 
 - **錢**：買賣要用 `pay()`，錢和東西才會一起成功或一起失敗。賺錢只能靠打史萊姆，家具要有點貴。
 - **存檔代號**：商品、角色、房間的代號會寫進存檔，上線後不要改名。
+- **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。
 - **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。

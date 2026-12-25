@@ -106,6 +106,10 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou
   g.run("$('shopBtn').disabled=true"); press('KeyB'); t('按鈕不能按時快捷鍵也不行', g.run("$('shop').open"), false);
   go(); g.run('SLOTS[1].b.on.pointerdown[0]({preventDefault(){}})'); t('按圓鈕放第二招', used(), '010');
 }
+/* 某一格出錯，下一格要繼續跑 */
+{
+  const g = load(); t('出錯後畫面繼續跑', g.run("join('mama');globalThis.asked=0;requestAnimationFrame=()=>{asked++};{const real=render;render=()=>{throw 0};try{loop(1)}catch{}render=real}asked"), 1);
+}
 /* 頻道的話直接留在遊戲畫面上，自己說的也看得到 */
 {
   const g = load(), shows = () => g.run("$('ticker').hidden?'':$('ticker').children.map(s=>s.children[0].textContent+s.children[1]).join('／')"), hear = (id, k, text) => g.run(`W.chat.${id}={k:'${k}',text:'${text}',at:srv()};heard('${id}')`);

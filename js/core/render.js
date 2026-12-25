@@ -24,4 +24,5 @@ function render(){
  else if(near&&!open()){const f=near.id?near:null,x=Math.round((f?clamp(s.x,f.x*T+6,(f.x+f.w)*T-6):near.x)-cx),y=Math.round((f?(f.y+f.d)*T-f.h:near.y-(near.k?46:14))-cy)-8+(Math.sin(t*5)>0?1:0);r(x-4,y-1,9,3,INK);r(x-3,y+1,7,3,INK);r(x-2,y+3,5,3,INK);r(x-3,y,7,1,'#f0c96d');r(x-2,y+1,5,2,'#f0c96d');r(x-1,y+3,3,1,'#f0c96d');r(x,y+4,1,1,'#f0c96d')}
  for(const k of KEYS){const p=P[k];if(!p){if(TAG[k])TAG[k].hidden=true;continue}const on=here(k);tag(k,p.x-cx,p.y-cy-(on?31:20),k===me?'me':on?'':'off',`${CAST[k].n} Lv.${levelOf(k)}`+(on&&p.z?' 被打死了':'')+(!on&&near&&near.k===k&&p.at?`，${ago(p.at)}離開`:'')+(on&&p.c&&F[p.c]?` 正在搬${F[p.c].n}`:''))}
  bubbles(cx,cy)}
-let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}requestAnimationFrame(loop)}
+/* 先排好下一格再更新：某一格出錯時，遊戲才不會整個停住 */
+let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}}
