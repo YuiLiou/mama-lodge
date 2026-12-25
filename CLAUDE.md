@@ -11,7 +11,8 @@
 | PM | `js/core/`、`tools/`、`tests/`、`index.html` 的 script 清單 | 地圖、連線、錢包、操作、鏡頭、畫面主迴圈、存取規則 |
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
 | 民宿組 | `js/house/` | 商品、商店、搬家具、房間與家具的圖 |
-| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道 |
+| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天 |
+| 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
 
 - `css/style.css` 和 `index.html` 的視窗大家都會用到：只加自己的部分，不整理別人的。
 - 加新檔案要在 `index.html` 加一行，順序放在同組的檔案後面。
@@ -37,6 +38,8 @@
 | `toast(m)`、`show(id)`、`open()`、`ui()` | core/ui.js、core/input.js | 提示、開視窗、有沒有視窗開著、更新按鈕 |
 | `el()`、`mk()`、`rect()` | core/base.js | 做網頁元素、開畫布、畫方塊 |
 | `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
+| `stat(k,i)`、`levelOf(k)` | fight/levels.js | 含升級的能力、等級。算傷害和血量用 `stat`，算錢用 `ABILITY` |
+| `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
 | `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆 |
 
 ## 不能破壞的事

@@ -44,6 +44,11 @@ t('在戶外',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,w:3,at
 
 const ch=(a,id,k,text)=>pat(a,{['chat/'+id]:{k,text,at:N}});
 t('說話',await ch(a,'cabc','mama','嗨'),204);t('冒名說話',await ch(c,'cabd','mama','嗨'),401);t('改別人的話',await ch(c,'cabc','afu','x'),401);t('改自己的話',await ch(a,'cabc','mama','x'),401);t('刪別人的話',await put(c,'world/chat/cabc',null),401);t('清掉不存在的',await pat(c,{'chat/czzz':null,'chat/cabe':{k:'afu',text:'安',at:N}}),204);t('太長',await ch(a,'cabf','mama','字'.repeat(81)),401);t('空白',await ch(a,'cabf','mama',''),401);t('未加入說話',await ch(d,'cabf','afu','x'),401);t('收回',await put(a,'world/chat/cabc',null),204);
+const lv=(a,k,x,p,q,r)=>put(a,'world/levels/'+k,{x,a:p,b:q,c:r});
+t('經驗',await lv(a,'mama',25,1,0,0),204);t('加太多點',await lv(a,'mama',59,2,0,0),401);t('剛好兩點',await lv(a,'mama',60,1,1,0),204);t('經驗倒退',await lv(a,'mama',50,1,0,0),401);t('改別人等級',await lv(c,'mama',99,1,0,0),401);t('單項超過',await lv(a,'mama',9999,11,0,0),401);t('總共超過',await lv(a,'mama',9999,5,5,5),401);t('滿級',await lv(a,'mama',2100,10,4,0),204);t('小數點數',await lv(a,'mama',2100,1.5,0,0),401);t('少欄位',await put(a,'world/levels/mama',{x:3000}),401);
+t('原有家具換色',await put(a,'world/items/tv',{...it,c:3}),204);t('原有家具收起來',await put(c,'world/items/tv',{...it,by:'afu',c:3,gone:true}),204);t('沒這顏色',await put(a,'world/items/tv',{...it,c:8}),401);
+t('買來換色用',await pat(a,{'wallet/mama':{c:140,d:D},'made/mdye':mk}),204);t('主人換色',await pat(a,{'wallet/mama':{c:120,d:D},'made/mdye':{...mk,c:2}}),204);t('別人不能換色',await put(c,'world/made/mdye',{...mk,c:4,by:'afu'}),401);
+t('跟物品聊天',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,e:'mabcdefgh1234.0ab',at:N}),204);t('第三招',await put(c,'world/people/afu',{x:300,y:700,d:0,on:true,s:1,q:9992,at:N}),204);
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);

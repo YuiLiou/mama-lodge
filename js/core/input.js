@@ -7,7 +7,7 @@ const armed=()=>playing&&!S.z&&!C&&!open()&&outdoors()&&(!near||!!target(40));
 function interact(){if(armed())return swing();if(!playing||S.z||C||open()||!near)return;const o=near;
  if(o.k)return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
- lift(o)}
+ openItem(o)}
 addEventListener('keydown',e=>{if(!playing||open()||e.isComposing)return;const d=MAP[e.code];
  if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(['Space','Enter','KeyE'].includes(e.code)&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)put_down(true)}return}
  if(e.code==='KeyT'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();showChat()}else if(e.code==='KeyQ'){e.preventDefault();if(!e.repeat)cast()}else if(d){keys.add(d);e.preventDefault()}else if(['Space','Enter','KeyE'].includes(e.code)&&(e.target.tagName!=='BUTTON'||e.target===$('act'))){e.preventDefault();if(!e.repeat){if(armed()){held=true;swing()}else interact()}}});

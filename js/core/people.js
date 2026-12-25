@@ -11,8 +11,8 @@ function crowd(only){
   if(!o){delete P[k];continue}
   const x=inMap(o.x,MW*T),y=inMap(o.y,MH*T),p=P[k]??={x,y,walk:0};
   p.tx=x;p.ty=y;p.dir=clamp(o.d|0,0,3);p.on=o.on===true;p.z=o.z===true;p.at=+o.at||0;p.c=F[o.c]?o.c:'';if(Number.isInteger(o.w)&&o.w!==p.w){if(p.w!==undefined)p.sw=clock,k==='lulu'&&bolt(p,...FACES[p.dir],0);p.w=o.w}
-  if(Number.isInteger(o.q)&&o.q!==p.q){if(p.q!==undefined)shine(k);p.q=o.q}
-  if(typeof o.e==='string'&&o.e!==p.e){const[a,v]=o.e.split('.');if(p.e!==undefined&&CAST[a]&&a!==k&&v)skit(k,a,v[0]|0)}p.e=o.e||'';if(Math.hypot(p.x-x,p.y-y)>80)p.x=x,p.y=y;p.v=Math.hypot(x-p.x,y-p.y)/.32}
+  if(Number.isInteger(o.q)&&o.q!==p.q){if(p.q!==undefined)shine(k,o.q%10);p.q=o.q}
+  if(typeof o.e==='string'&&o.e!==p.e){const[a,v]=o.e.split('.');if(p.e!==undefined&&a!==k&&v){if(CAST[a])skit(k,a,v[0]|0);else if(F[a])chatter(k,F[a],v[0]|0)}}p.e=o.e||'';if(Math.hypot(p.x-x,p.y-y)>80)p.x=x,p.y=y;p.v=Math.hypot(x-p.x,y-p.y)/.32}
  roll()}
 /* 上方列出誰在線上 */
 let rolled='';function roll(){if(!playing)return;const a=KEYS.filter(here),id=a.join();if(id===rolled)return;rolled=id;const e=$('here');e.textContent='';
