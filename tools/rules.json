@@ -38,7 +38,7 @@
         "$k": {
           ".write": "auth !== null && newData.exists() && root.child('members/' + auth.uid + '/k').val() === $k",
           ".validate": "$k.beginsWith('@') && newData.hasChildren(['x', 'y', 'd', 'on', 's', 'at', 'r'])",
-          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 672" },
+          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1728" },
           "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1216" },
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
           "on": { ".validate": "newData.isBoolean()" },
@@ -50,6 +50,7 @@
           "z": { ".validate": "newData.isBoolean()" },
           "r": { ".validate": "newData.isString() && newData.val().matches(/^(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/)" },
           "q": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000 && newData.val() % 1 === 0" },
+          "b": { ".validate": "newData.isString() && newData.val().matches(/^[01][1-9][0-9]?[0-9]?[a-p]?$/)" },
           "$other": { ".validate": false }
         }
       },

@@ -4,9 +4,10 @@ const keys=new Set(),MAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:
 let touch=matchMedia('(pointer: coarse)').matches,drag=null;const joy={x:0,y:0,id:null,bx:0,by:0};
 /* 戶外有史萊姆在旁邊，或附近沒有人和字條時，按鈕就是攻擊 */
 const armed=()=>playing&&!S.z&&!C&&!open()&&outdoors()&&(!near||!!target(40));
-function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(!near)return onLand()?landShop():undefined;const o=near;
+function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(S.b)return boatUse();if(!near)return onLand()?landShop():undefined;const o=near;
  if(o.k)return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
+ if(o.boat!==undefined)return boatBoard(o.boat);if(o.pier)return toast(boatWait());
  if(talking('#'+o.id))return talkTo(o); /* 跟物品聊到一半，再按就跳到下一句 */
  openItem(o)}
 /* ───────── 快捷鍵 ─────────
@@ -21,7 +22,7 @@ const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].
 const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
 /* ───────── 用方向鍵選選項 ───────── 只有按鈕的視窗才用，有文字要捲動的視窗維持原樣。
    左右照順序走，上下找隔壁那一排最近的，走到底就繞回另一頭。boxes 是每顆按鈕的位置，回傳要去第幾顆 */
-const MENUS=['item','goHome'];
+const MENUS=['item','goHome','boatMenu'];
 function menuNext(boxes,i,d){const n=boxes.length;if(i<0)return d==='u'||d==='l'?n-1:0;if(d==='l'||d==='r')return(i+(d==='r'?1:n-1))%n;
  const s=d==='d'?1:-1,mid=b=>b.left+b.width/2,a=boxes[i];let best=-1,score=1e9;boxes.forEach((b,j)=>{const y=(b.top-a.top)*s;if(y<a.height/2)return;const q=Math.round(y)*1e3+Math.abs(mid(b)-mid(a));if(q<score){score=q;best=j}});
  return best<0?(s>0?0:n-1):best}

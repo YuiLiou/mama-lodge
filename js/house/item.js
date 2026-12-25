@@ -41,5 +41,5 @@ function scrapPage(f){if(!freeNow(f))return;const t=Date.now(); /* 剛跳出來�
  itemPage(f,'銷毀後就沒有了，不能復原。',[],[itemBtn(`確定銷毀，拿回 ${back(f)} 枚`,()=>{if(Date.now()-t<500)return;$('item').close();scrap(f)},'alt danger')],'留著')}
 async function scrap(f,word='銷毀'){if(!f.made||f.k!==me||!freeNow(f))return;if(await saveItem(f,null,-back(f)))toast(`${word}${f.n}，拿回 ${back(f)} 枚`)}
 async function stash(f){if(!shared(f)||!freeNow(f))return;if(await saveItem(f,{...(f.made?keepMade(f):keepHue(f)),x:f.x,y:f.y,px:f.x,py:f.y,by:me,at:srv(),gone:true}))toast(`${f.n}收好了，在商店的「倉庫」拿得回來`)}
-function takeOut(f){const w=mover(f.id);if(!f.gone)return toast(`${f.n}已經被拿出來了`);if(w)return toast(`${nick(w)}正在搬${f.n}`);
+function takeOut(f){if(boatBusy())return;const w=mover(f.id);if(!f.gone)return toast(`${f.n}已經被拿出來了`);if(w)return toast(`${nick(w)}正在搬${f.n}`);
  for(const d of['shop','news'])if($(d).open)$(d).close();const[x,y]=roomFor(f);C={f,x,y,why:'',out:true};hold()}

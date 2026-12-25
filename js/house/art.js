@@ -2,7 +2,7 @@
 const BALL=['#d9566b','#4b7fc4','#5a9c62','#f0c96d','#c98a4a','#7f899c'];
 const WINS=[16.5,30.8,36]; /* 牆上的窗，單位是格 */
 /* 地板與牆預先畫好 */
-const [bgC,bg]=mk(MW*T,MH*T);
+const [bgC,bg]=mk(LODGE*T,MH*T); /* 只有民宿這一邊，湖在 lake/lake.js 另外畫 */
 const look=new Int8Array(MW*MH).fill(-1);ROOMS.forEach(([,a,b,c,d],i)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)look[at(x,y)]=i}); /* 每一格屬於哪個房間 */
 const styleOf=(x,y)=>look[at(x,y)]<0?{}:obj(W.styles['r'+look[at(x,y)]]);
 /* 一格地面：f 是地面代號（0 是戶外的樹叢，其他見 core/map.js，16 以上是換過的地板樣式），q 是亂數 */
@@ -23,10 +23,10 @@ function groundTile(r,q,f,x,y){const X=x*T,Y=y*T;
  else if(f===9){r(X,Y,T,T,'#8a7355');for(let i=0;i<5;i++)r(X+(q()*14|0),Y+(q()*15|0),2,1,i%2?'#9c8566':'#75603f')}
 }
 function paint(){const r=rect(bg);let s=7;const q=()=>(s=(s*16807)%2147483647)/2147483647;
-r(0,0,MW*T,MH*T,'#0a0f1a');
-for(let y=0;y<LAND;y++)for(let x=0;x<MW;x++){const f0=floor[at(x,y)],st=f0&&f0!==6?styleOf(x,y).f|0:0,f=st>5?st+10:st||f0,X=x*T,Y=y*T;
+r(0,0,LODGE*T,MH*T,'#0a0f1a');
+for(let y=0;y<LAND;y++)for(let x=0;x<LODGE;x++){const f0=floor[at(x,y)],st=f0&&f0!==6?styleOf(x,y).f|0:0,f=st>5?st+10:st||f0,X=x*T,Y=y*T;
  if(!f&&y>=YARD)groundTile(r,q,0,x,y);
- else if(!f){const below=y+1<MH&&floor[at(x,y+1)]&&floor[at(x,y+1)]!==6,near=[[-1,0],[1,0],[0,-1],[-1,1],[1,1],[0,2],[-1,-1],[1,-1],[-1,2],[1,2]].some(([a,b])=>floor[at(clamp(x+a,0,MW-1),clamp(y+b,0,MH-1))]);
+ else if(!f){const below=y+1<MH&&floor[at(x,y+1)]&&floor[at(x,y+1)]!==6,near=[[-1,0],[1,0],[0,-1],[-1,1],[1,1],[0,2],[-1,-1],[1,-1],[-1,2],[1,2]].some(([a,b])=>floor[at(clamp(x+a,0,LODGE-1),clamp(y+b,0,MH-1))]);
   if(below){const c=WALLS[styleOf(x,y+1).w|0]||WALLS[0];r(X,Y,T,T,c[1]);r(X,Y,T,2,c[2]);r(X,Y+11,T,5,c[3]);r(X,Y+11,T,1,c[4]);if(x%2)r(X,Y+2,1,9,c[5])}
   else if(near){r(X,Y,T,T,'#2d3347');r(X,Y+T-1,T,1,'#1f2434')}
  }else groundTile(r,q,f,x,y)

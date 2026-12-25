@@ -2,7 +2,7 @@
 /* ───────── 商店 ───────── */
 const mineCount=()=>Object.values(W.made).filter(o=>o.k===me).length;
 /* 先拿在手上擺擺看，放下時才付錢 */
-function tryOut(t,c,art=''){const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
+function tryOut(t,c,art=''){if(boatBusy())return;const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
  $('shop').close();const f=goods(t,c,art,'new');f.k=me;const[x,y]=roomFor(f);C={f,x,y,why:'',fresh:true};hold()}
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}}))toast(`${f.n}擺好了`);else if(W.made[id]===v){delete W.made[id];layout()}}

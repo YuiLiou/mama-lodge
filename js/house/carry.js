@@ -1,7 +1,7 @@
 'use strict';
 /* ───────── 搬家具 ───────── */
 const mover=id=>crew().find(k=>k!==me&&here(k)&&P[k].c===id);
-function lift(f){if(f.gone||f.made&&!F[f.id])return;const w=mover(f.id);if(w)return toast(`${nick(w)}正在搬${f.n}`);C={f,x:f.x,y:f.y,why:''};hold()}
+function lift(f){if(boatBusy()||f.gone||f.made&&!F[f.id])return;const w=mover(f.id);if(w)return toast(`${nick(w)}正在搬${f.n}`);C={f,x:f.x,y:f.y,why:''};hold()}
 /* C.fresh 是還沒付錢的新家具，C.out 是剛從倉庫拿出來的原有家具 */
 function hold(){keys.clear();stickOff();$('undo').textContent=C.fresh?'不買了':C.out?'放回倉庫':'放回原位';$('sell').hidden=!(C.f.made&&!C.fresh&&C.f.k===me);$('sell').textContent=`退 ${back(C.f)}`;$('drop').textContent=C.fresh?`買 ${C.f.p}`:'放在這裡';$('sell').setAttribute('aria-label',`退掉，拿回 ${back(C.f)} 枚`);$('drop').setAttribute('aria-label',C.fresh?`放在這裡，花 ${C.f.p} 枚買下`:'放在這裡');ui();aim(C.x,C.y);beat()}
 function aim(x,y){const f=C.f;C.x=clamp(x,0,MW-f.w);C.y=clamp(y,0,MH-f.d);C.why=problem(f,C.x,C.y);const e=$('carryText');e.textContent=C.why||(touch?`拖曳${f.n}到想放的地方`:`用方向鍵或滑鼠移動${f.n}`);e.classList.toggle('bad',!!C.why);$('drop').disabled=!!C.why}

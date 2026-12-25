@@ -8,7 +8,7 @@ document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{i
 function show(d){keys.clear();stickOff();$(d).showModal();ui()}
 function card(k,text,when,note){$('who').querySelector('img').src=FACE[roleOf(k)].src;$('whoName').textContent=nick(k);$('whoText').textContent=text;$('whoWhen').textContent=when;const t=$('tear');t.hidden=!(note&&k===me);t.onclick=async()=>{$('talk').close();try{await put('world/notes/'+note,null);toast('字條撕掉了')}catch{toast('沒有成功，請再試一次')}};show('talk')}
 $('noteBtn').onclick=()=>{if(C)return;$('msgText').value=W.msgs[me]||'';$('msgText').placeholder=CAST[roleOf(me)].line;show('write')};
-$('stickNote').onclick=async()=>{const text=$('noteText').value.trim();if(!text)return $('noteText').focus();const b=$('stickNote');b.disabled=true;
+$('stickNote').onclick=async()=>{if(boatBusy('船上貼不住字條，下船再貼'))return;const text=$('noteText').value.trim();if(!text)return $('noteText').focus();const b=$('stickNote');b.disabled=true;
  try{await put(`world/notes/n${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,{k:me,text,x:clamp(S.x/T|0,0,MW-1),y:clamp(S.y/T|0,0,MH-1),at:NOW});$('noteText').value='';$('write').close();toast('字條貼好了')}catch{toast('沒有貼成功，請再試一次')}b.disabled=false};
 $('saveMsg').onclick=async()=>{const b=$('saveMsg');b.disabled=true;try{await put('world/msgs/'+me,$('msgText').value.trim()||null);$('write').close();toast('留言存好了')}catch{toast('沒有存到，請再試一次')}b.disabled=false};
 /* 最近動態：誰搬了什麼、貼了什麼。搬動可以還原，收起來的可以拿出來。
