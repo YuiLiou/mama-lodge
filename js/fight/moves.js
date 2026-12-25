@@ -4,7 +4,7 @@
      r 範圍；need 附近要有史萊姆才放得出來；aim 放的時候自動面向最近的史萊姆
      go(p,u,mine)    放出來的瞬間      tick(p,u,mine)  每 every 秒一次，第一次在 first 秒後
      frame(p,u,mine,dt) 每一格         end(p,u,mine)   持續時間結束時
-   p 是放招的人，u 是這一次（x,y 是放的位置、n 是第幾次 tick、shots 給 spells.js 畫），mine 代表是自己放的。
+   p 是放招的人，u 是這一次（k 是人、role 是角色、x,y 是放的位置、n 是第幾次 tick、shots 給 spells.js 畫），mine 代表是自己放的。
    扣血一律包在 mine 裡：傷害算在放招的人身上。定住史萊姆、回血、加成則是每個人在自己的畫面判斷 */
 const INT=()=>stat(me,0),STR=()=>stat(me,1),VIT=()=>stat(me,2);
 const hitAll=(a,n)=>{for(const o of a)strike(o,n)};
@@ -39,7 +39,7 @@ const MOVE={
    end(p,u,mine){if(mine)for(const o of herd())if(u.hit[o.i]===o.n)strike(o,28+STR()*6)}}],
  zirou:[
   {},
-  {r:90,go(p,u,mine){if(!besideMe(p,90))return;perk.might=clock+8;if(!mine)toast('紫柔幫你上了戰鬥妝，傷害變高')}},
+  {r:90,go(p,u,mine){if(!besideMe(p,90))return;perk.might=clock+8;if(!mine)toast(`${CAST[u.k].n}幫你上了戰鬥妝，傷害變高`)}},
   {r:105,need:true,every:.5,first:.4,tick(p,u,mine){const a=around(105,p);if(!a.length)return;const o=a[u.n%Math.min(3,a.length)];mark(u,o,{who:u.n%5});freeze(o,.35);if(mine)strike(o,4+INT())}}],
  ange:[
   {r:80,go(p,u,mine){if(mine||besideMe(p,80))heal()}},

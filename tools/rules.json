@@ -33,6 +33,7 @@
           "w": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000 && newData.val() % 1 === 0" },
           "e": { ".validate": "newData.isString() && newData.val().length <= 24" },
           "z": { ".validate": "newData.isBoolean()" },
+          "r": { ".validate": "newData.isString() && newData.val().matches(/^(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/)" },
           "q": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000 && newData.val() % 1 === 0" },
           "$other": { ".validate": false }
         }
@@ -99,7 +100,7 @@
       },
       "levels": {
         "$k": {
-          ".write": "auth !== null && newData.exists() && root.child('members/' + auth.uid + '/k').val() === $k",
+          ".write": "auth !== null && newData.exists() && (root.child('members/' + auth.uid + '/k').val() === $k || ($k.matches(/^(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)_(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/) && $k === root.child('members/' + auth.uid + '/k').val() + '_' + $k.replace(root.child('members/' + auth.uid + '/k').val() + '_', '') && $k !== root.child('members/' + auth.uid + '/k').val() + '_' + root.child('members/' + auth.uid + '/k').val()))",
           ".validate": "newData.hasChildren(['x', 'a', 'b', 'c']) && (!data.exists() || newData.child('x').val() >= data.child('x').val()) && ((!newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + 1)) || (newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val() + 1)))",
           "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000 && newData.val() % 1 === 0" },
           "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 === 0" },

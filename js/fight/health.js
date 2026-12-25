@@ -1,12 +1,12 @@
 'use strict';
 /* ───────── 能力與血量 ───────── 血量只留在自己這邊，倒下時才告訴大家 */
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a'],['靈巧','#c79bf0']];
-/* 能力條：top 是滿格代表多少，超過就停在滿格；加點加出來的那一段是金色。more(i) 可以在每一項後面多放一些東西 */
-const bars=(k,top=10,more)=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[k][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
-const smart=()=>1+ABILITY[me][0]*.05,mage=()=>me==='lulu',power=()=>(5+stat(me,mage()?0:1))*(glow('zirou')?1.5:1),full=()=>20+stat(me,2)*4;
+/* 能力條：top 是滿格代表多少，超過就停在滿格；加點加出來的那一段是金色。more(i) 可以在每一項後面多放一些東西，r 是角色 */
+const bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
+const smart=()=>1+ABILITY[roleOf(me)][0]*.05,mage=()=>roleOf(me)==='lulu',power=()=>(5+stat(me,mage()?0:1))*(glow('zirou')?1.5:1),full=()=>20+stat(me,2)*4;
 /* 某一項加 1 點，對自己有什麼效果；沒有效果就是空白 */
-function pointGain(i){if(i===3){const n=Math.min(GROW.dodge.more,GROW.dodge.most-dodgeRate(me));return n>0?`迴避率 +${n}%`:''}
- const moves=SKILL[me].flatMap(([n],s)=>BOOST[me][s]===String(i)?[`「${n}」`+(levelOf(me)<UNLOCK[s]?`（${UNLOCK[s]} 級學會）`:'')]:[]);
+function pointGain(i){const r=roleOf(me);if(i===3){const n=Math.min(GROW.dodge.more,GROW.dodge.most-dodgeRate(me));return n>0?`迴避率 +${n}%`:''}
+ const moves=SKILL[r].flatMap(([n],s)=>BOOST[r][s]===String(i)?[`「${n}」`+(levelOf(me)<UNLOCK[s]?`（${UNLOCK[s]} 級學會）`:'')]:[]);
  return[i===2?`血量上限 +${GROW.tough*4}`:i===(mage()?0:1)?`${mage()?'魔法彈':'揮劍'}傷害 +${GROW.hit}`:'',moves.length?moves.join('')+'更痛':''].filter(Boolean).join('，')}
 /* 自己那一列：等級、經驗、加點 */
 function growth(){const n=levelOf(me),left=spare(me),x=xpOf(me),top=n>GROW.most,a=xpFor(n-1),b=xpFor(n),v=top?100:(x-a)/(b-a)*100,
@@ -17,7 +17,7 @@ function growth(){const n=levelOf(me),left=spare(me),x=xpOf(me),top=n>GROW.most,
   bars(me,20,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||(i===3?`迴避率最高 ${GROW.dodge.most}%，再加沒有效果`:'對你沒有效果，不用加');e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${mage()?'魔法彈':'揮劍'}傷害 ${+power().toFixed(1)}，血量上限 ${full()}，迴避率 ${dodgeRate(me)}%`),back]}
 /* 重畫名單；focus 是剛剛按的那一項，畫完把焦點放回去 */
-function teamList(focus){$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image,own=k===me;i.src=FACE[k].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:CAST[k].n}),el('small',{textContent:own?`血量 ${Math.ceil(hp)}／${full()}`:`${levelOf(k)} 級，${here(k)?'在線上':'不在線上'}`}),el('br'),ABILITY[k][4]),...(own?growth():[bars(k,20)]),...moveList(k)))}));
+function teamList(focus){$('folk').replaceChildren(...[...KEYS].sort((a,b)=>(b===me)-(a===me)||here(b)-here(a)).map(k=>{const i=new Image,own=k===me,r=roleOf(k);i.src=FACE[r].src;i.alt='';i.className='px';return el('li',{},i,el('div',{},el('p',{},el('b',{textContent:nameOf(k)}),el('small',{textContent:own?`血量 ${Math.ceil(hp)}／${full()}`:`${levelOf(k)} 級，${here(k)?'在線上':'不在線上'}`}),el('br'),ABILITY[r][4]),...(own?[el('button',{type:'button',className:'alt turnBtn',textContent:'換角色',onclick:showRoles}),...growth()]:[bars(k,20)]),...moveList(r)))}));
  if(focus>=0){const b=$('folk').querySelectorAll('[data-add]');(b[focus]&&!b[focus].disabled?b[focus]:[...b].find(e=>!e.disabled)||$('folk').querySelector('.takeBack'))?.focus()}}
 $('here').onclick=()=>{if(C||!playing)return;teamList();show('team');$('team').scrollTop=0};
 let hp=1,safe=0,hurtAt=-9,deadAt=0;const WAKE=5;
@@ -27,5 +27,5 @@ function sidestep(o){safe=clock+.8;dodgedAt=clock;dodgeSide=o.x<S.x?1:-1;fx.push
 function hurt(o){if(clock<safe||S.z)return;if(glow('jincheng')){safe=clock+.3;return strike(o,30+stat(me,2)*4)}if(Math.random()*100<dodgeRate(me))return sidestep(o);safe=clock+.8;hurtAt=clock;hp-=o.sort.bite;fx.push({text:'-'+o.sort.bite,color:'#ff8a84',x:S.x,y:S.y-26,vy:-18,life:.9});if(hp>0)return;
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */
  hp=0;S.z=true;S.walk=0;deadAt=clock;held=false;keys.clear();stickOff();cues=cues.filter(q=>q.k!==me&&q.o!==me);const lost=Math.min(50,Math.floor(money*.1));if(lost){money-=lost;cash();save()}
- $('dead').firstElementChild.textContent=`你被${o.sort.n}史萊姆打死了`;$('lastWord').textContent=`「${LAST[me]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui();beat(true)}
+ $('dead').firstElementChild.textContent=`你被${o.sort.n}史萊姆打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui();beat(true)}
 function wake(){S.z=false;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;hp=full();safe=clock+2;$('dead').hidden=true;ui();beat(true);toast('你在玄關醒來了')}
