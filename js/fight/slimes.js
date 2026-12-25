@@ -7,10 +7,11 @@ const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,3
 const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']}};
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
-const outdoors=()=>!!S&&S.y>=YARD*T;
+/* 在有史萊姆的院子裡。空地（LAND 以南）和玩家蓋的房子都不算，史萊姆不會過去；界線留在樹叢缺口中間，才不能站在咬不到的地方打 */
+const outdoors=()=>!!S&&S.y>=YARD*T&&!onLand();
 const stime=()=>Date.now()+tick;
 const path={},LEAP=520,SIGHT=72;
-const prey=()=>playing&&!C&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou');
+const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou');
 /* 起跳時決定落點：看得到人就撲過去（一次最多 40），不然沿原路，跑遠了就慢慢跳回來 */
 function leap(a,p,home,on){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(prey()&&d<SIGHT){const k=Math.min(1,40/(d||1)),x=clamp(a[0]+(S.x-a[0])*k,1.6*T,40.4*T);return[x,clamp(a[1]+(S.y-a[1])*k,(x>27.5*T?30.6:29.7)*T,44.6*T)]}
  const h=Math.hypot(home[0]-a[0],home[1]-a[1]);return on||h<=64?home:[a[0]+(home[0]-a[0])*64/h,a[1]+(home[1]-a[1])*64/h]}

@@ -4,7 +4,7 @@ const keys=new Set(),MAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:
 let touch=matchMedia('(pointer: coarse)').matches,drag=null;const joy={x:0,y:0,id:null,bx:0,by:0};
 /* 戶外有史萊姆在旁邊，或附近沒有人和字條時，按鈕就是揮劍 */
 const armed=()=>playing&&!S.z&&!C&&!open()&&outdoors()&&(!near||!!target(40));
-function interact(){if(armed())return swing();if(!playing||S.z||C||open()||!near)return;const o=near;
+function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(!near)return onLand()?landShop():undefined;const o=near;
  if(o.k)return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
  if(talking('#'+o.id))return talkTo(o); /* 跟物品聊到一半，再按就跳到下一句 */
@@ -22,6 +22,7 @@ const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();held=false;return}if(!playing||typing(e))return;
  const d=MAP[e.code],code=e.key==='?'||e.key==='？'?'KeyH':e.code,w=WINDOWS[code],button=e.target&&e.target.tagName==='BUTTON';
  if(open()){if(w&&!e.repeat&&$(w[0]).open){e.preventDefault();$(w[0]).close()}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
+ if(landPlan)return landKey(e,d);
  if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(isUse(e)&&!button){e.preventDefault();if(!e.repeat)put_down(true)}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
  if(d){keys.add(d);e.preventDefault()}
  else if(w||PRESS[code]){e.preventDefault();if(!e.repeat)(w?w[1]:PRESS[code])()}
@@ -29,11 +30,11 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();h
 /* 電腦上第一次進來，提醒一次有快捷鍵。等進門的提示消失、沒有視窗開著才說 */
 let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
 addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(isUse(e))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
-function ui(){const p=playing&&!C&&!open();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z);if(joy.id===null)stickHome();hintKeys()}
+function ui(){const p=playing&&!C&&!landPlan&&!open();landUi();$('hud').hidden=!me||!S;$('chatBtn').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z||landPlan);if(joy.id===null)stickHome();hintKeys()}
 function stickHome(){const s=$('stick');s.classList.add('idle');s.style.left='calc(88px + env(safe-area-inset-left))';s.style.top=innerHeight-90+'px';s.firstElementChild.style.transform=''}
 function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];
-view.addEventListener('pointerdown',e=>{if(!playing||open())return;if(e.pointerType!=='mouse'&&!touch){touch=true;ui()}
+view.addEventListener('pointerdown',e=>{if(!playing||open()||landPlan)return;if(e.pointerType!=='mouse'&&!touch){touch=true;ui()}
  if(C){if(drag)return;try{view.setPointerCapture(e.pointerId)}catch{}const[a,b]=spot(e),f=C.f,on=a>=C.x-.5&&a<=C.x+f.w+.5&&b>=C.y-1.5&&b<=C.y+f.d+.5;drag={id:e.pointerId,e,dx:on?a-C.x:f.w/2,dy:on?b-C.y:f.d/2};return dragTo(e)}
  if(e.pointerType==='mouse'||joy.id!==null)return;joy.id=e.pointerId;joy.bx=e.clientX;joy.by=e.clientY;try{view.setPointerCapture(e.pointerId)}catch{}const s=$('stick');s.classList.remove('idle');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'});
 function dragTo(e){drag.e={clientX:e.clientX,clientY:e.clientY};const[a,b]=spot(e),x=Math.round(a-drag.dx),y=Math.round(b-drag.dy);if(x!==C.x||y!==C.y)aim(x,y)}

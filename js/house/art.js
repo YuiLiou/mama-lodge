@@ -5,14 +5,10 @@ const WINS=[16.5,30.8,36]; /* 牆上的窗，單位是格 */
 const [bgC,bg]=mk(MW*T,MH*T);
 const look=new Int8Array(MW*MH).fill(-1);ROOMS.forEach(([,a,b,c,d],i)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)look[at(x,y)]=i}); /* 每一格屬於哪個房間 */
 const styleOf=(x,y)=>look[at(x,y)]<0?{}:obj(W.styles['r'+look[at(x,y)]]);
-function paint(){const r=rect(bg);let s=7;const q=()=>(s=(s*16807)%2147483647)/2147483647;
-r(0,0,MW*T,MH*T,'#0a0f1a');
-for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const f0=floor[at(x,y)],st=f0&&f0!==6?styleOf(x,y).f|0:0,f=st>5?st+10:st||f0,X=x*T,Y=y*T;
- if(!f&&y>=YARD){r(X,Y,T,T,'#16291f');for(let i=0;i<3;i++){const a=X+(q()*9|0),b=Y+(q()*8|0);r(a,b,7,7,'#234632');r(a+1,b,4,3,'#2f5c40');if(q()>.5)r(a+1,b,3,1,'#dfe9f2')}}
- else if(!f){const below=y+1<MH&&floor[at(x,y+1)]&&floor[at(x,y+1)]!==6,near=[[-1,0],[1,0],[0,-1],[-1,1],[1,1],[0,2],[-1,-1],[1,-1],[-1,2],[1,2]].some(([a,b])=>floor[at(clamp(x+a,0,MW-1),clamp(y+b,0,MH-1))]);
-  if(below){const c=WALLS[styleOf(x,y+1).w|0]||WALLS[0];r(X,Y,T,T,c[1]);r(X,Y,T,2,c[2]);r(X,Y+11,T,5,c[3]);r(X,Y+11,T,1,c[4]);if(x%2)r(X,Y+2,1,9,c[5])}
-  else if(near){r(X,Y,T,T,'#2d3347');r(X,Y+T-1,T,1,'#1f2434')}
- }else if(f===1){for(let i=0;i<4;i++){r(X,Y+i*4,T,4,(x*3+y*5+i)%3?'#94663f':'#8a5d39');r(X,Y+i*4+3,T,1,'#704a2e');r(X+((x*7+i*5+y*3)%16),Y+i*4,1,3,'#704a2e')}}
+/* 一格地面：f 是地面代號（0 是戶外的樹叢，其他見 core/map.js，16 以上是換過的地板樣式），q 是亂數 */
+function groundTile(r,q,f,x,y){const X=x*T,Y=y*T;
+ if(!f){r(X,Y,T,T,'#16291f');for(let i=0;i<3;i++){const a=X+(q()*9|0),b=Y+(q()*8|0);r(a,b,7,7,'#234632');r(a+1,b,4,3,'#2f5c40');if(q()>.5)r(a+1,b,3,1,'#dfe9f2')}}
+ else if(f===1){for(let i=0;i<4;i++){r(X,Y+i*4,T,4,(x*3+y*5+i)%3?'#94663f':'#8a5d39');r(X,Y+i*4+3,T,1,'#704a2e');r(X+((x*7+i*5+y*3)%16),Y+i*4,1,3,'#704a2e')}}
  else if(f===2){r(X,Y,T,T,(x+y)%2?'#c9cfd3':'#a9b8bd');r(X,Y+15,T,1,'#8b9ba2');r(X+15,Y,1,T,'#8b9ba2')}
  else if(f===3){r(X,Y,T,T,'#7a2f3a');r(X,Y,T,T,(x+y)%2?'#7f323d':'#762d38');if((x+y)%4===0){r(X+7,Y+6,2,4,'#c8954f');r(X+6,Y+7,4,2,'#c8954f')}}
  else if(f===4){r(X,Y,T,T,'#4f6a86');for(let i=0;i<5;i++)r(X+q()*15|0,Y+q()*15|0,1,1,i%2?'#5d7a97':'#445d77')}
@@ -26,6 +22,16 @@ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const f0=floor[at(x,y)],st=f0&&f0!==6
   if(q()<.16){const a=X+(q()*6|0),b=Y+(q()*9|0);r(a+1,b,7,5,'#c9d8e4');r(a,b+1,9,3,'#c9d8e4');r(a+1,b,6,3,'#eef4fa')}else if(q()<.07){const a=X+4+(q()*6|0),b=Y+4+(q()*6|0);r(a,b+1,3,1,'#fff');r(a+1,b,1,3,'#fff');r(a+1,b+1,1,1,'#f0c96d')}}
  else if(f===9){r(X,Y,T,T,'#8a7355');for(let i=0;i<5;i++)r(X+(q()*14|0),Y+(q()*15|0),2,1,i%2?'#9c8566':'#75603f')}
 }
+function paint(){const r=rect(bg);let s=7;const q=()=>(s=(s*16807)%2147483647)/2147483647;
+r(0,0,MW*T,MH*T,'#0a0f1a');
+for(let y=0;y<LAND;y++)for(let x=0;x<MW;x++){const f0=floor[at(x,y)],st=f0&&f0!==6?styleOf(x,y).f|0:0,f=st>5?st+10:st||f0,X=x*T,Y=y*T;
+ if(!f&&y>=YARD)groundTile(r,q,0,x,y);
+ else if(!f){const below=y+1<MH&&floor[at(x,y+1)]&&floor[at(x,y+1)]!==6,near=[[-1,0],[1,0],[0,-1],[-1,1],[1,1],[0,2],[-1,-1],[1,-1],[-1,2],[1,2]].some(([a,b])=>floor[at(clamp(x+a,0,MW-1),clamp(y+b,0,MH-1))]);
+  if(below){const c=WALLS[styleOf(x,y+1).w|0]||WALLS[0];r(X,Y,T,T,c[1]);r(X,Y,T,2,c[2]);r(X,Y+11,T,5,c[3]);r(X,Y+11,T,1,c[4]);if(x%2)r(X,Y+2,1,9,c[5])}
+  else if(near){r(X,Y,T,T,'#2d3347');r(X,Y+T-1,T,1,'#1f2434')}
+ }else groundTile(r,q,f,x,y)
+}
+landPaint();
 /* 走廊地毯邊、客廳地毯 */
 if(!obj(W.styles.r3).f){r(2*T,14*T,38*T,2,'#c8954f');r(2*T,17*T-2,38*T,2,'#c8954f')}
 if(!obj(W.styles.r1).f){r(18*T,4*T+8,5*T,3*T,'#2f4a7a');r(18*T+3,4*T+11,5*T-6,3*T-6,'#3d5c93');r(18*T+6,4*T+14,5*T-12,3*T-12,'#2f4a7a')}

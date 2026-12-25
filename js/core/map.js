@@ -1,13 +1,13 @@
 'use strict';
 /* ───────── 地圖與家具（和三分鐘停電同一間民宿） ───────── */
-const MW=42,MH=46,YARD=29,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
-/* 1 木地板 2 廚房磚 3 走廊地毯 4 房間地毯 5 露台木棧板 6 湖水 7 門口石板 8 草地 9 泥土路。YARD 這一列以下是戶外 */
+const MW=42,MH=76,YARD=29,LAND=46,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
+/* 1 木地板 2 廚房磚 3 走廊地毯 4 房間地毯 5 露台木棧板 6 湖水 7 門口石板 8 草地 9 泥土路。YARD 這一列以下是戶外；LAND 這一列以下是可以蓋房子的空地，和院子隔著一排樹叢，從 x 30、31 的泥土路走過去 */
 const ROOMS=[['廚房',2,3,12,11,2],['客廳',14,3,27,11,1],['器材室',29,3,39,11,1],['走廊',2,14,39,16,3],['客房',2,19,12,26,4],['玄關',14,19,27,26,1],['露台',29,19,39,22,5]];
 const carve=(x0,y0,x1,y1,f)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)floor[at(x,y)]=f};
 ROOMS.forEach(r=>carve(...r.slice(1)));
 [[8,12,9,13,3],[20,12,21,13,3],[33,12,34,13,3],[6,17,7,18,3],[20,17,21,18,3],[33,17,34,18,3],[13,8,13,9,1],[28,8,28,9,1],[28,21,28,22,5]].forEach(d=>carve(...d));
-carve(28,23,41,29,6);carve(1,29,27,29,8);carve(1,30,40,44,8);carve(20,27,21,28,7);carve(20,29,21,36,9);carve(9,36,33,37,9);
-const TREES=[[3,36],[9,34],[16,33],[25,32],[23,39],[29,39],[30,36],[37,37],[9,42]],GATE=[21,YARD+1];
+carve(28,23,41,29,6);carve(1,29,27,29,8);carve(1,30,40,44,8);carve(20,27,21,28,7);carve(20,29,21,36,9);carve(9,36,33,37,9);carve(1,LAND,40,MH-2,8);carve(30,38,31,LAND+1,9);
+const TREES=[[3,36],[9,34],[16,33],[25,32],[23,39],[29,39],[30,36],[37,37],[9,42],[3,46],[13,46],[22,46],[39,47],[1,55],[40,58],[1,68],[40,70],[10,74],[24,74],[35,74]],GATE=[21,YARD+1];
 
 /* 家具：[id,名稱,x,y,寬,深,立面高,沒東西時的描述] */
 const FURN=[
@@ -49,7 +49,12 @@ const F=Object.fromEntries(FURN.map(f=>[f.id,f]));
 const tiles=(f,x=f.x,y=f.y)=>{const a=[];for(let j=0;j<f.d;j++)for(let i=0;i<f.w;i++)a.push([x+i,y+j]);return a};
 const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&floor[at(x,y)]&&floor[at(x,y)]!==6;
 /* 依照目前的家具位置算出哪裡不能走；skip 是正在搬的那件 */
-function fill(map,skip){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)map[at(x,y)]=walk(x,y)?0:1;for(const f of FURN)if(f!==skip&&!f.flat)for(const[x,y]of tiles(f))if(walk(x,y))map[at(x,y)]=1;for(const[x,y]of TREES)map[at(x,y)]=1;return map}
+function fill(map,skip){for(let i=0;i<map.length;i++)map[i]=floor[i]&&floor[i]!==6&&!LAND_SHUT[built[i]]?0:1;for(const f of FURN)if(f!==skip&&!f.flat)for(const[x,y]of tiles(f))if(walk(x,y))map[at(x,y)]=1;for(const[x,y]of TREES)map[at(x,y)]=1;if(map===solid)reached=null;return map}
+/* 玩家蓋的東西：每格是種類代號加 1，0 代表空的。內容由 house/land.js 的 landSync 更新 */
+const built=new Uint8Array(MW*MH);
+/* 從大門口走得到的格子。map 是 fill 算出來的；地圖最左和最右一欄都不能走，所以不會繞到隔壁列 */
+function reachOf(map){const seen=new Uint8Array(map.length),q=[at(...DOOR)];seen[q[0]]=1;for(let n=0;n<q.length;n++)for(const d of[1,-1,MW,-MW]){const j=q[n]+d;if(j>=0&&j<seen.length&&!map[j]&&!seen[j]){seen[j]=1;q.push(j)}}return seen}
+let reached=null;const canReach=(x,y)=>!!(reached??=reachOf(solid))[at(x,y)];
 const BASICS=FURN.slice(); /* 民宿原有的家具，收進倉庫的也算。FURN 只有現在擺在屋裡的 */
 /* 做出一件商品；同樣的款式和顏色共用一張圖 */
 const pics={};
@@ -64,16 +69,16 @@ function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
 function problem(f,x,y){
- const own=tiles(f,x,y);if(own.some(([a,b])=>b>=YARD-2&&floor[at(a,b)]>6))return'家具要放在屋裡';
+ const own=tiles(f,x,y);if(own.some(([a,b])=>b>=YARD-2&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':y>=LAND?'要放在蓋好的地板上':'家具要放在屋裡';
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
  const m=fill(new Uint8Array(MW*MH),f);if(own.some(([a,b])=>m[at(a,b)]))return'和其他家具重疊了';
  const people=KEYS.filter(k=>P[k]).map(k=>[k,P[k].x/T|0,P[k].y/T|0]);
  const hit=people.find(([,a,b])=>own.some(([i,j])=>i===a&&j===b));if(hit)return hit[0]===me?'你站在這裡':CAST[hit[0]].n+'在這裡';
  if(own.some(([a,b])=>a===DOOR[0]&&b===DOOR[1]))return'大門口要留空';
+ if(own.some(([a,b])=>landDoorBy(a,b)))return'會擋住門口';
  for(const[a,b]of own)m[at(a,b)]=1;
- const seen=new Uint8Array(MW*MH),q=[DOOR];seen[at(...DOOR)]=1;
- for(const[a,b]of q)for(const[i,j]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])if(walk(i,j)&&!m[at(i,j)]&&!seen[at(i,j)]){seen[at(i,j)]=1;q.push([i,j])}
- const near=(a,b)=>[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].some(([i,j])=>walk(i,j)&&seen[at(i,j)]);
- if(!seen[at(...GATE)]||ROOMS.some(([,a,b,c,d])=>!q.some(([i,j])=>i>=a&&i<=c&&j>=b&&j<=d))||people.some(([,a,b])=>walk(a,b)&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))))return'這樣會把路堵住';
+ const seen=reachOf(m);
+ const near=(a,b,ok=seen)=>[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].some(([i,j])=>walk(i,j)&&ok[at(i,j)]),was=reached??=reachOf(solid); /* 本來就被圍住的不算，才不會害別的家具都搬不了 */
+ if(!seen[at(...GATE)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
  return''}

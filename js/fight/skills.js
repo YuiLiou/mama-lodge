@@ -18,7 +18,7 @@ const soon=[],later=(sec,f)=>soon.push({t:clock+sec,f}); /* 過幾秒再做 */
 /* 某個人放了第幾招：自己和別人都走這裡。go 是放出來的瞬間，最後一個參數代表是不是自己放的（只有自己放的才扣血） */
 function shine(k,slot=0){const p=P[k],q=SKILL[k]&&SKILL[k][slot];if(!p||!q)return;const m=MOVE[k][slot],u=aura[bid(k,slot)]={k,slot,t:clock,until:clock+q[2],x:p.x,y:p.y,dir:p.dir|0,next:clock+(m.first??.3),n:0,shots:[],hit:{}};
  cues=cues.filter(q=>q.k!==k&&q.o!==k);say(k,q[4],1.6);if(m.go)m.go(p,u,k===me)}
-function cast(slot=0){if(!playing||S.z||C||open()||!SKILL[me][slot])return;if(!outdoors())return toast('走到門外才能放招式');
+function cast(slot=0){if(!playing||S.z||C||open()||!SKILL[me][slot])return;if(!outdoors())return toast('走到院子裡才能放招式');
  const[name,cool]=SKILL[me][slot],m=MOVE[me][slot];if(levelOf(me)<UNLOCK[slot])return toast(`「${name}」要 ${UNLOCK[slot]} 級才學得會`);if(clock<ready[slot])return;
  const o=around(m.r||0)[0];if(m.need&&!o)return toast('附近沒有史萊姆');
  if(m.aim&&o){const x=o.x-S.x,y=o.y-S.y;S.dir=Math.abs(x)>=Math.abs(y)?(x<0?1:2):(y<0?3:0)}
