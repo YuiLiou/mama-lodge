@@ -17,7 +17,7 @@ function crowd(only){
   if(!o){delete P[k];continue}
   const x=inMap(o.x,MW*T),y=inMap(o.y,MH*T),p=P[k]??={x,y,walk:0},r=isRole(o.r)&&o.r!==k?o.r:''; /* 不認得的角色當作本人 */
   if(r!==p.r){const turned=p.r!==undefined;p.r=r;if(turned)roleTurned(k)}
-  p.tx=x;p.ty=y;p.dir=clamp(o.d|0,0,3);p.on=o.on===true;p.z=o.z===true;p.at=+o.at||0;p.c=F[o.c]?o.c:'';if(Number.isInteger(o.w)&&o.w!==p.w){if(p.w!==undefined)p.sw=clock,roleOf(k)==='lulu'&&bolt(p,...FACES[p.dir],0);p.w=o.w}
+  p.tx=x;p.ty=y;p.dir=clamp(o.d|0,0,3);p.on=o.on===true;p.z=o.z===true;p.at=+o.at||0;p.c=F[o.c]?o.c:'';if(Number.isInteger(o.w)&&o.w!==p.w){if(p.w!==undefined)showHit(roleOf(k),p);p.w=o.w}
   if(Number.isInteger(o.q)&&o.q!==p.q){if(p.q!==undefined)shine(k,o.q%10);p.q=o.q}
   if(typeof o.e==='string'&&o.e!==p.e){const[a,v]=o.e.split('.');if(p.e!==undefined&&a!==k&&v){if(CAST[a])skit(k,a,v[0]|0,talkRole(v,3,k),talkRole(v,4,a));else if(F[a])chatter(k,F[a],v[0]|0,talkRole(v,3,k))}}p.e=o.e||'';if(Math.hypot(p.x-x,p.y-y)>80)p.x=x,p.y=y;p.v=Math.hypot(x-p.x,y-p.y)/(gap()/1000+.03)}
  roll()}

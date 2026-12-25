@@ -28,9 +28,9 @@ function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[
  if(m.aim&&o){const x=o.x-S.x,y=o.y-S.y;S.dir=Math.abs(x)>=Math.abs(y)?(x<0?1:2):(y<0?3:0)}
  ready[slot]=clock+cool;casts=((casts/10|0)+1)%1000*10+slot;S.sw=clock;shine(me,slot);beat()}
 
-/* 每一格：飛行中的魔法彈、持續型的招式、加成 */
+/* 每一格：飛行中的魔法彈和箭、持續型的招式、加成 */
 let wasX=0,wasY=0;
-function magic(dt){for(const b of bolts){const a=b.i===undefined?null:slime(b.i);if(a){const x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y)||1;b.vx=x/d*230;b.vy=y/d*230}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.n){const o=herd().find(o=>Math.hypot(o.x-b.x,o.y-b.y)<13);if(o){b.life=0;strike(o,b.n)}}}for(let i=bolts.length;i--;)if(bolts[i].life<=0)bolts.splice(i,1);
+function magic(dt){for(const b of bolts){const a=b.i===undefined?null:slime(b.i);if(a){const x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y)||1;b.vx=x/d*b.v;b.vy=y/d*b.v}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(boltGone(b.x,b.y))b.life=0;else if(b.n){const o=herd().find(o=>Math.hypot(o.x-b.x,o.y-b.y)<13);if(o){b.life=0;strike(o,b.n)}}}for(let i=bolts.length;i--;)if(bolts[i].life<=0)bolts.splice(i,1);
  for(let i=soon.length;i--;)if(soon[i].t<=clock)soon.splice(i,1)[0].f();
  for(const id in aura){const u=aura[id],p=P[u.k],m=MOVE[u.role][u.slot],mine=u.k===me;if(!p||u.done)continue;
   if(p.z){u.done=u.slot>0;continue}
@@ -46,6 +46,6 @@ function skillButtons(){const on=playing&&!!S&&!S.z&&!C&&!open()&&outdoors();$('
  SLOTS.forEach((e,i)=>{const[name,cool]=SKILL[role][i],lock=level<UNLOCK[i],left=lock?0:Math.max(0,Math.ceil(ready[i]-clock));
   if(e.lock&&!lock&&e.who===role)fx.push({text:`學會「${name}」！`,x:S.x,y:S.y-52-i*14,vy:-7,life:3});e.lock=lock;e.who=role;if(!on)return;
   if(left)e.b.style.setProperty('--left',Math.min(100,Math.round((ready[i]-clock)/cool*100))+'%');
-  const key=[role,lock,left,touch].join();if(key===e.key)return;e.key=key;
+  const key=[role,lock,left,touch].join();if(key===e.key)return;e.key=key;skillLook(e.b,role,i);
   e.t.textContent=lock?`🔒 ${UNLOCK[i]} 級`:left?String(left):name;e.n.hidden=touch;e.b.classList.toggle('wait',left>0);e.b.classList.toggle('lock',lock);
-  e.b.setAttribute('aria-label',lock?`${name}，${UNLOCK[i]} 級學會`:left?`${name}，還要 ${left} 秒`:name)})}
+  e.b.setAttribute('aria-label',`${name}，${skillKind(role,i).n}`+(lock?`，${UNLOCK[i]} 級學會`:left?`，還要 ${left} 秒`:''))})}

@@ -6,7 +6,7 @@
 const ABILITY={
  kucha:[6,4,5,5,'扛器材練出來的手臂，都拿去按快門了。'],
  mama:[8,3,4,5,'知道的比說出來的多很多。'],
- gage:[7,2,4,7,'文書能力滿分，揮劍要先填申請表。'],
+ gage:[7,2,4,7,'文書能力滿分，公文唸起來像在唸咒。'],
  alu:[7,5,3,6,'下手很重，尤其是對構圖不好的東西。'],
  zirou:[7,3,5,6,'站著化妝三小時，腳都不會痠。'],
  ange:[4,4,7,3,'吃過宵夜的人，血都比較厚。'],
@@ -62,4 +62,4 @@ const SKILL={
 /* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對 */
 const BOOST={kucha:'000',mama:'--0',gage:'0-0',alu:'1-1',zirou:'--0',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'2-2',afu:'0-0'};
 /* 進門畫面和「大家的能力」用的招式清單，k 是角色 */
-const moveList=k=>SKILL[k].map(([n,,,info],i)=>el('p',{className:'move'},el('b',{textContent:n}),el('small',{textContent:i?`${UNLOCK[i]} 級學會`:'一開始就會'}),el('br'),info));
+const moveList=k=>SKILL[k].map(([n,,,info],i)=>el('p',{className:'move'},el('b',{textContent:n}),kindTag(k,i),el('small',{textContent:i?`${UNLOCK[i]} 級學會`:'一開始就會'}),el('br'),info));

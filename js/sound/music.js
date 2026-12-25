@@ -65,7 +65,7 @@ const MUSIC=(()=>{
  const tune=()=>{drop();if(open()||!playing||C)return;held=true;$('musicVol').value=Math.round(vol*100);show('sound')};
  b.addEventListener('pointerdown',e=>{held=false;drop();if(!e.button)hold=setTimeout(tune,500)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,drop);
  b.addEventListener('contextmenu',e=>{e.preventDefault();if(!held)tune()});
- b.addEventListener('click',e=>{drop();if(held&&e.detail){held=false;return}toggleMusic();if(e.detail)b.blur()}); /* 留著焦點的話，空白鍵會變成開關音樂而不是揮劍 */
+ b.addEventListener('click',e=>{drop();if(held&&e.detail){held=false;return}toggleMusic();if(e.detail)b.blur()}); /* 留著焦點的話，空白鍵會變成開關音樂而不是攻擊 */
  $('musicVol').addEventListener('input',e=>volume(e.target.value/100));
  paintBtn();
  return{toggle,volume,sync,tick,get state(){return{on,vol,ctx,scene,timer:!!timer,low,decks}}}})();

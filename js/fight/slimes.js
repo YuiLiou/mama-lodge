@@ -31,10 +31,9 @@ function strike(o,n){const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:nul
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
  fx.push({text:String(Math.round(n)),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,4);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
-const FACES=[[0,1],[-1,0],[1,0],[0,-1]],bolts=[];
-function swing(){if(clock-swungAt<(mage()?.85:.4)||S.z)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
- const t=target(mage()?85:40);if(t&&(!S.walk||mage())){const dx=t.x-S.x,dy=t.y-S.y;if(!S.walk)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(mage()){const d=Math.hypot(dx,dy)||1;return bolt(S,dx/d,dy/d,power(),t.i)}}
- const[vx,vy]=FACES[S.dir];if(mage())return bolt(S,vx,vy,power());
- for(const o of herd()){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>34||d>15&&dx*vx+dy*vy<d*.35)continue;strike(o,power())}}
-/* 魔法彈：n 是傷害，別人的只有畫面；i 是瞄準的那隻，會稍微追著牠轉彎 */
-function bolt(p,vx,vy,n,i){bolts.push({i,x:p.x+vx*8,y:p.y+vy*8,vx:vx*230,vy:vy*230,n,life:.55})}
+const FACES=[[0,1],[-1,0],[1,0],[0,-1]];
+/* 普通攻擊：速度、範圍、傷害都看職業（jobs.js 的 JOB）。遠距射出東西，近戰打面前的每一隻 */
+function swing(){const role=roleOf(me),job=jobOf(role);if(S.z||C||landPlan||!outdoors()||clock-swungAt<job.wait)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
+ const t=target(job.far?job.reach:job.reach+6);if(t&&(!S.walk||job.far)){const dx=t.x-S.x,dy=t.y-S.y,d=Math.hypot(dx,dy)||1;if(!S.walk)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(job.far)return bolt(S,role,dx/d,dy/d,power(),t.i)}
+ const[vx,vy]=FACES[S.dir];if(job.far)return bolt(S,role,vx,vy,power());
+ for(const o of herd()){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>job.reach||d>15&&dx*vx+dy*vy<d*job.arc)continue;strike(o,power())}}
