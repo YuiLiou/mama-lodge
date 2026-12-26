@@ -11,6 +11,8 @@ const move = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.
 /* 坐船：船長多傳船號、號碼牌、方向，乘客不動就 10 秒一次。兩艘船都有人一直開，是最花流量的情況 */
 g.run("S.x=584;S.y=390;boatBoard(0);S.b.t=999;BOATS[0].x=1234;BOATS[0].y=1111;BOATS[0].crew=[me]");
 const sail = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
+/* 對岸停船、叫船：最後下船（或叫船）的那個人，三分鐘內每次多帶一張短字條 */
+g.run("boatNote={n:0,d:2,at:srv()}"); const noted = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at }) - sail; g.run('boatNote=null');
 g.run("BOATS[0].crew=['@甲',me]"); const ride = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
 const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }) + event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
 const DAY = 360e6;
@@ -18,15 +20,17 @@ const DAY = 360e6;
 const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
 const boats = (n, caps = Math.min(2, n)) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return caps * per * one(sail) + (n - caps) * 6 * one(ride); };
 const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
-console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n\n線上人數\t一般玩\t一直打怪\t坐船`);
+console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n空船停在對岸或叫船：那個人每次多 ${noted} bytes，最多 ${g.run('BOAT_STAY/6e4')} 分鐘\n\n線上人數\t一般玩\t一直打怪\t坐船`);
 for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}`);
 
 /* 每次登入或重新整理，都要把整間民宿下載一次。帳號只會增加，所以估算有多少帳號時會變多大 */
-const snapshot = (people, made) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
+const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
   for (let i = 0; i < people; i++) { const k = who(i); W.people[k] = { ...me, at }; W.wallet[k] = { c: 1234, d: '2026-12-31', h: 2, p: 2 }; W.names[k] = k.slice(1); W.msgs[k] = '字'.repeat(20); for (const r of ['mama', 'lulu', 'afu']) W.levels[k + '_' + r] = { x: 1234, a: 3, b: 3, c: 3, d: 3 }; }
   for (let i = 0; i < made; i++) W.made['m' + at.toString(36) + i] = { t: 'chair', c: 1, k: who(i % people), x: 20, y: 20, px: 20, py: 20, by: who(i % people), at };
-  for (let i = 0; i < 600; i++) W.land[`${i % 40}_${50 + (i / 40 | 0)}`] = { x: i % 40, y: 50, t: 1, by: who(i % people), at };
+  for (let i = 0; i < cells; i++) W.land[`${i % 40}_${50 + (i / 40 | 0)}`] = { x: i % 40, y: 50, t: 1, by: who(i % people), at };
   for (let i = 0; i < 60; i++) W.chat['c' + at.toString(36) + i] = { k: who(i % people), text: '字'.repeat(20), at };
   return event('/', W); };
-console.log('\n每次登入要下載（每人練 3 個角色，房子 600 格）');
-for (const [p, m] of [[11, 60], [30, 150], [100, 400]]) { const b = snapshot(p, m); console.log(`${p} 個帳號、${m} 件家具\t${Math.round(b / 1000)} KB，一天登入 100 次用掉 ${(b * 100 / DAY * 100).toFixed(1)}%`); }
+/* 三塊空地全部蓋滿就是這麼多格，再多人也不會超過 */
+const full = g.run('(()=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);return n})()');
+console.log('\n每次登入要下載（每人練 3 個角色）');
+for (const [p, m, c] of [[11, 60, 600], [30, 150, 600], [100, 400, 600], [11, 60, 1500], [30, 150, full], [100, 400, full]]) { const b = snapshot(p, m, c); console.log(`${p} 個帳號、${m} 件家具、房子 ${c} 格\t${Math.round(b / 1000)} KB，一天登入 100 次用掉 ${(b * 100 / DAY * 100).toFixed(1)}%`); }

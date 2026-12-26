@@ -6,12 +6,15 @@
    ・船的位置就是船長的 x、y。乘客的 x、y 固定寫碼頭，坐著不動就不用一直傳
    ・船長下船、離線或 BOAT_LIVE 毫秒沒消息，下一位自動變船長，從自己畫面上的位置接著開，並馬上傳一次
    ・斷線太久的人回來時換一張新的號碼牌，排到最後面，不會把方向盤搶回去
-   ・離開時（關網頁、回首頁、切到別的 App）傳出去的位置一律是碼頭，所以不會有人留在水中央 */
+   ・離開時（關網頁、回首頁、切到別的 App）傳出去的位置一律是碼頭，所以不會有人留在水中央
+   ・空船平常停民宿。要停在對岸，或有人叫船時，最後下船的人（或叫船的人）多帶一張字條 f：船號＋碼頭代號＋時間，
+     BOAT_STAY 毫秒內有效，每支手機都照最新的那張把空船開過去；過期就自己回民宿。沒有人留字條也一樣回民宿 */
 const BOAT_SEATS=[[15,0],[3,-4],[-9,4],[-21,-3]]; /* 四個座位：離船中心多遠（往船頭, 往右舷） */
 const BOAT_TOP=108,BOAT_WIDE=16,BOAT_NOSE=26,BOAT_LIVE=15000,BOAT_REACH=48; /* 最快每秒幾點、船的碰撞半徑、船頭多長、多久沒消息就換人開、離碼頭多近才能下船 */
 const BOAT_IDLE=[4,9],BOAT_HOME=95,BOAT_TALK=26000; /* 空船等幾秒才自己回去（在碼頭邊, 在湖上）、回去的速度、每幾毫秒聊一次 */
 const EGG_P=5;
-const BOATS=[['花生號',574,435,['#f4efe2','#d8cdb6','#d9634c']],['烏雲號',626,393,['#eef2f6','#c5d0da','#3f6fa8']]].map(([n,x,y,c])=>({n,dock:[x,y],c,x,y,h:0,sp:0,vx:0,vy:0,crew:[],cap:'',from:null,idle:-99,sig:'',hello:0,slot:0,trail:[],drop:0,bump:0}));
+const BOAT_STAY=180000,BOAT_NEAR=36; /* 空船在外面的碼頭等多久、叫船時從多遠（幾格）的地方開過來 */
+const BOATS=[['花生號',['#f4efe2','#d8cdb6','#d9634c']],['烏雲號',['#eef2f6','#c5d0da','#3f6fa8']]].map(([n,c],i)=>({n,dock:DOCKS[0].berth[i],c,x:DOCKS[0].berth[i][0],y:DOCKS[0].berth[i][1],h:0,sp:0,vx:0,vy:0,crew:[],cap:'',from:null,idle:-99,sig:'',hello:0,slot:0,trail:[],drop:0,bump:0,used:0,goal:undefined}));
 const boatRead=v=>{const m=/^([01])([1-9]\d?\d?)([a-p]?)$/.exec(typeof v==='string'?v:'');return m?{n:+m[1],t:+m[2],h:m[3]?m[3].charCodeAt(0)-97:-1}:null};
 /* 別人現在的座位。自己的在 S.b：{n 船號, t 號碼牌, seen 雲端有沒有看到我在船上} */
 const boatRider=k=>{const o=obj(W.people[k]);return o.on===true&&!o.z&&srv()-o.at<BOAT_LIVE?boatRead(o.b):null};
@@ -22,12 +25,24 @@ const boatSeat=k=>BOATS.find(b=>b.crew.includes(k))||null;
 /* 同一艘船的名字都從最高的那個頭上面開始排，才不會蓋住別人的臉 */
 const boatHead=k=>{const b=boatSeat(k);return b?Math.min(...b.crew.map(j=>P[j].y)):P[k].y};
 const boatTicket=n=>Math.min(999,1+boatLine(n).reduce((m,[b,k])=>k===me?m:Math.max(m,b.t),0));
-/* 沒有船的人站的地方：碼頭上，每個人固定一格，不會疊在一起 */
-const pierSpot=k=>{const q=thingDice(k);return[570+q%3*6,380+(q>>2)%5*6]};
+/* 沒有船的人站的地方：碼頭上（d 是 DOCKS 的第幾個），每個人固定一格，不會疊在一起 */
+const pierSpot=(k,d=0)=>{const q=thingDice(k),{x,y,w,h}=DOCKS[d].deck;return d?[x*T+9+q%3*(w*T-18>>1),y*T+11+(q>>2)%5*(h*T-18>>2)]:[570+q%3*6,380+(q>>2)%5*6]};
+
+/* ── 空船停在哪裡 ── f 是 "03" 加 4 位 36 進位的秒數：花生號停在 3 號碼頭（DOCKS 的順序） */
+let boatNote=null; /* 自己留的那張：{n 船號, d 碼頭, at 什麼時候} */
+const NOTE_LOOP=36**4,noteText=q=>`${q.n}${q.d}${(Math.floor(q.at/1000)%NOTE_LOOP).toString(36).padStart(4,'0')}`;
+function noteRead(v){const m=/^([01])([0-3])([0-9a-z]{4})$/.exec(typeof v==='string'?v:'');if(!m)return null;const now=Math.floor(srv()/1000);let age=(now%NOTE_LOOP-parseInt(m[3],36)+NOTE_LOOP)%NOTE_LOOP;if(age>NOTE_LOOP/2)age-=NOTE_LOOP;return{n:+m[1],d:+m[2],at:(now-age)*1000}}
+const noteLive=q=>!!q&&srv()-q.at<BOAT_STAY&&q.at-srv()<1e4;
+/* 每艘船最新的一張，沒有就是 null */
+function boatNotes(){const best=BOATS.map(()=>null),add=q=>{if(noteLive(q)&&(!best[q.n]||q.at>best[q.n].at||q.at===best[q.n].at&&q.d>best[q.n].d))best[q.n]=q}; /* 同一秒寫的就看碼頭的順序，每支手機才會選同一張 */
+ for(const k of Object.keys(W.people).sort())if(k!==me){const f=obj(W.people[k]).f;if(f)add(noteRead(f))}if(boatNote)add(noteRead(noteText(boatNote)));return best}
+/* 最後一個人離開時留字條。停在民宿或湖上本來就會自己回去，只有要蓋掉舊字條時才需要 */
+function boatLeave(n,d){if(d>0||boatNotes()[n])boatNote={n,d:Math.max(0,d),at:srv()}}
 
 /* ── 傳出去的 ── 接在 people.js 的 self() 後面 */
-function boatSelf(on){if(!S.b)return{};const b=BOATS[S.b.n],[x,y]=pierSpot(me);if(!on)return{x,y,d:0};const id=S.b.n+''+S.b.t;
- return b.crew[0]===me?{x:Math.round(b.x),y:Math.round(b.y),b:id+String.fromCharCode(97+boatTurn(b.h))}:{x,y,d:0,b:id}}
+function boatSelf(on){const f=noteLive(boatNote)?{f:noteText(boatNote)}:{};if(!S.b)return f;const b=BOATS[S.b.n],d=boatDock(b),[x,y]=pierSpot(me);
+ if(!on){const[x,y]=pierSpot(me,Math.max(0,d));return{x,y,d:0,...(d>0&&b.crew.length<2?{f:noteText({n:S.b.n,d,at:srv()})}:f)}}const id=S.b.n+''+S.b.t;
+ return b.crew[0]===me?{x:Math.round(b.x),y:Math.round(b.y),b:id+String.fromCharCode(97+boatTurn(b.h)),...f}:{x,y,d:0,b:id,...f}}
 const boatTurn=h=>((Math.round(h/Math.PI*8)%16)+16)%16; /* 船頭方向分 16 格，0 是右邊，順時針 */
 const angleGap=(a,b)=>{const d=(b-a)%(Math.PI*2);return d>Math.PI?d-Math.PI*2:d<-Math.PI?d+Math.PI*2:d};
 
@@ -36,23 +51,29 @@ const boatRim=[[0,0],...Array.from({length:12},(_,i)=>[Math.cos(i*.5236)*BOAT_WI
 const boatFits=(x,y)=>boatRim.every(([a,b])=>lakeWet(Math.floor((x+a)/T),Math.floor((y+b)/T)));
 /* 位置不對時（例如接手時剛好貼著岸），移到最近開得動的地方 */
 function boatFree(b){if(boatFits(b.x,b.y))return;for(let d=3;d<90;d+=3)for(let i=0;i<16;i++){const x=b.x+Math.cos(i*.3927)*d,y=b.y+Math.sin(i*.3927)*d;if(boatFits(x,y)){b.x=x;b.y=y;return}}[b.x,b.y]=b.dock}
-/* 每一格水面離碼頭幾步，空船照著越來越小的走就會回家。第一次用到才算 */
-let boatMap=null;
-function boatWay(){if(boatMap)return boatMap;const m=boatMap=new Uint16Array(MW*MH).fill(65535),q=[at(39,26)];m[q[0]]=0;for(let n=0;n<q.length;n++){const i=q[n],x=i%MW,y=i/MW|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=at(x+a,y+b);if(m[j]===65535&&boatFits((x+a+.5)*T,(y+b+.5)*T)){m[j]=m[i]+1;q.push(j)}}}return m}
-function boatHome(b,dt){const[X,Y]=b.dock,m=boatWay();let tx=X,ty=Y;
- if(Math.hypot(X-b.x,Y-b.y)>64){const x=b.x/T|0,y=b.y/T|0;let best=65535;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const d=m[at(clamp(x+i,0,MW-1),clamp(y+j,0,MH-1))];if(d<best&&(i||j)){best=d;tx=(x+i+.5)*T;ty=(y+j+.5)*T}}if(best===65535){b.x=X;b.y=Y;return}}
+/* 每一格水面離停船的地方幾步，空船照著越來越小的走就會到。每個碼頭的兩個船位各算一張，第一次用到才算 */
+const boatMaps={};
+function boatWay(d,i){const id=d?d+'_'+i:'0';if(boatMaps[id])return boatMaps[id];const[X,Y]=DOCKS[d].berth[i],m=boatMaps[id]=new Uint16Array(MW*MH).fill(65535),q=[d?at(X/T|0,Y/T|0):at(39,26)];m[q[0]]=0;for(let n=0;n<q.length;n++){const i=q[n],x=i%MW,y=i/MW|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=at(x+a,y+b);if(m[j]===65535&&boatFits((x+a+.5)*T,(y+b+.5)*T)){m[j]=m[i]+1;q.push(j)}}}return m}
+/* 從很遠的地方叫船時，先讓船出現在 BOAT_NEAR 格外，幾秒就到 */
+function boatSkip(b,m){let x=b.x/T|0,y=b.y/T|0,go=false;for(let v=m[at(x,y)];v<65535&&v>BOAT_NEAR;v=m[at(x,y)]){const q=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,c])=>m[at(x+a,y+c)]<v);if(!q)break;x+=q[0];y+=q[1];go=true}if(go){b.x=(x+.5)*T;b.y=(y+.5)*T;b.trail.length=0}}
+function boatHome(b,i,dt){const go=b.goal,[X,Y]=DOCKS[go].berth[i],m=boatWay(go,i);let tx=X,ty=Y;
+ if(Math.hypot(X-b.x,Y-b.y)>(go?26:64)){const x=b.x/T|0,y=b.y/T|0;let best=65535;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const d=m[at(clamp(x+i,0,MW-1),clamp(y+j,0,MH-1))];if(d<best&&(i||j)){best=d;tx=(x+i+.5)*T;ty=(y+j+.5)*T}}if(best===65535){b.x=X;b.y=Y;return}}
  const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy),v=BOAT_HOME*dt;if(d<=v){b.x=tx;b.y=ty}else{b.x+=dx/d*v;b.y+=dy/d*v}
  const near=tx===X&&d<30;b.h+=clamp(angleGap(b.h,near?0:Math.atan2(dy,dx)),-3*dt,3*dt);b.sp=d<=v&&tx===X?0:BOAT_HOME}
 const boatDocked=b=>b.x===b.dock[0]&&b.y===b.dock[1];
-const boatByPier=b=>Math.hypot(b.x-clamp(b.x,PIER.x*T,(PIER.x+PIER.w)*T),b.y-clamp(b.y,PIER.y*T,(PIER.y+PIER.h)*T))<BOAT_REACH;
+/* 靠在哪個碼頭旁邊，-1 是都不在 */
+const boatDock=b=>DOCKS.findIndex(({deck:q})=>Math.hypot(b.x-clamp(b.x,q.x*T,(q.x+q.w)*T),b.y-clamp(b.y,q.y*T,(q.y+q.h)*T))<BOAT_REACH),boatByPier=b=>boatDock(b)>=0;
 
 /* ── 每一格 ── update.js 呼叫，回傳自己是不是在船上。mx、my 是搖桿 */
 function boatTick(dt,mx,my){if(S.b&&S.z)S.b=null;if(S.b)boatCheck();
- const seated=new Set;
+ const seated=new Set,notes=boatNotes();
  BOATS.forEach((b,n)=>{const crew=b.crew=boatCrew(n),cap=crew[0]||'',old=b.cap,x=b.x,y=b.y;
   if(cap!==old){b.cap=cap;b.from=null;if(!cap)b.idle=clock+BOAT_IDLE[+!boatByPier(b)];
    if(cap===me){boatFree(b);if(old){toast(`換你當${b.n}的船長了，${touch?'用搖桿':'用方向鍵'}開船`);beat(true)}}}
-  if(!cap){b.sp*=1-Math.min(1,dt*2);if(clock>b.idle&&!boatDocked(b))boatHome(b,dt);else if(boatDocked(b))b.h+=clamp(angleGap(b.h,0),-2*dt,2*dt)}
+  if(cap)b.used=srv();
+  if(!cap){const q=notes[n],goal=q&&q.at>b.used-5000?q.d:0,[X,Y]=DOCKS[goal].berth[n];
+   if(b.goal===undefined){b.x=X;b.y=Y}else if(goal!==b.goal&&q){b.goal=goal;boatSkip(b,boatWay(goal,n))}b.goal=goal;
+   b.sp*=1-Math.min(1,dt*2);if(b.x===X&&b.y===Y)b.h+=clamp(angleGap(b.h,0),-2*dt,2*dt);else if(clock>b.idle)boatHome(b,n,dt)}
   else if(cap===me)boatSteer(b,dt,mx,my);
   else boatFollow(b,obj(W.people[cap]),dt);
   if(dt>0){b.vx=(b.x-x)/dt;b.vy=(b.y-y)/dt}
@@ -61,7 +82,7 @@ function boatTick(dt,mx,my){if(S.b&&S.z)S.b=null;if(S.b)boatCheck();
  /* 沒有座位卻在水上的人（離線的船長、剛下船的乘客）：站到碼頭 */
  for(const k of Object.keys(P)){if(k===me||seated.has(k))continue;const p=P[k],o=obj(W.people[k]);if(o.b||lakeSpot(p.tx,p.ty)){[p.tx,p.ty]=pierSpot(k);if(lakeSpot(p.x,p.y)||Math.hypot(p.x-p.tx,p.y-p.ty)>80){p.x=p.tx;p.y=p.ty}}}
  if(S.b&&!seated.has(me))boatOff('船坐滿了，等下一趟吧');
- sightTick(S.b?BOATS[S.b.n]:null);return!!S.b}
+ sightTick(S.b?BOATS[S.b.n]:null);placeTick(S.b);miniTick();return!!S.b}
 /* 雲端上我是不是還在船上。一度不見了，而船上有別人，就重新排到最後面 */
 function boatCheck(){const o=obj(W.people[me]),b=boatRead(o.b),live=o.s===session&&o.on===true&&!!b&&b.n===S.b.n&&b.t===S.b.t&&srv()-o.at<BOAT_LIVE;
  if(live)S.b.seen=true;else if(S.b.seen&&boatLine(S.b.n).some(([,k])=>k!==me)){S.b.t=boatTicket(S.b.n);S.b.seen=false}}
@@ -85,23 +106,23 @@ function boatFollow(b,o,dt){const q=boatRead(o.b);if(!q||q.h<0)return;const X=in
 const boatSay=n=>{const b=BOATS[n],c=b.crew;return`${b.n}：`+(!c.length?'空船，上船就由你開':c.length>=BOAT_SEATS.length?'坐滿了，等下一趟':`${nameOf(c[0])}在開，還有 ${BOAT_SEATS.length-c.length} 個位子`)};
 const onPier=()=>!!S&&floor[at(S.x/T|0,S.y/T|0)]===10;
 /* 站在碼頭上時，最近的船；都不在就是等船。碼頭上常常站滿人，所以船優先，除非正對著旁邊的人 */
-function boatNear(){if(!onPier())return null;const a=BOATS.map((b,n)=>({boat:n,word:'坐船',x:b.x,y:b.y+4,d:Math.hypot(b.x-S.x,b.y-S.y)})).filter(q=>q.d<68).sort((p,q)=>p.d-q.d)[0];return a?{...a,d:Math.min(2,a.d/3)}:{pier:true,word:'等船',x:S.x,y:S.y-24,d:25}}
-const boatWait=()=>BOATS.map((b,n)=>b.crew.length?boatSay(n):`${b.n}正在回來的路上`).join('；');
+function boatNear(){if(!onPier())return shoreNear();const here=dockHere();const a=BOATS.map((b,n)=>({boat:n,word:'坐船',x:b.x,y:b.y+4,d:Math.hypot(b.x-S.x,b.y-S.y)})).filter(q=>q.d<68&&!(here&&BOATS[q.boat].crew.length>=BOAT_SEATS.length)).sort((p,q)=>p.d-q.d)[0];return a?{...a,d:Math.min(2,a.d/3)}:{pier:true,word:here||boatCall(here)>=0?'叫船':'等船',use:()=>dockAsk(here),x:S.x,y:S.y-24,d:25}}
+const boatWait=(d=0)=>BOATS.map((b,n)=>b.crew.length?boatSay(n):b.goal===d?`${b.n}正在${d?'過':'回'}來的路上`:`${b.n}停在${DOCKS[b.goal||0].n}`).join('；');
 function boatBoard(n){if(!playing||S.b||S.z||C||landPlan||open()||!onPier())return false;const wait=Math.ceil(hurtAt+CALM-clock),b=BOATS[n];
  if(wait>0){toast(`剛被咬，先喘口氣，${wait} 秒後再上船`);return false}
  if(b.crew.length>=BOAT_SEATS.length){toast(`${b.n}坐滿了，等下一趟`);return false}
  S.b={n,t:boatTicket(n),seen:false};held=false;near=null;endSpells(me);soon.length=0;boatTick(0,0,0);if(!S.b)return false;
  const cap=b.crew[0];toast(cap===me?`你是${b.n}的船長，${touch?'用搖桿':'用方向鍵'}開船`:`${nameOf(cap)}在開船，坐好看風景`);ui();beat(true);return true}
 
-/* ── 下船 ── 靠近碼頭直接下；離太遠就請船家載回去。船留給下一位，沒人的話過一下子自己回來 */
-function boatOff(text){if(!S.b)return;const far=!boatByPier(BOATS[S.b.n]);S.b=null;[S.x,S.y]=pierSpot(me);S.tx=S.ty=undefined;S.dir=0;S.walk=0;if(far){cam.x=S.x;cam.y=S.y}if($('boatMenu').open)$('boatMenu').close();BOATS.forEach((b,n)=>{b.crew=boatCrew(n)});ui();beat(true);if(text)toast(text)}
-const atEggs=()=>{const b=BOATS[S.b.n];return Math.hypot(b.x-64*T,b.y-62*T)<62};
+/* ── 下船 ── 靠近碼頭直接下；離太遠就請船家載回民宿。船留給下一位，沒人的話在對岸等一陣子，再自己回去 */
+function boatOff(text){if(!S.b)return;const n=S.b.n,d=boatDock(BOATS[n]),far=d<0;S.b=null;[S.x,S.y]=pierSpot(me,Math.max(0,d));S.tx=S.ty=undefined;S.dir=0;S.walk=0;if(far){cam.x=S.x;cam.y=S.y}if($('boatMenu').open)$('boatMenu').close();BOATS.forEach((b,n)=>{b.crew=boatCrew(n)});if(!BOATS[n].crew.length)boatLeave(n,d);ui();beat(true);if(text)toast(text)}
+const atEggs=()=>{const b=BOATS[S.b.n];return Math.hypot(b.x-63*T,b.y-63*T)<118}; /* 比下船的範圍大一圈，靠岸前先聞到 */
 const boatWord=()=>boatByPier(BOATS[S.b.n])?'下船':atEggs()?'買茶葉蛋':'下船',boatReady=()=>boatByPier(BOATS[S.b.n])||atEggs();
-function boatUse(){if(boatByPier(BOATS[S.b.n]))return boatOff('下船了，小心地滑');if(atEggs())return buyEgg();boatPage()}
+function boatUse(){const d=boatDock(BOATS[S.b.n]);if(d>=0)return boatOff(d?`到${DOCKS[d].n}了，小心地滑`:'下船了，小心地滑');if(atEggs())return buyEgg();boatPage()}
 function boatPage(){const b=BOATS[S.b.n],seen=sightsSeen(),got=SIGHTS.filter(s=>seen[s.id]),left=SIGHTS.filter(s=>!seen[s.id]),mates=b.crew.filter(k=>k!==me);
- $('boatTitle').textContent='離碼頭太遠了';$('boatText').textContent=b.crew[0]===me&&mates.length?`在這裡不能直接下船。你先回去的話，${nameOf(mates[0])}會接手開船。`:'在這裡不能直接下船，可以請船家載你回去。';
+ $('boatTitle').textContent='離碼頭太遠了';$('boatText').textContent=b.crew[0]===me&&mates.length?`把船開到碼頭旁邊才能下船。你先回民宿的話，${nameOf(mates[0])}會接手開船。`:'把船開到碼頭旁邊才能下船，也可以請船家載你回民宿。';
  $('boatSights').textContent=`逛過 ${got.length}／${SIGHTS.length} 個地方`+(left.length?`，還沒去：${left.map(s=>s.n).join('、')}`:'，全部逛完了');
- $('boatActs').replaceChildren(itemBtn('請船家載我回去',()=>{$('boatMenu').close();boatOff('船家划著小艇，把你載回碼頭了')},'go'),...mates.map(k=>itemBtn(`跟${nameOf(k)}聊聊`,()=>{$('boatMenu').close();if(P[k]&&S.b)greet(k)})),itemBtn('繼續遊湖',()=>$('boatMenu').close()));
+ $('boatActs').replaceChildren(itemBtn('請船家載我回民宿',()=>{$('boatMenu').close();boatOff('船家划著小艇，把你載回碼頭了')},'go'),...mates.map(k=>itemBtn(`跟${nameOf(k)}聊聊`,()=>{$('boatMenu').close();if(P[k]&&S.b)greet(k)})),itemBtn('繼續遊湖',()=>$('boatMenu').close()));
  show('boatMenu')}
 /* 在船上不能搬家具、蓋房子、貼字條 */
 function boatBusy(why='先下船，再來弄家具和房子'){if(!S||!S.b)return false;for(const d of['shop','news','write','landPick'])if($(d).open)$(d).close();toast(why);return true}
@@ -161,4 +182,4 @@ function boatWakes(g,r,cx,cy,t){for(const b of BOATS){const X=b.x-cx,Y=b.y-cy;if
   g.globalAlpha=1;lakeGlint(r,X+30*Math.cos(b.h),Y+30*Math.sin(b.h)+16,'#ffd98a',5,8,t,b.dock[0])}}
 /* 船名和誰在開：站在碼頭上才顯示；坐在船上時是邊緣的路標 */
 function lakeTags(cx,cy){const show=playing&&!open()&&onPier()&&!S.b;BOATS.forEach((b,n)=>{const id='#boat'+n;if(show&&b.x-cx>-10&&b.x-cx<VW+10)tag(id,b.x-cx,b.y-cy+32,'boat',boatSay(n));else if(TAG[id])TAG[id].hidden=true});lakeWay(cx,cy)}
-GUIDE.splice(2,0,[['空白','E'],'在碼頭坐船、下船，用方向鍵開船']);
+GUIDE.splice(2,0,[['空白','E'],'在碼頭坐船、叫船，用方向鍵開船']);

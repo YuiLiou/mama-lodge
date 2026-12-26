@@ -250,9 +250,9 @@ async function land() {
   const put = (x, y, t2, by = WHO.afu) => r(`W.land['${x}_${y}']={x:${x},y:${y},t:${t2},by:'${by}',at:srv()};landSync('${x}_${y}')`);
 
   /* 地圖 */
-  t('舊地圖不變、往南加長', r('MH===76&&LAND===46&&YARD===29&&DOOR.join()==="21,24"')); t('從大門走得到空地', r('canReach(30,46)&&canReach(1,46)&&canReach(40,74)'));
+  t('舊地圖不變、往南加長', r('MH===116&&LAND===46&&YARD===29&&DOOR.join()==="21,24"')); t('從大門走得到空地', r('canReach(30,46)&&canReach(1,46)&&canReach(40,74)'));
   t('代號對照沒有變', r("LAND_OF.map(k=>k[0]||'-').join('')"), 'ffffffffffwwwwwwww--dddddddd--wwwwwwwwfp'); t('樣式名稱沒有變', r('[...LAND_FLOORS,...LAND_LOOKS.map(c=>c[0])].join()'), '木地板,磁磚,紅地毯,藍地毯,木棧板,榻榻米,黑白格,草地,粉紅地毯,石板,木牆,白牆,藍牆,粉牆,綠牆,夜色,磚牆,石牆');
-  t('可以蓋的格子夠多', r('{let n=0;for(let y=LAND;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);n>1100}')); t('可以蓋的都在規則範圍內', r('{let ok=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&!(x>=1&&x<=40&&y>=46&&y<=74))ok=false;ok}'));
+  t('可以蓋的格子夠多', r('{let n=0;for(let y=LAND;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);n>1100}')); t('可以蓋的都在規則範圍內', r('{let ok=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&!(x>=1&&x<=40&&(y>=46&&y<=74||y>=78&&y<=114)||x>=110&&x<=135&&y>=20&&y<=45))ok=false;ok}'));
   t('價錢', r("['floor','wall','window','door'].map(k=>LAND_KINDS[k].p).join()"), '5,8,10,30');
 
   /* 一鍵小屋：人在屋裡就能開始蓋 */
@@ -301,7 +301,7 @@ async function land() {
   /* 上限 */
   r('money=9000'); draw(Array.from({ length: 61 }, (_, i) => [1 + i % 31, 71 + (i / 31 | 0), 0])); t('一次最多 60 格', r('landPlan.why'), '一次最多 60 格'); r("landPlan.cells=new Map([...landPlan.cells].slice(0,60));landRefresh()"); t('60 格可以', r('landPlan.why'), '');
   r("landPlan.stroke={x:1,y:69};landUse('wall');landPlan.stroke={x:2,y:69};landLine(4,69)"); t('畫到 60 格就停', r('landPlan.cells.size+" "+landPlan.hint'), '60 一次最多 60 格，先蓋好再繼續'); r('landStop()');
-  r(`{let n=landMine();for(let y=64;y<=70&&n<199;y++)for(let x=2;x<39&&n<199;x++){W.land[landId(x,y)]={x,y,t:0,by:WHO.mama,at:srv()};n++}landSync()}`); draw([[5, 58, 0]]); t('第 200 格可以', r('landPlan.why'), ''); draw([[5, 58, 0], [6, 58, 0]]); t('第 201 格不行', r('landPlan.why'), '每個人最多蓋 200 格');
+  r(`{let n=landMine();for(let y=64;y<=73&&n<299;y++)for(let x=2;x<39&&n<299;x++)if(landSpot(x,y)&&n<299){W.land[landId(x,y)]={x,y,t:0,by:WHO.mama,at:srv()};n++}landSync()}`); draw([[5, 58, 0]]); t('第 300 格可以', r('landPlan.why'), ''); draw([[5, 58, 0], [6, 58, 0]]); t('第 301 格不行', r('landPlan.why'), '每個人最多蓋 300 格');
   r("landPlan.cells.clear();landPlan.cells.set('2_64',{x:2,y:64,t:1});landRefresh()"); t('滿了還是能換樣式', r('landPlan.why'), ''); r("landStop();for(const id in W.land)if(W.land[id].y>=64)delete W.land[id];landSync()");
 
   /* 家具和字條 */

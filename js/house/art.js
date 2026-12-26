@@ -18,8 +18,10 @@ function groundTile(r,q,f,x,y){const X=x*T,Y=y*T;
  else if(f===18){r(X,Y,T,T,(x+y)%2?'#5d9a55':'#569050');for(let i=0;i<4;i++){const a=X+q()*14|0,b=Y+q()*12|0;r(a,b,1,3,'#74b368');r(a+1,b+1,1,2,'#4a7f46')}if((x*7+y*5)%11===0){r(X+6,Y+6,3,3,'#fff');r(X+7,Y+7,1,1,'#f0c96d')}}
  else if(f===19){r(X,Y,T,T,'#d98fa5');for(let i=0;i<5;i++)r(X+q()*15|0,Y+q()*15|0,1,1,i%2?'#eba9bb':'#c97b93')}
  else if(f===7){r(X,Y,T,T,'#6d7280');r(X,Y+15,T,1,'#4b4f5e');r(X+(y%2?15:7),Y,1,T,'#4b4f5e');r(X+2,Y+2,4,1,'#868c9a')}
+ else if(f===8&&plotAt(x,y)>0)plotGrass(r,q,x,y);
  else if(f===8){r(X,Y,T,T,(x+y)%2?'#487a50':'#457549');for(let i=0;i<3;i++){const a=X+(q()*14|0),b=Y+(q()*12|0);r(a,b+1,1,2,'#5f9566');r(a+2,b,1,3,'#5f9566')}
   if(q()<.16){const a=X+(q()*6|0),b=Y+(q()*9|0);r(a+1,b,7,5,'#c9d8e4');r(a,b+1,9,3,'#c9d8e4');r(a+1,b,6,3,'#eef4fa')}else if(q()<.07){const a=X+4+(q()*6|0),b=Y+4+(q()*6|0);r(a,b+1,3,1,'#fff');r(a+1,b,1,3,'#fff');r(a+1,b+1,1,1,'#f0c96d')}}
+ else if(f>10)placeTile(r,q,f,x,y);
  else if(f===9){r(X,Y,T,T,'#8a7355');for(let i=0;i<5;i++)r(X+(q()*14|0),Y+(q()*15|0),2,1,i%2?'#9c8566':'#75603f')}
 }
 function paint(){const r=rect(bg);let s=7;const q=()=>(s=(s*16807)%2147483647)/2147483647;

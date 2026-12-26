@@ -136,6 +136,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 蓋房子：上面是總價和蓋好，下面是工具。畫面上其他按鈕先收起來 */
 #tabs{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
 #view.planning~:is(#hud,#skills,#potions,#ticker,#musicBtn){display:none!important}
+#view.planning~#toast{top:calc(140px + env(safe-area-inset-top))} /* 讓出切換空地的按鈕 */
 #landTop{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:8px;min-height:58px;padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));background:var(--panel);border-bottom:2px solid var(--gold);z-index:1}
 #landTop p{margin:0 auto 0 0;min-width:0;line-height:1.3;font-size:.95rem}#landTop p b{display:block;color:var(--gold)}#landTop .bad{color:#ff9d97;font-weight:700}#landTop button{min-height:44px;padding:0 14px;white-space:nowrap}
 #landBar{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--panel);border-top:2px solid var(--line);z-index:1}
@@ -182,7 +183,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #xpBar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#5b9ade 50%,#3c74b4 50%);transition:width .3s}#xpBar b{position:relative;display:block;text-align:center;font-size:.85rem;line-height:20px;white-space:nowrap;color:#fff;text-shadow:1px 1px #0b1320,-1px 1px #0b1320,1px -1px #0b1320,-1px -1px #0b1320}
 @media(prefers-reduced-motion:reduce){#xpBar i{transition:none}}
 /* 坐船：景點介紹、畫面邊緣的路標、碼頭旁的船名 */
-#sight{position:fixed;left:50%;top:calc(116px + env(safe-area-inset-top));transform:translateX(-50%);width:min(340px,calc(100% - 32px));padding:8px 14px 10px;background:#0f1a2bf2;border:3px solid var(--gold);text-align:center;pointer-events:none;z-index:2}
+#sight{position:fixed;left:50%;top:calc(148px + env(safe-area-inset-top));transform:translateX(-50%);width:min(340px,calc(100% - 32px));padding:8px 14px 10px;background:#0f1a2bf2;border:3px solid var(--gold);text-align:center;pointer-events:none;z-index:2}
 #sight.low{top:auto;bottom:calc(244px + env(safe-area-inset-bottom))}
 #sight b{display:block;color:var(--gold);font-size:1.2rem;line-height:1.35}#sight p{margin:2px 0 0;line-height:1.5;text-wrap:balance}#sight small{display:block;margin-top:4px;color:#9fe0c0;font-size:.9rem;font-weight:700;text-wrap:balance}#sight small:empty{display:none}
 #lakeWay{position:fixed;inset:0;overflow:hidden;pointer-events:none}
@@ -191,3 +192,31 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #tags span.boat{background:var(--gold);color:var(--dark)}
 #boatMenu button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}
 @media(max-height:480px){#sight,#sight.low{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:calc(172px + env(safe-area-inset-left));right:calc(246px + env(safe-area-inset-right));transform:none;width:auto;max-width:400px;margin:auto}}
+/* 走到新地區：和景點介紹共用同一個框，這種是大字、不搶畫面的橫幅，幾秒後自己淡掉 */
+#sight.place{width:max-content;max-width:calc(100% - 32px);min-width:210px;padding:7px 30px 9px;border:0;background:linear-gradient(90deg,#0f1a2b00,#0f1a2be8 18%,#0f1a2be8 82%,#0f1a2b00);animation:placeIn var(--stay,2.5s) both}
+#sight.place::before,#sight.place::after{content:'';position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,#f0c96d00,var(--gold) 25%,var(--gold) 75%,#f0c96d00)}#sight.place::before{top:0}#sight.place::after{bottom:0}
+#sight.place b{font-size:1.7rem;line-height:1.25;letter-spacing:.14em;margin-right:-.14em;text-shadow:2px 2px #0b1320}#sight.place p{font-size:.95rem;margin:0}
+#sight.place.first b{font-size:1.95rem}#sight.place small{color:#9fe0c0}
+@keyframes placeIn{0%{opacity:0;translate:0 -8px}12%{opacity:1;translate:0 0}82%{opacity:1}100%{opacity:0}}
+/* 右上角小地圖：在首頁和音樂按鈕下面；橫的手機放到首頁按鈕左邊 */
+#mini{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(114px + env(safe-area-inset-top));width:112px;height:102px;padding:0;border:2px solid var(--line);background:#0b1320e6;display:block;touch-action:manipulation;overflow:hidden}
+#mini[hidden]{display:none}#mini canvas{display:block;width:108px;height:78px;pointer-events:none}#mini b{display:block;height:20px;font-size:.8rem;line-height:20px;text-align:center;white-space:nowrap;color:var(--ink);background:#0b1320;pointer-events:none}
+#mini:focus-visible{outline:3px solid #8fd0ff}
+#map{width:min(760px,calc(100% - 24px))}#map header{display:flex;align-items:center;gap:12px;margin:0 0 10px}#map h2{margin:0 auto 0 0}#map header button{min-height:44px;padding:0 14px}
+#mapBox{position:relative;border:2px solid var(--line);line-height:0}#mapPic{width:100%;height:auto;display:block}#mapPins{position:absolute;inset:0;overflow:hidden}
+#mapPins span{position:absolute;transform:translate(-50%,-50%);line-height:1.3;white-space:nowrap;font-weight:700}
+#mapPins .area{font-size:.8rem;color:#fff;text-shadow:1px 1px #0b1320,-1px 1px #0b1320,1px -1px #0b1320,-1px -1px #0b1320,0 2px #0b1320}#mapPins .now{color:var(--gold);font-size:.9rem}
+#mapPins .spot{font-size:.7rem;color:#c5d3e4;text-shadow:1px 1px #0b1320,-1px 1px #0b1320,1px -1px #0b1320,-1px -1px #0b1320}#mapPins .new{color:#ffe9a8}#mapPins .new::before{content:'？'}
+#mapPins .ship{width:13px;height:8px;border:2px solid #0b1320;border-radius:0 0 6px 6px}#mapPins .who{width:11px;height:11px;background:#7fe08a;border:2px solid #0b1320}
+#mapPins .self{width:15px;height:15px;background:#ff5d5d;border:3px solid #fff;outline:2px solid #0b1320;border-radius:50%}#mapPins .goal{width:15px;height:15px;background:#ffe14d;border:3px solid #0b1320;transform:translate(-50%,-50%) rotate(45deg)}
+#mapWho{list-style:none;margin:12px 0 0;padding:0;max-height:168px;overflow:auto}#mapWho li{display:flex;align-items:center;gap:8px;padding:3px 0}#mapWho img{width:28px;height:28px;background:#33435a;flex:none}#mapWho b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}#mapWho span{color:var(--mute)}
+#mapInfo p{margin:10px 0 0;line-height:1.5;text-wrap:pretty}#mapLeft{color:var(--gold)}
+@media(min-width:700px){#mapBody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr);gap:16px;align-items:start}#mapWho{margin:0;max-height:260px}}
+/* 蓋房子時切換看哪一塊空地 */
+#landZones{position:fixed;left:50%;top:calc(88px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px;z-index:1}#landZones[hidden]{display:none}
+#landZones button{min-height:44px;padding:0 14px;border:2px solid var(--c);background:#0b1320e6;font-weight:700;white-space:nowrap}#landZones button[aria-pressed=true]{background:var(--c);color:var(--dark)}#landZones button:focus-visible{outline:3px solid #8fd0ff}
+/* 直的手機：中間上方留給左邊的目標框和右邊的小地圖，地名和景點介紹放在它們下面 */
+@media(max-width:699px) and (min-height:481px){#sight{top:calc(220px + env(safe-area-inset-top));width:calc(100% - 24px);padding:5px 10px 7px}#sight p{font-size:.95rem;line-height:1.4;margin:0}#sight small{margin-top:2px}#sight.low{top:auto}}
+@media(max-height:480px){#mini{right:calc(max(12px,env(safe-area-inset-right)) + 104px);top:calc(64px + env(safe-area-inset-top));width:94px;height:80px}#mini canvas{width:90px;height:58px;object-fit:cover}#mini b{height:18px;line-height:18px;font-size:.75rem}#landZones{top:calc(64px + env(safe-area-inset-top))}
+ #sight.place{width:auto;max-width:400px;min-width:0;padding:4px 14px 6px}#sight.place b,#sight.place.first b{font-size:1.4rem}#mapWho{max-height:120px}#map{width:min(720px,calc(100% - 24px));padding:12px}#mapBody{grid-template-columns:minmax(0,300px) 1fr}}
+@media(prefers-reduced-motion:reduce){#sight.place{animation:none}}

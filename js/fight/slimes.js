@@ -9,8 +9,8 @@ const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
 /* 在有史萊姆的院子裡。空地（LAND 以南）和玩家蓋的房子都不算，史萊姆不會過去；界線留在樹叢缺口中間，才不能站在咬不到的地方打 */
 const outdoors=()=>!!S&&!afloat()&&S.y>=YARD*T&&!onLand();
-/* 在船上（S.b）或湖的那一邊：打不到史萊姆，史萊姆也咬不到。wild 是在戶外，回血比較慢 */
-const afloat=()=>!!S&&(!!S.b||S.x>=LODGE*T),wild=()=>outdoors()||afloat();
+/* 在船上（S.b）、湖邊的步道或對岸：打不到史萊姆，史萊姆也咬不到。界線在院子東邊的樹叢裡，站在咬不到的地方就打不到。wild 是在戶外，回血比較慢 */
+const afloat=()=>!!S&&(!!S.b||S.x>=(LODGE-.8)*T),wild=()=>outdoors()||afloat();
 const stime=()=>Date.now()+tick;
 const path={},LEAP=520,SIGHT=72;
 const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou');

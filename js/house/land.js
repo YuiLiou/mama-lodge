@@ -18,25 +18,25 @@ const LAND_SHUT=new Uint8Array(256),LAND_ROOF=new Uint8Array(256);LAND_OF.forEac
 const landPrice=t=>LAND_OF[t]?LAND_KINDS[LAND_OF[t]].p:0,landBack=t=>Math.floor(landPrice(t)/2); /* 拆掉退一半，無條件捨去 */
 const landName=t=>{const k=LAND_OF[t];return k==='floor'?LAND_FLOORS[t]:k==='wall'?LAND_LOOKS[t-10][0]:k?LAND_KINDS[k].n:''};
 const LAND_TREES=new Set(TREES.map(([x,y])=>at(x,y)));
-const landId=(x,y)=>x+'_'+y,landIn=(x,y)=>x>=0&&x<LODGE&&y>=LAND&&y<MH;
+const landId=(x,y)=>x+'_'+y,landIn=(x,y)=>plotAt(x,y)>=0; /* 空地有哪幾塊寫在 core/places.js 的 PLOTS */
 const landSpot=(x,y)=>landIn(x,y)&&floor[at(x,y)]===8&&!LAND_TREES.has(at(x,y)); /* 可以蓋的草地 */
 const landAt=(x,y)=>landIn(x,y)?built[at(x,y)]-1:-1; /* 這格蓋了什麼，-1 是空的 */
 const landFloor=(x,y)=>LAND_OF[landAt(x,y)]==='floor',landDoor=(x,y)=>LAND_OF[landAt(x,y)]==='door';
 /* 自己站在空地上；在屋裡是站在玩家蓋的地板或門上 */
-const onLand=()=>!!S&&!afloat()&&S.y>=(LAND-.6)*T,landInside=()=>!!S&&!!LAND_ROOF[landAt(S.x/T|0,S.y/T|0)+1];
+const onLand=()=>!!S&&!S.b&&plotUnder(S.x,S.y)>=0,landInside=()=>!!S&&!!LAND_ROOF[landAt(S.x/T|0,S.y/T|0)+1];
 let landPlan=null; /* 正在蓋房子時的草稿，見 land-plan.js */
 
 /* ───────── 資料 ───────── 壞掉、代號不認得、位置不對的格子一律跳過 */
 function landRead(id){const o=Object.hasOwn(W.land,id)&&W.land[id];return o&&typeof o==='object'&&Number.isInteger(o.x)&&Number.isInteger(o.y)&&id===landId(o.x,o.y)&&landSpot(o.x,o.y)&&Number.isInteger(o.t)&&LAND_OF[o.t]&&isWho(o.by)?o.t:-1}
 /* 把 W.land 更新到地圖上，只重畫有變的格子。沒給 ids 就全部對一遍（剛進來或重新連上） */
 function landSync(...ids){const next=new Map();
- if(ids[0]===undefined){for(let i=LAND*MW;i<built.length;i++)if(built[i])next.set(i,0);for(const id in W.land){const t=landRead(id);if(t>=0)next.set(at(W.land[id].x,W.land[id].y),t+1)}}
+ if(ids[0]===undefined){for(let i=0;i<built.length;i++)if(built[i])next.set(i,0);for(const id in W.land){const t=landRead(id);if(t>=0)next.set(at(W.land[id].x,W.land[id].y),t+1)}}
  else for(const id of ids){const m=/^(\d+)_(\d+)$/.exec(id);if(m&&landIn(+m[1],+m[2]))next.set(at(+m[1],+m[2]),landRead(id)+1)}
  const dirty=new Set();let shut=false;
  for(const[i,v]of next)if(built[i]!==v){shut||=LAND_SHUT[built[i]]!==LAND_SHUT[v];built[i]=v;dirty.add(i);if(i+MW<built.length)dirty.add(i+MW)} /* 下面那格有牆的影子和窗戶的光 */
  for(const i of dirty)landGround(i%MW,i/MW|0);
- if(shut)fill(solid);if(landPlan)landPlan.next=0}
-const landMine=()=>{let n=0;for(const id in W.land)if(obj(W.land[id]).by===me)n++;return n};
+ if(dirty.size)mapStale=true;if(shut)fill(solid);if(landPlan)landPlan.next=0}
+const landMine=zone=>{let n=0;for(const id in W.land){const o=obj(W.land[id]);if(o.by===me&&(zone===undefined||plotAt(o.x,o.y)===zone))n++}return n}; /* zone 是第幾塊空地，不寫就全部 */
 /* 最近動態：同一個人半小時內蓋的合併成一則 */
 function landDeeds(){const last={},all=[];
  for(const o of Object.keys(W.land).filter(id=>landRead(id)>=0&&Number.isFinite(W.land[id].at)).map(id=>W.land[id]).sort((a,b)=>b.at-a.at)){const d=last[o.by];if(d&&d.from-o.at<18e5){d.n++;d.from=o.at}else all.push(last[o.by]={k:o.by,at:o.at,from:o.at,n:1})}
@@ -55,7 +55,8 @@ function landFlat(r,t,x,y){const k=LAND_OF[t],X=x*T,Y=y*T,q=landDice(x,y);
  groundTile(r,q,floor[at(x,y)],x,y);
  if(k==='path'){for(const[a,b,w,h]of[[1,1,8,6],[10,2,5,5],[2,9,5,5],[8,9,7,6]]){r(X+a,Y+b,w,h,'#4b4f5e');r(X+a,Y+b,w,h-1,'#8b91a0');r(X+a+1,Y+b,w-3,1,'#b3b9c6')}}
  else if(k==='door'){r(X,Y,T,T,'#5a3a29');for(let i=0;i<4;i++)r(X,Y+i*4,T,3,i%2?'#8a5d39':'#94663f');r(X+3,Y+4,10,8,'#6b7a4a');r(X+4,Y+5,8,6,'#7f9058')}}
-function landGround(x,y){const r=rect(bg),t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
+/* 民宿這一邊畫在 bg，伊達邵那塊畫在湖的底圖上（那一塊還沒看過就先不用畫） */
+function landGround(x,y,r=x<LODGE?rect(bg):lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
  if(landHigh(up)){r(x*T,y*T,T,3,'rgba(16,12,28,.32)');if(LAND_OF[up]==='window'&&!LAND_ROOF[t+1]){r(x*T+1,y*T+1,14,9,'rgba(255,214,120,.2)');r(x*T+3,y*T+1,10,5,'rgba(255,226,150,.22)')}}}
 function landPaint(){for(let y=LAND;y<MH;y++)for(let x=0;x<LODGE;x++)landGround(x,y)}
 /* 立起來的東西：牆、窗戶、門、圍籬。圖寬 20、高 34，格子的左上角在 (2,16)。
@@ -88,22 +89,21 @@ function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=
 const landTall=t=>LAND_SHUT[t+1]||LAND_OF[t]==='door';
 
 /* ── 給 core/render.js 用的 ── 只處理畫面上看得到的格子 */
-const landSeen=(cx,cy)=>[Math.max(0,Math.floor(cx/T)),Math.max(LAND,Math.floor(cy/T)-1),Math.min(LODGE-1,Math.floor((cx+VW)/T)),Math.min(MH-1,Math.floor((cy+VH)/T)+1)];
+const landSeen=(cx,cy)=>[Math.max(0,Math.floor(cx/T)),Math.max(0,Math.floor(cy/T)-1),Math.min(MW-1,Math.floor((cx+VW)/T)),Math.min(MH-1,Math.floor((cy+VH)/T)+1)];
 /* 草稿也算進去時，這格看起來是什麼 */
 const landLook=(x,y)=>{if(landPlan){const c=landPlan.want.get(landId(x,y));if(c)return c.t}return landAt(x,y)};
-/* 入口的牌子：一間小房子和一支鎚子，掛在兩根柱子上 */
+/* 入口的牌子：一間小房子和一支鎚子，掛在兩根柱子上。立在哪裡看 core/places.js */
 const [landSignC,lsg]=mk(68,46);{const r=rect(lsg);for(const x of[2,61]){r(x,8,5,37,INK);r(x+1,9,3,35,'#8a5d39');r(x+1,9,1,35,'#b98452');r(x-1,6,7,3,'#f2f7fc')}
  r(10,2,48,20,INK);r(11,3,46,18,'#a9764a');r(11,3,46,1,'#d8ae7f');r(11,12,46,1,'#8a5d39');r(11,20,46,1,'#6b452e');r(10,0,48,3,'#f2f7fc');r(13,3,6,1,'#f2f7fc');r(40,3,9,1,'#f2f7fc');for(const x of[7,58]){r(x,7,3,2,INK);r(x,14,3,2,INK)}
  r(19,10,13,9,INK);r(20,11,11,7,'#fbf0d2');r(24,13,3,5,'#7d5539');r(21,12,2,2,'#4b7fc4');r(28,12,2,2,'#4b7fc4');for(let i=0;i<6;i++)r(25-i,5+i,1+i*2,1,i<5?'#c9484f':INK);
  r(38,6,11,5,INK);r(39,7,9,3,'#c3ccd6');r(39,7,9,1,'#fff');r(42,10,4,10,INK);r(43,10,2,9,'#f0c96d')}
 function landItems(g,r,cx,cy){const list=[],[x0,y0,x1,y1]=landSeen(cx,cy);
- if(cy<(LAND+1)*T&&cy+VH>(LAND-3)*T)list.push({y:(LAND-.1)*T,d(){g.drawImage(landSignC,29*T-2-cx,LAND*T-46-cy)}});
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=landPlan&&landPlan.want.get(landId(x,y)),t=c?c.t:landAt(x,y);if(!landTall(t))continue;
   const out=landPlan&&landPlan.drops.has(landId(x,y));list.push({y:(y+.5)*T+(LAND_OF[t]==='door'?.1:0),d(){g.globalAlpha=out?.3:c?.85:1;landStand(g,t,x,y,x*T-cx,y*T-cy,landLook,!c&&LAND_OF[t]==='door'&&landAjar(x,y));g.globalAlpha=1}})}
  return list}
 /* 空地的雪：屋裡的格子不畫 */
 function landSnow(g,cx,cy,t){const Y=LAND*T-cy;if(Y>VH)return;const W0=LODGE*T,H=(MH-LAND)*T;g.fillStyle='#eef4ff';
- for(let i=0;i<256;i++){const z=i%3,s=z===2?2:1,x=((i*47.3+Math.sin(t*.9+i)*5+t*3)%W0+W0)%W0,y=(i*31.7+t*(9+z*7))%H,X=x-cx|0,V=Y+y|0;if(X<0||V<0||X>VW||V>VH||LAND_ROOF[built[at(x/T|0,LAND+(y/T|0))]])continue;g.globalAlpha=.75*(.55+z*.2);g.fillRect(X,V,s,s)}g.globalAlpha=1}
+ for(let i=0;i<600;i++){const z=i%3,s=z===2?2:1,x=((i*47.3+Math.sin(t*.9+i)*5+t*3)%W0+W0)%W0,y=(i*31.7+t*(9+z*7))%H,X=x-cx|0,V=Y+y|0;if(X<0||V<0||X>VW||V>VH||LAND_ROOF[built[at(x/T|0,LAND+(y/T|0))]])continue;g.globalAlpha=.75*(.55+z*.2);g.fillRect(X,V,s,s)}g.globalAlpha=1}
 
 /* ───────── 一鍵小屋 ───────── [名稱, 寬, 深, 窗戶在哪些格（橫的位置, 是不是正面）] */
 const LAND_HOUSES=[['小木屋',5,5,[[1,1],[3,1]]],['兩人房',7,6,[[1,1],[5,1],[2,0],[4,0]]],['大房子',9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];
@@ -125,7 +125,7 @@ function landShelf(e,redo){const group=(...c)=>el('div',{className:'goods'},...c
  const looks=[...styles('牆的樣式，門和窗戶會跟著換',LAND_LOOKS.map(c=>c[0]),'look',landPick.look,i=>landShot([[0,0,10+i],[1,0,30+i],[2,0,10+i]],3,1)),...styles('地板的樣式',LAND_FLOORS,'floor',landPick.floor,i=>landShot([0,1,2].flatMap(x=>[[x,0,i],[x,1,i]]),3,2))];
  const houses=[el('h3',{textContent:'一鍵小屋'}),group(...LAND_HOUSES.map(([n,w,h],i)=>{const a=landHouse(i,landPick.look,landPick.floor);return tile(landShot(a,w,h),`${n} ${w}×${h}`,a.reduce((s,c)=>s+landPrice(c[2]),0),()=>go('house',i))}))];
  if(landPlan)return e.append(...looks,...houses); /* 蓋到一半只要換樣式，或再放一間 */
- e.append(el('p',{textContent:`出大門往南走，樹叢的缺口外面就是空地，人不用過去也能蓋。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...houses,
+ e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...houses,
   el('h3',{textContent:'自己畫，每格的價錢'}),group(...Object.keys(LAND_KINDS).map(k=>tile(landShot(row(k,k==='door'?1:3),k==='door'?1:3,1),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),...looks,
   el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'拆掉自己蓋的，拿回一半的錢',onclick:()=>go('drop')}))}
 /* 站在空地上按按鈕，直接打開這個分頁 */

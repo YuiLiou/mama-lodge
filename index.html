@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=5e13882e">
+<link rel="stylesheet" href="css/style.css?v=c59ec089">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -28,8 +28,10 @@
 <button id="ticker" type="button" aria-label="打開公共頻道" hidden></button>
 <button id="musicBtn" type="button" aria-label="音樂" aria-pressed="true" title="按 M 也可以開關，按住可以調音量" hidden><canvas class="px" width="16" height="16"></canvas></button>
 <button id="homeBtn" type="button" aria-label="回首頁" title="回首頁" hidden><canvas class="px" width="16" height="16"></canvas></button>
+<button id="mini" type="button" aria-label="小地圖，按一下打開大地圖" title="按 G 打開大地圖" hidden><canvas id="miniMap" class="px" width="108" height="78"></canvas><b id="miniName"></b></button>
 <div id="carry" role="group" aria-label="搬家具" hidden><p id="carryText" aria-live="polite"></p><button class="go" id="drop" type="button">放在這裡</button><button class="alt" id="undo" type="button">放回原位</button><button class="alt" id="sell" type="button">退掉</button></div>
 <div id="landTop" role="group" aria-label="蓋房子" hidden><p id="landText" aria-live="polite"></p><button class="go" id="landOk" type="button">蓋好</button><button class="alt" id="landNo" type="button">取消</button></div>
+<div id="landZones" role="group" aria-label="看哪一塊空地" hidden></div>
 <div id="landBar" role="toolbar" aria-label="蓋房子的工具" hidden></div>
 <button id="landOut" class="go" type="button" hidden>回到大門口</button>
 
@@ -48,6 +50,7 @@
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個帳號一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 <dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
+<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><p id="mapMine" class="hint"></p></div></div></dialog>
 <dialog id="boatMenu" aria-labelledby="boatTitle"><h2 id="boatTitle"></h2><p id="boatText" style="margin:0"></p><p class="hint" id="boatSights"></p><div class="row" id="boatActs"></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
@@ -67,20 +70,21 @@
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
 <script src="js/core/base.js?v=5c8fc05b"></script>
-<script src="js/core/map.js?v=cd19d7f1"></script>
+<script src="js/core/map.js?v=38b253fa"></script>
+<script src="js/core/places.js?v=444c656c"></script>
 <script src="js/house/goods.js?v=8a9047f0"></script>
-<script src="js/house/art.js?v=5bc5b536"></script>
+<script src="js/house/art.js?v=81e6a979"></script>
 <script src="js/core/net.js?v=c593cbdf"></script>
 <script src="js/core/pin.js?v=1595b342"></script>
 <script src="js/core/account.js?v=1d9ea9e0"></script>
-<script src="js/core/people.js?v=b27e0488"></script>
+<script src="js/core/people.js?v=42484465"></script>
 <script src="js/core/ui.js?v=b8d3daa4"></script>
 <script src="js/social/lines.js?v=fa8124e0"></script>
 <script src="js/social/skit.js?v=0ef97e27"></script>
 <script src="js/social/chat.js?v=f4083b37"></script>
 <script src="js/house/carry.js?v=9ac77cf8"></script>
 <script src="js/house/item.js?v=34e99ad3"></script>
-<script src="js/house/land.js?v=bbcccdb1"></script>
+<script src="js/house/land.js?v=f65e5d97"></script>
 <script src="js/social/thing-lines.js?v=36199d22"></script>
 <script src="js/social/things.js?v=865dec9d"></script>
 <script src="js/core/purse.js?v=188bdf7d"></script>
@@ -88,28 +92,31 @@
 <script src="js/fight/jobs.js?v=b63aed94"></script>
 <script src="js/fight/levels.js?v=28f89d52"></script>
 <script src="js/fight/health.js?v=8d906835"></script>
-<script src="js/fight/slimes.js?v=9295cd82"></script>
+<script src="js/fight/slimes.js?v=2a73a498"></script>
 <script src="js/fight/skills.js?v=6b1f7f92"></script>
 <script src="js/fight/moves.js?v=07b12b1d"></script>
 <script src="js/fight/roles.js?v=c86207c7"></script>
 <script src="js/fight/combat.js?v=4e455a48"></script>
 <script src="js/fight/potions.js?v=d0b2b0fe"></script>
 <script src="js/house/shop.js?v=aa8082db"></script>
-<script src="js/core/input.js?v=339b214a"></script>
-<script src="js/house/land-plan.js?v=c5a893f1"></script>
-<script src="js/lake/lake-lines.js?v=099c9c59"></script>
-<script src="js/lake/lake.js?v=9b59682b"></script>
-<script src="js/lake/boat.js?v=8286fb5c"></script>
-<script src="js/core/update.js?v=cac40d75"></script>
+<script src="js/core/input.js?v=75715468"></script>
+<script src="js/house/land-plan.js?v=31af7758"></script>
+<script src="js/lake/lake-lines.js?v=6ece7463"></script>
+<script src="js/lake/lake.js?v=d0874f00"></script>
+<script src="js/lake/boat.js?v=44cd00b0"></script>
+<script src="js/lake/shore-lines.js?v=0327911c"></script>
+<script src="js/lake/shore.js?v=2468ed0c"></script>
+<script src="js/core/minimap.js?v=5dde8c9a"></script>
+<script src="js/core/update.js?v=0e3d4d26"></script>
 <script src="js/core/scene.js?v=8607a110"></script>
 <script src="js/fight/art.js?v=021b1a9f"></script>
 <script src="js/fight/spells.js?v=42afa30f"></script>
-<script src="js/core/render.js?v=8aae2469"></script>
+<script src="js/core/render.js?v=24f97db6"></script>
 <script src="js/sound/songs.js?v=a9b0b4bf"></script>
 <script src="js/sound/synth.js?v=0620b6f2"></script>
 <script src="js/sound/music.js?v=82320135"></script>
 <script src="js/core/home.js?v=c393876a"></script>
-<script src="js/core/enter.js?v=1bd719a8"></script>
+<script src="js/core/enter.js?v=bf0a19e6"></script>
 <script src="unstick.js?v=729eaffa" data-taps="play" defer></script>
 </body>
 </html>
