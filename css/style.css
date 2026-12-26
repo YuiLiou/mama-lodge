@@ -241,3 +241,9 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #says .under::after{top:-9px;bottom:auto;border-width:3px 0 0 3px}
 /* 橫拿手機很矮，還沒選樣式時「換上」不用浮在下面擋路 */
 @media(max-height:480px){#shelf .foot:has(.go:disabled){position:static}}
+/* 閒晃（js/social/wander.js）：發呆時的按鈕、閒晃時的橫條。閒晃時先收起新手目標，左邊才不會太擠 */
+#wanderBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border-color:#8ff0df;background:#0f1a2bec;color:#c9f7ee;font-weight:700;line-height:1.25}
+#wanderBar{margin:0;max-width:100%;padding:6px 12px;background:#12443fec;border:2px solid #8ff0df;border-left-width:5px;line-height:1.35}#wanderBar b,#wanderBar small{display:block;text-wrap:balance}#wanderBar b{color:#c9f7ee}#wanderBar small{font-size:.85rem}
+#leftSide.strolling #tour{display:none}
+/* 橫拿手機放不下三排：加點和新手目標都在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
+@media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn{display:none}}

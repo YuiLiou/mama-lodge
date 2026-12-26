@@ -12,7 +12,7 @@ const homeOusted=()=>obj(W.people[me]).s>session; /* 存到一半，同一個人
 /* ── 視窗 ── */
 function showHome(){if(!playing||C||landPlan||open())return;if(S.z)return toast('醒來之後再回首頁');homePage();show('goHome')}
 function homePage(){const[title,text,...acts]={
-  '':['回到首頁？','你的進度都會保留。',['回首頁',homeGo,'go'],['繼續玩',()=>$('goHome').close()]],
+  '':['回到首頁？','你的進度都會保留。',['回首頁',homeGo,'go'],['繼續玩',()=>$('goHome').close()],['讓角色自己閒晃',()=>{$('goHome').close();wanderStart()}]],
   save:['正在存檔','存好就回首頁，請等一下。'],gone:['正在回首頁','請等一下。'],
   fail:['進度還沒存好','網路好像不太穩。現在離開，最後這一小段的位置、錢和經驗可能會不見。',['再試一次',homeGo,'go'],['回到遊戲',homePlay],['仍然離開',homeForce,'alt danger']]}[homeStep];
  $('homeTitle').textContent=title;$('homeText').textContent=text;$('homeActs').replaceChildren(...acts.map(a=>itemBtn(...a)));

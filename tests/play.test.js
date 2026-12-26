@@ -552,7 +552,7 @@ async function homes() {
   const walkIn = "read=async()=>null;listen=()=>{online=true;first&&first()};";
 
   { const { g, r, go, page } = await start('guagua');
-    t('平常看得到按鈕', r("$('homeBtn').hidden"), false); r("$('homeBtn').onclick()"); t('先跳出確認', r("$('goHome').open") && page(), '回到首頁？,回首頁,繼續玩'); t('說進度會保留', r("$('homeText').textContent"), '你的進度都會保留。'); t('預設停在繼續玩', r("$('homeActs').children[1].autofocus")); t('開視窗時按鈕收起來', r("$('homeBtn').hidden"));
+    t('平常看得到按鈕', r("$('homeBtn').hidden"), false); r("$('homeBtn').onclick()"); t('先跳出確認', r("$('goHome').open") && page(), '回到首頁？,回首頁,繼續玩,讓角色自己閒晃'); t('說進度會保留', r("$('homeText').textContent"), '你的進度都會保留。'); t('預設停在繼續玩', r("$('homeActs').children[1].autofocus")); t('開視窗時按鈕收起來', r("$('homeBtn').hidden"));
     r('press(1);ui()'); t('繼續玩就關掉，什麼都沒寫', r("!$('goHome').open&&playing&&reloads===0") && g.writes.length, 0);
     key(g, 'Digit0'); t('按 0 也是先確認', r("$('goHome').open&&playing")); key(g, 'Digit0'); t('再按 0 關掉', r("$('goHome').open"), false); t('說明有 0', r("GUIDE.some(([k,t])=>k[0]==='0'&&t==='回首頁')"));
     r("S.y=400;S.x=344;tryOut('chair',2)"); t('搬家具時隱藏', r("!!C&&$('homeBtn').hidden")); r('showHome()'); t('搬家具時打不開', r("$('goHome').open"), false); key(g, 'Digit0'); t('快捷鍵也打不開', r("$('goHome').open"), false); r("put_down(false);$('shop').close();ui()"); t('放下就回來', r("$('homeBtn').hidden"), false);

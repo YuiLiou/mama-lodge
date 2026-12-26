@@ -11,6 +11,7 @@
 | 等級、職業、招式、平衡 | [levels.md](levels.md) |
 | 湖、船、多人同步 | [lake.md](lake.md) |
 | 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
+| 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
@@ -32,10 +33,10 @@ npm start
 npm test
 ```
 
-全部通過才開始改。十組測試互不相干，趕時間可以同時跑（約 20 秒）：
+全部通過才開始改。十一組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie counter boat map rules account music; do node tests/$t.test.js & done; wait
+for t in files guide play newbie counter boat map wander rules account music; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。
@@ -99,7 +100,7 @@ PORT=8781 LODGE_DB=/tmp/我的功能/world.json npm start
 | 最上面一排 | 線上名單、錢、蓋房子、字條、動態 |
 | 第二排左邊 | 經驗條 |
 | 第二排右邊 | 首頁、音樂 |
-| 經驗條下面（最寬到畫面寬減 158px） | 目標、加點按鈕 |
+| 經驗條下面（最寬到畫面寬減 158px） | 加點按鈕、目標、閒晃的按鈕和橫條 |
 | 首頁和音樂下面（126×120，橫式 126×90） | 小地圖 |
 | 中間上方 | 提示訊息、地名、景點介紹，三者不能互相蓋住 |
 | 左下 | 搖桿、頻道訊息 |

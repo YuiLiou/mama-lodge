@@ -28,7 +28,7 @@ function render(){
  if(C){const f=C.f;for(const[a,b]of tiles(f,C.x,C.y)){g.globalAlpha=.55;r(a*T-cx,b*T-cy,T,T,C.why?'#e0555f':'#6fd08c')}g.globalAlpha=.9;pic(f,C.x,C.y-.25);g.globalAlpha=1}
  else if(near&&!open()){const f=near.id?near:null,x=Math.round((f?clamp(s.x,f.x*T+6,(f.x+f.w)*T-6):near.x)-cx),y=Math.round((f?(f.y+f.d)*T-f.h:near.y-(near.k?46:14))-cy)-8+(Math.sin(t*5)>0?1:0);r(x-4,y-1,9,3,INK);r(x-3,y+1,7,3,INK);r(x-2,y+3,5,3,INK);r(x-3,y,7,1,'#f0c96d');r(x-2,y+1,5,2,'#f0c96d');r(x-1,y+3,3,1,'#f0c96d');r(x,y+4,1,1,'#f0c96d')}
  for(const k in TAG)if(!P[k]){TAG[k].remove();delete TAG[k]}
- for(const k in P){const p=P[k],on=here(k);tag(k,p.x-cx,boatHead(k)-cy-(on?31:20),k===me?dozing()?'me doze':'me':on?'':'off',`${tagName(k)}${tagName(k).endsWith('）')?'':' '}Lv.${levelOf(k)}`+(on&&p.z?' 被打死了':'')+(k===me&&dozing()?' 發呆中':'')+(!on&&near&&near.k===k&&p.at?`，${ago(p.at)}離開`:'')+(on&&p.c&&F[p.c]?` 正在搬${F[p.c].n}`:''))}
+ for(const k in P){const p=P[k],on=here(k);tag(k,p.x-cx,boatHead(k)-cy-(on?31:20),k===me?dozing()?'me doze':'me':on?'':'off',`${tagName(k)}${tagName(k).endsWith('）')?'':' '}Lv.${levelOf(k)}`+(on&&p.z?' 被打死了':'')+(k===me&&dozing()?' 發呆中':'')+(wandering(k)?' 閒晃中':'')+(!on&&near&&near.k===k&&p.at?`，${ago(p.at)}離開`:'')+(on&&p.c&&F[p.c]?` 正在搬${F[p.c].n}`:''))}
  lakeTags(cx,cy);counterTag(cx,cy);spreadTags();bubbles(cx,cy)}
 /* 先排好下一格再更新：某一格出錯時，遊戲才不會整個停住 */
 let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}}
