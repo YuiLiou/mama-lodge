@@ -50,8 +50,10 @@ const counterTold={};let counterHi=0;
 function counterDeck(r){const f=F.reception,old=[0,1].map(v=>()=>thingTalk(me,f,v,r)),fan=thingFan(me,f,r)?[()=>thingTalk(me,f,4,r)]:[],cut=l=>l.map(x=>[x[0],x.slice(2)]);
  const small=COUNTER_SMALL.map(l=>()=>cut(l).map(([w,s])=>[w,w==='p'?selfWord(r,s):s]));
  return[()=>[['i',COUNTER_HI[counterHi++%COUNTER_HI.length]],...cut(COUNTER_TALK[r])],...fan,small[0],old[0],small[1],small[2],old[1],...small.slice(3)]}
-function counterChat(){if(S.z||skipLine(STAFF))return;const r=roleOf(me),deck=counterDeck(r),n=counterTold[r]=((counterTold[r]??-1)+1)%deck.length,m=counterMan(),x=m.x-S.x,y=m.y-S.y;
- S.dir=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);perform(me,STAFF,deck[n]().map(([w,s])=>[w==='i'?STAFF:me,s]))}
+/* 用畫面下方的對話框，按一下才說下一句（social/npc-talk.js）。auto 是閒晃時自己來聊：不能開視窗，用頭上的泡泡 */
+function counterChat(auto=false){if(S.z||auto&&skipLine(STAFF))return;stopTalk(me);const r=roleOf(me),deck=counterDeck(r),n=counterTold[r]=((counterTold[r]??-1)+1)%deck.length,m=counterMan(),x=m.x-S.x,y=m.y-S.y;
+ S.dir=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0);const l=deck[n]();
+ if(auto)perform(me,STAFF,l.map(([w,s])=>[w==='i'?STAFF:me,s]));else npcSay(l.map(([w,s])=>w==='i'?[STAFF,'櫃檯人員',s]:[r,nick(me),s]))}
 
 /* ───────── 畫出來 ───────── 藍綠色的制服和小圓帽，瞇著眼睛笑。wave 是揮手，low 是頭低一點（呼吸） */
 const staffPics={};
@@ -62,6 +64,8 @@ function staffPic(wave,low){return staffPics[[wave,low]]??=(()=>{const[e,g]=mk(3
  /* 頭：短短的灰褐色頭髮、瞇瞇眼 */ r(8,7+h,16,10,INK);r(9,6+h,14,13,INK);r(9,8+h,14,9,H);r(10,10+h,12,8,K);r(9,8+h,14,2,D);r(10,10+h,4,1,H);r(18,10+h,4,1,H);r(9,10+h,1,6,D);r(22,10+h,1,6,D);
  for(const x of[11,18]){r(x,13+h,3,1,INK);r(x,14+h,1,1,INK);r(x+2,14+h,1,1,INK)}r(11,15+h,2,1,'#ffab9a');r(19,15+h,2,1,'#ffab9a');r(15,16+h,2,1,'#b0524a');
  /* 小圓帽，斜斜的 */ r(11,2+h,11,6,INK);r(12,3+h,9,4,A);r(12,3+h,9,1,L);r(12,6+h,9,1,G);r(16,1+h,2,2,INK);r(16,2+h,2,1,G);return e})()}
+/* 對話框裡的大頭照 */
+let staffShot='';const staffFace=()=>{if(!staffShot){const[e,g]=mk(20,20);g.drawImage(staffPic(false,0),-6,0);staffShot=e.toDataURL()}return staffShot};
 function counterItems(g,cx,cy,t){const m=counterMan(),x=Math.round(m.x-cx),y=Math.round(m.y-cy);if(x<-20||y<-4||x>VW+20||y>VH+36)return[];
  return[{y:m.y,d(){const hi=!!S&&!S.b&&!talking(STAFF)&&Math.hypot(S.x-m.x,S.y-m.y)<52&&(REDUCED||t%2<1.2);g.fillStyle='#00000055';g.fillRect(x-7,y-1,14,3);g.drawImage(staffPic(hi,Math.sin(t*2.2)>.4?1:0),x-16,y-30)}}]}
 /* 頭上的名字，和大家的名字一起排，才不會疊在一起 */

@@ -100,7 +100,7 @@ function wanderHalt(rest){const w=wanderNow;w.goal=w.path=null;w.pause=rest;w.re
 function wanderArrive(){const g=wanderNow.goal;wanderHalt(5+Math.random()*7);
  if(g.kind==='person'){if(wanderTalkable(g.k)&&wanderAway(wanderTile(),P[g.k])<=WANDER.far+8)greet(g.k);else wanderHalt(1.5)}
  else if(g.kind==='thing'){if(standing('#'+g.f.id)&&!wanderChat('#'+g.f.id)){wanderTold[g.f.id]=clock;talkTo(g.f)}else wanderHalt(1.5)}
- else if(g.kind==='staff'){wanderTold[STAFF]=clock;counterChat()}
+ else if(g.kind==='staff'){wanderTold[STAFF]=clock;counterChat(true)}
  else if(g.kind==='view'){S.dir=g.dir;wanderHalt(8+Math.random()*8)}
  else wanderHalt(3)}
 /* 每一格由 update 呼叫，回傳要往哪裡走（和搖桿一樣的 [x, y]），不用走就是 null */

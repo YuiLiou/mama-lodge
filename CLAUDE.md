@@ -115,7 +115,7 @@
 | `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](docs/party.md) |
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
 | `caseNow()`、`caseMen()`、`caseMan(id)`、`caseOpen()` | social/case.js | 正在解的小案件（沒有就是 `null`）、現在站在民宿裡的 NPC、某個 NPC（代號是 `~` 加角色，例如 `~lulu`）、打開線索本。NPC 不是人，不在 `P` 和 `crew()` 裡，也不會傳到雲端。題目由日期算出來，`CASE_WHO` 的順序和 `caseMake` 上線後不能改（[docs/case.md](docs/case.md)） |
-| `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白；`done` 全部聽完才執行，中途按 Esc 離開不會 |
+| `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
