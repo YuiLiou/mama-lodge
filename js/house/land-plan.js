@@ -121,7 +121,7 @@ const LAND_TOOLS=[...Object.entries(LAND_KINDS).map(([k,q])=>[k,q.n]),['look','�
 for(const[k,n]of LAND_TOOLS){const c=el('canvas',{className:'px'}),b=landKeys[k]=el('button',{type:'button',onclick(){b.blur();if(k==='look')landStyles();else landUse(k)}},...(LAND_KINDS[k]?[c]:[]),el('span',{textContent:n}));b.pic=c;$('landBar').append(b)}
 /* 上面那一條列下面的三顆按鈕：切換看哪一塊空地 */
 const landZones=PLOTS.map((q,i)=>{const b=el('button',{type:'button',textContent:q.n,onclick(){b.blur();landGo(i)}});b.style.setProperty('--c',q.c);b.setAttribute('aria-label',`看${PLACES[q.id].n}`);$('landZones').append(b);return b});
-/* 蓋到一半換樣式：和商店裡同一份清單 */
+/* 蓋到一半換樣式：和「蓋房子」選單同一份清單 */
 function landStyles(){const e=$('landPickList'),fill=()=>{e.textContent='';landShelf(e,fill);const h=landPlan&&landPlan.house;if(h)h.cells=landHouse(h.i,landPick.look,landPick.floor);landRefresh()};fill();show('landPick')}
 $('landOk').onclick=()=>{$('landOk').blur();landBuild()};$('landNo').onclick=landStop;
 function landRefresh(){const p=landPlan;if(!p)return;landReview();p.next=clock+.4;const why=p.why||(clock<p.till?p.hint:''),k=LAND_KINDS[p.tool],by=touch?'用手指':'用滑鼠';

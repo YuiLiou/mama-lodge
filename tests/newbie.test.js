@@ -18,7 +18,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
     const pc = text(); r('touch=true;step(1)'); t('手機和電腦的說法不同', text() !== pc); r('touch=false');
     kill('green'); kill('green'); t('進度 2／3', r('tourMine().kills'), 2); t('還是第一個', goal(), 'slime'); t('院子裡不用箭頭', r("$('tourArrow').hidden"));
     const m = money(), x = r('xpOf(me)'); kill('green'); t('第三隻完成', goal(), 'buy'); t('有慶祝', r('!!tourCheer') && text().includes('完成')); t('只有史萊姆的錢和經驗', money() - m === r('Math.round(2*smart())') && r('xpOf(me)') - x === 2);
-    r('step(30*8)'); t('慶祝完換下一個', text().includes('買一件家具')); t('買家具不用走路', spot(r), ''); r('money=0'); t('沒錢就先去打怪', spot(r).y > r('YARD*T')); r('money=100');
+    r('step(30*8)'); t('慶祝完換下一個', text().includes('買一件家具')); t('買家具要去櫃檯', JSON.stringify(spot(r)), r('JSON.stringify(counterSpot())')); t('人在院子時，箭頭指回屋裡', r("$('tourArrow').hidden"), false); t('框裡說去櫃檯', text().includes('櫃檯')); r('money=0'); t('沒錢就先去打怪', spot(r).y > r('YARD*T')); r('money=100');
     r("S.x=344;S.y=400;tryOut('chair',2)"); t('拿在手上還不算', goal(), 'buy'); const was = money(); r('put_down(true)'); await r('line'); r('step(1)'); t('擺好才算', goal(), 'point'); t('買家具沒有獎金', money(), was - r('GOODS.chair.p'));
     r('step(30*8)'); t('沒有點數時先去打怪', spot(r).y > r('YARD*T') && text().includes('還差')); r('mine().more=20;step(1)'); t('有點數就不用走路', spot(r), '');
     r("$('team').close();addPoint(0);step(1)"); t('加點完成', goal(), 'boat'); r('step(100)'); { const p = spot(r); t('碼頭', r(`floor[at(${p.x}/T|0,${p.y}/T|0)]`), 10); }
