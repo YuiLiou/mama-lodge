@@ -153,7 +153,7 @@ let sightNow='',sightHide=0;const sightTimes={},sightAt={}; /* sightAt：什麼�
 function sightTick(b){if(sightHide&&clock>sightHide){sightHide=0;$('sight').hidden=true}
  if(!b){sightNow='';return}const away=s=>Math.hypot(b.x-s.at[0]*T,b.y-s.at[1]*T)/T;
  const now=SIGHTS.find(s=>s.id===sightNow);if(now&&away(now)>now.far+3)sightNow='';
- const s=SIGHTS.find(s=>away(s)<s.far);if(!s||s.id===sightNow||open())return;sightNow=s.id;sightAt[s.id]=clock;
+ const s=SIGHTS.find(s=>away(s)<s.far);if(!s||s.id===sightNow||open()||clock<partyCard)return;sightNow=s.id;sightAt[s.id]=clock;
  const seen=sightsSeen(),first=!seen[s.id],n=sightTimes[s.id]=(sightTimes[s.id]||0)+1;
  if(first){seen[s.id]=srv();store.set({sights:{...store.get().sights,[me]:seen}})}
  const got=SIGHTS.filter(q=>seen[q.id]).length;$('sightName').textContent=s.n;$('sightText').textContent=first?s.first:s.again[n%s.again.length];$('sightNew').textContent=first?got===SIGHTS.length?SIGHTS_DONE:`第一次到，逛過 ${got}／${SIGHTS.length} 個地方`:'';

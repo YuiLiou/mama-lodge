@@ -68,7 +68,7 @@ function placeName(px,py,boat){const id=placeAt(px,py,boat),i=id==='lodge'?look[
    緩衝：要在新地區待滿 PLACE_HOLD 秒才算；離開不到 PLACE_REST 秒又走回來，就不再跳 */
 const PLACE_HOLD=.45,PLACE_REST=20,PLACE_SHOW=2.5;
 let placeNow='',placeNext='',placeSince=0;const placeLeft={};
-function placeTick(b){if(S.z||C||landPlan||open())return;const id=placeAt(S.x,S.y,!!b);
+function placeTick(b){if(S.z||C||landPlan||open()||clock<partyCard)return;const id=placeAt(S.x,S.y,!!b);
  if(id===placeNow){placeNext='';return}if(id!==placeNext){placeNext=id;placeSince=clock}
  if(placeNow&&clock-placeSince<PLACE_HOLD)return;
  const from=placeNow;placeNow=id;placeNext='';if(from)placeLeft[from]=clock;

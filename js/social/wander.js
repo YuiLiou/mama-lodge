@@ -75,7 +75,7 @@ function wanderPath(d,i){const a=[i];let s=0;while(d[i]>0){s=[s,1,-1,MW,-MW].fin
 function wanderUsed(){wanderLegs=wanderLegs.filter(q=>q.b>clock-60);return wanderLegs.reduce((n,q)=>n+q.b-Math.max(q.a,clock-60),0)}
 
 /* ───────── 要去哪裡 ───────── 目標是 {kind, i 站在哪一格, k 或 f 或 dir} */
-function wanderPick(){const d=wanderSteps(),left=WANDER.plan-wanderUsed(),ok=i=>d[i]>=0&&d[i]*T/WANDER.speed<=left&&wanderStand(i);
+function wanderPick(){const d=wanderSteps(),left=WANDER.plan-wanderUsed(),fun=!!partyNow(),hall=fun&&partyHere(),ok=i=>d[i]>=0&&(!hall||look[i]===PARTY_ROOM)&&d[i]*T/WANDER.speed<=left&&wanderStand(i);
  /* 一塊範圍裡最近的一格 */
  const best=(x0,y0,x1,y1,fit)=>{let b=-1;for(let y=Math.max(0,y0);y<=y1;y++)for(let x=Math.max(0,x0);x<=x1;x++){const i=at(x,y);if((b<0||d[i]<d[b])&&ok(i)&&fit(i))b=i}return b};
  /* 從一堆裡隨便挑幾個走得到的，去最近的那個：不會每次都橫越整間民宿，也不會老是找同一個 */
@@ -83,12 +83,13 @@ function wanderPick(){const d=wanderSteps(),left=WANDER.plan-wanderUsed(),ok=i=>
  const beside=k=>{const p=P[k],x=p.tx/T|0,y=p.ty/T|0,r=look[at(x,y)];return best(x-3,y-3,x+3,y+3,i=>wanderAway(i,p)<=WANDER.far&&(r<0||look[i]===r))};
  const by=f=>best(f.x-1,f.y-1,f.x+f.w,f.y+f.d,()=>true),folk=crew().filter(wanderTalkable);
  const find={
+  party(){const a=[];for(let i=0;i<d.length;i++)if(look[i]===PARTY_ROOM&&ok(i))a.push(i);const g=some(a,i=>i,3);return g&&{kind:'view',i:g.i,dir:0}}, /* 有派對就先去客廳；已經在客廳就留在裡面做平常的事 */
   person(){const g=some(folk.filter(here),beside,3);return g&&{kind:'person',k:g.o,i:g.i}},
   nap(){const g=some(folk.filter(k=>!here(k)),beside,2);return g&&{kind:'person',k:g.o,i:g.i}},
   thing(){const g=some(FURN.filter(f=>counterIn(f.x,f.y)&&!isCounter(f)&&(!f.loose||Math.random()<.15)&&!wanderChat('#'+f.id)&&!mover(f.id)&&wanderAgo(wanderTold,f.id)>=WANDER.thing),by,4);return g&&{kind:'thing',f:g.o,i:g.i}},
   staff(){const m=counterMan(),x=m.x/T|0,y=m.y/T|0,i=wanderAgo(wanderTold,STAFF)<WANDER.thing?-1:best(x-3,y-3,x+3,y+3,i=>look[i]===look[at(x,y)]);return i<0?null:{kind:'staff',i}},
   view(){const a=[];for(let i=0;i<d.length;i++)if(ok(i))a.push(i);const out=a.filter(i=>look[i]===6),g=some(out.length&&Math.random()<.4?out:a,i=>i,3);return g&&{kind:'view',i:g.i,dir:look[g.i]===6?0:shutTop(g.i)?3:Math.random()*3|0}}};
- const shutTop=i=>!walk(i%MW,(i/MW|0)-1),dice=Math.random(),order=[...(Math.random()<.6?['person']:[]),dice<.62?'thing':dice<.72?'nap':dice<.8?'staff':'view','thing','view'];
+ const shutTop=i=>!walk(i%MW,(i/MW|0)-1),dice=Math.random(),order=[...(fun&&!hall?['party']:[]),...(Math.random()<.6?['person']:[]),dice<.62?'thing':dice<.72?'nap':dice<.8?'staff':'view','thing','view'];
  for(const q of order){const g=find[q]();if(g)return g}return null}
 /* 停在不該停的地方：找最近的一格讓開 */
 function wanderAside(){const d=wanderSteps();let b=-1;for(let i=0;i<d.length;i++)if(d[i]>0&&(b<0||d[i]<d[b])&&wanderStand(i))b=i;return b<0?null:{kind:'aside',i:b}}

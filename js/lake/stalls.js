@@ -61,16 +61,16 @@ async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return 
  const poor=stallPoor(q);if(poor){stallTell(poor);return false}
  stallBusy=true;const ok=await pay(q.p,{});stallBusy=false;if(!playing)return ok;if(!ok){stallTell(STALL_FAIL);return false}
  toast(`買到${q.n}，花 ${q.p} 枚。`+eatFood(id));return true}
-/* 真的吃下去：記一筆、補血、說話、讓別人看到。回傳接在提示後面的話 */
-function eatFood(id){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;for(const d of['stall','giftBox'])if($(d).open)$(d).close(); /* 關掉視窗才看得到自己在吃 */
+/* 真的吃下去：記一筆、補血、說話、讓別人看到。回傳接在提示後面的話。line 是第幾句，不填就輪流；2 以上是派對的台詞（social/party.js） */
+function eatFood(id,line=-1){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;for(const d of['stall','giftBox'])if($(d).open)$(d).close(); /* 關掉視窗才看得到自己在吃 */
  const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});
  let n=Object.keys(FOODS).reduce((s,i)=>s+(FOODS[i].kind===q.kind?mine[i]|0:0),0);if(id==='egg'){n=(store.get().eggs|0)+1;store.set({eggs:n})}
  if(Math.ceil(hp)<full())fx.push({text:'血補滿了',color:'#9ff0a0',x:S.x,y:S.y-54,vy:-10,life:1.4});hp=full();
- const v=n%2;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}
+ const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}
 /* 某個人吃東西：說一句話，手上的食物一口一口變少。別人吃的時候由 people.js、shore.js 叫 */
 const bites={},BITE=.55; /* 幾秒咬一口，四口吃完 */
-function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(id==='egg'?EGG_TALK:FOOD_TALK[id]||FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
- stopTalk(k);say(k,a[v%a.length],4.5);bites[k]={img:q.img,t:clock};
+function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(v>1?PARTY_TALK.eat:id==='egg'?EGG_TALK:FOOD_TALK[id]||FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
+ stopTalk(k);say(k,a[(v>1?v-2:v)%a.length],4.5);bites[k]={img:q.img,t:clock};
  if(!REDUCED)for(let i=0;i<8;i++)fx.push({c:i%2?'#a8683a':'#eef4fa',x:p.x+8,y:p.y-16,vx:(i-3.5)*11,vy:-30-i%3*9,g:90,life:.7})}
 /* 畫在人的旁邊，由 shoreGlow 呼叫 */
 function biteItems(g,cx,cy){for(const k in bites){const b=bites[k],p=P[k],n=Math.floor((clock-b.t)/BITE),eaten=n*4;if(!p||n>=4||n<0){delete bites[k];continue}

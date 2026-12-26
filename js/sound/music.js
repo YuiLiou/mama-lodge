@@ -10,9 +10,9 @@ const MUSIC=(()=>{
  const Audio=()=>window.AudioContext||window.webkitAudioContext;
  const want=()=>on&&playing&&!document.hidden;
  const dark=()=>skyNow().dark>.5&&!skyFete(); /* 遊戲裡的晚上。跨年那四小時一直是晚上，照樣放平常的歌才熱鬧 */
- const spot=()=>outdoors()?'yard':afloat()?'lake':'room';
+ const spot=()=>outdoors()?'yard':afloat()?'lake':partyHere()?'party':'room'; /* 客廳有派對時放戶外那首，比較熱鬧（social/party.js） */
  /* 湖上放安靜的那首。屋裡放哪首在進屋時決定（calm），待在屋裡天黑或天亮了，等整首放完才換，不會唱到一半突然換歌 */
- let place='',maybe='',calm=false;const pick=()=>place==='yard'?'yard':place==='lake'||calm?'night':'home';
+ let place='',maybe='',calm=false;const pick=()=>place==='yard'||place==='party'?'yard':place==='lake'||calm?'night':'home';
  const glide=(p,v,s)=>{const x=p.value;p.cancelScheduledValues(now());p.setValueAtTime(x,now());p.setTargetAtTime(v,now(),s)};
  const quiet=f=>{try{const p=f();if(p&&p.catch)p.catch(()=>{})}catch{}};
 

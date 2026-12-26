@@ -273,8 +273,22 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #wanderBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border-color:#8ff0df;background:#0f1a2bec;color:#c9f7ee;font-weight:700;line-height:1.25}
 #wanderBar{margin:0;max-width:100%;padding:6px 12px;background:#12443fec;border:2px solid #8ff0df;border-left-width:5px;line-height:1.35}#wanderBar b,#wanderBar small{display:block;text-wrap:balance}#wanderBar b{color:#c9f7ee}#wanderBar small{font-size:.85rem}
 #leftSide.strolling #tour{display:none}
-/* 橫拿手機放不下三排：加點和禮物都在時先收起新手目標；三個裡有兩個在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
-@media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#giftBtn:not([hidden])~#tour,#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#giftBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#pointBtn:not([hidden])~#giftBtn:not([hidden])~#wanderBtn{display:none}}
+/* 橫拿手機放不下三排：照 #leftSide 裡的順序（派對、加點、禮物、新手目標、閒晃）只留前兩個。閒晃時新手目標本來就收著，不算一排。
+   被收起來的，回首頁選單、L、C 還是能用 */
+@media(max-height:480px){#wanderBar small{display:none}#leftSide:not(.strolling)>:not([hidden])~:not([hidden])~:not([hidden]),#leftSide.strolling>:not([hidden],#tour)~:not([hidden],#tour)~:not([hidden],#tour){display:none}}
 /* 日夜和天氣（core/sky.js）：小地圖角落的圖示、大地圖上的一句話 */
 #mini #skyIcon{position:absolute;left:0;top:0;width:36px;height:28px;padding:2px;background:#0b1320c9}#mapSky{margin:0 auto 0 0;color:var(--gold);font-size:.95rem;line-height:1.3}#map h2:has(+#mapSky){margin-right:0}
 @media(max-height:480px){#mini #skyIcon{width:28px;height:22px}}
+/* 線上派對（js/social/party.js）：左上角的倒數、橫幅、視窗。橫幅叫人按左上角，所以左邊那一欄讓開時，派對這顆要留著（和提示訊息撞到時照樣讓開） */
+#toast:not(.on)~#sight.party:not([hidden])~#leftSide.shy{opacity:1;visibility:visible}#toast:not(.on)~#sight.party:not([hidden])~#leftSide.shy>:not(#partyBtn){visibility:hidden}
+#partyBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border:3px solid #ffd3e2;background:#b8386a;color:#fff;font-weight:700;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #0b1320;animation:partyGlow 1.1s infinite alternate}@keyframes partyGlow{to{background:#8f3a9c}}
+/* 派對、加點、禮物三樣都在時，再放新手目標就會蓋到自己的角色，目標先讓開 */
+#partyBtn:not([hidden])~#pointBtn:not([hidden])~#giftBtn:not([hidden])~#tour{display:none}
+#sight.party{border-color:#ffd3e2;background:#5a1f4af5;animation:partyIn .45s both}#sight.party b{color:#ffe9a8;font-size:1.35rem}#sight.party small{color:#ffd3e2}@keyframes partyIn{0%{opacity:0;scale:.85}70%{scale:1.04}}
+#party{width:min(560px,calc(100% - 24px))}#party header{display:flex;align-items:center;gap:12px;margin:0 0 8px}#party h2{margin:0 auto 0 0;overflow-wrap:anywhere;min-width:0}#party header button{flex:none;min-height:44px;padding:0 14px}
+#party p{margin:0 0 10px;line-height:1.5}#party h3{margin:14px 0 6px;font-size:1.05rem}#partyNote{color:var(--gold);font-weight:700}#partyNote:empty{display:none}
+#partyFood{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}#partyFood button{display:grid;justify-items:center;align-content:start;gap:2px;min-height:44px;padding:8px 4px;border:2px solid var(--line);background:#0f1a2b;font-weight:700;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}#partyFood canvas{width:48px;height:48px}#partyFood small{color:var(--mute);font-weight:400;font-size:.8rem}#partyFood button:disabled{cursor:default}#partyFood [aria-pressed=true]{border-color:var(--gold);background:#2c2a1c}#partyFood [aria-pressed=true] small{color:var(--gold)}#partyFood [aria-pressed=false]:disabled{opacity:.45}
+#partyFolk{display:flex;flex-wrap:wrap;gap:6px 10px}#partyFolk span{display:flex;align-items:center;gap:5px;font-size:.9rem}#partyFolk img{width:32px;height:32px;background:#33435a}
+#partyActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:8px 0 18px;background:var(--panel)}#partyActs p{flex-basis:100%;margin:0}#party button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+@media(max-height:480px){#party{padding:12px 18px}#party header{margin-bottom:4px}#partyActs{bottom:-12px;margin:8px 0 -12px;padding:6px 0 12px}#sight.party b{font-size:1.15rem;line-height:1.3}#sight.party p{line-height:1.35}}
+@media(prefers-reduced-motion:reduce){#partyBtn,#sight.party{animation:none}}

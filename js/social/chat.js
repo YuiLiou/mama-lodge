@@ -11,9 +11,9 @@ const STAY=15000,fresh=new Map();let lately='';
 function chatLines(){const e=$('ticker'),now=Date.now(),a=talks().filter(([i])=>fresh.get(i)>now).slice(touch?-3:-4),id=a.map(q=>q[0]).join();
  e.hidden=!a.length||!playing||!!C||open();e.classList.toggle('touch',touch);if(id===lately)return;lately=id;e.replaceChildren(...a.map(([,o])=>el('span',{},el('b',{textContent:nick(o.k)}),'：'+o.text)))}
 setInterval(()=>{if(open())for(const[i,t]of fresh)fresh.set(i,t+1000);for(const[i,t]of fresh)if(t<Date.now())fresh.delete(i);chatLines()},1000); /* 開著視窗看不到，先不計時 */
-function log(){chatLines();const a=talks();if($('chat').open){const e=$('log'),end=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.textContent='';
+function log(){partySync();chatLines();const a=talks();if($('chat').open){const e=$('log'),end=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.textContent='';
   if(!a.length)e.append(el('li',{textContent:'還沒有人說話，來說第一句吧。'}));
-  for(const[id,o]of a.slice(-KEEP)){const i=new Image;i.src=FACE[roleOf(o.k)].src;i.alt='';i.className='px';const l=el('li',{},i,el('div',{},el('b',{textContent:nick(o.k)}),el('small',{textContent:ago(o.at)}),el('br'),o.text));if(o.k===me)l.append(el('button',{type:'button',onclick:()=>unsay(id)},'收回'));e.append(l)}
+  for(const[id,o]of a.slice(-KEEP)){const i=new Image;i.src=FACE[roleOf(o.k)].src;i.alt='';i.className='px';const l=el('li',{},i,el('div',{},el('b',{textContent:nick(o.k)}),el('small',{textContent:ago(o.at)}),el('br'),o.text));if(o.k===me&&!partyOf(id))l.append(el('button',{type:'button',onclick:()=>unsay(id)},'收回'));e.append(l)}
   if(end)e.scrollTop=e.scrollHeight;const t=a.length?a.at(-1)[1].at:0;if(t>readAt){readAt=t;store.set({read:t})}}
  const n=a.filter(([,o])=>o.k!==me&&o.at>readAt).length,i=$('chatBtn').firstElementChild;i.hidden=!n;i.textContent=n>99?'99+':n;$('chatBtn').setAttribute('aria-label',n?`公共頻道，${n} 則新訊息`:'公共頻道')}
 function showChat(){if(!playing||C||open())return;show('chat');log();$('log').scrollTop=1e9;$('chatText').focus()}
