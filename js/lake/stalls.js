@@ -1,34 +1,35 @@
 'use strict';
 /* ───────── 攤子、咖啡店和紀念品店 ─────────
-   玄光寺、伊達邵和二區東邊可以買東西的地方，共用一個視窗（#stall）。船上的「買茶葉蛋」也走這裡的 buyFood。
-   ・吃的（FOODS）：買了當場吃，血補滿、說一句話，沒有戰鬥加成，也不能帶走。別人看得到，用 people 原本的 e 傳
+   玄光寺、伊達邵和二區東邊可以買東西的地方，共用一個視窗（#stall）。船上的「買茶葉蛋」也開這個視窗，只賣蛋。
+   ・吃的（FOODS）：每一樣都可以自己吃、送給好友、帶回民宿，見 snacks.js。hue 是帶回民宿時盤子的顏色
+     自己吃：血補滿、說一句話，沒有戰鬥加成。別人看得到，用 people 原本的 e 傳
      「~食物代號.第幾句＋兩個亂碼＋角色」，和看風景一樣，不會多傳一次。代號只能小寫英文，不能和 SHORE_TALK 的地區同名
    ・紀念品（GOODS 裡有 only 的）：買了直接寄回民宿，放在玄關附近的空位；沒有地方放就不能買
    吃過哪些只存在這支裝置（store 的 tasted），每個帳號分開記；eggs 是這支裝置一共買過幾顆蛋，照舊累計。
-   碼頭的小吃是例外，可以送人、放到民宿，見 snacks.js。
-   店面的圖：紀念品店在這個檔案最後，咖啡店在 cafe.js，小吃攤在 snacks.js */
+   店面的圖：紀念品店在這個檔案最後，咖啡店在 cafe.js，小吃攤在 snacks.js。
+   食物代號也是家具和禮物的代號，上線後不能改 */
 const mugArt=(r,c,top)=>{r(2,5,10,9,INK);r(12,6,3,1,INK);r(14,7,1,4,INK);r(12,11,3,1,INK);r(3,6,8,7,c);r(3,6,8,2,top);r(3,8,1,5,'#ffffff88');r(1,13,12,2,INK);r(2,13,10,1,'#d8cdb6');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff')};
 const FOODS={
- egg:{n:'阿嬤香菇茶葉蛋',kind:'egg',p:EGG_P,v(r){r(4,4,8,10,INK);r(5,3,6,12,INK);r(3,6,10,6,INK);r(5,4,6,10,'#a8683a');r(4,6,8,6,'#a8683a');r(5,5,3,3,'#d39a63');r(8,4,1,4,'#6b3d20');r(6,8,5,1,'#6b3d20');r(6,9,1,4,'#6b3d20');r(10,9,1,3,'#6b3d20')}},
- tofu:{n:'滷豆乾',kind:'bite',p:8,v(r){for(const[x,y]of[[1,7],[8,7],[4,1]]){r(x,y,8,7,INK);r(x+1,y+1,6,2,'#c98a55');r(x+1,y+3,6,3,'#8a5430');r(x+2,y+1,2,1,'#e0b07c');r(x+5,y+4,1,1,'#5c3218')}r(11,1,2,1,'#5a9c62');r(6,2,3,1,'#5a9c62');r(0,13,16,3,INK);r(1,14,14,1,'#dfe3ea')}},
- douhua:{n:'熱豆花',kind:'sweet',p:12,v(r){r(1,6,14,4,INK);r(2,9,12,5,INK);r(4,13,8,2,INK);r(2,7,12,2,'#fbf4e4');r(3,9,10,4,'#4b7fc4');r(4,12,8,2,'#2f4a7a');r(3,5,5,3,'#fffaf0');r(8,4,5,4,'#fffaf0');r(5,6,2,1,'#c98a4a');r(9,6,2,1,'#c98a4a');r(5,1,1,2,'#dfe9ff');r(10,0,1,2,'#dfe9ff')}},
- shroom:{n:'炭烤香菇串',kind:'bite',p:10,v(r){r(7,0,2,16,INK);for(const y of[1,6,11]){r(2,y+1,12,4,INK);r(4,y,8,5,INK);r(3,y+2,10,1,'#8a5a38');r(4,y+1,8,2,'#a9764a');r(5,y+1,3,1,'#d8ae7f');r(6,y+3,4,1,'#f0dcb0')}}},
- kingshroom:{n:'酥炸杏鮑菇',kind:'bite',p:15,v(r){for(const[x,y]of[[2,3],[6,1],[10,3],[4,4],[8,4]]){r(x,y,4,6,INK);r(x+1,y+1,2,4,'#e8b04a')}r(2,7,12,8,INK);r(3,8,10,6,'#f4efe2');for(const x of[4,8,12])r(x,8,1,6,'#d9434f')}},
- soup:{n:'香菇雞湯',kind:'soup',p:25,v(r){r(1,5,14,5,INK);r(2,9,12,4,INK);r(4,12,8,3,INK);r(2,6,12,3,'#e0a94a');r(3,9,10,3,'#c9484f');r(5,12,6,2,'#8a2b35');r(4,6,4,2,'#8a5a38');r(5,6,2,1,'#c9955c');r(9,6,3,2,'#fbe6c0');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff');r(11,1,1,3,'#dfe9ff')}},
- blacktea:{n:'熱紅茶',kind:'drink',p:8,v(r){mugArt(r,'#fbf0d2','#a8442a')}},
- milktea:{n:'紅茶鮮奶',kind:'drink',p:15,v(r){r(8,0,2,6,INK);r(8,0,1,5,'#d9434f');r(2,4,12,3,INK);r(3,5,10,1,'#fff');r(3,6,10,9,INK);r(4,7,8,7,'#d8a478');r(4,7,8,2,'#fbf0d2');r(5,10,1,3,'#ecc9a4');r(6,10,4,3,'#a8553a')}},
- teacake:{n:'紅茶蛋糕',kind:'sweet',p:20,v(r){r(2,4,12,10,INK);r(3,5,10,8,'#c98a5a');r(3,5,10,2,'#fffaf0');r(3,9,10,1,'#fbf0d2');r(4,11,2,1,'#8a5430');r(9,11,2,1,'#8a5430');r(7,1,4,4,INK);r(8,2,2,2,'#d9434f');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
- latte:{n:'熱拿鐵',kind:'drink',p:18,v(r){mugArt(r,'#e8e4dc','#c98f5e');r(5,6,1,1,'#fff6e4');r(7,6,1,1,'#fff6e4');r(5,7,3,1,'#fff6e4')}},
- cocoa:{n:'熱可可',kind:'drink',p:15,v(r){mugArt(r,'#c9484f','#5a3020');r(4,5,3,2,'#fff');r(7,6,3,1,'#fff');r(6,4,2,2,'#ffd0da')}},
- cinnamon:{n:'肉桂捲',kind:'sweet',p:22,v(r){r(2,3,12,11,INK);r(1,5,14,7,INK);r(3,4,10,9,'#d99a55');r(2,6,12,5,'#d99a55');r(4,5,8,1,'#8a4a24');r(4,5,1,6,'#8a4a24');r(4,11,8,1,'#8a4a24');r(11,7,1,5,'#8a4a24');r(6,7,5,1,'#8a4a24');r(6,7,1,3,'#8a4a24');r(6,9,3,1,'#8a4a24');r(3,4,4,1,'#fff6e4');r(9,6,3,1,'#fff6e4');r(5,10,1,2,'#fff6e4');r(8,8,2,1,'#fff6e4')}},
- cheesecake:{n:'重乳酪蛋糕',kind:'sweet',p:25,v(r){for(let i=0;i<6;i++)r(9-i*1.4|0,3+i,6+(i*1.4|0),1,INK);r(1,8,14,6,INK);for(let i=0;i<5;i++)r(10-i*1.6|0,4+i,4+(i*1.6|0),1,'#fff1c4');r(2,9,12,3,'#fbe09a');r(2,12,12,1,'#a8683a');r(10,1,3,4,INK);r(11,2,1,2,'#d9434f');r(0,14,16,2,INK);r(1,14,14,1,'#dfe3ea')}},
- quiche:{n:'野菇鹹派',kind:'bite',p:20,v(r){r(1,7,14,6,INK);r(3,5,10,3,INK);r(4,6,8,2,'#f0c96d');r(2,8,12,2,'#f0c96d');r(4,7,2,1,'#8a5a38');r(9,6,2,1,'#8a5a38');r(7,8,3,1,'#5a9c62');r(12,8,1,1,'#8a5a38');r(2,10,12,2,'#c98a4a');for(let i=0;i<6;i++)r(2+i*2,10,1,2,'#8a5d39');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
- /* 伊達邵碼頭的小吃，可以送人也可以放到民宿，見 snacks.js */
- mochi:{n:'小米烤麻糬',kind:'snack',snack:true,p:15,v(r){for(const[x,y]of[[5,1],[1,7],[8,7]]){r(x+1,y,5,8,INK);r(x,y+1,7,6,INK);r(x+1,y+1,5,6,'#f4cf6a');r(x+1,y+1,3,2,'#fff0b0');r(x+2,y+3,3,2,'#b9692a');r(x+4,y+5,2,1,'#c98a3a');r(x+1,y+5,1,1,'#fff6d8')}r(0,14,16,2,INK);r(1,14,14,1,'#5a9c62')}},
- fishsoup:{n:'劉家總統魚羹',kind:'snack',snack:true,p:35,v(r){r(0,5,16,5,INK);r(1,9,14,4,INK);r(4,12,8,3,INK);r(1,6,14,3,'#e6b96a');r(2,9,12,3,'#f4efe2');r(2,10,12,1,'#4b7fc4');r(5,12,6,2,'#d8d2c4');r(3,5,5,3,INK);r(4,5,3,2,'#fff');r(8,6,4,2,'#fffaf0');r(12,6,2,1,'#5a9c62');r(7,7,2,1,'#5a9c62');r(2,7,1,1,'#d9774a');r(5,0,1,3,'#dfe9ff');r(8,1,1,3,'#dfe9ff');r(11,0,1,3,'#dfe9ff')}},
- eelstick:{n:'杜啦！白鰻棍',kind:'snack',snack:true,p:40,v(r){r(0,13,4,3,INK);r(1,13,2,2,'#d9a860');for(let i=0;i<11;i++)r(1+i,10-i,5,5,INK);r(10,0,6,6,INK);for(let i=0;i<10;i++){r(2+i,11-i,3,3,'#fbf3dc');r(4+i,13-i,1,1,'#dcae5c')}r(11,1,4,4,'#fbf3dc');for(const[x,y]of[[3,11],[5,10],[6,8],[8,7],[9,5]])r(x,y,1,1,'#c98a3a');r(12,2,1,2,INK);r(14,3,1,1,'#d9786a');r(6,5,3,2,INK);r(7,6,1,1,'#fbf3dc')}},
- teaice:{n:'紅茶冰淇淋',kind:'snack',snack:true,p:20,v(r){r(7,0,2,2,INK);r(5,1,6,4,INK);r(3,4,10,4,INK);r(2,6,12,3,INK);r(7,1,2,1,'#d9a070');r(6,2,4,2,'#b9714a');r(4,5,8,2,'#b9714a');r(3,7,10,1,'#9a5636');r(6,2,2,1,'#e6b48a');r(4,5,4,1,'#e6b48a');r(3,7,3,1,'#c98a5a');for(let i=0;i<4;i++){r(3+i,9+i*2-(i?1:0),10-i*2,2,INK);r(4+i,9+i*2-(i?1:0),8-i*2,2,i%2?'#c9853a':'#e8b05a')}r(7,15,2,1,INK)}},
- guabao:{n:'東東刈包',kind:'snack',snack:true,p:30,v(r){r(2,2,12,5,INK);r(0,4,16,9,INK);r(2,12,12,2,INK);r(3,3,10,3,'#fffaf0');r(1,5,14,2,'#fffaf0');r(3,3,4,1,'#fff');r(1,7,14,1,'#e6dcc8');r(1,8,14,1,'#8a4a24');r(2,8,4,1,'#b9643a');r(8,8,5,1,'#b9643a');r(3,9,3,1,'#5a9c62');r(7,9,2,1,'#d9b060');r(10,9,4,1,'#5a9c62');r(1,10,14,2,'#fffaf0');r(3,12,10,1,'#e6dcc8');r(1,9,2,1,'#d9b060')}}
+ egg:{n:'阿嬤香菇茶葉蛋',kind:'egg',p:EGG_P,hue:0,v(r){r(4,4,8,10,INK);r(5,3,6,12,INK);r(3,6,10,6,INK);r(5,4,6,10,'#a8683a');r(4,6,8,6,'#a8683a');r(5,5,3,3,'#d39a63');r(8,4,1,4,'#6b3d20');r(6,8,5,1,'#6b3d20');r(6,9,1,4,'#6b3d20');r(10,9,1,3,'#6b3d20')}},
+ tofu:{n:'滷豆乾',kind:'bite',p:8,hue:7,v(r){for(const[x,y]of[[1,7],[8,7],[4,1]]){r(x,y,8,7,INK);r(x+1,y+1,6,2,'#c98a55');r(x+1,y+3,6,3,'#8a5430');r(x+2,y+1,2,1,'#e0b07c');r(x+5,y+4,1,1,'#5c3218')}r(11,1,2,1,'#5a9c62');r(6,2,3,1,'#5a9c62');r(0,13,16,3,INK);r(1,14,14,1,'#dfe3ea')}},
+ douhua:{n:'熱豆花',kind:'sweet',p:12,hue:6,v(r){r(1,6,14,4,INK);r(2,9,12,5,INK);r(4,13,8,2,INK);r(2,7,12,2,'#fbf4e4');r(3,9,10,4,'#4b7fc4');r(4,12,8,2,'#2f4a7a');r(3,5,5,3,'#fffaf0');r(8,4,5,4,'#fffaf0');r(5,6,2,1,'#c98a4a');r(9,6,2,1,'#c98a4a');r(5,1,1,2,'#dfe9ff');r(10,0,1,2,'#dfe9ff')}},
+ shroom:{n:'炭烤香菇串',kind:'bite',p:10,hue:3,v(r){r(7,0,2,16,INK);for(const y of[1,6,11]){r(2,y+1,12,4,INK);r(4,y,8,5,INK);r(3,y+2,10,1,'#8a5a38');r(4,y+1,8,2,'#a9764a');r(5,y+1,3,1,'#d8ae7f');r(6,y+3,4,1,'#f0dcb0')}}},
+ kingshroom:{n:'酥炸杏鮑菇',kind:'bite',p:15,hue:2,v(r){for(const[x,y]of[[2,3],[6,1],[10,3],[4,4],[8,4]]){r(x,y,4,6,INK);r(x+1,y+1,2,4,'#e8b04a')}r(2,7,12,8,INK);r(3,8,10,6,'#f4efe2');for(const x of[4,8,12])r(x,8,1,6,'#d9434f')}},
+ soup:{n:'香菇雞湯',kind:'soup',p:25,hue:1,v(r){r(1,5,14,5,INK);r(2,9,12,4,INK);r(4,12,8,3,INK);r(2,6,12,3,'#e0a94a');r(3,9,10,3,'#c9484f');r(5,12,6,2,'#8a2b35');r(4,6,4,2,'#8a5a38');r(5,6,2,1,'#c9955c');r(9,6,3,2,'#fbe6c0');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff');r(11,1,1,3,'#dfe9ff')}},
+ blacktea:{n:'熱紅茶',kind:'drink',p:8,hue:0,v(r){mugArt(r,'#fbf0d2','#a8442a')}},
+ milktea:{n:'紅茶鮮奶',kind:'drink',p:15,hue:6,v(r){r(8,0,2,6,INK);r(8,0,1,5,'#d9434f');r(2,4,12,3,INK);r(3,5,10,1,'#fff');r(3,6,10,9,INK);r(4,7,8,7,'#d8a478');r(4,7,8,2,'#fbf0d2');r(5,10,1,3,'#ecc9a4');r(6,10,4,3,'#a8553a')}},
+ teacake:{n:'紅茶蛋糕',kind:'sweet',p:20,hue:5,v(r){r(2,4,12,10,INK);r(3,5,10,8,'#c98a5a');r(3,5,10,2,'#fffaf0');r(3,9,10,1,'#fbf0d2');r(4,11,2,1,'#8a5430');r(9,11,2,1,'#8a5430');r(7,1,4,4,INK);r(8,2,2,2,'#d9434f');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
+ latte:{n:'熱拿鐵',kind:'drink',p:18,hue:3,v(r){mugArt(r,'#e8e4dc','#c98f5e');r(5,6,1,1,'#fff6e4');r(7,6,1,1,'#fff6e4');r(5,7,3,1,'#fff6e4')}},
+ cocoa:{n:'熱可可',kind:'drink',p:15,hue:7,v(r){mugArt(r,'#c9484f','#5a3020');r(4,5,3,2,'#fff');r(7,6,3,1,'#fff');r(6,4,2,2,'#ffd0da')}},
+ cinnamon:{n:'肉桂捲',kind:'sweet',p:22,hue:4,v(r){r(2,3,12,11,INK);r(1,5,14,7,INK);r(3,4,10,9,'#d99a55');r(2,6,12,5,'#d99a55');r(4,5,8,1,'#8a4a24');r(4,5,1,6,'#8a4a24');r(4,11,8,1,'#8a4a24');r(11,7,1,5,'#8a4a24');r(6,7,5,1,'#8a4a24');r(6,7,1,3,'#8a4a24');r(6,9,3,1,'#8a4a24');r(3,4,4,1,'#fff6e4');r(9,6,3,1,'#fff6e4');r(5,10,1,2,'#fff6e4');r(8,8,2,1,'#fff6e4')}},
+ cheesecake:{n:'重乳酪蛋糕',kind:'sweet',p:25,hue:1,v(r){for(let i=0;i<6;i++)r(9-i*1.4|0,3+i,6+(i*1.4|0),1,INK);r(1,8,14,6,INK);for(let i=0;i<5;i++)r(10-i*1.6|0,4+i,4+(i*1.6|0),1,'#fff1c4');r(2,9,12,3,'#fbe09a');r(2,12,12,1,'#a8683a');r(10,1,3,4,INK);r(11,2,1,2,'#d9434f');r(0,14,16,2,INK);r(1,14,14,1,'#dfe3ea')}},
+ quiche:{n:'野菇鹹派',kind:'bite',p:20,hue:3,v(r){r(1,7,14,6,INK);r(3,5,10,3,INK);r(4,6,8,2,'#f0c96d');r(2,8,12,2,'#f0c96d');r(4,7,2,1,'#8a5a38');r(9,6,2,1,'#8a5a38');r(7,8,3,1,'#5a9c62');r(12,8,1,1,'#8a5a38');r(2,10,12,2,'#c98a4a');for(let i=0;i<6;i++)r(2+i*2,10,1,2,'#8a5d39');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
+ /* 伊達邵碼頭的小吃。名字是專案主人指定的，不要改 */
+ mochi:{n:'小米烤麻糬',kind:'snack',p:15,hue:3,v(r){for(const[x,y]of[[5,1],[1,7],[8,7]]){r(x+1,y,5,8,INK);r(x,y+1,7,6,INK);r(x+1,y+1,5,6,'#f4cf6a');r(x+1,y+1,3,2,'#fff0b0');r(x+2,y+3,3,2,'#b9692a');r(x+4,y+5,2,1,'#c98a3a');r(x+1,y+5,1,1,'#fff6d8')}r(0,14,16,2,INK);r(1,14,14,1,'#5a9c62')}},
+ fishsoup:{n:'劉家總統魚羹',kind:'snack',p:35,hue:4,v(r){r(0,5,16,5,INK);r(1,9,14,4,INK);r(4,12,8,3,INK);r(1,6,14,3,'#e6b96a');r(2,9,12,3,'#f4efe2');r(2,10,12,1,'#4b7fc4');r(5,12,6,2,'#d8d2c4');r(3,5,5,3,INK);r(4,5,3,2,'#fff');r(8,6,4,2,'#fffaf0');r(12,6,2,1,'#5a9c62');r(7,7,2,1,'#5a9c62');r(2,7,1,1,'#d9774a');r(5,0,1,3,'#dfe9ff');r(8,1,1,3,'#dfe9ff');r(11,0,1,3,'#dfe9ff')}},
+ eelstick:{n:'杜啦！白鰻棍',kind:'snack',p:40,hue:1,v(r){r(0,13,4,3,INK);r(1,13,2,2,'#d9a860');for(let i=0;i<11;i++)r(1+i,10-i,5,5,INK);r(10,0,6,6,INK);for(let i=0;i<10;i++){r(2+i,11-i,3,3,'#fbf3dc');r(4+i,13-i,1,1,'#dcae5c')}r(11,1,4,4,'#fbf3dc');for(const[x,y]of[[3,11],[5,10],[6,8],[8,7],[9,5]])r(x,y,1,1,'#c98a3a');r(12,2,1,2,INK);r(14,3,1,1,'#d9786a');r(6,5,3,2,INK);r(7,6,1,1,'#fbf3dc')}},
+ teaice:{n:'紅茶冰淇淋',kind:'snack',p:20,hue:6,v(r){r(7,0,2,2,INK);r(5,1,6,4,INK);r(3,4,10,4,INK);r(2,6,12,3,INK);r(7,1,2,1,'#d9a070');r(6,2,4,2,'#b9714a');r(4,5,8,2,'#b9714a');r(3,7,10,1,'#9a5636');r(6,2,2,1,'#e6b48a');r(4,5,4,1,'#e6b48a');r(3,7,3,1,'#c98a5a');for(let i=0;i<4;i++){r(3+i,9+i*2-(i?1:0),10-i*2,2,INK);r(4+i,9+i*2-(i?1:0),8-i*2,2,i%2?'#c9853a':'#e8b05a')}r(7,15,2,1,INK)}},
+ guabao:{n:'東東刈包',kind:'snack',p:30,hue:0,v(r){r(2,2,12,5,INK);r(0,4,16,9,INK);r(2,12,12,2,INK);r(3,3,10,3,'#fffaf0');r(1,5,14,2,'#fffaf0');r(3,3,4,1,'#fff');r(1,7,14,1,'#e6dcc8');r(1,8,14,1,'#8a4a24');r(2,8,4,1,'#b9643a');r(8,8,5,1,'#b9643a');r(3,9,3,1,'#5a9c62');r(7,9,2,1,'#d9b060');r(10,9,4,1,'#5a9c62');r(1,10,14,2,'#fffaf0');r(3,12,10,1,'#e6dcc8');r(1,9,2,1,'#d9b060')}}
 };
 for(const id in FOODS)FOODS[id].img=lakeArt(16,16,FOODS[id].v);
 
@@ -92,17 +93,18 @@ async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t
 /* ───────── 視窗 ───────── stallNow：在哪一攤、正在看哪一件紀念品、選了什麼顏色 */
 let stallNow=null;const stallTimes={};
 MENUS.push('stall');
-function openStall(s){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick:'',c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
+/* pick：直接打開某一樣（船上買蛋） */
+function openStall(s,pick=''){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick,c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
 const stallFocus=i=>{const a=$('stallGoods').querySelectorAll('button'),b=a.length?a[i]:$('stallActs').querySelectorAll('button:not([disabled])')[i];if(b)b.focus()};
 const stallTurn=(pick,last)=>{stallNow.pick=pick;stallNow.way='';$('stallNote').textContent='';stallPage(last)};
 /* last：剛剛看的那一件，回到清單時焦點放回去。重畫會丟掉焦點，所以視窗開著時都要還回去 */
 function stallPage(last=''){const{s,pick}=stallNow,on=$('stall').open;$('stallTitle').textContent=s.n;$('stallPurse').replaceChildren(...price(money).childNodes);
- if(pick&&FOODS[pick]){snackPage();if(on)stallFocus(0);return}if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
+ if(pick&&FOODS[pick]){foodPage();if(on)stallFocus(0);return}if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
  const food=s.food||[],gifts=giftsOf(s),both=food.length&&gifts.length,shelf=(name,all)=>all.length?[...(both?[el('h3',{textContent:name})]:[]),el('div',{className:'goods'},...all)]:[];
  $('stallText').textContent=stallNow.say;$('stallActs').replaceChildren();
- $('stallMore').textContent=[food.some(id=>FOODS[id].snack)?`可以自己吃、送給好友，或放到民宿。${tasteSum()}。`:food.length?`吃的喝的當場享用，血會補滿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
+ $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、送給好友，或帶回民宿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
  $('stallGoods').replaceChildren(...shelf('吃的喝的',food.map(foodTile)),...shelf('紀念品',gifts.map(giftTile)));if(on)stallFocus(Math.max(0,[...food,...gifts].indexOf(last)))}
-function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.p,()=>q.snack?stallTurn(id):buyFood(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
+function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.p,()=>stallTurn(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
 const giftTile=t=>tile(goodsPic(t,GOODS[t].hue),GOODS[t].n,GOODS[t].p,()=>{stallNow.c=GOODS[t].hue;stallTurn(t)});
 /* 看一件紀念品：大圖、選顏色、買 */
 function giftPage(){const{pick:t,c}=stallNow,q=GOODS[t],img=goodsPic(t,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),why=stallPoor(q)||mailPlan(t,c).why;

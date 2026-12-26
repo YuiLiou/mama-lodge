@@ -2,8 +2,8 @@
    加新家具：在 GOODS 加一筆。w、d 是佔幾格寬、幾格深，e 是立面高（像素），p 是價錢。
    v(r,W,H,c) 用 r(x,y,寬,高,顏色) 畫圖，原點在左上；W=w*16、H=d*16+e；c 是 [主色,深色,淺色]。
    flat：鋪在地上，可以踩過去，也可以放在家具下面。glow：會發光。own：扮成這個角色才買得到，hue 是預設顏色。
-   only：外面的店才買得到（temple 玄光寺、ita 伊達邵、cafe 咖啡店、snack 碼頭小吃，見 js/lake/stalls.js），民宿的商店不賣。
-   dish：小吃，退掉不退錢。
+   only：外面的店才買得到（temple 玄光寺、ita 伊達邵、cafe 咖啡店、food 帶回民宿的食物，見 js/lake/stalls.js），民宿的商店不賣。
+   dish：帶回民宿的食物，退掉不退錢。這裡沒有寫，由 js/lake/snacks.js 照 FOODS 一樣一件放進 GOODS。
    商品代號會寫進存檔，上線後不要改名 */
 'use strict';
 const COLORS=[['原木','#b98452','#7d5539','#dcb27e'],['紅色','#c9484f','#8a2b35','#ef8f8a'],['黃色','#e5b34a','#a87722','#fbe09a'],['綠色','#5a9c62','#2f6f4a','#9fd08c'],['藍色','#4b7fc4','#2f4a7a','#94bff0'],['紫色','#8a63b0','#56397a','#c3a1ff'],['粉色','#e592a8','#a85a74','#ffd0da'],['白色','#dfe3ea','#9aa5b5','#ffffff']];
@@ -74,12 +74,6 @@ const GOODS=(()=>{
  beanjar:{n:'咖啡豆罐',only:'cafe',hue:0,w:1,d:1,e:6,p:80,v(r,W,H,c){r(2,5,12,17,O);r(1,7,14,13,O);r(3,6,10,15,'#cfe6f0');r(2,8,12,11,'#cfe6f0');r(2,10,12,9,'#6b3d20');r(3,19,10,2,'#6b3d20');for(const[x,y]of[[3,11],[7,10],[11,12],[4,14],[12,15],[3,17],[8,19],[11,18]]){r(x,y,2,1,'#a8683a');r(x,y+1,2,1,'#3f2212')}r(3,8,1,10,'#ffffff99');r(5,12,6,6,'#fbf0d2');r(7,13,2,4,c[0]);r(6,14,4,2,c[0]);r(3,1,10,5,O);r(4,2,8,3,c[0]);r(4,2,8,1,c[2]);r(6,0,4,2,O)}},
  mugrack:{n:'馬克杯架',only:'cafe',hue:0,w:1,d:1,e:14,p:110,v(r,W,H,c){r(0,0,16,H,O);r(1,1,14,H-3,c[1]);r(1,1,14,2,c[2]);for(let j=0;j<3;j++){r(2,4+j*8,12,6,'#3d281c');r(1,10+j*8,14,2,c[0]);for(let i=0;i<2;i++){const k=['#fff','#d9434f','#f0c96d','#6fb0d8','#9fd08c','#e592a8'][j*2+i];r(3+i*6,6+j*8,4,4,k);r(7+i*6,7+j*8,1,2,k);r(3+i*6,9+j*8,4,1,'#00000033')}}}},
  cafetable:{n:'小咖啡桌',only:'cafe',hue:0,w:1,d:1,e:10,p:200,v(r,W,H,c){r(6,14,4,10,O);r(7,15,2,8,'#8e98a3');r(3,22,10,4,O);r(4,23,8,2,'#5d6875');r(1,6,14,9,O);r(3,4,10,12,O);r(2,7,12,6,c[0]);r(4,5,8,9,c[0]);r(4,5,6,1,c[2]);r(4,14,8,1,c[1]);r(3,2,6,7,O);r(4,3,4,5,'#fff');r(4,3,4,1,'#8a5430');r(9,4,2,3,O);r(9,5,1,1,'#fff');r(9,9,5,4,O);r(10,10,3,2,'#d99a55');r(11,10,1,1,'#8a4a24');r(5,0,1,2,'#dfe9ff')}},
- /* 伊達邵碼頭的小吃，放在小架子上。圖和價錢跟著 js/lake/stalls.js 的 FOODS，樣子在 snacks.js 的 dishArt。dish 的退掉不退錢 */
- mochi:{n:'小米烤麻糬',only:'snack',dish:true,hue:3,w:1,d:1,e:6,p:15,v(r,W,H,c){dishArt(r,c,'mochi')}},
- fishsoup:{n:'劉家總統魚羹',only:'snack',dish:true,hue:4,w:1,d:1,e:6,p:35,v(r,W,H,c){dishArt(r,c,'fishsoup')}},
- eelstick:{n:'杜啦！白鰻棍',only:'snack',dish:true,hue:1,w:1,d:1,e:6,p:40,v(r,W,H,c){dishArt(r,c,'eelstick')}},
- teaice:{n:'紅茶冰淇淋',only:'snack',dish:true,hue:6,w:1,d:1,e:6,p:20,v(r,W,H,c){dishArt(r,c,'teaice')}},
- guabao:{n:'東東刈包',only:'snack',dish:true,hue:0,w:1,d:1,e:6,p:30,v(r,W,H,c){dishArt(r,c,'guabao')}},
  /* 自己畫的畫：畫面由 goodsPic 填上 */
  art:{n:'我的畫',w:2,d:1,e:14,p:100,v(r,W,H,c){r(8,20,3,10,O);r(21,20,3,10,O);r(5,2,22,22,O);r(6,3,20,20,c[0]);r(6,3,20,1,c[2])}}
  }})();

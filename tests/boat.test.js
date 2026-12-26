@@ -64,7 +64,7 @@ async function alone() {
   t('全部逛完', r("$('sightNew').textContent===SIGHTS_DONE")); t('紀錄不會傳到雲端', g.writes.some(([p, v]) => JSON.stringify([p, v]).includes('sights')), false); t('換人就重新算', r("(()=>{const k=me;me=WHO.afu;const n=Object.keys(sightsSeen()).length;me=k;return n})()"), 0);
   r('step(300,false)'); t('介紹會自己收起來', r("$('sight').hidden"));
   /* 茶葉蛋 */
-  r('BOATS[0].x=62.3*T;BOATS[0].y=58.4*T;money=12;step(2)'); t('蛋攤的按鈕', r("$('act').textContent"), '買茶葉蛋'); await r('buyEgg()'); t('花五枚', r('money'), 7); t('別人看得到', r("/^~egg\\.[01][a-z0-9]{3}$/.test(talked)")); r('step(120,false)'); await r('buyEgg()'); r('step(120,false)'); await r('buyEgg()'); t('錢不夠買不了', r('money'), 2);
+  r('BOATS[0].x=62.3*T;BOATS[0].y=58.4*T;money=12;step(2)'); const egg = async () => { r("boatUse();globalThis.eat=$('stallActs').children.find(b=>b.textContent==='自己吃');if(!eat.disabled)eat.onclick();else $('stall').close()"); await r('line'); await null; await null; }; t('蛋攤的按鈕', r("$('act').textContent"), '買茶葉蛋'); await egg(); t('花五枚', r('money'), 7); t('別人看得到', r("/^~egg\\.[01][a-z0-9]{3}$/.test(talked)")); r('step(120,false)'); await egg(); r('step(120,false)'); await egg(); t('錢不夠買不了', r('money'), 2);
   r("P[WHO.afu]={r:'afu',x:9,y:9,tx:9,ty:9,dir:0,walk:0,on:true,at:srv(),v:20,e:''};W.people[WHO.afu]={r:'afu',x:9,y:9,d:0,on:true,s:1,at:srv(),e:'~egg.1ab'};crowd(WHO.afu)"); t('別人買蛋會說話', r('!!BUB[WHO.afu]&&BUB[WHO.afu].until>clock'));
   /* 重新進來 */
   for (const [name, x, y, pier] of [['湖中央', 1300, 780, true], ['露台外的水', 500, 440, true], ['對岸', 1700, 60, true], ['客廳', 336, 200, false]]) {

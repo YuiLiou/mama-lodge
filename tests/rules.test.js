@@ -132,8 +132,11 @@ t('不能冒名',await put(a,at('@阿甫','g1'),{...G,k:'@阿甫'}),401);t('不�
 t('沒登入不能送',await put(null,at('@阿甫','g1'),G),401);t('沒加入不能送',await put(x,at('@阿甫','g1'),G),401);t('沒登入不能拿',await put(null,at('@阿甫','g0'),null),401);
 for(const[name,v]of[['沒有哪一樣',{k:'@馬馬',at:N}],['沒有誰送的',{t:'guabao',at:N}],['沒有時間',{t:'guabao',k:'@馬馬'}],['時間亂寫',{...G,at:5}],['代號有大寫',{...G,t:'Guabao'}],['代號太長',{...G,t:'a'.repeat(13)}],['代號不是字',{...G,t:5}],['多寫東西',{...G,text:'嗨'}],['只是一句話','嗨']])t('格式不對：'+name,await put(a,at('@阿甫','g1'),v),401);
 t('不能改自己送的',await put(a,at('@阿甫','g0'),{...G,t:'mochi'}),401);t('送的人不能拿回來',await put(a,at('@阿甫','g0'),null),401);t('收的人也不能改',await put(c,at('@阿甫','g0'),{...G,k:'@阿甫'}),401);t('不能一次清空別人的',await put(a,'world/gifts/@阿甫',null),401);
-const home={t:'guabao',c:0,k:'@阿甫',x:20,y:20,px:20,py:20,by:'@阿甫',at:N};t('收的人放到民宿，同時拿走',await pat(c,{'made/mgift1':home,'gifts/@阿甫/g0':null}),204);t('同一份不能再放一次',await pat(c,{'made/mgift2':home,'gifts/@阿甫/g0':null}),401);t('沒有多出來',(await get(c,'world/made/mgift2'))[1],null);
+const home={t:'guabao',c:0,k:'@阿甫',x:20,y:20,px:20,py:20,by:'@阿甫',at:N};t('收的人帶回民宿，同時拿走',await pat(c,{'made/mgift1':home,'gifts/@阿甫/g0':null}),204);t('同一份不能再放一次',await pat(c,{'made/mgift2':home,'gifts/@阿甫/g0':null}),401);t('沒有多出來',(await get(c,'world/made/mgift2'))[1],null);
 t('收的人可以吃掉',await put(c,at('@阿甫','g19'),null),204);t('空出來又能送',await put(a,at('@阿甫','g0'),G),204);t('付錢和送出一起',await pat(a,{'wallet/@馬馬':{c:70,d:D},'gifts/@阿甫/g2':G}),204);t('格子有人放了就連錢也不扣',await pat(a,{'wallet/@馬馬':{c:40,d:D},'gifts/@阿甫/g2':G}),401);t('錢還在',(await get(a,'world/wallet/@馬馬'))[1].c,70)}
+/* 帶回民宿的食物：19 個代號，家具和禮物都用同一個。只有主人能吃掉（刪掉） */
+{const all='egg tofu douhua shroom kingshroom soup blacktea milktea teacake latte cocoa cinnamon cheesecake quiche mochi fishsoup eelstick teaice guabao'.split(' '),dish=(t,k,x=20)=>({t,c:0,k,x,y:20,px:x,py:20,by:k,at:N});
+for(const q of all){t('帶回民宿 '+q,await pat(a,{['made/mfood'+q]:dish(q,'@馬馬'),'wallet/@馬馬':{c:50,d:D}}),204);t('送 '+q,await put(a,'world/gifts/@阿甫/g9',{t:q,k:'@馬馬',at:N}),204);t('收下 '+q,await put(c,'world/gifts/@阿甫/g9',null),204);t('別人不能吃 '+q,await put(c,'world/made/mfood'+q,null),401);t('自己吃掉 '+q,await put(a,'world/made/mfood'+q,null),204)}}
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);

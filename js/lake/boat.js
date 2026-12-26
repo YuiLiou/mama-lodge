@@ -124,7 +124,7 @@ function boatBoard(n){if(!playing||S.b||S.z||C||landPlan||open()||!onPier())retu
 function boatOff(text){if(!S.b)return;const n=S.b.n,d=boatDock(BOATS[n]),far=d<0;S.b=null;[S.x,S.y]=pierSpot(me,Math.max(0,d));S.tx=S.ty=undefined;S.dir=0;S.walk=0;if(far){cam.x=S.x;cam.y=S.y}if($('boatMenu').open)$('boatMenu').close();BOATS.forEach((b,n)=>{b.crew=boatCrew(n)});if(!BOATS[n].crew.length)boatLeave(n,d);ui();beat(true);if(text)toast(text)}
 const atEggs=()=>{const b=BOATS[S.b.n];return Math.hypot(b.x-63*T,b.y-63*T)<118}; /* 比下船的範圍大一圈，靠岸前先聞到 */
 const boatWord=()=>boatByPier(BOATS[S.b.n])?'下船':atEggs()?'買茶葉蛋':'下船',boatReady=()=>boatByPier(BOATS[S.b.n])||atEggs();
-function boatUse(){const d=boatDock(BOATS[S.b.n]);if(d>=0)return boatOff(d?`到${DOCKS[d].n}了，小心地滑`:'下船了，小心地滑');if(atEggs())return buyEgg();boatPage()}
+function boatUse(){const d=boatDock(BOATS[S.b.n]);if(d>=0)return boatOff(d?`到${DOCKS[d].n}了，小心地滑`:'下船了，小心地滑');if(atEggs())return boatEggs();boatPage()}
 function boatPage(){const b=BOATS[S.b.n],seen=sightsSeen(),got=SIGHTS.filter(s=>seen[s.id]),left=SIGHTS.filter(s=>!seen[s.id]),mates=b.crew.filter(k=>k!==me);
  $('boatTitle').textContent='離碼頭太遠了';$('boatText').textContent=b.crew[0]===me&&mates.length?`把船開到碼頭旁邊才能下船。你先回民宿的話，${nameOf(mates[0])}會接手開船。`:'把船開到碼頭旁邊才能下船，也可以請船家載你回民宿。';
  $('boatSights').textContent=`逛過 ${got.length}／${SIGHTS.length} 個地方`+(left.length?`，還沒去：${left.map(s=>s.n).join('、')}`:'，全部逛完了');
@@ -135,8 +135,8 @@ function boatBusy(why='先下船，再來弄家具和房子'){if(!S||!S.b)return
 /* 離開 App 超過一分鐘才回來：船早就走了 */
 let boatHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)boatHid=Date.now();else if(playing&&S&&S.b&&Date.now()-boatHid>6e4)boatOff('你離開太久，船家先把你載回碼頭了')});
 
-/* ── 茶葉蛋 ── 船靠近玄光寺時直接買一顆。付錢、補血、說話都在 stalls.js */
-const buyEgg=()=>buyFood('egg'),eggSay=(k,v,r)=>foodSay(k,'egg',v,r);
+/* ── 茶葉蛋 ── 船靠近玄光寺時就買得到，和岸上一樣可以自己吃、送人、帶回民宿。視窗、付錢、說話都在 stalls.js、snacks.js */
+const boatEggs=()=>openStall({...STALLS.find(s=>s.id==='eggs'),food:['egg']},'egg'),eggSay=(k,v,r)=>foodSay(k,'egg',v,r);
 
 /* ── 船上聊天 ── 說哪一段由時間和船上的角色算出來，每支手機一樣，不用傳。
    能說的先排成一圈輪流說，相鄰的兩段沒有重複的句子，所以不會連續聽到同一句 */

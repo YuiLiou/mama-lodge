@@ -60,7 +60,7 @@ async function alone() {
   for (const [what, x, y, land, d] of [['湖中央', 1300, 780, {}, 0], ['對岸的樹林', 1960, 1500, {}, 0], ['地圖角落', 2240, 1856, {}, 0], ['湖景空地的牆裡', 118 * 16 + 8, 30 * 16 + 8, { '118_30': { x: 118, y: 30, t: 10, by: '@阿甫', at: 1 } }, 2]]) {
     const h = load(), q = h.run; q(`${HEAD}read=async()=>null;listen=()=>first();W.land=${JSON.stringify(land)};landSync();W.people[WHO.mama]={r:'mama',x:${x},y:${y},d:0,on:false,s:5,at:1}`); await q('enter(WHO.mama)'); t('從' + what + '進來', q('onPier()+","+dockHere()'), 'true,' + d); }
   /* 船上買蛋、岸上買蛋 */
-  { const g = start(), r = g.run; r('go(60.6,68.4);money=12;step()'); t('蛋攤在岸上也能買', r('act()'), '買茶葉蛋'); await r('buyEgg()'); t('岸上也是五枚', r('money'), 7);
+  { const g = start(), r = g.run; r('go(60.6,68.4);money=12;step()'); t('蛋攤在岸上也能買', r('act()'), '買茶葉蛋'); await r("buyFood('egg')"); t('岸上也是五枚', r('money'), 7);
     r('go(70,77.6);step();interact()'); t('看小寺會介紹', r("$('sightName').textContent+$('sight').hidden"), '玄光寺false'); t('角色會說話', r("BUB[me].until>clock&&SHORE_TALK.temple.mama.includes(BUB[me].e.textContent)")); t('別人看得到', r("/^~temple\\.[01][a-z0-9]{3}$/.test(talked)&&talked.length<=24"));
     r("P[WHO.afu]={r:'afu',x:9,y:9,tx:9,ty:9,dir:0,walk:0,on:true,at:srv(),v:20,e:''};W.people[WHO.afu]={r:'afu',x:9,y:9,d:0,on:true,s:1,at:srv(),e:'~temple.1aba'};crowd(WHO.afu)"); t('別人看風景會說話', r('BUB[WHO.afu]&&SHORE_TALK.temple.afu[1]===BUB[WHO.afu].e.textContent')); r("shoreSay(WHO.afu,'constructor',0);shoreSay(WHO.afu,'nowhere',0)"); }
   /* 字條的格式：壞掉的、過期的、未來的都不理 */
