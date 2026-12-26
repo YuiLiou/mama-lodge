@@ -28,12 +28,15 @@ function words() {
   t('專屬對白', r(`[...Object.values(BOAT_DUET),...BOAT_TWINS].flat().filter(s=>!/^[ab]:/.test(s)||!(${clean})(s.slice(2))).join()`), '');
   t('景點介紹', r(`SIGHTS.filter(s=>![s.n,s.first,...s.again].every(x=>x&&!/undefined|他|她/.test(x))).map(s=>s.id).join()`), '');
   t('每種組合都聊得起來', r(`(()=>{const f=${clean},wrong=[];for(const a of KEYS)for(const b of KEYS)for(let s=0;s<40;s++){const l=boatTalk([a,b,'afu'],s*7919);if(!l.length||!l.every(([i,x])=>i>=0&&i<3&&f(x)))wrong.push(a+b+s)}return wrong.slice(0,5).join()})()`), '');
+  /* 輪流說：連續兩段沒有同一句；剛上下船那段不重複剛說過的，也不重複下一段。1 到 4 個人都試 */
+  t('連續兩段不重複', r(`(()=>{const bad=[],same=(a,b)=>a.some(x=>b.some(y=>x[1]===y[1]));for(const a of KEYS)for(const c of[[a],...KEYS.flatMap(b=>[[a,b],[a,b,'afu'],[a,b,b,'mama']])]){const n=boatTalks(c).length;for(let s=0;s<n;s++)if(same(boatTalk(c,s),boatTalk(c,s+1)))bad.push(c+s)}return bad.slice(0,4).join('|')})()`), '');
+  t('上下船那段不重複', r(`(()=>{const bad=[],txt=l=>l.map(x=>x[1]);for(const a of KEYS)for(const b of KEYS)for(const[p,q]of[[[a],[a,b]],[[a,b],[a]],[[a,b],[a,b,'afu']],[[a],[a]]])for(let s=0;s<12;s++){const last=txt(boatTalk(p,s)),l=boatHello(q,s,last);if(!l){if(p.length<2&&q.length===2)bad.push('沒話說'+q+s);continue}if(txt(l).some(x=>last.includes(x)||txt(boatTalk(q,s+1)).includes(x)))bad.push(q+s)}return bad.slice(0,4).join('|')})()`), '');
 }
 /* ── 一個人 ── */
 async function alone() {
   for (const who of ['mama', 'lulu']) {
     const g = game('mama'), r = g.run; if (who !== 'mama') r(`changeRole('${who}');pier();step()`); const as = `扮成 ${who}：`;
-    t(as + '碼頭上的按鈕', r("$('act').textContent"), '坐船'); r('S.y=300;step()'); t(as + '離開碼頭就沒有', r("near&&'boat' in near||false"), false); t(as + '不在碼頭不能上船', r('boatBoard(0)'), false);
+    t(as + '碼頭上的按鈕', r("$('act').textContent"), '坐船'); r('globalThis.far=BOATS.map(b=>b.x);BOATS.forEach(b=>b.x+=900);near=null;step()'); t(as + '碼頭沒船時不寫靠近家具', /靠近家具/.test(r("$('act').textContent")), false); r('BOATS.forEach((b,i)=>b.x=far[i])'); r('S.y=300;step()'); t(as + '離開碼頭就沒有', r("near&&'boat' in near||false"), false); t(as + '不在碼頭不能上船', r('boatBoard(0)'), false);
     r('pier();hurtAt=clock-2;'); t(as + '剛受傷不能上船', r('boatBoard(0)'), false); t(as + '有說要等幾秒', r('words()').includes('秒後再上船')); r('hurtAt=clock-5.1;step()'); t(as + '五秒後可以', r('interact();!!S.b'));
     t(as + '是船長', r('BOATS[S.b.n].crew[0]===me&&words().includes("船長")')); t(as + '傳出去的樣子', /^[01]1[a-p]$/.test(r('boatSelf(true).b'))); t(as + '離開時傳碼頭', r("JSON.stringify([self(false).b,floor[at(self(false).x/T|0,self(false).y/T|0)]])"), '[null,10]');
     /* 亂開三分鐘：不會上岸、不會撞進碼頭，沒有賺到錢和經驗，也沒有被咬 */

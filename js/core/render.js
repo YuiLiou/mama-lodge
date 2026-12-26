@@ -2,10 +2,10 @@
 const TAG={};
 function tag(k,x,y,cls,text){let e=TAG[k];if(!e){e=TAG[k]=document.createElement('span');$('tags').append(e)}if(e.textContent!==text){e.textContent=text;e.w=0}if(e.className!==cls){e.className=cls;e.w=0}const off=x<-40||y<0||x>VW+40||y>VH+40;e.hidden=off;if(!off)tagged.push({e,x:x*scale,y:y*scale,first:k===me?2:cls==='off'?0:1})}
 /* 名字疊在一起時往上錯開，最多往上 5 行。自己的先排，再來是站得比較前面的人，最後是睡著的人 */
-const TAG_H=19;let tagged=[];
+const TAG_H=19;let tagged=[],tagsAt=[]; /* tagsAt：這一格名字排好的位置，對話框要避開 */
 function spreadTags(){const done=[];for(const a of tagged.sort((a,b)=>b.first-a.first||b.y-a.y)){const w=a.e.w||=a.e.offsetWidth,low=a.y;
   for(let hit;low-a.y<TAG_H*5&&(hit=done.find(b=>Math.abs(a.x-b.x)<(w+b.w)/2+2&&Math.abs(a.y-b.y)<TAG_H));)a.y=hit.y-TAG_H;
-  a.w=w;done.push(a);a.e.style.transform=`translate(${Math.round(a.x)}px,${Math.round(a.y)}px) translate(-50%,-100%)`}tagged=[]}
+  a.w=w;done.push(a);a.e.style.transform=`translate(${Math.round(a.x)}px,${Math.round(a.y)}px) translate(-50%,-100%)`}tagsAt=done;tagged=[]}
 function render(){
  const g=cv,r=rect(g),t=REDUCED?0:clock,s=S;
  /* 小地圖比畫面大時跟著人；底部留白，按鈕才不會蓋住民宿 */

@@ -136,15 +136,21 @@ async function buyEgg(){if(eggBusy||clock-eggAt<3)return false;if(money<EGG_P){t
  talked=`~egg.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;eggSay(me,v);beat();return true}
 function eggSay(k,v,r=roleOf(k)){const a=EGG_TALK[r],p=P[k];if(!a||!p||!here(k))return;stopTalk(k);say(k,a[v%a.length],4.5);if(!REDUCED)for(let i=0;i<8;i++)fx.push({c:i%2?'#8a5430':'#eef4fa',x:p.x,y:p.y-24,vx:(i-3.5)*12,vy:-34-i%3*9,g:90,life:.7})}
 
-/* ── 船上聊天 ── 說哪一段由時間和船上的角色算出來，每支手機一樣，不用傳 */
-function boatTalk(a,seed){const cap=a[0],q=(x,i)=>x[(seed+i)%x.length];if(a.length<2)return[[0,q(CAPTAIN[cap],0)]];
- const j=1+seed%(a.length-1),r=a[j],d=cap===r?BOAT_TWINS[seed%BOAT_TWINS.length]:BOAT_DUET[cap+' '+r];
- if(d&&(seed>>2)%3!==2)return d.map(x=>[x[0]==='a'?0:j,cap===r?selfWord(r,x.slice(2)):x.slice(2)]);
- return[[0,q(CAPTAIN[cap],seed>>3&1)],[j,q(RIDER[r],seed>>4&1)]]}
+/* ── 船上聊天 ── 說哪一段由時間和船上的角色算出來，每支手機一樣，不用傳。
+   能說的先排成一圈輪流說，相鄰的兩段沒有重複的句子，所以不會連續聽到同一句 */
+function boatTalks(a){const cap=a[0],c=CAPTAIN[cap];if(a.length<2)return c.map(s=>[[0,s]]);const all=[];
+ for(let j=1;j<a.length;j++){const r=a[j],d=cap===r?BOAT_TWINS:BOAT_DUET[cap+' '+r]?[BOAT_DUET[cap+' '+r]]:[];
+  c.forEach((s,i)=>{if(d[i])all.push(d[i].map(x=>[x[0]==='a'?0:j,cap===r?selfWord(r,x.slice(2)):x.slice(2)]));all.push([[0,s],[j,RIDER[r][i%RIDER[r].length]]])})}
+ return all}
+const boatTalk=(a,n)=>{const l=boatTalks(a);return l[n%l.length]};
+/* 有人上下船時先說一段：避開一分鐘內剛說過的，也避開等一下輪到的；都避不開就讓最後上船的人說一句，一個人就先不說 */
+function boatHello(a,slot,last){const said=l=>l.map(x=>x[1]),no=new Set([...last,...said(boatTalk(a,slot+1))]);const j=a.length-1,ok=l=>!said(l).some(s=>no.has(s));
+ return boatTalks(a).find(ok)||(j?RIDER[a[j]].map(s=>[[j,s]]).find(ok):undefined)}
 function boatChat(b,n){const sig=b.crew.map(k=>k+roleOf(k)).join(),slot=Math.floor(srv()/BOAT_TALK);if(sig!==b.sig){b.sig=sig;b.hello=sig?clock+1.8:0;b.slot=slot}
  const first=b.hello&&clock>b.hello;if(!first&&(slot===b.slot||b.hello))return;b.hello=0;b.slot=slot;
  if(!b.crew.length||cues.some(q=>b.crew.includes(q.k)||b.crew.includes(q.o)))return;
- const l=boatTalk(b.crew.map(k=>roleOf(k)),thingDice(first?sig:sig+slot)),who=l.map(([i,s])=>[b.crew[i],s]),other=who.find(([k])=>k!==b.crew[0]);perform(b.crew[0],other?other[0]:b.crew[0],who)}
+ const a=b.crew.map(k=>roleOf(k)),l=first?boatHello(a,slot,b.said&&clock-b.saidAt<60?b.said:[]):boatTalk(a,slot);if(!l)return;b.said=l.map(x=>x[1]);b.saidAt=clock;
+ const who=l.map(([i,s])=>[b.crew[i],s]),other=who.find(([k])=>k!==b.crew[0]);perform(b.crew[0],other?other[0]:b.crew[0],who)}
 
 /* ───────── 畫船 ─────────
    一層一層疊起來的俯視圖：每一層是船身的切面，轉好角度往上疊，所以每個方向都對得起來。

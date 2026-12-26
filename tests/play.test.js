@@ -631,6 +631,14 @@ async function menus() {
   key('KeyE'); t('E 可以選', r('hits.join()'), '搬動'); t('空白鍵和 Enter 交給按鈕自己處理', key('Space') || key('Enter'), false); t('按著不放不會選到', key('Space', { repeat: true }) && key('KeyE', { repeat: true }) && r('hits.length'), 1);
   r("$('item').close();$('shop').open=true"); t('別的視窗方向鍵維持原樣', key('ArrowDown'), false); r("$('shop').open=false;document.activeElement=null"); t('關掉選單就能走路', key('ArrowRight') && r("keys.has('r')"));
 }
-(async () => { for (const [n, f] of [['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 7).join('\n')); } })().then(() => {
+/* 對話框避開旁邊的名字，箭頭還是指著說話的人 */
+function spots() {
+  const r = require('./game')().run, spot = (tags, x = 180, y = 300) => JSON.parse(r(`JSON.stringify(bubbleSpot(${x},${y},160,50,${JSON.stringify(tags)},6,209))`)), tag = (x, y, w = 90) => ({ x, y, w });
+  const hit = ([l, b], a) => l < a.x + a.w / 2 && l + 160 > a.x - a.w / 2 && b - 50 < a.y && b > a.y - 18;
+  t('沒有名字就在正上方', spot([]).join(), '100,300'); t('遠的名字不影響', spot([tag(180, 500)]).join(), '100,300');
+  for (const [n, tags] of Object.entries({ 右邊: [tag(270, 290)], 左邊: [tag(90, 290)], 正上方: [tag(180, 290)], 兩邊: [tag(90, 290), tag(270, 285)], 疊起來: [tag(180, 295), tag(180, 276), tag(180, 257)] })) { const p = spot(tags); t(n + '的名字沒被蓋住', tags.some(a => hit(p, a)), false); t(n + '箭頭還指得到人', 180 - p[0] >= 17 && 180 - p[0] <= 160 - 20); }
+  t('旁邊讓得開就不往上', spot([tag(270, 290)])[1], 300); t('太上面就留在原位', spot([tag(180, 110)], 180, 116).join(), '100,116');
+}
+(async () => { for (const [n, f] of [['對話框', spots], ['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 7).join('\n')); } })().then(() => {
   console.log(`玩一輪 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });
