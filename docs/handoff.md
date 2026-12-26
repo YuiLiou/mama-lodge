@@ -14,6 +14,7 @@
 | 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
 | 線上派對：怎麼算同一場、食物代號、流量 | [party.md](party.md) |
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
+| 一個人玩的推理小案件（草案，還沒做） | [case.md](case.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
