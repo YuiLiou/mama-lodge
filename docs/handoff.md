@@ -9,6 +9,7 @@
 | 檔案分工、共用的函式、不能破壞的事 | [CLAUDE.md](../CLAUDE.md)（**動手前一定要看完**） |
 | 接下來做什麼、目前的數字 | [roadmap.md](roadmap.md) |
 | 等級、職業、招式、平衡 | [levels.md](levels.md) |
+| 戰鬥調整的四件待辦（可以直接派工） | [fight-todo.md](fight-todo.md) |
 | 湖、船、多人同步 | [lake.md](lake.md) |
 | 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
 | 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
