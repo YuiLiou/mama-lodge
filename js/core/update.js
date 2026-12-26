@@ -31,5 +31,5 @@ function update(dt){
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
  else{const o=S.b?BOATS[S.b.n]:s,tx=C?(C.x+C.f.w/2)*T:o.x,ty=C?(C.y+C.f.d/2)*T+20:o.y;cam.x+=(tx-cam.x)*Math.min(1,dt*(C?5:10));cam.y+=(ty-cam.y)*Math.min(1,dt*(C?5:10))}
- landTick(dt);lines();fight(dt);magic(dt);pointTick();tourTick(dt);beat()}
+ landTick(dt);lines();fight(dt);magic(dt);pointTick();tourTick(dt);skyTick();beat()}
 setInterval(()=>{if(playing)settle();roll()},3000);

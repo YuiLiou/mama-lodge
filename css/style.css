@@ -241,3 +241,6 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #says .under::after{top:-9px;bottom:auto;border-width:3px 0 0 3px}
 /* 橫拿手機很矮，還沒選樣式時「換上」不用浮在下面擋路 */
 @media(max-height:480px){#shelf .foot:has(.go:disabled){position:static}}
+/* 日夜和天氣（core/sky.js）：小地圖角落的圖示、大地圖上的一句話 */
+#mini #skyIcon{position:absolute;left:0;top:0;width:36px;height:28px;padding:2px;background:#0b1320c9}#mapSky{margin:0 auto 0 0;color:var(--gold);font-size:.95rem;line-height:1.3}#map h2:has(+#mapSky){margin-right:0}
+@media(max-height:480px){#mini #skyIcon{width:28px;height:22px}}

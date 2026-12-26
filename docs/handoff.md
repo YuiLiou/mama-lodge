@@ -11,6 +11,7 @@
 | 等級、職業、招式、平衡 | [levels.md](levels.md) |
 | 湖、船、多人同步 | [lake.md](lake.md) |
 | 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
+| 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
@@ -35,7 +36,7 @@ npm test
 全部通過才開始改。十組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie counter boat map rules account music; do node tests/$t.test.js & done; wait
+for t in files guide play newbie counter boat map rules account music sky; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。

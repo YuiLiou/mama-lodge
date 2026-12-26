@@ -13,7 +13,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   sources ??= scripts(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(ROOT, f), 'utf8') }));
   const ids = {}, writes = [], digest = crypto.createHash('sha1'), events = {};
   const pen = () => new Proxy({}, {
-    get: (o, k) => k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : (...a) => { if (hash) digest.update(String(k) + a.map(x => typeof x === 'object' ? '#' : x).join()); },
+    get: (o, k) => k in o ? o[k] : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k === 'createImageData' ? (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) : (...a) => { if (hash) digest.update(String(k) + a.map(x => typeof x === 'object' ? '#' : x).join()); },
     set: (o, k, v) => { o[k] = v; if (hash && typeof v !== 'object') digest.update(String(k) + v); return true; }
   });
   class El {
