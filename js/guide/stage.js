@@ -55,7 +55,7 @@ function drawStage(g,w,h){cv=g;VW=w;VH=h;scale=(innerHeight>500?148:62)/6;const 
   ...Object.keys(P).map(k=>({y:P[k].y,d(){const p=P[k],x=Math.round(p.x-cx),y=Math.round(p.y-cy);if(p.dir===3)slash(g,p,x,y,k);if(k===me&&glow('zirou'))g.globalAlpha=.5;person(g,k,x,y,p.dir,0);g.globalAlpha=1;if(p.dir!==3)slash(g,p,x,y,k);
    if(k===me){const v=hp/full();r(x-13,y+3,26,5,INK);r(x-12,y+4,24,3,'#4a4456');r(x-12,y+4,Math.ceil(24*v),3,v>.5?'#6fcf6a':v>.25?'#f0c96d':'#e0555f')}}}))].sort((a,b)=>a.y-b.y).forEach(o=>o.d());
  snow(g,-cx,Math.floor(cy/h)*h-cy,MW*T,h*2,150,clock,.75);spell(g,r,cx,cy,clock);
- for(const f of fx){const x=Math.round(f.x-cx),y=Math.round(f.y-cy);if(f.coin){g.save();g.translate(x-5,y-5);g.scale(.65,.65);coin(g,0,0);g.restore()}else if(f.text)word(g,f.text,x,y,11,f.color||'#ffdf80');
+ for(const f of fx){const x=Math.round(f.x-cx),y=Math.round(f.y-cy);if(f.coin){g.save();g.translate(x-5,y-5);g.scale(.65,.65);coin(g,0,0);g.restore()}else if(f.text)word(g,f.text,x,y,f.size||11,f.color||'#ffdf80');
   else if(f.zap){const[a,b,c,d]=f.zap;g.strokeStyle=f.color;g.lineWidth=2;g.beginPath();g.moveTo(a-cx,b-cy);for(let i=1;i<5;i++)g.lineTo(a+(c-a)*i/5-cx+(i%2?5:-5),b+(d-b)*i/5-cy);g.lineTo(c-cx,d-cy);g.stroke()}
   else if(f.big){r(x-4,y-5,8,10,INK);r(x-3,y-4,6,8,'#fff');r(x-2,y-2,4,1,'#8e98a3');r(x-2,y,4,1,'#8e98a3')}else r(x-1,y-1,3,3,f.c)}}
 /* 靜止畫面：一口氣算到招式最好看的那一刻，只畫最後一格 */

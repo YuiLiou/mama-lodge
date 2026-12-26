@@ -24,18 +24,18 @@ function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.a
  if(!p||p.n!==n||h>p.h+1||h<p.h-1)p=path[i]={n,h,a:to(h-1),b:to(h),on:true};
  else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on);p=path[i]={n,h,a:p.b,b,on:b===home}}
  const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),w=wounds[i]&&wounds[i].n===n?wounds[i]:null,k=w?Math.max(0,1-(clock-w.t)/.25):0;
- return{i,n,sort,w,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*7:0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*7:0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
+ return{i,n,sort,w,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*(w.push||TAP.push):0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*(w.push||TAP.push):0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
 const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
-/* 打中一隻：扣血、跳數字，沒血就倒下 */
-function strike(o,n){if(afloat()||dozing())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
- const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
- fx.push({text:String(Math.round(n)),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,4);
+/* 打中一隻：扣血、跳數字，沒血就倒下。blow 是手感（jobs.js 的 blowOf），只影響畫面，不寫就是平常的 */
+function strike(o,n,blow=TAP){if(afloat()||dozing())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
+ const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,push:blow.push,sort:o.sort,x:o.x,y:o.y};
+ fx.push({text:String(Math.round(n)),size:blow.size,color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,blow.bits);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
 const FACES=[[0,1],[-1,0],[1,0],[0,-1]];
 /* 普通攻擊：速度、範圍、傷害都看職業（jobs.js 的 JOB）。遠距射出東西，近戰打面前的每一隻 */
 function swing(){const role=roleOf(me),job=jobOf(role);if(S.z||C||landPlan||!outdoors()||clock-swungAt<job.wait)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
  const t=target(job.far?job.reach:job.reach+6);if(t&&(!S.walk||job.far)){const dx=t.x-S.x,dy=t.y-S.y,d=Math.hypot(dx,dy)||1;if(!S.walk)S.dir=Math.abs(dx)>=Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);if(job.far)return bolt(S,role,dx/d,dy/d,power(),t.i)}
  const[vx,vy]=FACES[S.dir];if(job.far)return bolt(S,role,vx,vy,power());
- for(const o of herd()){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>job.reach||d>15&&dx*vx+dy*vy<d*job.arc)continue;strike(o,power())}}
+ for(const o of herd()){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>job.reach||d>15&&dx*vx+dy*vy<d*job.arc)continue;strike(o,power(),blowOf(job,d))}}
