@@ -178,8 +178,9 @@
           ".validate": "$id.matches(/^s([0-9]|1[01])$/) && newData.hasChildren(['n', 'by', 'at'])",
           "n": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)" },
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
-          "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + 35000)" },
+          "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + (data.parent().child('w').exists() ? data.parent().child('w').val() * 1000 - 5000 : 35000))" },
           "t": { ".validate": "newData.val() === 1 || newData.val() === 2" },
+          "w": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 12 && newData.val() <= 39" },
           "$other": { ".validate": false }
         }
       },

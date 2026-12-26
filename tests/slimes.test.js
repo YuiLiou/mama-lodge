@@ -20,8 +20,7 @@ const yard = (o = {}) => { const g = load(), r = c => g.run(c);
     r(`lv('@阿明','lulu',1);lv('@朋友','afu',${lv});pal(300,600)`); t(`朋友 ${lv} 級`, r('yardTier()'), tier); }
   for (const [name, at] of Object.entries(spot)) { r(`pal(${at})`); t(`10 級的朋友在${name}`, r('yardTier()'), name === '院子' ? 2 : 0); }
   r('pal(300,600,false)'); t('不在線上不算', r('yardTier()'), 0);
-  r("pal(584,640);P['@朋友'].b={n:0,t:1}"); t('在船上的人不算', r("placeOf('@朋友')==='yard'?0:yardTier()"), 0);
-  r("pal(300,600);P['@朋友'].b={n:0,t:1}"); t('就算船的座標怪怪的，有座位就不算院子', r("boatSeat('@朋友')?yardTier():0"), 0);
+  r("pal(300,600);BOATS[0].crew=['@朋友']"); t('在船上的人不算', r('yardTier()'), 0); r('BOATS[0].crew=[]'); t('下船就算', r('yardTier()'), 2);
   r("lv('@朋友','afu',1);lv('@朋友','lulu',15);pal(300,600)"); t('看現在的角色，不看練過的別的角色', r('yardTier()'), 0); }
 
 /* ── 打倒時寫進雲端 ── */
@@ -30,6 +29,18 @@ const yard = (o = {}) => { const g = load(), r = c => g.run(c);
   r("lv('@朋友','afu',5);pal(300,600)"); [p, v] = kill(); t('有 5 級的人寫 1', v.t, 1); t('本機那份也有', r("W.slimes['s'+hitI].t"), 1);
   r("lv('@朋友','afu',10)"); [p, v] = kill(); t('有 10 級的人寫 2', v.t, 2); t('本機那份也是 2', r("W.slimes['s'+hitI].t"), 2); t('寫的人是帳號', v.by, '@阿明');
   r("delete P['@朋友']"); [p, v] = kill(); t('人走了就不寫', 't' in v, false); }
+
+/* ── 幾秒重生 ── 表格照 docs/levels.md 再寫一次 */
+{ const { g, r } = yard(), WANT = [[40, 40, 40], [34, 33, 32], [28, 27, 26], [28, 27, 26], [24, 23, 23], [24, 23, 23], [24, 23, 23], [22, 22, 22], [22, 22, 22], [22, 22, 22], [19, 19, 19], [19, 19, 19]];
+  r("globalThis.folk=(n,at='300,600',more='')=>{for(const k in P)if(k!==me)delete P[k];const[x,y]=at.split(',').map(q=>eval(q));for(let i=1;i<n;i++)P['@第'+i]={r:'afu',x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:9e15,v:20,...more}}");
+  for (const [tier, lv] of [[0, 1], [0, 4], [1, 5], [1, 9], [2, 10], [2, 15]]) for (let n = 1; n <= 12; n++) { r(`lv('@阿明','lulu',${lv});folk(${n})`); t(`院子 ${n} 個人、最高 ${lv} 級`, r('yardRest(yardTier())'), WANT[n - 1][tier]); }
+  r("lv('@阿明','lulu',1)"); for (const at of ['300,300', '300,52*T', '43*T,60*T']) { r(`folk(8,'${at}')`); t(`在 ${at} 的人不算人數`, r('yardRest(0)'), 40); }
+  r("folk(8,'300,600',{on:false})"); t('離線的人不算人數', r('yardRest(0)'), 40); r("folk(8);BOATS[0].crew=['@第1','@第2'];BOATS[1].crew=['@第3','@第4','@第5']"); t('船上的 5 個人不算人數', r('yardRest(0)'), 28); r('BOATS[0].crew=[];BOATS[1].crew=[]');
+  const kill = () => { r('stir();{const o=herd()[0];globalThis.hitI=o.i;strike(o,9999)}'); return g.writes.filter(([p]) => p.startsWith('world/slimes/')).at(-1)[1]; };
+  r('folk(1);lv("@阿明","lulu",15)'); let v = kill(); t('一個人不寫 w', 'w' in v, false); r('folk(4)'); v = kill(); t('四個人、有 10 級的寫 26', v.w, 26); t('本機那份也有', r("W.slimes['s'+hitI].w"), 26);
+  const back = w => { r(`fell2(undefined,0);for(const i in W.slimes)Object.assign(W.slimes[i],${w});globalThis.took=0;while(!slime(3)&&took<1300){step(1,false);took++}`); return Math.round(r('took') / 30); };
+  for (const [w, sec] of [['{}', 40], ['{w:12}', 12], ['{w:39}', 39], ['{w:11}', 40], ['{w:40}', 40], ['{w:12.5}', 40], ["{w:'12'}", 40], ['{w:null}', 40], ['{w:-5}', 40]]) t(`${w} 是 ${sec} 秒重生`, back(w), sec);
+  r("fell2(2,12000+LINGER-2000);for(const i in W.slimes)W.slimes[i].w=12"); t('w 是 12 時，5 分鐘從重生開始算：還沒到', /horn|lava/.test(r('kinds()'))); r('step(90,false)'); t('到了就變回來', /horn|lava/.test(r('kinds()')), false); }
 
 /* ── 是哪一種 ── */
 { const { r } = yard();
@@ -86,7 +97,7 @@ class Yard extends Net {
   hello(k) { this.on(k, `globalThis.nameOfSort=s=>Object.keys(SORT).find(k=>SORT[k]===s);globalThis.kinds=()=>HOMES.map((_,i)=>{const o=slime(i);return o?nameOfSort(o.sort):'-'}).join();S.x=336;S.y=560;S.b=null`); }
   async tick(sec) { for (let i = 0; i < sec * 30; i++) { const read = Object.fromEntries(Object.entries(this.phones).map(([k, g]) => [k, g.seen ?? 0])); await super.tick(1 / 30);
     for (const k in this.phones) { const g = this.phones[k]; for (let j = read[k]; j < g.writes.length; j++) { const [p, v] = g.writes[j], [, box, id] = p.split('/'); if (!this.box[box]) continue; const at = Math.round(this.base + this.now);
-      if (box === 'slimes') { const o = this.box.slimes[id]; if (v.n !== (o ? o.n : 0) + 1 || o && at <= o.at + 35000) { this.lost++; continue; } this.box.slimes[id] = { ...v, at }; } else this.box.levels[id] = v;
+      if (box === 'slimes') { const o = this.box.slimes[id]; if (v.n !== (o ? o.n : 0) + 1 || o && at <= o.at + (o.w || 40) * 1000 - 5000) { this.lost++; continue; } this.box.slimes[id] = { ...v, at }; } else this.box.levels[id] = v;
       this.mail.push({ due: this.now + this.lag, path: box + '/' + id, v: this.box[box][id] }); } g.seen = g.writes.length; }
     while (this.mail.length && this.mail[0].due <= this.now) { const { path, v } = this.mail.shift(); for (const j in this.phones) this.on(j, `patch('${path}',${JSON.stringify(v)})`); } } }
   late(k) { const g = this.add(k); this.hello(k); this.on(k, `patch('slimes',${JSON.stringify(this.box.slimes)});patch('levels',${JSON.stringify(this.box.levels)})`); return g; }
@@ -109,6 +120,10 @@ class Yard extends Net {
   let strong = 0; const seen = new Set();
   for (let round = 0; round < 6; round++) { for (let i = 0; i < 12; i++) await kill((i + round) % 2 ? 'lulu' : 'afu', i); await w.tick(41); const s = w.same(`第 ${round + 1} 輪兩邊看到的一樣`, 'kinds()'); for (const q of s.split(',')) { seen.add(q); if (q === 'horn' || q === 'lava') strong++; } }
   t('真的出現過長角和岩漿', seen.has('horn') && seen.has('lava')); t('強的不超過一半', strong <= 36);
+  /* 重生的時間：兩支手機差不到 0.2 秒（傳送要 0.12 秒），重生後馬上打倒，雲端也收得下 */
+  { const lost = w.lost; await kill('lulu', 4); const sec = w.on('lulu', 'W.slimes.s4.w'), seen = {}; t('兩個人在院子、有 10 級的是 32 秒', sec, 32); w.same('重生秒數兩邊一樣', 'W.slimes.s4.w');
+    for (let i = 0; i < 35 * 30; i++) { await w.tick(1 / 30); for (const k of ['lulu', 'afu']) if (!seen[k] && w.on(k, '!!slime(4)')) seen[k] = i / 30 + .5; }
+    t(`兩邊同時重生（${seen.lulu.toFixed(2)}、${seen.afu.toFixed(2)} 秒）`, Math.abs(seen.lulu - seen.afu) <= .2 && Math.abs(seen.lulu - 32) < .3); await kill('afu', 4); t('重生後可以再打倒，雲端收得下', w.lost + '_' + w.on('lulu', 'W.slimes.s4.by'), lost + '_' + WHO.afu); await w.tick(41); }
   /* 晚一點才進來的人（1 級） */
   w.late('mama'); await w.tick(2); t('晚來的人看到的也一樣', w.on('mama', 'kinds()'), w.on('lulu', 'kinds()'));
   /* 走掉之後放著不管 5 分鐘，三支手機同時變回來 */
