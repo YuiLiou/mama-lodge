@@ -7,7 +7,7 @@ const armed=()=>playing&&!S.z&&!C&&!open()&&outdoors()&&(!near||!!target(40));
 function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(S.b)return boatUse();if(!near)return onLand()?landShop():undefined;const o=near;
  if(o.k)return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
- if(o.boat!==undefined)return boatBoard(o.boat);if(o.pier)return toast(boatWait());
+ if(o.boat!==undefined)return boatBoard(o.boat);if(o.use)return o.use(); /* 碼頭叫船、對岸的東西 */
  if(talking('#'+o.id))return talkTo(o); /* 跟物品聊到一半，再按就跳到下一句 */
  openItem(o)}
 /* ───────── 快捷鍵 ─────────

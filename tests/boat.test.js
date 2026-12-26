@@ -3,25 +3,22 @@
 'use strict';
 const crypto = require('crypto'), load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
-/* 測試裡用角色代號稱呼每個人（mama 就是扮成馬馬的帳號 @馬馬），真正的代號在 WHO */
-const WHO = JSON.parse(load().run('JSON.stringify(WHO)'));
-const HEAD = "globalThis.who=k=>KEYS.find(r=>WHO[r]===k)||k;globalThis.pier=()=>{S.b=null;S.x=576;S.y=384;hurtAt=-99};globalThis.sail=(x,y,s=1)=>{joy.x=x;joy.y=y;step(Math.round(s*30),false);joy.x=joy.y=0};globalThis.words=()=>$('toast').textContent;";
-const game = (k = 'mama', o) => { const g = load(o); g.run(`${HEAD}join('${k}');pier();step(2)`); return g; };
+const { WHO, HEAD, game, net } = require('./net'), Net = net(t);
 
 /* ── 地圖 ── */
 function map() {
   const g = game(), r = g.run;
-  /* 雲端存的是座標，民宿和空地（x 小於 42）一格都不能變。碼頭三排是唯一加上去的地方，先當成水再比 */
-  const old = r('(()=>{const a=[];for(let y=0;y<MH;y++)for(let x=0;x<LODGE;x++)a.push(floor[at(x,y)]===10?6:floor[at(x,y)]);return a.join()})()');
-  t('原本的地圖一格都沒變', crypto.createHash('sha1').update(old).digest('hex'), '525f7a13c4f1f7917fefe4cb133d08ba4268cbdd'); t('地圖大小', r('[LODGE,MW,MH].join()'), '42,108,76');
-  t('民宿碼頭走得到', r('walk(35,23)&&walk(36,25)&&!solid[at(35,24)]')); t('民宿以外的地面都走不到', r('(()=>{for(let y=0;y<MH;y++)for(let x=LODGE;x<MW;x++)if(walk(x,y))return x+","+y;return ""})()'), '');
+  /* 雲端存的是座標，民宿和一區（x 小於 42、y 小於 76）一格都不能變。後來加上去的只有碼頭三排（先當成水），和樹叢的兩個缺口（先當成樹叢）再比 */
+  const old = r('(()=>{const a=[];const gap=["41,30","30,75","31,75"];for(let y=0;y<76;y++)for(let x=0;x<LODGE;x++)a.push(gap.includes(x+","+y)?0:floor[at(x,y)]===10?6:floor[at(x,y)]);return a.join()})()');
+  t('原本的地圖一格都沒變', crypto.createHash('sha1').update(old).digest('hex'), '525f7a13c4f1f7917fefe4cb133d08ba4268cbdd'); t('地圖大小', r('[LODGE,MW,MH].join()'), '42,140,116');
+  t('民宿碼頭走得到', r('walk(35,23)&&walk(36,25)&&!solid[at(35,24)]')); t('水上都走不到', r('(()=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(lakeWet(x,y)&&!solid[at(x,y)])return x+","+y;return ""})()'), '');
   t('碼頭上不能放家具', r("problem(F.sofa,35,23,F.sofa)!==''") || r("problem.length>=0&&!!problem(F.sofa,35,23)"));
   /* 每個景點都開得到，而且從那裡回得了家 */
-  t('景點都在同一片水上', r('SIGHTS.filter(s=>{const m=boatWay();for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[at(x,y)]<65535&&Math.hypot(x-s.at[0],y-s.at[1])<s.far)return false;return true}).map(s=>s.id).join()'), '');
+  t('景點都在同一片水上', r('SIGHTS.filter(s=>{const m=boatWay(0,0);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[at(x,y)]<65535&&Math.hypot(x-s.at[0],y-s.at[1])<s.far)return false;return true}).map(s=>s.id).join()'), '');
   t('介紹不會同時搶著跳', r('SIGHTS.every((a,i)=>SIGHTS.every((b,j)=>i===j||Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>=a.far+b.far))'));
   t('船停的地方開得動', r('BOATS.every(b=>boatFits(...b.dock)&&boatByPier(b))'));
   /* 空船從湖上任何一個角落都回得來 */
-  t('空船都回得了家', r(`(()=>{const m=boatWay(),lost=[];for(let i=0;i<MW*MH;i+=37){if(m[i]===65535)continue;const b=BOATS[i%2];b.x=(i%MW+.5)*T;b.y=((i/MW|0)+.5)*T;let s=0;while(!boatDocked(b)&&s++<1500)boatHome(b,1/30);if(!boatDocked(b))lost.push(i)}return lost.join()})()`), '');
+  t('空船都回得了家', r(`(()=>{const m=boatWay(0,0),lost=[];for(const b of BOATS)b.goal=0;for(let i=0;i<MW*MH;i+=37){if(m[i]===65535)continue;const b=BOATS[i%2];b.x=(i%MW+.5)*T;b.y=((i/MW|0)+.5)*T;let s=0;while(!boatDocked(b)&&s++<1500)boatHome(b,i%2,1/30);if(!boatDocked(b))lost.push(i)}return lost.join()})()`), '');
 }
 /* ── 台詞 ── */
 function words() {
@@ -59,11 +56,11 @@ async function alone() {
   { const h = game(), q = h.run; q("for(const[k,x,y]of[['afu',588,384],['lulu',566,396],['alu',590,400]])P[WHO[k]]={r:k,x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:srv(),v:20};pier();S.dir=0;step()"); t('人很多也能坐船', q("$('act').textContent"), '坐船'); q('S.dir=2;step()'); t('正對著人就是聊聊', q("$('act').textContent"), '聊聊'); }
   /* 景點：第一次有紀錄，只存在這支裝置，每個人分開記 */
   const g = game(), r = g.run; r('boatBoard(0)');
-  for (const id of r('SIGHTS.map(s=>s.id).join()').split(',')) { r(`{const s=SIGHTS.find(s=>s.id==='${id}'),b=BOATS[0];let best=99;for(let y=0;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=Math.hypot(x+.5-s.at[0],y+.5-s.at[1]);if(boatWay()[at(x,y)]<65535&&d<best){best=d;b.x=(x+.5)*T;b.y=(y+.5)*T}}}step(2)`); t('介紹 ' + id, r(`$('sightName').textContent===SIGHTS.find(s=>s.id==='${id}').n&&!$('sight').hidden&&!!sightsSeen()['${id}']`)); }
+  for (const id of r('SIGHTS.map(s=>s.id).join()').split(',')) { r(`{const s=SIGHTS.find(s=>s.id==='${id}'),b=BOATS[0];let best=99;for(let y=0;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=Math.hypot(x+.5-s.at[0],y+.5-s.at[1]);if(boatWay(0,0)[at(x,y)]<65535&&d<best){best=d;b.x=(x+.5)*T;b.y=(y+.5)*T}}}step(2)`); t('介紹 ' + id, r(`$('sightName').textContent===SIGHTS.find(s=>s.id==='${id}').n&&!$('sight').hidden&&!!sightsSeen()['${id}']`)); }
   t('全部逛完', r("$('sightNew').textContent===SIGHTS_DONE")); t('紀錄不會傳到雲端', g.writes.some(([p, v]) => JSON.stringify([p, v]).includes('sights')), false); t('換人就重新算', r("(()=>{const k=me;me=WHO.afu;const n=Object.keys(sightsSeen()).length;me=k;return n})()"), 0);
   r('step(300,false)'); t('介紹會自己收起來', r("$('sight').hidden"));
   /* 茶葉蛋 */
-  r('BOATS[0].x=62.3*T;BOATS[0].y=60.4*T;money=12;step(2)'); t('蛋攤的按鈕', r("$('act').textContent"), '買茶葉蛋'); await r('buyEgg()'); t('花五枚', r('money'), 7); t('別人看得到', r("/^~egg\\.[01][a-z0-9]{3}$/.test(talked)")); r('step(120,false)'); await r('buyEgg()'); r('step(120,false)'); await r('buyEgg()'); t('錢不夠買不了', r('money'), 2);
+  r('BOATS[0].x=62.3*T;BOATS[0].y=58.4*T;money=12;step(2)'); t('蛋攤的按鈕', r("$('act').textContent"), '買茶葉蛋'); await r('buyEgg()'); t('花五枚', r('money'), 7); t('別人看得到', r("/^~egg\\.[01][a-z0-9]{3}$/.test(talked)")); r('step(120,false)'); await r('buyEgg()'); r('step(120,false)'); await r('buyEgg()'); t('錢不夠買不了', r('money'), 2);
   r("P[WHO.afu]={r:'afu',x:9,y:9,tx:9,ty:9,dir:0,walk:0,on:true,at:srv(),v:20,e:''};W.people[WHO.afu]={r:'afu',x:9,y:9,d:0,on:true,s:1,at:srv(),e:'~egg.1ab'};crowd(WHO.afu)"); t('別人買蛋會說話', r('!!BUB[WHO.afu]&&BUB[WHO.afu].until>clock'));
   /* 重新進來 */
   for (const [name, x, y, pier] of [['湖中央', 1300, 780, true], ['露台外的水', 500, 440, true], ['對岸', 1700, 60, true], ['客廳', 336, 200, false]]) {
@@ -76,23 +73,6 @@ async function alone() {
 }
 
 /* ── 好幾支手機 ── */
-class Net {
-  constructor(ks, { lag = 120, skew = {} } = {}) { this.now = 0; this.lag = lag; this.queue = []; this.cloud = {}; this.sent = {}; this.phones = {};
-    for (const k of ks) { const g = game(k); g.run(`performance.now=Date.now;pass(${skew[k] || 0})`); this.base ??= g.run('Date.now()') - (skew[k] || 0); g.read = g.writes.length; this.phones[k] = g; this.sent[k] = 0; } }
-  on(k, code) { return this.phones[k].run(code); }
-  async tick(sec, watch) { for (let i = 0; i < sec * 30; i++) { this.now += 1000 / 30;
-    for (const k in this.phones) { const g = this.phones[k]; if (g.gone) continue; g.run('step(1,false)'); await null; await null; await null;
-      for (; g.read < g.writes.length; g.read++) { const [p, v] = g.writes[g.read]; if (p !== 'world/people/' + WHO[k] || g.cut) continue; this.sent[k]++; this.queue.push({ due: this.now + this.lag, k, v: { ...v, at: Math.round(this.base + this.now) } }); } }
-    while (this.queue.length && this.queue[0].due <= this.now) { const { k, v } = this.queue.shift(); this.cloud[k] = v; for (const j in this.phones) this.give(j, k); }
-    watch && watch(); } }
-  give(j, k) { const g = this.phones[j]; if (!g.cut && !g.gone) g.run(`W.people['${WHO[k]}']=${JSON.stringify(this.cloud[k])};crowd('${WHO[k]}')`); }
-  cut(k) { this.phones[k].cut = true; } back(k) { this.phones[k].cut = false; for (const j in this.cloud) this.give(k, j); }
-  /* 關掉網頁：最後送一筆離線 */
-  close(k) { const g = this.phones[k], v = JSON.parse(g.run('JSON.stringify(self(false))')); g.gone = true; this.queue.push({ due: this.now + this.lag, k, v: { ...v, at: Math.round(this.base + this.now) } }); }
-  see(code, but = []) { return Object.keys(this.phones).filter(k => !this.phones[k].gone && !this.phones[k].cut && !but.includes(k)).map(k => this.on(k, code)); }
-  same(name, code) { const a = this.see(code); t(name, new Set(a).size === 1 ? 'same' : a.join(' | '), 'same'); return a[0]; }
-  close2(name, most) { const a = this.see('JSON.stringify(BOATS.map(b=>[b.x,b.y]))').map(s => JSON.parse(s)); let d = 0; for (const p of a) for (const q of a) for (const i of [0, 1]) d = Math.max(d, Math.hypot(p[i][0] - q[i][0], p[i][1] - q[i][1])); t(`${name}（差 ${d.toFixed(1)}）`, d <= most); }
-}
 const CREW = 'BOATS.map(b=>b.crew.map(who).join("+")).join()';
 async function ride() {
   const w = new Net(['mama', 'afu', 'lulu', 'gage', 'alu'], { skew: { afu: 7000, lulu: -4000 } }); await w.tick(1);

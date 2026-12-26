@@ -1,22 +1,22 @@
 'use strict';
 /* ───────── 日月潭：湖的形狀、水面、碼頭、景點 ─────────
-   湖在民宿的東邊（x 從 LODGE 開始），只有船能到。水一樣是 floor 的 6，民宿的碼頭是 10。
-   湖岸的地面都是 0，所以人走不過去；船能不能開過去看 boat.js 的 boatFits。
+   湖在民宿的東邊（x 從 LODGE 開始）。水是 floor 的 6，碼頭是 10；碼頭、步道和對岸能走的地方由 core/places.js 先鋪好，這裡不會蓋掉。
+   其他湖岸的地面都是 0，所以人走不過去；船能不能開過去看 boat.js 的 boatFits。
    岸線、深淺先畫在一塊一塊的畫布上，看到了才畫，之後重複用；會動的水波、倒影每一格重畫 */
-const PIER={x:35,y:23,w:2,h:3},DECKS=[PIER,{x:62,y:62,w:2,h:5},{x:96,y:55,w:4,h:2}]; /* 碼頭：民宿、玄光寺、伊達邵 */
+const DECKS=DOCKS.map(d=>d.deck),PIER=DECKS[0];
 const FROG=[93,13]; /* 九隻青蛙站的那一格 */
 const lakeDice=(x,y,n=0)=>chance(x*131+n*17+3,y*57+n); /* 每格固定的亂數 */
-/* 湖的輪廓：一個大圓，邊緣有幾個小灣，再放上島和岸 */
+/* 湖的輪廓：一個大圓，邊緣有幾個小灣，再放上島和岸。範圍（107、75）不跟著地圖變大，水才會一直在原來的格子上 */
 {const oval=(x,y,a,b,rx,ry)=>((x-a)/rx)**2+((y-b)/ry)**2<1;
- for(let y=1;y<MH-1;y++)for(let x=LODGE;x<MW-1;x++){const u=(x-74.5)/31,v=(y-37)/34,a=Math.atan2(v,u),d=(Math.abs(u)**2.5+Math.abs(v)**2.5)**.4;
+ for(let y=1;y<75;y++)for(let x=LODGE;x<107;x++){if(floor[at(x,y)])continue;const u=(x-74.5)/31,v=(y-37)/34,a=Math.atan2(v,u),d=(Math.abs(u)**2.5+Math.abs(v)**2.5)**.4;
   let wet=d<.97+.05*Math.sin(a*3+1)+.045*Math.sin(a*5+2.4)+.025*Math.sin(a*9)||x<50&&y>21&&y<31;
   if(oval(x,y,70,36,4.2,2.7)||oval(x,y,79,3,4.5,9)||oval(x,y,49,57,6.5,4.2)||oval(x,y,63,73,12,6.6)||oval(x,y,107,50,9.6,10)||oval(x,y,102,8,8,5))wet=false;
   if(wet)floor[at(x,y)]=6}}
 const onDeck=(x,y)=>DECKS.some(d=>x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h);
-DECKS.slice(1).concat({x:FROG[0],y:FROG[1],w:1,h:1}).forEach(d=>carve(d.x,d.y,d.x+d.w-1,d.y+d.h-1,0));
+carve(...FROG,...FROG,0);
 const lakeWet=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&floor[at(x,y)]===6;
-/* 這個位置（點）在水上或湖的那一邊：沒有船的人不該在這裡 */
-const lakeSpot=(px,py)=>px>=LODGE*T||lakeWet(px/T|0,py/T|0);
+/* 這個位置（點）在水上，或湖的那一邊沒有路的地方：沒有船的人不該在這裡 */
+const lakeSpot=(px,py)=>lakeWet(px/T|0,py/T|0)||px>=LODGE*T&&!walk(px/T|0,py/T|0);
 
 /* ───────── 水和岸 ───────── */
 /* 1 是岸、0 是水。碼頭底下算水；屋子的牆邊不畫成沙灘，所以也算水 */
@@ -28,9 +28,12 @@ const lakeDeep=lakeFar(1,8),lakeInland=lakeFar(0,8);
 const lakeSoft=(x,y)=>{let n=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)n+=lakeBank(x+a,y+b);return n/9}; /* 岸線磨圓 */
 const lakeMine=(x,y)=>x>=LODGE||x===LODGE-1&&y<23||floor[at(x,y)]===6||floor[at(x,y)]===10; /* 這格地面歸這裡畫 */
 const DEPTH=['#34748c','#2b6482','#235473','#1d4766','#193d5b','#163551'],PLOT=128,lakePlots={};
+/* 只重畫一格用的筆（伊達邵空地蓋房子時）；那一塊還沒畫過就沒有 */
+function lakePen(x,y){const i=x*T/PLOT|0,j=y*T/PLOT|0,c=lakePlots[i+'_'+j];if(!c)return null;const g=c.getContext('2d');return(X,Y,W,H,k)=>{g.fillStyle=k;g.fillRect(X-i*PLOT,Y-j*PLOT,W,H)}}
 function lakePlot(i,j){return lakePlots[i+'_'+j]??=(()=>{const[c,g]=mk(PLOT,PLOT),r=rect(g),N=PLOT/T;g.translate(-i*PLOT,-j*PLOT);
  for(let y=j*N;y<Math.min(MH,(j+1)*N);y++)for(let x=i*N;x<Math.min(MW,(i+1)*N);x++){if(!lakeMine(x,y))continue;
-  const land=lakeBank(x,y),X=x*T,Y=y*T,soft=[],deep=[];if(land)groundTile(r,landDice(x,y),lakeInland[at(x,y)]>2?0:8,x,y);
+  const land=lakeBank(x,y),X=x*T,Y=y*T,soft=[],deep=[],f=floor[at(x,y)],paved=land&&f>8;if(land)groundTile(r,landDice(x,y),f||(lakeInland[at(x,y)]>2?0:8),x,y);
+  if(built[at(x,y)])landGround(x,y,r);if(paved)continue; /* 鋪好的路邊緣是直的，不磨圓 */
   for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){soft.push(lakeSoft(x+a,y+b));deep.push(lakeDeep[at(clamp(x+a,0,MW-1),clamp(y+b,0,MH-1))])}
   if(soft.every(v=>v===1))continue;
   const mix=(m,u,v)=>{const a=u<.5?0:1,b=v<.5?0:1,p=u+.5-a,q=v+.5-b,k=b*3+a;return(m[k]*(1-p)+m[k+1]*p)*(1-q)+(m[k+3]*(1-p)+m[k+4]*p)*q};
@@ -46,8 +49,7 @@ function lakeGlint(r,x,y,c,n,w,t,s=0){for(let i=0;i<n;i++){const X=Math.round(x+
 const LAMP_C='#ffd98a',LAMPS=[];
 for(let x=30;x<40;x++)if(x!==35)LAMPS.push([x*T+(x>35?12:4),PIER.y*T-9,['#ffd98a','#ff9d7a','#ffe9b0','#9fe0c0'][x%4],'bulb',14]);
 for(const y of[5,11,17])LAMPS.push([42*T+11,y*T,LAMP_C,'post',0]);
-for(const[x,y]of[[559,415],[593,370],[991,1000],[1025,1000],[1535,879],[1535,913]])LAMPS.push([x,y,LAMP_C,'deck',7]);
-for(let i=0;i<9;i++)LAMPS.push([1577+Math.round(Math.abs(i-4)*1.6),692+i*20,['#ff8a7a','#ffd98a','#8fd8ff','#ffb0d8'][i%4],'bulb',0]);
+for(const[x,y]of[[559,415],[593,370],[991,1000],[1025,1000],[1535,879],[1535,913],[1119,666],[1153,666]])LAMPS.push([x,y,LAMP_C,'deck',7]);
 
 function lakeUnder(g,r,cx,cy,t){VX=cx;VY=cy;const x0=Math.max(0,Math.floor(cx/T)),y0=Math.max(0,Math.floor(cy/T)),x1=Math.min(MW-1,Math.floor((cx+VW)/T)),y1=Math.min(MH-1,Math.floor((cy+VH)/T));
  if(x1<28)return;
@@ -85,8 +87,8 @@ const LAKE_ART=[
    r(x-1,y+1,w+2,h-1,INK);r(x+1,y,w-2,h,INK);r(x,y+2,w,h-3,a);r(x+2,y+1,w-4,2,b);
    for(const e of[x+1,x+w-5]){r(e-1,y-3,6,5,INK);r(e,y-2,4,3,b);r(e+1,y-1,2,1,INK)}r(x+4,y+h-4,w-8,1,'#2f4a30');r(x-2,y+h-3,3,3,INK);r(x+w-1,y+h-3,3,3,INK)}
   r(12,3,10,2,'#f2f7fc');r(2,58,3,2,'#f2f7fc');r(28,51,3,2,'#f2f7fc')})},
- /* 玄光寺：兩層屋頂，前面是茶葉蛋攤 */
- {at:[63*T,70*T+6],img:lakeArt(110,74,r=>{
+ /* 玄光寺：兩層屋頂，在石階上面 */
+ {at:[70*T,77*T],img:lakeArt(110,74,r=>{
   const roof=(x,y,w,h)=>{for(let i=0;i<h;i++){const e=Math.round((h-i)*1.6);r(x+e-1,y+i,w-e*2+2,1,INK);r(x+e,y+i,w-e*2,1,i%3?'#c26a3c':'#a85530')}r(x-3,y+h-2,w+6,3,INK);r(x-2,y+h-2,w+4,2,'#dd8a50');r(x-4,y+h-5,4,3,INK);r(x+w,y+h-5,4,3,INK);r(x+Math.round(h*1.6),y-1,w-Math.round(h*3.2),2,'#f2f7fc');r(x+6,y+h-4,14,2,'#f2f7fc');r(x+w-24,y+h-4,12,2,'#f2f7fc')};
   r(8,36,94,37,INK);r(9,37,92,35,'#a8443a');r(9,37,92,3,'#8a352d');roof(4,18,102,20);r(30,12,50,10,INK);r(31,12,48,9,'#a8443a');roof(26,0,58,13);
   for(const x of[14,30,76,92]){r(x-1,39,6,33,INK);r(x,39,4,32,'#d9604c');r(x,39,1,32,'#f08a70')}
@@ -101,15 +103,16 @@ const LAKE_ART=[
   r(4,29,38,14,INK);r(5,30,36,3,'#c98a4a');r(5,33,36,9,'#8a5d39');r(8,34,22,7,INK);r(9,35,20,5,'#fbf0d2');for(const x of[11,17,23]){r(x,36,4,3,'#7a4a2a');r(x+1,36,1,1,'#c98a4a')}
   r(29,22,13,10,INK);r(30,24,11,7,'#5d6875');r(30,24,11,2,'#4a2a1a');r(32,23,3,2,'#8a5430');r(37,23,3,2,'#8a5430');
   for(let i=0;i<8;i++){r(i*5+2,2,6,11,INK);r(i*5+3,3,4,8,i%2?'#f4efe2':'#d9434f');r(i*5+3,10,4,2,i%2?'#d8cdb6':'#a8323c')}r(2,1,42,3,INK);r(3,1,40,2,'#f2f7fc')})},
- /* 伊達邵：三間亮著燈的小店 */
- ...[[1613,752,'#c9573f','#f6d9a0'],[1606,808,'#3f7d8c','#ffe9b8'],[1613,864,'#8a5fa0','#ffdca0']].map(([x,y,c,lit])=>({at:[x,y],img:lakeArt(48,46,r=>{
+ /* 伊達邵：岸邊兩間、小街上五間亮著燈的小店 */
+ ...[[1613,752,'#c9573f','#f6d9a0'],[1606,808,'#3f7d8c','#ffe9b8'],[1690,864,'#8a5fa0','#ffdca0'],[1802,864,'#4f8a5a','#ffe2a0'],[1862,862,'#c9573f','#ffe9b8'],[1922,864,'#3f6fa8','#f6d9a0'],[1982,862,'#b8763a','#ffdca0']].map(([x,y,c,lit])=>({at:[x,y],img:lakeArt(48,46,r=>{
   r(3,14,42,31,INK);r(4,15,40,29,'#c9a87a');r(4,15,40,4,'#a5845a');for(let i=0;i<14;i++){const e=14-i;r(e-1,i+2,48-e*2+2,1,INK);r(e,i+2,48-e*2,1,i%4?c:mixHue(c,INK,.25))}r(13,1,22,3,'#f2f7fc');r(4,13,12,3,'#f2f7fc');r(31,13,9,3,'#f2f7fc');
   r(7,24,21,16,INK);r(8,25,19,14,lit);r(17,25,1,14,INK);r(8,31,19,1,INK);r(10,33,4,6,c);r(20,34,5,5,'#d9566b');r(31,25,11,20,INK);r(32,26,9,18,'#6b452e');r(33,28,7,6,lit);for(let i=0;i<7;i++)r(6+i*5,20,5,4,i%2?'#f4efe2':c);r(5,19,38,1,INK)})})),
  /* 拉魯島：島邊一圈矮樁 */
- {at:[70*T+8,39*T+5],img:lakeArt(20,18,r=>{r(9,8,3,10,INK);r(10,9,1,8,'#a9764a');r(1,1,18,9,INK);r(2,2,16,7,'#a9764a');r(2,2,16,1,'#d8ae7f');r(5,4,3,3,'#fbf0d2');r(10,4,5,1,'#fbf0d2');r(10,6,4,1,'#fbf0d2');r(1,0,18,2,'#f2f7fc')})}
+ {at:[73*T+6,39*T+6],img:lakeArt(20,18,r=>{r(9,8,3,10,INK);r(10,9,1,8,'#a9764a');r(1,1,18,9,INK);r(2,2,16,7,'#a9764a');r(2,2,16,1,'#d8ae7f');r(5,4,3,3,'#fbf0d2');r(10,4,5,1,'#fbf0d2');r(10,6,4,1,'#fbf0d2');r(1,0,18,2,'#f2f7fc')})}
 ];
-/* 樹：湖岸兩三格寬的一排，再往裡面稀疏一點；島上種滿 */
-const LAKE_TREES=[];for(let y=2;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=lakeInland[at(x,y)],q=lakeDice(x,y,9);if(lakeBank(x,y)&&!onDeck(x,y)&&!(x>56&&x<71&&y>63&&y<72)&&!(x>96&&x<103&&y>40&&y<58)&&Math.hypot(x-FROG[0],y-FROG[1]-1)>3.6&&(Math.hypot(x-70,y-36)<5?q<.5&&y<38:d>0&&d<8&&q<(d<4?.3:.16)&&(x>43||y<3)))LAKE_TREES.push([x,y])}
+/* 樹：湖岸兩三格寬的一排，再往裡面稀疏一點；路和空地外面也圍一圈。樹比人高，種在路的南邊會蓋住路，所以留兩格 */
+const nearPave=(x,y,n)=>{for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(walk(x+a,y+b)&&x+a>40&&floor[at(x+a,y+b)]!==10)return true;return false};
+const LAKE_TREES=[];for(let y=2;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=lakeInland[at(x,y)],q=lakeDice(x,y,9);if(floor[at(x,y)]||[1,2].some(n=>walk(x,y-n))||walk(x-1,y-1)||walk(x+1,y-1))continue;const wood=x>55&&nearPave(x,y,5)&&q<.42;if(lakeBank(x,y)&&!onDeck(x,y)&&!(x>55&&x<77&&y>63&&y<77)&&!(x>96&&x<130&&y>40&&y<54)&&Math.hypot(x-FROG[0],y-FROG[1]-1)>3.6&&(Math.hypot(x-70,y-36)<5?q<.6&&y<36:wood||d>0&&d<8&&q<(d<4?.3:.16)&&(x>43||y<3)))LAKE_TREES.push([x,y])}
 function lakeItems(g,r,cx,cy,t){const list=boatItems(g,r,cx,cy,t);if(cx+VW<41*T)return list;
  for(const[x,y]of LAKE_TREES){const X=x*T-7-cx,Y=(y+1)*T-44-cy;if(X<-30||Y<-44||X>VW||Y>VH)continue;list.push({y:(y+.8)*T,d(){g.globalAlpha=.3;r(X+6,Y+41,18,3,'#000');g.globalAlpha=1;g.drawImage(treeC,X,Y)}})}
  for(const a of LAKE_ART){const X=a.at[0]-(a.img.width>>1)-cx,Y=a.at[1]-a.img.height-cy;if(X<-a.img.width||Y<-a.img.height||X>VW||Y>VH)continue;list.push({y:a.at[1],d(){g.drawImage(a.img,X,Y);if(a.stall)for(let i=0;i<4;i++){const q=REDUCED?i/4:(t*.5+i/4)%1;g.globalAlpha=.7*(1-q);r(X+34+Math.sin(q*6+i)*3|0,Y+20-q*20|0,3,3,'#eef4fa');g.globalAlpha=1}}})}
@@ -121,11 +124,11 @@ function lakeSky(g,r,cx,cy,t){if(cx+VW<28*T)return;
  for(const[x,y,c,kind]of LAMPS){const X=x-cx,Y=y-cy;if(X<-40||Y<-40||X>VW+40||Y>VH+60)continue;
   if(kind==='bulb'){r(X-1,Y-1,3,4,INK);r(X,Y,1,2,c);r(X-1,Y,3,1,c);lakeGlow(g,X,Y,22)}
   else{if(kind==='post'){r(X-1,Y-17,4,24,INK);r(X,Y-16,2,22,'#5d6875')}else r(X,Y-15,1,6,INK);r(X-3,Y-23,8,9,INK);r(X-2,Y-22,6,7,c);r(X-1,Y-21,4,3,'#fff3cf');r(X-3,Y-24,8,2,'#f2f7fc');lakeGlow(g,X+1,Y-18)}}
- for(const[x,y,z]of[[1602,741,70],[1595,797,70],[1602,853,70],[1008,1088,96],[957,1062,70]])if(x-cx>-60&&y-cy>-60&&x-cx<VW+60&&y-cy<VH+60)lakeGlow(g,x-cx,y-cy,z);
+ for(const[x,y,z]of[[1602,741,70],[1595,797,70],[1679,853,70],[1791,853,70],[1851,851,70],[1911,853,70],[1971,851,70],[1120,1210,110],[957,1062,70]])if(x-cx>-60&&y-cy>-60&&x-cx<VW+60&&y-cy<VH+60)lakeGlow(g,x-cx,y-cy,z);
  boatLights(g,cx,cy);
  g.fillStyle='#eef4ff';const edge=LODGE*T,n=Math.min(220,VW*VH/520|0);for(let i=0;i<n;i++){const z=i%3,s=z===2?2:1,X=((i*47.3+Math.sin(t*.9+i)*5+t*3-cx)%VW+VW)%VW|0,Y=((i*31.7+t*(9+z*7)-cy)%VH+VH)%VH|0;if(X+cx<edge)continue;g.globalAlpha=.75*(.55+z*.2);g.fillRect(X,Y,s,s)}g.globalAlpha=1}
 
-/* ───────── 路標 ───────── 畫面只看得到附近，所以在邊緣指出碼頭和最近的兩個景點 */
+/* ───────── 路標 ───────── 畫面只看得到附近，所以在邊緣指出碼頭和最近的兩個景點。右上角讓給小地圖 */
 const wayTags={};
 function lakeWay(cx,cy){const b=S&&S.b&&playing&&!open()?BOATS[S.b.n]:null,want=[];$('lakeWay').hidden=!b;if(!b)return;
  const seen=sightsSeen(),far=s=>Math.hypot(s.at[0]*T-b.x,s.at[1]*T-b.y),near=[...SIGHTS].sort((p,q)=>!!seen[p.id]-!!seen[q.id]||far(p)-far(q)).slice(0,2);
@@ -136,16 +139,17 @@ function lakeWay(cx,cy){const b=S&&S.b&&playing&&!open()?BOATS[S.b.n]:null,want=
   let x=(w.x-cx)*scale,y=(w.y-cy)*scale;const inside=x>L&&x<R&&y>U&&y<D;
   if(!inside){const dx=x-mx,dy=y-my,k=Math.min(dx>0?(R-mx)/dx:dx<0?(L-mx)/dx:9,dy>0?(D-my)/dy:dy<0?(U-my)/dy:9,1);e.firstElementChild.style.transform=`rotate(${Math.round(Math.atan2(dy,dx)*57.3)}deg)`;x=mx+dx*k;y=my+dy*k}
   if(low&&!inside&&y<my&&Math.abs(x-mx)<110)x=mx+(x<mx?-110:110); /* 橫的手機：讓開船和頭上的名字 */
+  if(x>innerWidth-190&&y<miniFoot()+14)y=miniFoot()+14;
   for(const q of done)if(Math.abs(q[0]-x)<100&&Math.abs(q[1]-y)<28)y=q[1]+(y<q[1]&&q[1]-30>U?-30:30);
   done.push([x,y]);e.hidden=w.id===sightNow||!!box&&x+50>box.left&&x-50<box.right&&y+12>box.top&&y-12<box.bottom;e.classList.toggle('here',inside);e.classList.toggle('new',w.id!=='home'&&!seen[w.id]);e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`}}
 
 /* ───────── 景點 ───────── 看過哪些只存在這支裝置，每個人分開記 */
 const sightsSeen=()=>obj(obj(store.get().sights)[me]);
-let sightNow='',sightHide=0;const sightTimes={};
+let sightNow='',sightHide=0;const sightTimes={},sightAt={}; /* sightAt：什麼時候介紹過，剛介紹完就不再跳地名（core/places.js） */
 function sightTick(b){if(sightHide&&clock>sightHide){sightHide=0;$('sight').hidden=true}
  if(!b){sightNow='';return}const away=s=>Math.hypot(b.x-s.at[0]*T,b.y-s.at[1]*T)/T;
  const now=SIGHTS.find(s=>s.id===sightNow);if(now&&away(now)>now.far+3)sightNow='';
- const s=SIGHTS.find(s=>away(s)<s.far);if(!s||s.id===sightNow||open())return;sightNow=s.id;
+ const s=SIGHTS.find(s=>away(s)<s.far);if(!s||s.id===sightNow||open())return;sightNow=s.id;sightAt[s.id]=clock;
  const seen=sightsSeen(),first=!seen[s.id],n=sightTimes[s.id]=(sightTimes[s.id]||0)+1;
  if(first){seen[s.id]=srv();store.set({sights:{...store.get().sights,[me]:seen}})}
  const got=SIGHTS.filter(q=>seen[q.id]).length;$('sightName').textContent=s.n;$('sightText').textContent=first?s.first:s.again[n%s.again.length];$('sightNew').textContent=first?got===SIGHTS.length?SIGHTS_DONE:`第一次到，逛過 ${got}／${SIGHTS.length} 個地方`:'';

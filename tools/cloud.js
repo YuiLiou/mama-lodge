@@ -20,6 +20,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   const fix = '規則和 tools/rules.json 不一樣，請整份重貼一次並發布';
   /* rules2 是只有新規則才開放的空位置，拿來分辨貼的是不是帳號制的新版。沒貼就放新網頁，大家都會登入不了 */
   say((await get('rules2')).s === 200, '規則是帳號制的新版', '後台還是舊的規則。' + fix);
+  /* rules3 是地圖變大的這一版才開放的：對岸、新空地、叫船都要新規則才存得進去 */
+  say((await get('rules3')).s === 200, '規則有新地圖（對岸、二區、伊達邵空地）', '後台的規則還是地圖變大以前的。' + fix);
   say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
   say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);
