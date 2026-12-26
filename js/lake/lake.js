@@ -29,7 +29,7 @@ const lakeSoft=(x,y)=>{let n=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)n+=lake
 const lakeMine=(x,y)=>x>=LODGE||x===LODGE-1&&y<23||floor[at(x,y)]===6||floor[at(x,y)]===10; /* 這格地面歸這裡畫 */
 const DEPTH=['#34748c','#2b6482','#235473','#1d4766','#193d5b','#163551'],PLOT=128,lakePlots={};
 /* 只重畫一格用的筆（伊達邵空地蓋房子時）；那一塊還沒畫過就沒有 */
-function lakePen(x,y){const i=x*T/PLOT|0,j=y*T/PLOT|0,c=lakePlots[i+'_'+j];if(!c)return null;const g=c.getContext('2d');return(X,Y,W,H,k)=>{g.fillStyle=k;g.fillRect(X-i*PLOT,Y-j*PLOT,W,H)}}
+function lakePen(x,y){const i=x*T/PLOT|0,j=y*T/PLOT|0,c=lakePlots[i+'_'+j];return c?rect(c.getContext('2d')):null} /* 畫布的原點在 lakePlot 已經移好了，直接用地圖座標 */
 function lakePlot(i,j){return lakePlots[i+'_'+j]??=(()=>{const[c,g]=mk(PLOT,PLOT),r=rect(g),N=PLOT/T;g.translate(-i*PLOT,-j*PLOT);
  for(let y=j*N;y<Math.min(MH,(j+1)*N);y++)for(let x=i*N;x<Math.min(MW,(i+1)*N);x++){if(!lakeMine(x,y))continue;
   const land=lakeBank(x,y),X=x*T,Y=y*T,soft=[],deep=[],f=floor[at(x,y)],paved=land&&f>8;if(land)groundTile(r,landDice(x,y),f||(lakeInland[at(x,y)]>2?0:8),x,y);

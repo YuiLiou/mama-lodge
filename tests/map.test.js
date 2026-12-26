@@ -116,6 +116,8 @@ async function plots() {
   const draw = cells => r(`landStart('wall');for(const[x,y,t]of ${JSON.stringify(cells)})landPlan.cells.set(landId(x,y),{x,y,t});landRefresh();landPlan.why`), SHUT = '圍起來會進不去，要留一個門';
   t('不能把樹叢缺口堵住', draw([[29, 74, 10], [29, 73, 10], [30, 73, 10], [31, 73, 10], [32, 73, 10], [32, 74, 10]]), SHUT); r('landStop()'); t('缺口正上方直接蓋住也不行', draw([[30, 74, 10], [31, 74, 10]]), SHUT); r('landStop()');
   const ring = (x, y) => { const a = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) a.push([x + i, y + j, 10]); return a; }; for (const [x, y] of [[10, 90], [125, 30], [110, 20]]) { t(`在 ${x},${y} 圍起來`, draw(ring(x, y)), SHUT); r('landStop()'); }
+  /* 底圖已經畫好之後再蓋、再拆，要重畫在同一格（畫布原點在 lakePlot 移過了，不能再減一次） */
+  t('伊達邵空地重畫的位置對', r("(()=>{const c=lakePlot(120*T/PLOT|0,30*T/PLOT|0),g=c.getContext('2d'),hit=[];g.fillRect=(x,y,w,h)=>hit.push([x,y,w,h]);landGround(120,30);return hit.length>0&&hit.every(([x,y,w,h])=>x>=120*T&&y>=30*T&&x+w<=121*T+2&&y+h<=31*T+2)})()"));
   /* 在伊達邵空地被圍住 */
   r("W.land={};for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1)W.land[landId(120+i,30+j)]={x:120+i,y:30+j,t:10,by:WHO.afu,at:srv()};landSync();go(121.5,31.6);step(90)"); t('被圍住會出現按鈕', r("$('landOut').hidden+$('landOut').textContent"), 'false回到空地入口'); r("$('landOut').onclick();step(2)"); t('回到空地入口，不是回民宿', r("placeOf(me)+canReach(S.x/T|0,S.y/T|0)"), 'lot3true');
   /* 三塊都蓋滿也不能卡 */
