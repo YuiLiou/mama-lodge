@@ -58,13 +58,13 @@ function stage(saved = {}, opt = {}) {
   if (Object.keys(saved).length) g.run(`store.set(${JSON.stringify(saved)})`);
   return { g, log, run, poke, timers, state: () => g.run('MUSIC.state'), out: () => g.run('MUSIC.state').scene, stall: ms => { for (const c of log.ctxs) c.currentTime += ms / 1000; } };
 }
-const inside = 'S.x=344;S.y=400;', yard = 'S.x=336;S.y=560;', noon = 'Date.UTC(2026,11,31,4)', deep = 'Date.UTC(2026,11,31,16)';
+const inside = 'S.x=344;S.y=400;', yard = 'S.x=336;S.y=560;', noon = 'Date.UTC(2026,11,31,5)', deep = 'Date.UTC(2026,11,31,6)', newYear = 'Date.UTC(2026,11,31,16)'; /* 台灣下午一點是遊戲的白天，下午兩點是遊戲的晚上 */
 const setClock = (s, v) => s.g.run(`pass(${v}-Date.now())`);
 const enter = async (s, place = inside, at = noon) => { setClock(s, at); s.g.run(`join('afu');${place}MUSIC.sync()`); s.poke(); await s.run(.1); };
 
 /* 三首各跑超過兩輪：響的音要和曲譜一個一個對得上，時間差不到 1 毫秒 */
 const whole = async (id, place, at) => {
-  const s = stage(); await enter(s, place, at); const q = songs.find(q => q.id === id), secs = q.len * q.step;
+  const s = stage(); s.g.run(`skyFix(${at === noon ? "'day'" : "'night'"})`); await enter(s, place, at); const q = songs.find(q => q.id === id), secs = q.len * q.step;
   t(id + ' 選對曲子', s.out(), id); await s.run(secs * 2 + 5);
   const got = s.log.notes, t0 = got[0].at; let off = 0;
   got.forEach((o, i) => { const e = q.ev[i % q.ev.length], k = Math.floor(i / q.ev.length); if (Math.abs(o.at - t0 - (k * q.len + e.at) * q.step) > .001 || !o.beat && Math.abs(o.f - e.f) > .01) off++; });
@@ -81,8 +81,15 @@ const swap = async () => {
   s.log.notes.length = 0; s.g.run(inside); await s.run(1); t('隔一陣子回來從下一小節接', d().home.i > h && k > 0); const f = songs[0].ev.find(e => e.s >= k * 16).f; t('接的是小節的第一個音', s.log.notes.some(o => Math.abs(o.f - f) < .01));
   /* 在門口每 0.3 秒來回踩：不會一直換 */
   const seen = []; for (let i = 0; i < 40; i++) { s.g.run(i % 2 ? yard : inside); await s.run(.3); seen.push(s.out()); } t('門口來回踩不會一直換歌', seen.filter((x, i) => i && x !== seen[i - 1]).length < 14); t('來回踩也沒有累積', s.log.most < 60);
-  s.g.run(inside); await s.run(4); setClock(s, deep); await s.run(4); t('深夜換成安靜的版本', s.out(), 'night'); setClock(s, 'Date.UTC(2026,11,31,20,59)'); await s.run(1); t('清晨 4:59 還是深夜', s.out(), 'night'); setClock(s, 'Date.UTC(2026,11,31,21,1)'); await s.run(4); t('5 點以後換回來', s.out(), 'home');
+  /* 遊戲的晚上放安靜的版本：進屋時決定；待在屋裡天黑了，要等整首放完才換，不會唱到一半換歌 */
+  const sky = p => s.g.run(`skyFix('${p}')`), song = i => songs[i].len * songs[i].step, loops = i => s.log.ctxs[0].currentTime - d()[songs[i].id].t0;
+  sky('day'); s.g.run(yard); await s.run(3); s.g.run(inside); await s.run(4); t('白天進屋放平常的', s.out(), 'home');
+  sky('night'); await s.run(4); t('待在屋裡天黑了，歌先不換', s.out(), 'home'); await s.run(song(0) - loops(0) - 8); t('放到快結束還是同一首', s.out(), 'home'); await s.run(10); t('整首放完換成安靜的版本', s.out(), 'night');
+  sky('day'); await s.run(4); t('天亮了也先不換', s.out(), 'night'); s.g.run(yard); await s.run(3); s.g.run(inside); await s.run(3); t('出門再回來就換回平常的', s.out(), 'home');
+  sky('night'); s.g.run(yard); await s.run(3); t('戶外晚上還是戶外的歌', s.out(), 'yard'); s.g.run(inside); await s.run(3); t('晚上進屋放安靜的版本', s.out(), 'night');
 };
+/* 跨年那四小時畫面一直是晚上，屋裡照樣放平常的歌 */
+const fete = async () => { const s = stage(); await enter(s, inside, newYear); await s.run(3); t('跨年那一刻是遊戲的晚上', s.g.run('skyNow().dark'), 1); t('跨年時屋裡放平常的歌', s.out(), 'home'); s.g.run(yard); await s.run(3); s.g.run(inside); await s.run(3); t('跨年時出門再回來也一樣', s.out(), 'home'); };
 const power = async () => {
   const s = stage(); await enter(s); await s.run(5); const c = s.log.ctxs[0];
   s.g.run('S.z=true'); await s.run(1); t('倒下時變悶', s.state().low); s.g.run('S.z=false'); await s.run(1); t('醒來恢復', s.state().low, false);
@@ -103,6 +110,6 @@ const button = async () => {
   s.g.run('MUSIC.volume(.2)'); t('音量記在手機', s.g.run('store.get().musicVol'), .2); t('沒有寫東西到雲端', s.g.writes.every(([p]) => !/music|vol/i.test(p)));
   const l = stage({}, { locked: true }); await enter(l); await l.run(3); t('瀏覽器不准播放時安靜等待', l.log.made, 0);
 };
-Promise.all([whole('home', inside, noon), whole('night', inside, deep), whole('yard', yard, noon), swap(), power(), button()])
+Promise.all([whole('home', inside, noon), whole('night', inside, deep), whole('yard', yard, noon), swap(), fete(), power(), button()])
   .catch(e => { bad++; console.log('✗ 音樂', e.stack.split('\n').slice(0, 5).join('\n')); })
   .then(() => { console.log(`音樂 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; });

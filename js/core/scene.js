@@ -9,6 +9,3 @@ function sleeper(g,r,k,x,y,t){g.save();g.translate(x+4,y-6);g.rotate(Math.PI/2);
 /* 被打死的人：躺平，小小的靈魂飄在上面 */
 function fallen(g,r,k,x,y,t){g.save();g.translate(x+4,y-6);g.rotate(Math.PI/2);g.globalAlpha=.75;g.drawImage(IMG[roleOf(k)],0,0,32,32,-16,-16,32,32);g.restore();
  const X=x-6+(Math.sin(t*2)*3|0),Y=y-30+(Math.sin(t*3)*2|0);g.globalAlpha=.85;r(X+2,Y-4,8,2,'#f0c96d');r(X+2,Y,8,1,'#fff');r(X+1,Y+1,10,9,'#fff');for(const i of[1,5,9])r(X+i,Y+10,2,2,'#fff');r(X+3,Y+4,2,2,INK);r(X+7,Y+4,2,2,INK);r(X+5,Y+7,2,1,INK);g.globalAlpha=1}
-function outside(g,cx,cy,t){const X=28*T-cx,Y=19*T-cy;
- if(X<VW&&Y<VH&&X+14*T>0&&Y+11*T>0){g.save();g.beginPath();g.rect(X+T,Y,11*T,4*T);g.rect(X,Y+4*T,14*T,7*T);g.clip();snow(g,X,Y,14*T,11*T,110,t,.9);g.restore()}
- for(const w of WINS){const x=w*T+1-cx|0,y=2*T+2-cy;if(x>VW||x<-24||y>VH||y<-7)continue;g.save();g.beginPath();g.rect(x,y,11,7);g.rect(x+12,y,12,7);g.clip();snow(g,x,y,24,7,9,t*.6+w,.85,1);g.restore()}}

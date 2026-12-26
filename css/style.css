@@ -275,3 +275,6 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #leftSide.strolling #tour{display:none}
 /* 橫拿手機放不下三排：加點和禮物都在時先收起新手目標；三個裡有兩個在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
 @media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#giftBtn:not([hidden])~#tour,#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#giftBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#pointBtn:not([hidden])~#giftBtn:not([hidden])~#wanderBtn{display:none}}
+/* 日夜和天氣（core/sky.js）：小地圖角落的圖示、大地圖上的一句話 */
+#mini #skyIcon{position:absolute;left:0;top:0;width:36px;height:28px;padding:2px;background:#0b1320c9}#mapSky{margin:0 auto 0 0;color:var(--gold);font-size:.95rem;line-height:1.3}#map h2:has(+#mapSky){margin-right:0}
+@media(max-height:480px){#mini #skyIcon{width:28px;height:22px}}

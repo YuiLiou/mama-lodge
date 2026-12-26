@@ -57,7 +57,7 @@ function landFlat(r,t,x,y){const k=LAND_OF[t],X=x*T,Y=y*T,q=landDice(x,y);
  else if(k==='door'){r(X,Y,T,T,'#5a3a29');for(let i=0;i<4;i++)r(X,Y+i*4,T,3,i%2?'#8a5d39':'#94663f');r(X+3,Y+4,10,8,'#6b7a4a');r(X+4,Y+5,8,6,'#7f9058')}}
 /* 民宿這一邊畫在 bg，伊達邵那塊畫在湖的底圖上（那一塊還沒看過就先不用畫） */
 function landGround(x,y,r=x<LODGE?rect(bg):lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
- if(landHigh(up)){r(x*T,y*T,T,3,'rgba(16,12,28,.32)');if(LAND_OF[up]==='window'&&!LAND_ROOF[t+1]){r(x*T+1,y*T+1,14,9,'rgba(255,214,120,.2)');r(x*T+3,y*T+1,10,5,'rgba(255,226,150,.22)')}}}
+ if(landHigh(up))r(x*T,y*T,T,3,'rgba(16,12,28,.32)')} /* 窗戶照在地上的光看天色，在 core/sky.js 的 skyPatches */
 function landPaint(){for(let y=LAND;y<MH;y++)for(let x=0;x<LODGE;x++)landGround(x,y)}
 /* 立起來的東西：牆、窗戶、門、圍籬。圖寬 20、高 34，格子的左上角在 (2,16)。
    s 是四邊有沒有接著牆：1 左 2 右 4 上 8 下；mode 1 是門開著，2 是直的門 */
@@ -85,7 +85,7 @@ function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{c
 const landSides=(x,y,t,see)=>{const f=LAND_OF[t]==='fence'?o=>LAND_OF[o]==='fence'||landWall(o):landWall,down=LAND_OF[t]==='fence'?f:landHigh;return(f(see(x-1,y))?1:0)|(f(see(x+1,y))?2:0)|(f(see(x,y-1))?4:0)|(down(see(x,y+1))?8:0)};
 /* 門前後有人就打開 */
 const landAjar=(x,y)=>crew().some(k=>here(k)&&Math.abs(P[k].x-(x+.5)*T)<15&&Math.abs(P[k].y-(y+.7)*T)<19);
-function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;g.drawImage(landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16)}
+function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;g.drawImage(landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16);if(LAND_OF[t]==='window'&&!landHigh(see(x,y+1)))skyGlass(g,X-2,Y-16)}
 const landTall=t=>LAND_SHUT[t+1]||LAND_OF[t]==='door';
 
 /* ── 給 core/render.js 用的 ── 只處理畫面上看得到的格子 */
@@ -101,10 +101,6 @@ function landItems(g,r,cx,cy){const list=[],[x0,y0,x1,y1]=landSeen(cx,cy);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=landPlan&&landPlan.want.get(landId(x,y)),t=c?c.t:landAt(x,y);if(!landTall(t))continue;
   const out=landPlan&&landPlan.drops.has(landId(x,y));list.push({y:(y+.5)*T+(LAND_OF[t]==='door'?.1:0),d(){g.globalAlpha=out?.3:c?.85:1;landStand(g,t,x,y,x*T-cx,y*T-cy,landLook,!c&&LAND_OF[t]==='door'&&landAjar(x,y));g.globalAlpha=1}})}
  return list}
-/* 空地的雪：屋裡的格子不畫 */
-function landSnow(g,cx,cy,t){const Y=LAND*T-cy;if(Y>VH)return;const W0=LODGE*T,H=(MH-LAND)*T;g.fillStyle='#eef4ff';
- for(let i=0;i<600;i++){const z=i%3,s=z===2?2:1,x=((i*47.3+Math.sin(t*.9+i)*5+t*3)%W0+W0)%W0,y=(i*31.7+t*(9+z*7))%H,X=x-cx|0,V=Y+y|0;if(X<0||V<0||X>VW||V>VH||LAND_ROOF[built[at(x/T|0,LAND+(y/T|0))]])continue;g.globalAlpha=.75*(.55+z*.2);g.fillRect(X,V,s,s)}g.globalAlpha=1}
-
 /* ───────── 一鍵小屋 ───────── [名稱, 寬, 深, 窗戶在哪些格（橫的位置, 是不是正面）] */
 const LAND_HOUSES=[['小木屋',5,5,[[1,1],[3,1]]],['兩人房',7,6,[[1,1],[5,1],[2,0],[4,0]]],['大房子',9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];
 /* 外框、門和地板，回傳 [橫, 直, 代號] */

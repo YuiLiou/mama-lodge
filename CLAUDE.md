@@ -71,6 +71,7 @@
 | `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
 | `changeRole(r)`、`roleBlock()`、`showRoles()` | fight/roles.js | 換成某個角色、現在為什麼不能換（空白是可以）、打開選單 |
 | `roleTurned(k)`、`endSpells(k)` | fight/roles.js | 有人換了角色時要做的事、收掉某個人正在放的招式 |
+| `skyNow()`、`skyLamp()`、`skyOpen(x,y)`、`skyFix()` | core/sky.js | 現在的時段和天氣、燈多亮、這一格是不是露天、開發時固定天氣（也可以在網址加 `?sky=night,rain`），見 `docs/sky.md` |
 | `clock` | core/people.js | 進遊戲後經過的秒數，動畫和冷卻都用它 |
 | `srv()`、`NOW` | core/people.js、core/net.js | 估計的伺服器時間；寫入時請伺服器填時間 |
 | `put(path,v)` | core/net.js | 寫一個地方，路徑從 `world/` 開始 |

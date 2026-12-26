@@ -5,7 +5,8 @@ const load = require('./game');
 /* 測試裡用角色代號稱呼每個人（mama 就是扮成馬馬的帳號 @馬馬），真正的代號在 WHO */
 const WHO = JSON.parse(load().run('JSON.stringify(WHO)'));
 const HEAD = "globalThis.who=k=>KEYS.find(r=>WHO[r]===k)||k;globalThis.pier=()=>{S.b=null;S.x=576;S.y=384;hurtAt=-99};globalThis.sail=(x,y,s=1)=>{joy.x=x;joy.y=y;step(Math.round(s*30),false);joy.x=joy.y=0};globalThis.words=()=>$('toast').textContent;";
-const game = (k = 'mama', o) => { const g = load(o); g.run(`${HEAD}join('${k}');pier();step(2)`); return g; };
+/* 天氣固定成晴天：假的網頁分不出提示還在不在，換天氣的提示會蓋掉要檢查的那句 */
+const game = (k = 'mama', o) => { const g = load(o); g.run(`${HEAD}skyFix('clear');join('${k}');pier();step(2)`); return g; };
 
 const net = t => class Net {
   constructor(ks, { lag = 120, skew = {} } = {}) { this.now = 0; this.lag = lag; this.queue = []; this.cloud = {}; this.sent = {}; this.phones = {};

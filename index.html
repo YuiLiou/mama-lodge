@@ -52,7 +52,7 @@
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><button class="alt" id="helpTour" type="button" hidden>看新手目標</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個帳號一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 <dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
-<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><p id="mapMine" class="hint"></p></div></div></dialog>
+<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><span id="mapSky"></span><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><p id="mapMine" class="hint"></p></div></div></dialog>
 <dialog id="boatMenu" aria-labelledby="boatTitle"><h2 id="boatTitle"></h2><p id="boatText" style="margin:0"></p><p class="hint" id="boatSights"></p><div class="row" id="boatActs"></div></dialog>
 <dialog id="stall" aria-labelledby="stallTitle"><header><h2 id="stallTitle"></h2><span class="price" id="stallPurse"></span><button class="alt" type="button" data-close>關閉</button></header><p id="stallText"></p><div id="stallGoods"></div><p class="hint" id="stallMore"></p><p id="stallNote" role="status"></p><div class="row" id="stallActs"></div></dialog>
 <dialog id="giftBox" aria-labelledby="giftTitle"><header><h2 id="giftTitle">收到的禮物</h2><button class="alt" id="giftKeep" type="button" data-close>先留著</button></header><p class="hint" id="giftText"></p><p id="giftNote" role="status"></p><ul id="giftList"></ul></dialog>
@@ -123,6 +123,8 @@
 <script src="js/core/minimap.js?v=2dd56a87"></script>
 <script src="js/core/tour.js?v=0407fc9e"></script>
 <script src="js/social/wander.js?v=3bba16d7"></script>
+<script src="js/core/sky-lines.js"></script>
+<script src="js/core/sky.js"></script>
 <script src="js/core/update.js?v=9ad8fbe8"></script>
 <script src="js/core/scene.js?v=8607a110"></script>
 <script src="js/fight/art.js?v=021b1a9f"></script>

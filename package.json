@@ -6,7 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node tests/files.test.js && node tests/guide.test.js && node tests/play.test.js && node tests/newbie.test.js && node tests/counter.test.js && node tests/house.test.js && node tests/boat.test.js && node tests/map.test.js && node tests/stalls.test.js && node tests/wander.test.js && node tests/rules.test.js && node tests/account.test.js && node tests/music.test.js",
+    "test": "node tests/files.test.js && node tests/guide.test.js && node tests/play.test.js && node tests/newbie.test.js && node tests/counter.test.js && node tests/house.test.js && node tests/boat.test.js && node tests/map.test.js && node tests/stalls.test.js && node tests/wander.test.js && node tests/rules.test.js && node tests/account.test.js && node tests/music.test.js && node tests/sky.test.js",
     "balance": "node tests/balance.js",
     "usage": "node tools/usage.js",
     "cloud": "node tools/cloud.js",

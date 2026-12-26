@@ -271,7 +271,7 @@ async function land() {
   r('S.y=55.9*T;step()'); t('空地的草地上也沒有史萊姆', r('outdoors()+","+prey()'), 'false,false'); r('S.x=31*T;S.y=45.2*T;safe=0;step()'); t('缺口還是院子', r('outdoors()'));
   t('史萊姆不進空地', r('{let far=0;S.y=47*T;S.x=31*T;hp=full();for(let i=0;i<900;i++){step(1,false);for(const o of herd())far=Math.max(far,o.y)}far<=44.6*T&&hp===full()}'));
   t('缺口站不出咬不到的地方', r('(LAND-.6)*T-44.6*T<14'));
-  t('雪不會畫在屋裡', r(`{let bad=0;const G=new Proxy({},{get:(o,k)=>k==='fillRect'?(x,y)=>{const[a,b]=[Math.floor(x/T),Math.floor((y+LAND*T)/T)];if(LAND_ROOF[landAt(a,b)+1])bad++}:o[k],set:()=>true});for(let i=0;i<400;i++)landSnow(G,0,LAND*T,i*.7);bad}`), 0);
+  t('雪不會畫在屋裡', r(`{let bad=0;const G=new Proxy({},{get:(o,k)=>k==='fillRect'?(x,y)=>{const[a,b]=[Math.floor(x/T),Math.floor((y+LAND*T)/T)];if(LAND_ROOF[landAt(a,b)+1])bad++}:o[k],set:()=>true});for(const w of['snow','rain']){skyFix('night,'+w);for(let i=0;i<400;i++)skyFall(G,rect(G),0,LAND*T,i*.7)}skyFix();bad}`), 0);
 
   /* 不能蓋的地方 */
   const why = (x, y, k) => r(`landWhy(${x},${y},${k})`);

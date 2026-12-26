@@ -6,11 +6,13 @@ const MUSIC=(()=>{
  const BEAT=400,AHEAD=1.3,FADE=.38,GONE=2; /* 每幾毫秒排一次、一次排幾秒、淡入淡出快慢（約 1.5 秒）、幾秒後真的停 */
  const saved=store.get(),b=$('musicBtn'),now=()=>ctx.currentTime;
  let on=saved.music!==false,vol=Number.isFinite(saved.musicVol)?clamp(saved.musicVol,0,1):.4;
- let ctx=null,mix,tone,level,timer=0,rest=0,scene='',next='',low=null,seen=-1,still=0;const decks={};
+ let ctx=null,mix,tone,level,timer=0,rest=0,scene='',low=null,seen=-1,still=0;const decks={};
  const Audio=()=>window.AudioContext||window.webkitAudioContext;
  const want=()=>on&&playing&&!document.hidden;
- const late=()=>{const h=(srv()/36e5+8)%24;return h>=23||h<5}; /* 台灣時間深夜 */
- const pick=()=>outdoors()?'yard':afloat()||late()?'night':'home'; /* 湖上放安靜的那首 */
+ const dark=()=>skyNow().dark>.5&&!skyFete(); /* 遊戲裡的晚上。跨年那四小時一直是晚上，照樣放平常的歌才熱鬧 */
+ const spot=()=>outdoors()?'yard':afloat()?'lake':'room';
+ /* 湖上放安靜的那首。屋裡放哪首在進屋時決定（calm），待在屋裡天黑或天亮了，等整首放完才換，不會唱到一半突然換歌 */
+ let place='',maybe='',calm=false;const pick=()=>place==='yard'?'yard':place==='lake'||calm?'night':'home';
  const glide=(p,v,s)=>{const x=p.value;p.cancelScheduledValues(now());p.setValueAtTime(x,now());p.setTargetAtTime(v,now(),s)};
  const quiet=f=>{try{const p=f();if(p&&p.catch)p.catch(()=>{})}catch{}};
 
@@ -23,20 +25,21 @@ const MUSIC=(()=>{
  function fillDeck(d){if(now()>=d.end){d.live=false;d.rig.out.disconnect();return}
   const{ev,len,step}=d.score,to=Math.min(now()+AHEAD,d.end),lag=now()-(d.t0+ev[d.i].at*step);
   if(lag>.02)d.t0+=lag+.05; /* 手機卡住來不及排，整首往後延，不跳過任何音 */
-  for(let e;d.t0+(e=ev[d.i]).at*step<to;){chipSynth.play(d.rig,e,Math.max(now(),d.t0+e.at*step));if(++d.i===ev.length){d.i=0;d.t0+=len*step}}}
+  for(let e;d.t0+(e=ev[d.i]).at*step<to;){chipSynth.play(d.rig,e,Math.max(now(),d.t0+e.at*step));if(++d.i===ev.length){d.i=0;d.t0+=len*step;if(d===decks[scene])calm=dark()}}}
 
  /* ── 開始和暫停 ── */
  function build(){const A=Audio();if(!A)return false;
   try{window.navigator.audioSession.type='ambient'}catch{} /* iPhone：不打斷自己在聽的音樂，也跟著靜音鍵 */
   try{ctx=new A({latencyHint:'playback'})}catch{try{ctx=new A()}catch{return false}}
   mix=ctx.createGain();tone=ctx.createBiquadFilter();level=ctx.createGain();tone.type='lowpass';tone.frequency.value=16000;tone.Q.value=.3;level.gain.value=0;mix.connect(tone);tone.connect(level);level.connect(ctx.destination);
-  for(const k in decks){decks[k].rig=null;decks[k].live=false}scene=next='';low=null;seen=-1;still=0;ctx.onstatechange=sync;return true}
+  for(const k in decks){decks[k].rig=null;decks[k].live=false}scene=place=maybe='';low=null;seen=-1;still=0;ctx.onstatechange=sync;return true}
  function loudness(){low=!!S.z;glide(tone.frequency,low?420:16000,low?.15:.5);glide(level.gain,vol*(low?.5:1),low?.15:.35)}
  function tick(){if(!ctx||!want()||ctx.state!=='running')return;
   /* iPhone 切回來有時會說「正在播」但時間不動：記下來，下次碰畫面就整個重開 */
   still=now()===seen?still+1:0;seen=now();if(still)return;
   /* 站在門檻上來回踩時先不換，連續兩次都在同一邊才換 */
-  const s=pick();if(s!==scene&&(!scene||s===next)){exit(scene);enter(s);scene=s}next=s;
+  const p=spot();if(p!==place&&(!place||p===maybe)){place=p;calm=dark()}maybe=p;
+  const s=pick();if(s!==scene){exit(scene);enter(s);scene=s}
   if(low!==!!S.z)loudness();
   for(const k in decks)if(decks[k].live)fillDeck(decks[k])}
  function sync(){paintBtn();if(!ctx)return;
