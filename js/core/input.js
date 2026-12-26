@@ -17,7 +17,7 @@ const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>c
 const WINDOWS={KeyB:['shop',()=>tapOn('shopBtn')],KeyN:['write',()=>tapOn('noteBtn')],KeyV:['news',()=>tapOn('feedBtn')],KeyC:['team',()=>tapOn('here')],KeyR:['roles',()=>showRoles()],KeyT:['chat',()=>showChat()],KeyH:['help',()=>showKeys()]};
 /* 畫面上的說明：[按鍵, 做什麼]。名稱會變的（招式）用函式 */
 const GUIDE=[[['W','A','S','D'],'走路和選選項，方向鍵也可以'],[['空白','E','Enter'],()=>`攻擊（${jobOf(roleOf(me)).hit}），或是跟旁邊的人和東西互動`],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[roleOf(me)][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),...['h','p'].map(k=>[[POTION[k].key],()=>`喝${POTION[k].n}（${POTION[k].kind}），剩 ${flask[k]} 瓶`]),[['B'],'商店'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['R'],'換角色'],[['T'],'公共頻道'],[['M'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
-function showKeys(){if(!playing||C||open())return;$('helpList').replaceChildren(...GUIDE.flatMap(([k,t])=>[el('dt',{},...k.map(c=>el('kbd',{textContent:c}))),el('dd',{textContent:typeof t==='string'?t:t()})]));show('help')}
+function showKeys(){if(!playing||C||open())return;$('helpTour').hidden=!tourHidden();$('helpList').replaceChildren(...GUIDE.flatMap(([k,t])=>[el('dt',{},...k.map(c=>el('kbd',{textContent:c}))),el('dd',{textContent:typeof t==='string'?t:t()})]));show('help')}
 const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].includes(e.target&&e.target.tagName)||!!(e.target&&e.target.isContentEditable);
 const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
 /* ───────── 用方向鍵選選項 ───────── 只有按鈕的視窗才用，有文字要捲動的視窗維持原樣。
@@ -42,7 +42,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();h
 /* 電腦上第一次進來，提醒一次有快捷鍵。等進門的提示消失、沒有視窗開著才說 */
 let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
 addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(isUse(e))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
-function ui(){const p=playing&&!C&&!landPlan&&!open();landUi();$('hud').hidden=!me||!S;$('chatBtn').hidden=$('homeBtn').hidden=$('xpBar').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z||landPlan);if(joy.id===null)stickHome();hintKeys()}
+function ui(){const p=playing&&!C&&!landPlan&&!open();landUi();$('hud').hidden=!me||!S;$('chatBtn').hidden=$('homeBtn').hidden=$('xpBar').hidden=$('leftSide').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=$('here').disabled=!!(C||z||landPlan);if(joy.id===null)stickHome();hintKeys()}
 function stickHome(){const s=$('stick');s.classList.add('idle');s.style.left='calc(88px + env(safe-area-inset-left))';s.style.top=innerHeight-90+'px';s.firstElementChild.style.transform=''}
 function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];

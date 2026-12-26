@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=c59ec089">
+<link rel="stylesheet" href="css/style.css?v=51dfd8ef">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -20,6 +20,7 @@
 <div id="toast" role="status"></div>
 <div id="sight" role="status" hidden><b id="sightName"></b><p id="sightText"></p><small id="sightNew"></small></div>
 <div id="xpBar" role="img" hidden><i></i><b></b></div>
+<div id="leftSide" hidden><button id="pointBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section></div>
 <div id="stick" class="idle" hidden><b></b></div>
 <button id="act" type="button" hidden>靠近家具</button>
 <div id="skills" role="group" aria-label="招式" hidden></div>
@@ -47,7 +48,7 @@
 <dialog id="landPick" aria-labelledby="landPickTitle"><h2 id="landPickTitle">換樣式</h2><div id="landPickList"></div><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
-<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><button class="alt" id="helpTour" type="button" hidden>看新手目標</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個帳號一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 <dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
 <dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><p id="mapMine" class="hint"></p></div></div></dialog>
@@ -88,18 +89,20 @@
 <script src="js/social/thing-lines.js?v=36199d22"></script>
 <script src="js/social/things.js?v=865dec9d"></script>
 <script src="js/core/purse.js?v=188bdf7d"></script>
-<script src="js/fight/abilities.js?v=a7c5c004"></script>
-<script src="js/fight/jobs.js?v=b63aed94"></script>
-<script src="js/fight/levels.js?v=28f89d52"></script>
-<script src="js/fight/health.js?v=8d906835"></script>
-<script src="js/fight/slimes.js?v=2a73a498"></script>
+<script src="js/fight/abilities.js?v=b999faae"></script>
+<script src="js/fight/jobs.js?v=82f6093c"></script>
+<script src="js/fight/levels.js?v=eb914507"></script>
+<script src="js/fight/health.js?v=9d66f90c"></script>
+<script src="js/fight/slimes.js?v=50cbbf27"></script>
 <script src="js/fight/skills.js?v=6b1f7f92"></script>
 <script src="js/fight/moves.js?v=07b12b1d"></script>
 <script src="js/fight/roles.js?v=c86207c7"></script>
-<script src="js/fight/combat.js?v=4e455a48"></script>
+<script src="js/fight/combat.js?v=96c37bcf"></script>
 <script src="js/fight/potions.js?v=d0b2b0fe"></script>
-<script src="js/house/shop.js?v=aa8082db"></script>
-<script src="js/core/input.js?v=75715468"></script>
+<script src="js/fight/idle.js?v=032d0bb2"></script>
+<script src="js/fight/point-hint.js?v=eecf5f0c"></script>
+<script src="js/house/shop.js?v=725577bc"></script>
+<script src="js/core/input.js?v=2a5d7dbf"></script>
 <script src="js/house/land-plan.js?v=31af7758"></script>
 <script src="js/lake/lake-lines.js?v=6ece7463"></script>
 <script src="js/lake/lake.js?v=d0874f00"></script>
@@ -107,16 +110,17 @@
 <script src="js/lake/shore-lines.js?v=0327911c"></script>
 <script src="js/lake/shore.js?v=2468ed0c"></script>
 <script src="js/core/minimap.js?v=5dde8c9a"></script>
-<script src="js/core/update.js?v=0e3d4d26"></script>
+<script src="js/core/tour.js?v=eb8ecc98"></script>
+<script src="js/core/update.js?v=b77e9007"></script>
 <script src="js/core/scene.js?v=8607a110"></script>
 <script src="js/fight/art.js?v=021b1a9f"></script>
 <script src="js/fight/spells.js?v=42afa30f"></script>
-<script src="js/core/render.js?v=24f97db6"></script>
+<script src="js/core/render.js?v=24ee130e"></script>
 <script src="js/sound/songs.js?v=a9b0b4bf"></script>
 <script src="js/sound/synth.js?v=0620b6f2"></script>
 <script src="js/sound/music.js?v=82320135"></script>
 <script src="js/core/home.js?v=c393876a"></script>
-<script src="js/core/enter.js?v=bf0a19e6"></script>
+<script src="js/core/enter.js?v=4389def9"></script>
 <script src="unstick.js?v=729eaffa" data-taps="play" defer></script>
 </body>
 </html>

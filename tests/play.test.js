@@ -207,16 +207,16 @@ async function items() {
 }
 /* 升級：得經驗、升級、加點、重新分配、血量，還有存到雲端 */
 async function levels() {
-  const g = load(), r = c => g.run(c), saved = () => g.writes.filter(w => w[0] === 'world/levels/'+LVL.kucha).map(w => w[1]), kill = sort => r(`{const o=${near};o.sort=SORT.${sort};strike(o,999)}`);
+  const g = load(), r = c => g.run(c), saved = () => g.writes.filter(w => w[0] === 'world/levels/'+LVL.kucha).map(w => w[1]), kill = sort => r(`stir();{const o=${near};o.sort=SORT.${sort};strike(o,999)}`);
   r("join('kucha');S.x=336;S.y=560;step(5)");
   t('新玩家 1 級', r('levelOf(me)+" "+xpOf(me)+" "+spare(me)'), '1 0 0'); t('沒有點數不能加', r('addPoint(0)'), false);
   kill('green'); t('綠色 2 經驗', r('xpOf(me)'), 2); t('飄出經驗數字', r("fx.some(f=>f.text==='EXP +2')")); t('經驗和金錢不疊', r("Math.abs(fx.find(f=>f.text==='EXP +2').y-fx.find(f=>/^\\+\\d+$/.test(f.text)).y)>=12"));
   kill('blue'); t('藍色 4 經驗', r('xpOf(me)'), 6);
   r(`{const o=${near};W.slimes['s'+o.i]={n:o.n+1,by:WHO.mama,at:stime()};down(o.i)}`); t('沒打過的不算', r('xpOf(me)'), 6);
   t('還沒升級', r('levelOf(me)'), 1); kill('gold'); t('金色 15 經驗並升級', r('xpOf(me)+" "+levelOf(me)+" "+spare(me)'), '21 2 1'); t('有升級特效', r("fx.some(f=>f.text==='升級！Lv.2')"));
-  r('step()'); t('左上角提醒加點', r("$('here').dataset.point"), '可加 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
+  r('step()'); t('左上角提醒加點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！可加 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
   r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
-  const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('提醒消失', r("$('here').dataset.point"), '');
+  const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
   t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
   t('加智力技能更痛', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
   for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
@@ -224,7 +224,7 @@ async function levels() {
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.24'], ['afu', 1, '射箭傷害 +0.24'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.38']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25'], ['afu', 1, '射箭傷害 +0.25'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.36']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
   r("me=WHO.kucha");
   t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
   r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
@@ -366,7 +366,7 @@ async function potions() {
   r('sipAt=0;hp=full()'); press('Digit4'); t('滿血不浪費', r('flask.h+" "+(sipAt>clock)'), '1 false'); t('說血是滿的', say(), '血量是滿的'); r('hp=full()-1'); press('Digit4'); t('最多補到滿', r('hp===full()&&flask.h===0'));
   r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去商店', say().includes('商店')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
   /* 喝攻擊藥 */
-  const hit = () => r(`${clear}{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336;S.y=560;step()'); t('平常的傷害', hit(), 100);
+  const hit = () => r(`${clear}stir();{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336;S.y=560;step()'); t('平常的傷害', hit(), 100);
   press('Digit5'); t('按 5 喝攻擊藥', r('flask.p'), 2); t('傷害 1.5 倍', hit(), 150); press('Digit5'); t('連點兩下只算一瓶', r('flask.p'), 2);
   r('perk.might=clock+5'); t('和戰鬥妝合計最多 1.8 倍', hit(), 180); r('perk.might=0'); r('step(600)'); press('Digit5'); t('再喝是重新算滿', r('Math.round(perk.brew-clock)+" "+might()+" "+flask.p'), '30 1.5 1'); r('step(30*29)'); t('30 秒內都有效', hit(), 150); r('step(40)'); t('時間到就恢復', hit(), 100);
   for (const c of ['kucha', 'lulu']) { r(`me=WHO.${c};S=P[WHO.${c}]={...S}`); r('perk.brew=clock+30'); t(c + ' 的招式也變強', r('might()'), 1.5); } r("me=WHO.kucha;S=P[WHO.kucha];perk.brew=0");
@@ -397,7 +397,7 @@ function jobs() {
   t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
   /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
   const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
-  const one = { lulu: 14, gage: 12, zirou: 8 * .65, alu: 10, jincheng: 7, kucha: 9 * .8, afu: 8 * .8, ange: 9 * 1.25, mama: 8 * 1.25, huajiang: 9 * 1.25, guagua: 13 * 1.25 };
+  const one = { lulu: 14, gage: 12, zirou: 8 * .65, alu: 10, jincheng: 7, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 1.25, mama: 8 * 1.2, huajiang: 9 * 1.2, guagua: 13 * 1.2 };
   /* 每個角色都測兩次：本人，和別人扮成這個角色 */
   for (const k of KEYS) for (const who of [k, k === 'lulu' ? 'mama' : 'lulu']) { const name = who === k ? k : `${who} 扮 ${k}`, at = (dx, dy) => setup(k, dx, dy, 2, who);
     at(18, 0); r('swing();step(12,false)'); t(name + ' 一下的傷害', near2(lost(), one[k]), true);

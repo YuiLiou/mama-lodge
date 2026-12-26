@@ -1,0 +1,61 @@
+'use strict';
+/* ───────── 新手目標 ─────────
+   進門後左上角的小框，四個目標照順序來。做到哪裡記在這支裝置（store 的 tour，每個帳號分開），不傳到雲端，也不給錢和經驗。
+   第一次在這支裝置登入時，先從雲端的等級、家具、加點推出已經做過的事；TOUR_OLD 級以上，或前三件都做過的人，直接當成老玩家不顯示。
+   坐船沒有記在雲端，只能看這支裝置逛過的景點。按掉之後，可以從「線上」名單或 H 說明再打開 */
+const TOUR_KILLS=3,TOUR_OLD=4;
+const yardSpot=()=>({x:21*T,y:35*T+8}),pierMid=()=>({x:(PIER.x+PIER.w/2)*T,y:(PIER.y+PIER.h/2)*T});
+const cheapest=()=>Math.min(...Object.values(GOODS).filter(q=>!q.own).map(q=>q.p));
+/* t 目標、spot 要去哪裡（不用走路就是 null）、how 一句怎麼做 */
+const TOUR=[
+ {id:'slime',t:`打倒 ${TOUR_KILLS} 隻史萊姆`,spot:yardSpot,how:()=>outdoors()?`靠近牠，按住${touch?'圓鈕':'空白鍵'}`:onLand()?'跟著箭頭回院子':touch?'拖曳畫面，往南出大門':'方向鍵走路，往南出大門'},
+ {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?yardSpot():null,how:()=>money<cheapest()?'錢不夠，先打史萊姆':touch?'按「商店」，挑一件買':'按 B 開商店，挑一件買'},
+ {id:'point',t:'用掉第一個加點',spot:()=>spare(me)?null:yardSpot(),how(){if(spare(me))return touch?'按上面的黃色按鈕':'按 C，或上面的黃色按鈕';const{got,need}=xpStep();return`打史萊姆，還差 ${need-got} 經驗`}},
+ {id:'boat',t:'坐一次船',spot:pierMid,how:()=>onPier()?`走到船邊，按${touch?'「坐船」':'空白鍵'}`:'跟著箭頭，到露台碼頭'}
+];
+/* 這個帳號的紀錄：kills 打倒幾隻、did 做過哪些、off 按掉了。第一次問的時候才從 store 讀 */
+let tourBook=null,tourCheer=null;
+function tourMine(){if(tourBook&&tourBook.k===me)return tourBook;const was=obj(store.get().tour)[me],o=obj(was),b=tourBook={k:me,kills:clamp(o.kills|0,0,TOUR_KILLS),did:{...obj(o.did)},off:!!o.off};tourCheer=null;
+ const xp=Math.max(...KEYS.map(r=>cloudXp(levelKey(me,r))));
+ if(xp>=xpFor(1))b.did.slime=1;if(Object.values(W.made).some(q=>q&&q.k===me))b.did.buy=1;if(pointsUsedEver())b.did.point=1;if(Object.keys(sightsSeen()).length)b.did.boat=1;
+ if(!was&&(xp>=xpFor(TOUR_OLD-1)||b.did.slime&&b.did.buy&&b.did.point))b.off=true;tourSave();return b}
+function tourSave(){const{k,kills,did,off}=tourBook;store.set({tour:{...store.get().tour,[k]:{kills,did,...(off?{off:1}:{})}}})}
+/* 現在的目標；全部做完就沒有 */
+const tourGoal=()=>TOUR.find(q=>!tourMine().did[q.id]);
+function tourDid(id){const b=tourMine(),now=tourGoal();if(b.did[id])return;b.did[id]=1;tourSave();if(b.off||now.id!==id)return;
+ const end=!tourGoal();tourCheer={t:now.t,end,left:end?5:2.6};
+ fx.push({text:'目標完成！',color:'#fff1b0',x:S.x,y:S.y-58,vy:-9,life:2});if(!REDUCED)for(let i=0;i<20;i++){const a=i*.314;fx.push({c:['#f0c96d','#fff6d0','#9fe0c0'][i%3],x:S.x+Math.cos(a)*7,y:S.y-14+Math.sin(a)*6,vx:Math.cos(a)*62,vy:Math.sin(a)*48-14,g:70,life:.6+i%4*.08})}}
+/* 打倒一隻（combat.js 的 down）。沒有輪到這個目標時也算 */
+function tourKill(){const b=tourMine();if(b.did.slime)return;b.kills++;if(b.kills>=TOUR_KILLS)tourDid('slime');else tourSave()}
+/* 給小地圖用：現在的目標在地圖上的哪裡（和 S.x、S.y 同單位），沒有要去的地方就是 null */
+function guideSpot(){if(!playing||!S||tourMine().off)return null;const q=tourGoal();return q?q.spot():null}
+/* 按掉、再打開 */
+const tourHidden=()=>playing&&tourMine().off&&!!tourGoal();
+function tourShow(on){tourMine().off=!on;tourCheer=null;tourSave();if(on){for(const d of['team','help'])if($(d).open)$(d).close()}else toast(touch?'要再看，按左上角的「線上」':'要再看，按 H 打開說明')}
+$('tourOff').onclick=()=>tourShow(false);$('helpTour').onclick=()=>tourShow(true);
+const tourAgain=()=>tourHidden()?[el('button',{type:'button',className:'alt turnBtn tourAgain',textContent:'看新手目標',onclick:()=>tourShow(true)})]:[];
+
+/* ── 箭頭 ── 沿著走得到的路指，不會指向牆壁。從目的地往外算每格幾步，家具會搬，所以每兩秒重算 */
+let tourMap=null,tourMapAt=-9,tourMapFor=0;
+function tourSteps(p){const i=at(p.x/T|0,p.y/T|0);if(tourMap&&tourMapFor===i&&clock-tourMapAt<2&&clock>=tourMapAt)return tourMap;
+ const m=new Uint16Array(MW*MH).fill(65535),q=[i];m[i]=0;for(let n=0;n<q.length;n++)for(const d of[1,-1,MW,-MW]){const j=q[n]+d;if(j>=0&&j<m.length&&!solid[j]&&m[j]===65535){m[j]=m[q[n]]+1;q.push(j)}}
+ tourMapFor=i;tourMapAt=clock;return tourMap=m}
+/* 往哪個方向走（度數，0 是右邊、90 是下面）；已經到附近或走不到就是 null */
+function tourTurn(p){if(!p)return null;const m=tourSteps(p);let i=at(S.x/T|0,S.y/T|0);if(m[i]===65535||m[i]<2)return null;
+ for(let n=0;n<4;n++){let best=i;for(const d of[1,-1,MW,-MW])if(m[i+d]<m[best])best=i+d;i=best}
+ return Math.round(Math.atan2(((i/MW|0)+.5)*T-S.y,(i%MW+.5)*T-S.x)*4/Math.PI)*45}
+
+/* ── 小框 ── 每一格由 update 呼叫 */
+/* 出現在畫面上方的訊息，和怎麼看它現在有沒有顯示：真的碰到左邊這一欄時，這一欄先讓開。以後多了別的，在這裡加一個 */
+const SIDE_SHY={toast:e=>e.className==='on',sight:e=>!e.hidden,landOut:e=>!e.hidden};
+function sideShy(){const a=Object.keys(SIDE_SHY).map(id=>$(id)).filter((e,i)=>e&&Object.values(SIDE_SHY)[i](e));if(!a.length)return false;const own=['pointBtn','tour'].map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
+ return a.some(e=>{const q=e.getBoundingClientRect();return own.some(b=>q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4)})}
+let tourSeen='',sideSeen=false;
+function tourTick(dt){if(S.b)tourDid('boat');if(used(me))tourDid('point');
+ const b=tourMine(),q=tourGoal(),busy=open()||!!C||!!landPlan||!!S.z,shy=!busy&&sideShy();if(shy!==sideSeen){sideSeen=shy;$('leftSide').classList.toggle('shy',shy)}
+ if(tourCheer&&!busy&&!shy&&(tourCheer.left-=dt)<=0)tourCheer=null;
+ const on=!b.off&&!S.z&&(!!tourCheer||!!q&&!S.b);$('tour').hidden=!on;if(!on||busy)return;
+ const c=tourCheer,turn=c||(q.id==='boat'?onPier():outdoors())?null:tourTurn(q.spot()),text=c?c.end?'四個目標都完成了！':`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':q.how(),key=[text,count,how,turn].join();
+ if(key===tourSeen)return;tourSeen=key;$('tourText').textContent=text;$('tourHow').textContent=how;$('tour').classList.toggle('yes',!!c);$('tourOff').hidden=!!c;
+ const a=$('tourArrow');a.hidden=turn===null;if(turn!==null)a.style.transform=`rotate(${turn}deg)`;
+ $('tourPips').replaceChildren(...TOUR.map(g=>el('i',{className:b.did[g.id]?'on':g===q?'now':''})),count)}
