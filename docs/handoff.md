@@ -14,7 +14,7 @@
 | 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
 | 線上派對：怎麼算同一場、食物代號、流量 | [party.md](party.md) |
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
-| 一個人玩的推理小案件（草案，還沒做） | [case.md](case.md) |
+| 一個人玩的推理小案件：每天一題、線索怎麼來 | [case.md](case.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
@@ -36,10 +36,10 @@ npm start
 npm test
 ```
 
-全部通過才開始改。十五組測試互不相干，趕時間可以同時跑（約 20 秒）：
+全部通過才開始改。十六組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie counter house boat map stalls wander rules account music sky party; do node tests/$t.test.js & done; wait
+for t in files guide play newbie counter house boat map stalls wander rules account music sky party case; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。
@@ -103,7 +103,7 @@ PORT=8781 LODGE_DB=/tmp/我的功能/world.json npm start
 | 最上面一排 | 線上名單、錢、蓋房子、字條、動態 |
 | 第二排左邊 | 經驗條 |
 | 第二排右邊 | 首頁、音樂 |
-| 經驗條下面（最寬到畫面寬減 158px） | 照順序：派對、加點、禮物、新手目標、閒晃的按鈕和橫條。橫式只留前兩個 |
+| 經驗條下面（最寬到畫面寬減 158px） | 照順序：派對、加點、禮物、新手目標、線索本、閒晃的按鈕和橫條。橫式只留前兩個 |
 | 首頁和音樂下面（126×120，橫式 126×90） | 小地圖 |
 | 中間上方 | 提示訊息、地名、景點介紹、派對的橫幅，不能互相蓋住 |
 | 左下 | 搖桿、頻道訊息 |
@@ -193,6 +193,7 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
 合併或上線後由 PM 更新這一段。
 
 - **已經有的**：帳號登入、11 個角色、六種職業、三招與升級、家具、三塊蓋房子的空地、門牌、整棟收進背包、閒晃、日夜和天氣、民宿櫃檯商店、對岸的攤子和紀念品店、星巴克、伊達邵小吃和送禮、食物帶回民宿、線上派對、一起坐船（一艘最多三人）、四個能上岸的碼頭、地區提示、小地圖和大地圖、新手引導、發呆保護、頻道、音樂、介紹頁。
+- **做好了，還沒上線**：推理小案件「最後一塊小米甜甜圈」（[case.md](case.md)）。沒有改 Firebase 規則。
 - **線上版本**：2026-12-26 已上線，Firebase 規則也是同一版（`npm run cloud` 全過）。
 - **還沒決定**：跨年倒數和煙火（草案在 roadmap）。
 - **還沒測過**：真的手機（iPhone、Android）、很多人同時在線、Firebase 後台的實際用量。

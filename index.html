@@ -20,7 +20,7 @@
 <div id="toast" role="status"></div>
 <div id="sight" role="status" hidden><b id="sightName"></b><p id="sightText"></p><small id="sightNew"></small></div>
 <div id="xpBar" role="img" hidden><i></i><b></b></div>
-<div id="leftSide" hidden><button id="partyBtn" type="button" hidden></button><button id="pointBtn" class="go" type="button" hidden></button><button id="giftBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section><button id="wanderBtn" class="alt" type="button" title="按 L 也可以" hidden>自動閒晃</button><p id="wanderBar" role="status" hidden><b>閒晃中，動一下就停止</b><small>螢幕亮著才會繼續</small></p></div>
+<div id="leftSide" hidden><button id="partyBtn" type="button" hidden></button><button id="pointBtn" class="go" type="button" hidden></button><button id="giftBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section><button id="caseBtn" type="button" hidden></button><button id="wanderBtn" class="alt" type="button" title="按 L 也可以" hidden>自動閒晃</button><p id="wanderBar" role="status" hidden><b>閒晃中，動一下就停止</b><small>螢幕亮著才會繼續</small></p></div>
 <div id="stick" class="idle" hidden><b></b></div>
 <button id="act" type="button" hidden>靠近家具</button>
 <div id="skills" role="group" aria-label="招式" hidden></div>
@@ -57,6 +57,7 @@
 <dialog id="stall" aria-labelledby="stallTitle"><header><h2 id="stallTitle"></h2><span class="price" id="stallPurse"></span><button class="alt" type="button" data-close>關閉</button></header><p id="stallText"></p><div id="stallGoods"></div><p class="hint" id="stallMore"></p><p id="stallNote" role="status"></p><div class="row" id="stallActs"></div></dialog>
 <dialog id="giftBox" aria-labelledby="giftTitle"><header><h2 id="giftTitle">收到的禮物</h2><button class="alt" id="giftKeep" type="button" data-close>先留著</button></header><p class="hint" id="giftText"></p><p id="giftNote" role="status"></p><ul id="giftList"></ul></dialog>
 <dialog id="party" aria-labelledby="partyTitle"><header><h2 id="partyTitle"></h2><button class="alt" id="partyShut" type="button" data-close>關閉</button></header><p class="hint" id="partyText"></p><p id="partyNote" role="status"></p><div id="partyFood"></div><h3 id="partyWho"></h3><div id="partyFolk"></div><div class="row" id="partyActs"></div></dialog>
+<dialog id="case" aria-labelledby="caseTitle"><h2 id="caseTitle"></h2><div id="caseBody"></div><div id="caseFoot"><p id="caseNote" role="status"></p><div class="row" id="caseActs"></div></div></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
@@ -126,6 +127,8 @@
 <script src="js/social/wander.js?v=39f6004e"></script>
 <script src="js/social/party-lines.js?v=3d5a71c8"></script>
 <script src="js/social/party.js?v=a15e7f8a"></script>
+<script src="js/social/case-lines.js"></script>
+<script src="js/social/case.js"></script>
 <script src="js/core/sky-lines.js?v=9dfd60b5"></script>
 <script src="js/core/sky.js?v=6ccda0c5"></script>
 <script src="js/core/update.js?v=ac7100d3"></script>

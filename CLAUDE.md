@@ -114,6 +114,8 @@
 | `giftsTo(k)`、`sendGift(t,k)`、`openGifts()` | lake/snacks.js | 某個人還沒打開的禮物、送一份食物（會扣錢）、打開收到的禮物 |
 | `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](docs/party.md) |
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
+| `caseNow()`、`caseTask(f)`、`caseOpen()` | social/case.js | 正在解的小案件（沒有就是 `null`）、這件家具現在能不能調查、打開線索本。題目由日期算出來，`CASE_WHO` 的順序和 `caseMake` 上線後不能改（[docs/case.md](docs/case.md)） |
+| `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
@@ -157,4 +159,4 @@
 
 坐船和多人同步的檢查在 `tests/boat.test.js`，上岸、空地、地名和小地圖在 `tests/map.test.js`。兩個檔案共用 `tests/net.js` 的 `Net`，可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
-寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。閒晃的檢查在 `tests/wander.test.js`，派對在 `tests/party.test.js`（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端）。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。
+寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。閒晃的檢查在 `tests/wander.test.js`，小案件在 `tests/case.test.js`，派對在 `tests/party.test.js`（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端）。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。
