@@ -25,8 +25,11 @@ function present(){const on=[],off=[];for(const k of Object.keys(W.people)){cons
 /* 該走的走、該來的來。時間會過，所以沒有消息也要定時對一次 */
 function settle(){const all=present();for(const k of crew())if(k!==me&&!all.has(k))goneFrom(k);for(const k of all)if(!P[k])seat(k)}
 function goneFrom(k){delete P[k];endSpells(k)}
+/* 用自己剛傳上去的那一筆對時。斷線後連回來會再收到一次舊的，同一筆不能再用，不然時鐘會慢掉；
+   live 是單獨收到的新消息，不是的話（連線時整包收到）可能已經放了一陣子，只能往前調 */
+let clockAt=0;function setClock(at,live){if(at===clockAt)return;const v=at-Date.now();skew=live||!clockAt?v:Math.max(skew,v);clockAt=at}
 function crowd(only){
- if(only===undefined||only===me){const o=W.people[me];if(o&&playing){if(o.s>session)return leave();if(o.s===session&&o.at)skew=o.at-Date.now()}}
+ if(only===undefined||only===me){const o=W.people[me];if(o&&playing){if(o.s>session)return leave();if(o.s===session&&o.at)setClock(o.at,only===me)}}
  if(only===undefined){settle();for(const k of crew())if(k!==me)seat(k)}
  else if(only!==me&&isAccount(only)){if(!W.people[only])goneFrom(only);else if(P[only]||present().has(only))seat(only)}
  roll()}
