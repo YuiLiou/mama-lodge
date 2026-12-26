@@ -59,6 +59,12 @@ t('打倒',await sl(a,'s3',1,'@馬馬'),204);t('同一隻再打',await sl(c,'s3'
 const st=(id,tier)=>put(c,'world/slimes/'+id,{n:1,by:'@阿甫',at:N,t:tier});
 for(const[n,v]of[['0',0],['3',3],['1.5',1.5],['負的',-1],['文字','1'],['對錯',true],['物件',{a:1}]])t('史萊姆階級不能是 '+n,await st('s5',v),401);
 t('史萊姆第 1 階',await st('s5',1),204);t('史萊姆第 2 階',await st('s6',2),204);t('階級有存進去',(await get(c,'world/slimes/s6'))[1].t,2);
+/* 幾秒重生：可有可無，12–39 的整數。寫 12 的要等 7 秒才能再打倒（留 5 秒給時鐘不準的人），所以先開始，最後再看結果 */
+const sw=(id,n,w,by='@阿甫',a=c)=>put(a,'world/slimes/'+id,{n,by,at:N,w}),nap=ms=>new Promise(ok=>setTimeout(ok,ms));
+for(const[n,v]of[['11',11],['40',40],['小數',12.5],['文字','12'],['0',0],['負的',-12],['對錯',true]])t('重生秒數不能是 '+n,await sw('s7',1,v),401);
+t('重生 39 秒',await sw('s8',1,39),204);t('重生 12 秒',await sw('s7',1,12),204);t('和階級一起寫',await put(c,'world/slimes/s9',{n:1,by:'@阿甫',at:N,t:2,w:18}),204);
+const quick=(async()=>{t('12 秒的太早打倒',await sw('s7',2,12,'@馬馬',a),401);await nap(6000);t('6 秒還是太早',await sw('s7',2,12,'@馬馬',a),401);await nap(1300);
+ t('7 秒後可以，不寫 w 也可以（舊網頁）',await sl(a,'s7',2,'@馬馬'),204);t('上一筆沒寫 w 就要等 35 秒',await sw('s7',3,12),401);t('39 秒的還沒到',await sw('s8',2,12),401)})();
 t('在戶外',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',w:3,at:N}),204);t('倒下',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:true,at:N}),204);t('用技能',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:'x',at:N}),401);t('太遠',await put(c,'world/people/@阿甫',{x:300,y:1900,d:0,on:true,s:1,r:'afu',at:N}),401);
 
 const ch=(a,id,k,text)=>pat(a,{['chat/'+id]:{k,text,at:N}});
@@ -150,4 +156,4 @@ t('別人加菜',await pat(c,{'made/mpty9':null,'chat/cpartymy3t4er4zz9':say('@�
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);
-console.log(`規則 ${n-bad}/${n} 通過`);process.exitCode=bad?1:0})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());
+await quick;console.log(`規則 ${n-bad}/${n} 通過`);process.exitCode=bad?1:0})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.kill());

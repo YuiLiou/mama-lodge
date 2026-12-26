@@ -14,10 +14,11 @@ const sail = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.
 /* 對岸停船、叫船：最後下船（或叫船）的那個人，三分鐘內每次多帶一張短字條 */
 g.run("boatNote={n:0,d:2,at:srv()}"); const noted = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at }) - sail; g.run('boatNote=null');
 g.run("BOATS[0].crew=['@甲',me]"); const ride = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
-const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at, t: 2 }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }) + event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
+const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at, t: 2, w: 12 }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }), level = event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
 const DAY = 360e6;
-/* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻 */
-const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
+/* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻。一直打怪用 14 隻是高估：史萊姆只有 12 隻，模擬裡 2 人各 10 隻、4 人各 7 隻、11 人各 4 隻。
+   旁邊的人也分到經驗，所以別人打倒時自己也會存等級；存檔會合併，模擬裡每分鐘最多 8.8 次（node tests/balance-duo.js crowd） */
+const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * one(purse) + Math.min(kills * n, 9) * one(level)); };
 const boats = (n, caps = Math.min(2, n)) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return caps * per * one(sail) + (n - caps) * 6 * one(ride); };
 /* 閒晃：真的讓一個角色在民宿裡閒晃半小時（旁邊有 10 個人），量平均每分鐘走幾秒、走幾趟。
    每趟停下來多傳一次（最後的位置和聊天一起），其他時間和站著不動一樣 */

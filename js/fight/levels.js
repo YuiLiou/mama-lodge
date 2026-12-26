@@ -28,9 +28,9 @@ const levelOf=(k,r=roleOf(k))=>{const x=xpOf(k,r);let n=0;while(n<GROW.most&&x>=
 /* 用掉幾點、還有幾點沒加 */
 const used=k=>gained(k,0)+gained(k,1)+gained(k,2)+gained(k,3),spare=k=>Math.max(0,levelOf(k)-1-used(k));
 
-/* 打倒史萊姆得到經驗，數字飄在金錢數字的下面。滿級就不再累積，少傳一點資料 */
-function gainXp(w){const m=mine(),was=levelOf(me),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
- if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:-16,life:1.1});if(levelOf(me)>was)levelUp()}
+/* 打倒史萊姆得到經驗，數字飄在金錢數字的下面。note 是加在前面的字（旁邊的人分到的）。滿級就不再累積，少傳一點資料 */
+function gainXp(w,note=''){const m=mine(),was=levelOf(me),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
+ if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`${note}EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:note?-3:-16,life:1.1});if(levelOf(me)>was)levelUp()}
 function levelUp(){const n=levelOf(me);const i=UNLOCK.indexOf(n);toast(`升到 ${n} 級！`+(i>0?`學會第 ${i+1} 招「${SKILL[roleOf(me)][i][0]}」`:''));fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
  if(!REDUCED){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#fff6d0',x:S.x+Math.cos(a)*8,y:S.y-10+Math.sin(a)*6,vx:Math.cos(a)*75,vy:Math.sin(a)*58,life:.7})}
   for(let i=0;i<18;i++)fx.push({c:['#f0c96d','#fff6d0','#9fd8ff'][i%3],x:S.x-15+i*11%30,y:S.y+4-i%8,vx:0,vy:-24-i*17%42,life:.8+i*7%9/10})}
