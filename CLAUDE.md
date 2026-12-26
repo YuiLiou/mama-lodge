@@ -12,7 +12,7 @@
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
 | 民宿組 | `js/house/` | 商品、商店、搬家具、房間與家具的圖 |
 | 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天 |
-| 地圖組 | `js/lake/` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)） |
+| 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
 | 介紹頁 | `guide.html`、`js/guide/`、`css/guide.css` | 給朋友看的角色、職業、招式介紹，不用登入 |
 
@@ -90,15 +90,20 @@
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
-| `LAND`、`onLand()`、`landInside()` | house/land.js | 空地從第幾列開始、我在不在空地、我在不在玩家蓋的屋內 |
+| `LAND`、`onLand()`、`landInside()` | house/land.js | 一區從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
+| `PLOTS`、`plotAt(x,y)` | core/places.js | 三塊空地的範圍、這一格在哪一塊（`-1` 是都不在）。不要自己寫死 `x<42` 或 `y>=46` 來判斷空地 |
+| `placeAt(px,py,在船上)`、`placeOf(k)`、`placeName(px,py)` | core/places.js | 這個點是哪個地區的代號、某個人在哪個地區、地名（屋裡寫房間） |
+| `mapStale`、`guideSpot()` | core/places.js、minimap.js | 設成 `true` 小地圖就會重畫地形；有定義這個函式時，小地圖會標出它回傳的 `{x,y}` 點座標 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
-| `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地整片都是 `false` |
+| `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
 | `afloat()`、`wild()` | fight/slimes.js | 我在船上（打不到、咬不到）、我在戶外或船上（回血比較慢） |
-| `LODGE`、`MW` | core/map.js | 民宿有幾格寬（42，家具和房子只能放在這裡面）、加上湖以後整張地圖幾格寬（108） |
+| `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（140）、幾格高（116） |
 | `S.b`、`BOATS`、`boatSeat(k)` | lake/boat.js | 自己的座位（沒坐船是空的）、兩艘船現在的狀況、某個人坐在哪艘船（沒有就是 `null`） |
 | `boatBusy()` | lake/boat.js | 在船上就提示「先下船」並回傳 `true`。新的操作如果不該在船上做，開頭加 `if(boatBusy())return` |
-| `lakeSpot(px,py)`、`onPier()`、`pierSpot(k)` | lake/lake.js、boat.js | 這個點是不是在水上或湖的那邊、我在不在民宿碼頭、某個人站在碼頭的哪裡 |
+| `lakeSpot(px,py)`、`onPier()`、`pierSpot(k,d)` | lake/lake.js、boat.js | 這個點是不是站不了人（水上、樹林）、我在不在任何一個碼頭、某個人站在碼頭的哪裡（`d` 是第幾個碼頭，不寫就是民宿） |
+| `DOCKS`、`dockHere()`、`boatNote` | core/places.js、lake/shore.js、boat.js | 四個碼頭、我在第幾個碼頭、我留的「空船停在哪裡」字條 |
+| `SHORE_THINGS`、`SHORE_TALK` | lake/shore-lines.js | 岸上可以看的東西和介紹、每個角色在每個地區說的話 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
@@ -119,13 +124,13 @@
 
 ## 交件前
 
-1. `npm test` 全部通過。新功能要在 `tests/play.test.js`、`tests/boat.test.js` 或 `tests/rules.test.js` 加檢查；和登入、好幾個人一起玩有關的放 `tests/account.test.js`，它會連到真的本機伺服器。
+1. `npm test` 全部通過。新功能要在 `tests/play.test.js`、`tests/boat.test.js`、`tests/map.test.js` 或 `tests/rules.test.js` 加檢查；和登入、好幾個人一起玩有關的放 `tests/account.test.js`，它會連到真的本機伺服器。
 2. 改到打怪、能力、技能、價錢時跑 `npm run balance`，把前後數字寫進回報。
 3. 用瀏覽器在 375×812 實際看過。測試要用別的 port 和存檔，不要動到試玩的進度：
    `PORT=8781 LODGE_DB=/tmp/某個資料夾/world.json npm start`
 4. 在自己的分支提交，不要推上 GitHub，不要合併到 main，由 PM 合併。
 5. 回報：改了哪些檔案、沒測到什麼、需要 PM 改什麼。
 
-坐船和多人同步的檢查在 `tests/boat.test.js`，裡面的 `Net` 可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
+坐船和多人同步的檢查在 `tests/boat.test.js`，上岸、空地、地名和小地圖在 `tests/map.test.js`。兩個檔案共用 `tests/net.js` 的 `Net`，可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
 寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。
