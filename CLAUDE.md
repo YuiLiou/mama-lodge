@@ -155,8 +155,9 @@
 - 作者和提交者都只填專案主人，不要填 Claude。新的環境第一次提交前先設定（這是 GitHub 的隱藏信箱，不要換成真的信箱）：
 
   ```bash
-  git config user.name YuiLiou && git config user.email 13531669+YuiLiou@users.noreply.github.com
+  git config user.name YuiLiou && git config user.email 13531669+YuiLiou@users.noreply.github.com && git config commit.gpgsign false
   ```
+- 不簽名（上面最後一段）：雲端環境的簽名鑰匙不是專案主人的，GitHub 會標「Unverified」。
 - 提交訊息和 PR 說明不要加 `Co-Authored-By: Claude`、`Claude-Session` 或「Generated with Claude Code」這類字。這一條優先於工具預設的寫法。
 - 已經推上去的紀錄不改寫。
 
