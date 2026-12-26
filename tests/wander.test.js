@@ -19,9 +19,9 @@ const start = (o = {}, role = 'lulu', who = '@阿明') => { const g = load(o), r
 
 /* ── 怎麼開始 ── */
 function begin() {
-  { const { r, key, tap, on } = start(), btn = () => !r("$('wanderBtn').hidden"); r('step(9*30,false)'); t('不到十秒沒有按鈕', btn(), false); r('step(60,false)'); t('十秒沒操作出現按鈕', btn()); r('step(30*60,false)'); t('不會自己開始', on(), false);
+  { const { r, key, tap, on } = start(), btn = () => !r("$('wanderBtn').hidden"); r('step(1,false)'); t('一進民宿就有按鈕，不用等', btn()); r('joy.x=1;step(5,false)'); t('走路時按鈕也在', btn()); r('joy.x=0'); r('step(30*60,false)'); t('不會自己開始', on(), false);
     tap('wanderBtn'); r('step(2,false)'); t('按下去的那一瞬間按鈕不會跑掉', btn()); tap('wanderBtn', 'click'); t('按了就開始', on()); r('step(2,false)'); t('換成橫條', r("$('wanderBtn').hidden&&!$('wanderBar').hidden")); t('不會被同一下停掉', on());
-    key('KeyL'); t('再按 L 就停', on(), false); r('step(2,false)'); t('橫條收起來', r("$('wanderBar').hidden&&$('wanderBtn').hidden")); key('KeyL'); t('按 L 開始', on()); r('step(2,false)'); key('KeyL', { repeat: true }); t('L 按著不放不會停', on());
+    key('KeyL'); t('再按 L 就停', on(), false); r('step(2,false)'); t('橫條收起來，按鈕不會馬上回來，連點才不會又開始', r("$('wanderBar').hidden&&$('wanderBtn').hidden")); r('step(30,false)'); t('一秒後按鈕回來', btn()); key('KeyL'); t('按 L 開始', on()); r('step(2,false)'); key('KeyL', { repeat: true }); t('L 按著不放不會停', on());
     t('H 說明有 L', r("GUIDE.some(([k,t])=>k[0]==='L'&&t.includes('閒晃'))")); }
   { const { r, on } = start(); r("showHome();$('homeActs').children[2].onclick()"); t('回首頁選單也能開始', on() && !r("$('goHome').open")); }
   /* 不在民宿裡：說一聲，不會瞬間移動 */

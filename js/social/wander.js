@@ -1,16 +1,16 @@
 'use strict';
 /* ───────── 閒晃 ─────────
    沒事做的時候，讓自己的角色在民宿裡走走、找人聊天、跟物品說話。只有自己主動選了才開始：
-   在民宿裡 10 秒沒操作會出現按鈕、按 L、或「回首頁」選單裡的那一項。一有任何操作就停，而且那一下操作照樣有作用。
+   在民宿裡按左上角的按鈕（一直都在，不用等）、按 L、或「回首頁」選單裡的那一項。一有任何操作就停，而且那一下操作照樣有作用。
    · 對話直接用 greet、talkTo、counterChat，所以附近的人看到的是同一段；不會打開選單，也碰不到錢和家具。
    · 不加雲端欄位。閒晃的人傳出去的 x 多 0.5（平常一定是整數），別人就看得出來；舊網頁只會差半個點。
    · 每走一步都要傳位置，所以大部分時間站著：任何 60 秒裡最多走 WANDER.most 秒。用量見 docs/wander.md。
    · 畫面關掉或切走時遊戲本來就會停，所以手機螢幕要亮著、遊戲要開著才會閒晃 */
-const WANDER={idle:10,plan:10.5,most:12, /* 幾秒沒操作出現按鈕；60 秒內打算走幾秒、最多走幾秒 */
+const WANDER={again:.6,plan:10.5,most:12, /* 停止後幾秒按鈕才回來，免得連點兩下又開始；60 秒內打算走幾秒、最多走幾秒 */
  long:3600, /* 閒晃多久就自己停：開著過夜才不會用掉大半天的下載額度 */
  person:180,pal:180,nap:180,thing:180, /* 同一個人（誰去找都算）、同一個也在閒晃的人、同一個睡著的人、同一件物品，隔幾秒才能再找 */
  still:4,near:27,far:46,speed:92}; /* 對方站定幾秒才去找；聊天時離對方多遠（點）。26 點以內會搶走對方的按鈕（update.js 的 near），所以站遠一點；speed 和 update.js 走路的速度一樣 */
-let wanderNow=null,wanderEnd=-9,wanderTouched=0; /* 正在閒晃時的狀態（沒有就是 null）、上次停止和上次操作的時間 */
+let wanderNow=null,wanderEnd=-9; /* 正在閒晃時的狀態（沒有就是 null）、上次停止的時間 */
 const wanderMet={},wanderPair={},wanderTold={},wanderSeen={};let wanderLegs=[]; /* 每個人上次和人聊天、我上次和誰聊、上次和哪件物品聊、每個人站定的時間、我最近走的每一段 */
 /* 某個人是不是在閒晃。roam 由 people.js 的 seat 從 x 的小數讀出來 */
 const wandering=k=>k===me?!!wanderNow&&playing:here(k)&&P[k].roam===true;
@@ -26,18 +26,18 @@ function wanderStart(){if(wanderNow||!playing||S.z||C||landPlan||open())return f
  if(!online){toast('連線中斷，連上之後再閒晃');return false}
  keys.clear();stickOff();held=false;if(document.activeElement)document.activeElement.blur();
  wanderNow={born:clock,rest:clock+.8,role:roleOf(me),hurt:hurtAt,goal:null,path:null};wanderShow();return true}
-function wanderStop(why){if(!wanderNow)return;wanderNow=null;wanderEnd=wanderTouched=clock;wanderShow();if(why)toast(why)}
+function wanderStop(why){if(!wanderNow)return;wanderNow=null;wanderEnd=clock;wanderShow();if(why)toast(why)}
 /* 按 L：開始，再按一次停止。停止那一下會先被下面的 wanderInput 收走，所以同一格剛停的不能又開始 */
 function wanderKey(){if(wanderNow)wanderStop();else if(wanderEnd!==clock)wanderStart()}
 /* 任何操作都馬上停。只是停下來，不攔截，所以同一下照樣走路、開視窗、按按鈕。按著不放重複送出的鍵不算新的操作（走路的鍵按著時由 stirring 停） */
-function wanderInput(e){if(e.repeat)return;if(wanderNow&&wanderNow.born!==clock)wanderStop();if(e.target!==$('wanderBtn'))wanderTouched=clock}
+function wanderInput(e){if(e.repeat)return;if(wanderNow&&wanderNow.born!==clock)wanderStop()}
 for(const t of['keydown','pointerdown','click'])addEventListener(t,wanderInput,true);
 $('wanderBtn').onclick=wanderStart;
 PRESS.KeyL=wanderKey;GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),0,[['L'],'自己閒晃（螢幕要亮著），動一下就停']);
-/* 左上角：發呆時的按鈕、閒晃時的橫條 */
+/* 左上角：在民宿裡的按鈕、閒晃時的橫條 */
 let wanderSeenBar='';
-function wanderShow(){if(stirring())wanderTouched=clock;
- const bar=!!wanderNow,btn=!bar&&online&&wanderFree()&&clock-wanderTouched>=WANDER.idle&&wanderIn(S.x/T|0,S.y/T|0),now=[bar,btn].join();if(now===wanderSeenBar)return;wanderSeenBar=now;
+function wanderShow(){
+ const bar=!!wanderNow,btn=!bar&&online&&wanderFree()&&clock-wanderEnd>=WANDER.again&&wanderIn(S.x/T|0,S.y/T|0),now=[bar,btn].join();if(now===wanderSeenBar)return;wanderSeenBar=now;
  $('wanderBar').hidden=!bar;$('wanderBtn').hidden=!btn;$('leftSide').classList.toggle('strolling',bar)}
 
 /* ───────── 不打擾 ───────── */
