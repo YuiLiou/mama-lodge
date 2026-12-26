@@ -25,5 +25,7 @@ function page(name, own) {
 }
 const game = page('index.html', f => !isGuide(f)), guide = page('guide.html', isGuide);
 for (const f of game) if (isGuide(f)) bad.push(`${f} 是介紹頁的檔案，不要放進 index.html`);
+/* docs/numbers.md 是從程式算出來的，改了數字要重新產生 */
+try { if (require('../tools/numbers').build() !== read('docs/numbers.md')) bad.push('docs/numbers.md 不是最新的，跑一次 npm run numbers'); } catch (e) { bad.push('產生不了 docs/numbers.md：' + e.message); }
 try { JSON.parse(read('tools/rules.json')); } catch (e) { bad.push('rules.json 格式錯誤：' + e.message); }
 bad.forEach(b => console.log('✗ ' + b)); console.log(bad.length ? `檔案 ${bad.length} 個問題` : `遊戲 ${game.length} 個、介紹頁 ${guide.length} 個檔案都接好了`); process.exitCode = bad.length ? 1 : 0;

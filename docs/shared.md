@@ -1,0 +1,99 @@
+# 共用的函式和變數
+
+要用別組的東西、或要新增共用名稱之前來這裡查，**不用整份看**，搜尋名字或看自己那一組就好：
+
+```bash
+grep -n "partyNow" docs/shared.md
+```
+
+每個人都會用到的十幾個（`W`、`roleOf`、`crew`、`pay`……）在 [CLAUDE.md](../CLAUDE.md)。`k` 是人、`r` 是角色。新增給別組用的名稱時，在這裡加一列。
+
+## 畫面、操作、帳號（js/core/）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `knock()`、`openAccount()`、`pinOf()` | core/account.js、pin.js | 登入、建立帳號、把密碼算成 64 個字。只有 enter.js 會用 |
+| `MENUS`、`menuKey(e,d)` | core/input.js | 可以用方向鍵選按鈕的視窗；新的選單視窗只有按鈕時，把 id 加進 `MENUS` 就好 |
+| `showHome()`、`homeStay()`、`homeResume(k)` | core/home.js | 打開回首頁的確認視窗、是不是停在首頁、進遊戲時接回上次的狀況 |
+| `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
+| `skyNow()`、`skyLamp()`、`skyOpen(x,y)`、`skyFix()` | core/sky.js | 現在的時段和天氣、燈多亮、這一格是不是露天、開發時固定天氣（也可以在網址加 `?sky=night,rain`），見 `docs/sky.md` |
+| `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
+| `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
+| `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（140）、幾格高（116） |
+| `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
+| `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`buy`、`point`、`boat`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
+| `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
+| `SIDE_OWN`、`BUB_CLEAR` | core/tour.js、social/skit.js | 頭上的泡泡要避開的東西：左上角那一欄、畫面上固定的按鈕。橫拿手機避不開時會先淡出，說完再回來。上半部多了新的固定按鈕就加進來 |
+
+## 戰鬥（js/fight/）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `changeRole(r)`、`roleBlock()`、`showRoles()` | fight/roles.js | 換成某個角色、現在為什麼不能換（空白是可以）、打開選單 |
+| `roleTurned(k)`、`endSpells(k)` | fight/roles.js | 有人換了角色時要做的事、收掉某個人正在放的招式 |
+| `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
+| `levelKey(k,r)`、`mine(r)`、`saveAllLevels()` | fight/levels.js | 等級存在雲端的哪裡、自己某個角色還沒存好的進度、把每個角色都存好 |
+| `shown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、還有幾點沒加、升級的強度 |
+| `SKILL[r][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每個角色三招的文字、效果、幾級學會、放第幾招 |
+| `jobOf(r)`、`myJob()`、`skillKind(r,i)` | fight/jobs.js、health.js | 某個角色的職業（名稱、武器、攻擊方式）、自己現在的職業、某一招的類別。`r` 是**角色**，查人要寫 `jobOf(roleOf(k))` |
+| `jobTag(r)`、`jobCard(r)`、`jobIcon(r,倍)`、`kindTag(r,i)` | fight/jobs.js | 畫面上的職業小標籤、職業卡、小圖示、招式類別的小標籤。每次都給新的元素 |
+| `bolt()`、`showHit(r,p)`、`slash()` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器 |
+| `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
+| `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
+| `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
+| `afloat()`、`wild()` | fight/slimes.js | 我在船上（打不到、咬不到）、我在戶外或船上（回血比較慢） |
+| `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆。船上和發呆時都沒有作用 |
+| `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
+| `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（院子裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
+| `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
+| `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 院子裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
+| `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
+| `wastedPoints()`、`blowOf(job,d)`、`TAP` | fight/health.js、jobs.js | 有幾點加在沒有效果的能力上、近戰打中的手感、平常的手感 |
+| `cutTop()` | core/update.js | 第三招的橫幅從哪裡開始畫（角色腳下）。介紹頁另外寫在 `stand-in.js` |
+
+## 民宿和蓋房子（js/house/）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `shared(f)` | house/item.js | 是不是大家都能收進倉庫的家具（民宿原有的、改版前的人買的） |
+| `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
+| `LAND`、`onLand()`、`landInside()` | house/land.js | 一區從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
+| `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
+| `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
+| `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
+| `plateText(o)`、`plateCut(字)` | house/plate.js | `W.land` 某一格的門牌（不是門或沒寫就是空白）、把字整理成最多 10 個字。改門那一格的資料時要用 `plateKeep(新的,原本的)` 把門牌帶著 |
+| `nameAsk({title,text,label,value,acts})` | house/plate.js | 有一格可以打字的小視窗，已經處理中文輸入法的 Enter。沒有 `label` 就是只有按鈕的確認視窗 |
+| `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
+| `counterSpot()`、`counterMan()` | house/counter.js | 要走到哪裡才能買東西 `{x,y}`（點座標）；櫃檯人員現在站在哪裡。櫃檯會被搬動，每次都要重新問。櫃檯被收起來或整個圍住時，櫃檯人員會改站在玄關走得到的地方 |
+| `counterShop()`、`landShop()` | house/counter.js、land.js | 打開櫃檯的視窗、打開蓋房子的內容（不用走到櫃檯）。兩個共用 `#shop` |
+| `placeAsk(f,go)` | house/counter.js | 新東西或倉庫的東西要擺在民宿還是自己的房子。沒有房子就直接擺，不會多問 |
+| `STAFF` | house/counter.js | 櫃檯人員在 `BUB`、`cues` 裡的代號。不是人也不是角色，不會傳到雲端 |
+
+## 聊天、派對、小案件、閒晃（js/social/）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](party.md) |
+| `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
+| `caseNow()`、`caseOn()`、`caseMen()`、`caseMan(id)`、`caseOpen()` | social/case.js | 正在解的或上次結束的小案件（從來沒接過就是 `null`）、只有正在倒數時才有的那一案、現在站在民宿裡的 NPC、某個 NPC（代號是 `~` 加角色，例如 `~lulu`）、打開線索本。NPC 不是人，不在 `P` 和 `crew()` 裡，也不會傳到雲端。每個人的題目不同；解案時說話要用 `caseSay()` 才會扣 3 秒；`CASE_WHO` 的順序和 `caseMake` 上線後不能改（[docs/case.md](case.md)） |
+| `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
+| `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
+| `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
+| `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
+| `wandering(k)`、`wanderStart()`、`wanderStop(原因)` | social/wander.js | 某個人是不是在閒晃、開始、停止。任何操作、開視窗、受傷、換角色、斷線都會自動停，新功能通常不用管（[docs/wander.md](wander.md)） |
+| `GOODS_FAN` | social/thing-lines.js | 某個角色遇到櫃檯買的家具時的專屬對白，鍵是「角色 商品代號」。原有家具用 `FAN_TALK` |
+
+## 湖、對岸、地圖（js/lake/、js/core/places.js、minimap.js）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `PLOTS`、`plotAt(x,y)` | core/places.js | 三塊空地的範圍、這一格在哪一塊（`-1` 是都不在）。不要自己寫死 `x<42` 或 `y>=46` 來判斷空地 |
+| `placeAt(px,py,在船上)`、`placeOf(k)`、`placeName(px,py)` | core/places.js | 這個點是哪個地區的代號、某個人在哪個地區、地名（屋裡寫房間） |
+| `mapStale`、`guideSpot()` | core/places.js、minimap.js | 設成 `true` 小地圖就會重畫地形；有定義這個函式時，小地圖會標出它回傳的 `{x,y}` 點座標 |
+| `S.b`、`BOATS`、`boatSeat(k)` | lake/boat.js | 自己的座位（沒坐船是空的）、兩艘船現在的狀況、某個人坐在哪艘船（沒有就是 `null`） |
+| `boatBusy()` | lake/boat.js | 在船上就提示「先下船」並回傳 `true`。新的操作如果不該在船上做，開頭加 `if(boatBusy())return` |
+| `lakeSpot(px,py)`、`onPier()`、`pierSpot(k,d)` | lake/lake.js、boat.js | 這個點是不是站不了人（水上、樹林）、我在不在任何一個碼頭、某個人站在碼頭的哪裡（`d` 是第幾個碼頭，不寫就是民宿） |
+| `DOCKS`、`dockHere()`、`boatNote` | core/places.js、lake/shore.js、boat.js | 四個碼頭、我在第幾個碼頭、我留的「空船停在哪裡」字條 |
+| `SHORE_THINGS`、`SHORE_TALK` | lake/shore-lines.js | 岸上可以看的東西和介紹、每個角色在每個地區說的話 |
+| `STALLS`、`FOODS` | lake/stalls.js | 可以買東西的攤子和店、吃的。紀念品在 `GOODS` 裡，有 `only` 的就是；說明看 docs/stalls.md |
+| `giftsTo(k)`、`sendGift(t,k)`、`openGifts()` | lake/snacks.js | 某個人還沒打開的禮物、送一份食物（會扣錢）、打開收到的禮物 |
