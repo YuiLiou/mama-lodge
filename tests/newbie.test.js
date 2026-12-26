@@ -46,6 +46,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
   /* ── 按掉再打開 ── */
   { const { g, r, shown, goal } = fresh(); r("$('tourOff').onclick();step(1)"); t('按掉', shown(), false); t('按掉就沒有點', spot(r), ''); t('名單裡有按鈕', r('tourAgain().length'), 1); r('showKeys()'); t('說明裡有按鈕', r("$('helpTour').hidden"), false); r("$('help').close()");
     const next = fresh('lulu', '@阿明', g.phone); t('記得按掉了', next.shown(), false); next.r('tourAgain()[0].onclick();step(1)'); t('從名單打開', next.shown() && goal() === 'slime'); r("$('helpTour').onclick();step(1)"); t('從說明打開', shown()); r('showKeys()'); t('開著就不用按鈕', r("$('helpTour').hidden")); }
+  { const { r } = fresh(); for (const [id, on, off] of [['toast', "$('toast').className='on'", "$('toast').className=''"], ['sight', "$('sight').hidden=false", "$('sight').hidden=true"], ['landOut', "$('landOut').hidden=false", "$('landOut').hidden=true"]]) { r("$('landOut').hidden=true;" + on); t(id + ' 疊到時讓開', r('sideShy()')); r(off); t(id + ' 收起來就回來', r('sideShy()'), false); } }
   { const { r } = fresh(), off = () => r("ui();$('leftSide').hidden"); t('平常看得到', off(), false); r("C={f:F.tv,x:19,y:3,why:''}"); t('搬家具時收起來', off()); r('C=null;show("news")'); t('開視窗時收起來', off()); r('$("news").close();landStart("wall")'); t('蓋房子時收起來', off()); r('landStop()'); t('做完又出現', off(), false); }
 
   /* ── 發呆 ── */

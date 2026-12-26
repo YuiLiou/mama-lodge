@@ -47,7 +47,7 @@ function tourTurn(p){if(!p)return null;const m=tourSteps(p);let i=at(S.x/T|0,S.y
 
 /* ── 小框 ── 每一格由 update 呼叫 */
 /* 出現在畫面上方的訊息，和怎麼看它現在有沒有顯示：真的碰到左邊這一欄時，這一欄先讓開。以後多了別的，在這裡加一個 */
-const SIDE_SHY={toast:e=>e.className==='on',sight:e=>!e.hidden};
+const SIDE_SHY={toast:e=>e.className==='on',sight:e=>!e.hidden,landOut:e=>!e.hidden};
 function sideShy(){const a=Object.keys(SIDE_SHY).map(id=>$(id)).filter((e,i)=>e&&Object.values(SIDE_SHY)[i](e));if(!a.length)return false;const own=['pointBtn','tour'].map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
  return a.some(e=>{const q=e.getBoundingClientRect();return own.some(b=>q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4)})}
 let tourSeen='',sideSeen=false;
