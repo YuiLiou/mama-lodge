@@ -9,7 +9,7 @@ const MORE = `for(const k of KEYS)IMG[k]=FACE[k]=new Image;performance.now=Date.
   globalThis.go=(x,y)=>{S.x=x*T+8;S.y=y*T+11};globalThis.said=()=>$('toast').textContent;globalThis.tile=()=>[S.x/T|0,S.y/T|0].join();
   globalThis.folk=(k,x,y,o={})=>{P[k]={r:'afu',x:x*T+8,y:y*T+11,tx:x*T+8,ty:y*T+11,dir:0,walk:0,on:true,at:9e15,v:20,...o}};
   globalThis.wall=(a,t='wall')=>{a.forEach(([x,y])=>{W.made['mw'+x+'x'+y]={t,c:0,k:WHO.afu,x,y,px:x,py:y,by:WHO.afu,at:1}});layout()};
-  globalThis.chats=[];{const a=greet,b=talkTo,c=counterChat;greet=k=>{chats.push(['人',k,clock]);a(k)};talkTo=f=>{chats.push(['物',f.id,clock]);b(f)};counterChat=()=>{chats.push(['櫃檯','',clock]);c()}}`;
+  globalThis.chats=[];{const a=greet,b=talkTo,c=counterChat;greet=k=>{chats.push(['人',k,clock]);a(k)};talkTo=f=>{chats.push(['物',f.id,clock]);b(f)};counterChat=(...a)=>{chats.push(['櫃檯','',clock]);c(...a)}}`;
 const start = (o = {}, role = 'lulu', who = '@阿明') => { const g = load(o), r = c => g.run(c); r(`${MORE}join('${role}','${who}');go(22,21);step(2,false)`);
   const fire = (type, e = {}) => { const ev = { target: { tagName: 'BODY' }, preventDefault() {}, key: '', ...e }; for (const f of g.events[type] || []) f(ev); return ev; };
   /* 點某個元素：先經過整頁的，再到元素自己，和瀏覽器一樣 */

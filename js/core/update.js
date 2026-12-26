@@ -27,11 +27,12 @@ function update(dt){
   for(const id in W.notes){const n=W.notes[id];if(isWho(n.k))test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7);
   const q=counterNear(s.x+fx,s.y+fy);if(q&&q.d<best){best=q.d;near=q}
+  const c=caseNear(s.x+fx,s.y+fy);if(c&&c.d<best){best=c.d;near=c}
   const b=boatNear();if(b&&b.d<best)near=b}
  const a=$('act'),hitName=jobOf(roleOf(me)).hit,w=S.b?boatWord():armed()?hitName:near?near.word?near.word:near.k?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:onLand()?'蓋房子':s.x>=LODGE*T||onPier()?'到處看看':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',S.b?boatReady():!!near||outdoors()||onLand());
  /* 拖到畫面邊緣時，鏡頭跟著移動 */
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
  else{const o=S.b?BOATS[S.b.n]:s,tx=C?(C.x+C.f.w/2)*T:o.x,ty=C?(C.y+C.f.d/2)*T+20:o.y;cam.x+=(tx-cam.x)*Math.min(1,dt*(C?5:10));cam.y+=(ty-cam.y)*Math.min(1,dt*(C?5:10))}
- landTick(dt);lines();fight(dt);magic(dt);pointTick();partyTick();tourTick(dt);skyTick();beat()}
+ landTick(dt);lines();fight(dt);magic(dt);pointTick();partyTick();caseTick(dt);npcTick(dt);tourTick(dt);skyTick();beat()}
 setInterval(()=>{if(playing)settle();roll()},3000);

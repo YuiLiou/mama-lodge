@@ -18,9 +18,11 @@ function log(){partySync();chatLines();const a=talks();if($('chat').open){const 
  const n=a.filter(([,o])=>o.k!==me&&o.at>readAt).length,i=$('chatBtn').firstElementChild;i.hidden=!n;i.textContent=n>99?'99+':n;$('chatBtn').setAttribute('aria-label',n?`公共頻道，${n} 則新訊息`:'公共頻道')}
 function showChat(){if(!playing||C||open())return;show('chat');log();$('log').scrollTop=1e9;$('chatText').focus()}
 $('chatBtn').onclick=$('ticker').onclick=showChat;
-$('chatForm').onsubmit=async e=>{e.preventDefault();const i=$('chatText'),text=i.value.trim();if(!text)return;i.value='';const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=srv()-39e5,map={['chat/'+id]:{k:me,text,at:NOW}};
+/* 在頻道說一句，回傳有沒有送出 */
+async function chatSend(text){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=srv()-39e5,map={['chat/'+id]:{k:me,text,at:NOW}};
  talks().slice(0,-KEEP).forEach(([q,o])=>{if(o.at<old)map['chat/'+q]=null});W.chat[id]={k:me,text,at:srv()};heard(id);$('log').scrollTop=1e9;
- try{await commit(map)}catch{delete W.chat[id];if(!i.value)i.value=text;log();hush(me);toast('沒有送出，請再試一次');}};
+ try{await commit(map);return true}catch{delete W.chat[id];log();hush(me);toast('沒有送出，請再試一次');return false}}
+$('chatForm').onsubmit=async e=>{e.preventDefault();const i=$('chatText'),text=i.value.trim();if(!text)return;i.value='';if(!await chatSend(text)&&!i.value)i.value=text};
 async function unsay(id){const o=W.chat[id];delete W.chat[id];log();try{await put('world/chat/'+id,null)}catch{W.chat[id]=o;log();toast('沒有收回，請再試一次')}}
 /* 手機鍵盤跳出來時，把對話視窗縮到鍵盤上方 */
 if(window.visualViewport){const v=visualViewport,fit=()=>{const d=document.documentElement.style;d.setProperty('--vh',v.height+'px');d.setProperty('--vt',v.offsetTop+'px');if($('chat').open)$('log').scrollTop=1e9};v.addEventListener('resize',fit);v.addEventListener('scroll',fit);fit()}

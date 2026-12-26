@@ -40,18 +40,24 @@ function lines(){const dt=clock-linesAt;linesAt=clock;
 /* 泡泡的位置。物品的泡泡在物品上方；人站在物品後面、旁邊或上面時改放下方，才不會蓋住人。
    站在櫃檯人員前面聊天時，自己的也放下方，才看得出是誰在說話 */
 /* 對話框避開名字：先往左右讓（箭頭還是指著說話的人），讓不開再往上移，最多 6 行；都不行就留在原位。
+   tags 也可以放畫面上的按鈕（多一個 h 是高度）；must 是找不到就回傳 null
    x 是說話的人，y 是對話框下緣，left／right 是左邊可以放的範圍，up 是最多往上幾行 */
-function bubbleSpot(x,y,w,h,tags,left,right,up=6){const l0=clamp(x-w/2,left,right),lo=Math.max(left,x-w+23),hi=Math.min(right,x-17);
- const hits=(l,b)=>tags.filter(a=>l<a.x+a.w/2+3&&l+w>a.x-a.w/2-3&&b-h<a.y+3&&b>a.y-TAG_H);
+function bubbleSpot(x,y,w,h,tags,left,right,up=6,must=false){const l0=clamp(x-w/2,left,right),lo=Math.max(left,x-w+23),hi=Math.min(right,x-17);
+ const hits=(l,b)=>tags.filter(a=>l<a.x+a.w/2+3&&l+w>a.x-a.w/2-3&&b-h<a.y+3&&b>a.y-(a.h||TAG_H));
  for(let n=0;n<=up;n++){const b=y-n*TAG_H;if(n&&b-h<66)break;const hit=hits(l0,b);if(!hit.length)return[l0,b];
   const side=tags.flatMap(a=>[a.x+a.w/2+4,a.x-a.w/2-w-4]).filter(l=>l>=lo&&l<=hi).sort((p,q)=>Math.abs(p-l0)-Math.abs(q-l0)).find(l=>!hits(l,b).length);if(side!==undefined)return[side,b]}
- return[l0,y]}
-function bubbles(cx,cy){for(const k in BUB){const b=BUB[k],f=standing(k),p=f||speaker(k);if(!p||b.until<clock||open()){b.e.hidden=true;if(k[0]==='#'&&!f){b.e.remove();delete BUB[k]}continue}
+ return must?null:[l0,y]}
+/* 畫面上固定的東西，泡泡要避開：經驗條、左上角那一欄、右上角。橫拿手機很矮，常常避不開，這時蓋到的先淡出，說完再回來：
+   左上角由 tour.js 的 sideShy 收，其他的由 bubbleClear 收 */
+const BUB_CLEAR=['xpBar','mini','homeBtn','musicBtn','chatBtn'];let bubHud=[],bubHudAt=-9;
+function bubbleHud(){if(clock<bubHudAt||clock-bubHudAt>.25){bubHudAt=clock;bubHud=[...BUB_CLEAR,...SIDE_OWN].map(id=>$(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(q=>q.width).map(q=>({x:(q.left+q.right)/2,y:q.bottom,w:q.width,h:q.height}))}return bubHud}
+function bubbleClear(on){for(const id of BUB_CLEAR){const e=$(id),q=on.length&&!e.hidden&&e.getBoundingClientRect(),hit=!!q&&on.some(a=>a.l<q.right+3&&a.l+a.w>q.left-3&&a.t<q.bottom+3&&a.t+a.h>q.top-3);if(!!e.aside!==hit){e.aside=hit;e.classList.toggle('aside',hit)}}}
+function bubbles(cx,cy){const on=[];for(const k in BUB){const b=BUB[k],f=standing(k),p=f||speaker(k);if(!p||b.until<clock||open()){b.e.hidden=true;if(k[0]==='#'&&!f){b.e.remove();delete BUB[k]}continue}
  let x,y,off;const w=b.w||(b.w=b.e.offsetWidth),h=b.h||(b.h=b.e.offsetHeight);
  if(f){x=((f.x+f.w/2)*T-cx)*scale;const q=P[b.o],end=((f.y+f.d)*T-cy)*scale;y=b.under?Math.min(end+12,innerHeight-h-8):end-f.h*scale-12;
   if(!b.under&&q&&Math.abs((q.x-cx)*scale-x)<w/2+40)y=Math.min(y,(q.y-cy-31)*scale-26);off=x<-w/2||x>innerWidth+w/2||end<60||y>innerHeight+60}
  else{b.under=k===me&&b.o===STAFF&&p.y>speaker(STAFF).y;x=(p.x-cx)*scale;y=b.under?(p.y-cy+7)*scale+10:(p.y-cy-(awake(k)?31:20))*scale-26;off=x<-30||y<0||x>innerWidth+30||y>innerHeight+60}
  b.e.hidden=off;if(off)continue;b.e.classList.toggle('under',!!b.under);
  const edge=b.under&&y+h>innerHeight-204?110:6,right=Math.max(6,innerWidth-w-edge); /* 太低時往左讓開右下角的按鈕 */
- const[l,b2]=b.under?bubbleSpot(x,y+h,w,h,tagsAt,6,right,0):bubbleSpot(x,Math.max(66+h,y),w,h,tagsAt,6,right);
- b.e.style.setProperty('--tip',clamp(x-l-3,14,w-20)+'px');b.e.style.transform=`translate(${Math.round(l)}px,${Math.round(b2-h)}px)`}}
+ const low=b.under?y+h:Math.max(66+h,y),up=b.under?0:6,[l,b2]=bubbleSpot(x,low,w,h,[...tagsAt,...bubbleHud()],6,right,up,true)||bubbleSpot(x,low,w,h,tagsAt,6,right,up);on.push({l,t:b2-h,w,h});
+ b.e.style.setProperty('--tip',clamp(x-l-3,14,w-20)+'px');b.e.style.transform=`translate(${Math.round(l)}px,${Math.round(b2-h)}px)`}bubbleClear(on)}

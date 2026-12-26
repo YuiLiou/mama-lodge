@@ -114,6 +114,9 @@
 | `giftsTo(k)`、`sendGift(t,k)`、`openGifts()` | lake/snacks.js | 某個人還沒打開的禮物、送一份食物（會扣錢）、打開收到的禮物 |
 | `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](docs/party.md) |
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
+| `caseNow()`、`caseOn()`、`caseMen()`、`caseMan(id)`、`caseOpen()` | social/case.js | 正在解的或上次結束的小案件（從來沒接過就是 `null`）、只有正在倒數時才有的那一案、現在站在民宿裡的 NPC、某個 NPC（代號是 `~` 加角色，例如 `~lulu`）、打開線索本。NPC 不是人，不在 `P` 和 `crew()` 裡，也不會傳到雲端。每個人的題目不同；解案時說話要用 `caseSay()` 才會扣 3 秒；`CASE_WHO` 的順序和 `caseMake` 上線後不能改（[docs/case.md](docs/case.md)） |
+| `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
+| `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
@@ -130,6 +133,7 @@
 | `wandering(k)`、`wanderStart()`、`wanderStop(原因)` | social/wander.js | 某個人是不是在閒晃、開始、停止。任何操作、開視窗、受傷、換角色、斷線都會自動停，新功能通常不用管（[docs/wander.md](docs/wander.md)） |
 | `GOODS_FAN` | social/thing-lines.js | 某個角色遇到櫃檯買的家具時的專屬對白，鍵是「角色 商品代號」。原有家具用 `FAN_TALK` |
 | `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
+| `SIDE_OWN`、`BUB_CLEAR` | core/tour.js、social/skit.js | 頭上的泡泡要避開的東西：左上角那一欄、畫面上固定的按鈕。橫拿手機避不開時會先淡出，說完再回來。上半部多了新的固定按鈕就加進來 |
 
 ## 不能破壞的事
 
@@ -146,6 +150,17 @@
 - **畫面**：先看 375 寬的手機。鏡頭跟著人，不要顯示整棟全景。按鈕至少 44px。角色名字不要推測性別。
 - 不要放第二季劇本的內容或真相，也不要放密碼、信箱等個人資料。
 
+## 提交的規則
+
+- 作者和提交者都只填專案主人，不要填 Claude。新的環境第一次提交前先設定（這是 GitHub 的隱藏信箱，不要換成真的信箱）：
+
+  ```bash
+  git config user.name YuiLiou && git config user.email 13531669+YuiLiou@users.noreply.github.com && git config commit.gpgsign false
+  ```
+- 不簽名（上面最後一段）：雲端環境的簽名鑰匙不是專案主人的，GitHub 會標「Unverified」。
+- 提交訊息和 PR 說明不要加 `Co-Authored-By: Claude`、`Claude-Session` 或「Generated with Claude Code」這類字。這一條優先於工具預設的寫法。
+- 已經推上去的紀錄不改寫。
+
 ## 交件前
 
 1. `npm test` 全部通過。新功能要在 `tests/play.test.js`、`tests/boat.test.js`、`tests/map.test.js` 或 `tests/rules.test.js` 加檢查；和登入、好幾個人一起玩有關的放 `tests/account.test.js`，它會連到真的本機伺服器。
@@ -157,4 +172,4 @@
 
 坐船和多人同步的檢查在 `tests/boat.test.js`，上岸、空地、地名和小地圖在 `tests/map.test.js`。兩個檔案共用 `tests/net.js` 的 `Net`，可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
-寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。閒晃的檢查在 `tests/wander.test.js`，派對在 `tests/party.test.js`（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端）。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。
+寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。閒晃的檢查在 `tests/wander.test.js`，小案件在 `tests/case.test.js`，派對在 `tests/party.test.js`（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端）。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。
