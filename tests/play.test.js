@@ -84,6 +84,29 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
     g.run(`for(let i=0;i<300;i++){W.people[WHO.${k}].at=P[WHO.${k}].at=srv();step(1)}`); t(`${name} 別人的招式不算在我身上`, g.run('Object.keys(wounds).length'), 0); }
   g.run(`W.people[WHO.${k}]={...W.people[WHO.${k}],q:77};crowd(WHO.${k});step(2)`); t(name + ' 亂傳的招式不會出錯', g.run(`!aura[auraId(WHO.${k},7)]`));
 } catch (e) { bad++; console.log('✗ 招式', size, k, e.stack.split('\n').slice(0, 7).join('\n')); } }
+/* 冷卻：比 2026-12-26 以前短（老闆買單除外），也不能短到一直不會受傷、一直定住整群或打不死 */
+{
+  const g = load(), WAS = { kucha: [14, 22, 40], mama: [60, 28, 45], gage: [12, 26, 40], alu: [10, 20, 34], zirou: [16, 20, 35], ange: [16, 15, 38], huajiang: [15, 24, 45], lulu: [12, 14, 36], guagua: [18, 12, 34], jincheng: [16, 22, 32], afu: [18, 20, 36] };
+  const all = JSON.parse(g.run('JSON.stringify(SKILL)')); g.run('for(const k of KEYS)IMG[k]=FACE[k]=new Image');
+  t('每個角色都有核對冷卻', Object.keys(all).sort().join(), Object.keys(WAS).sort().join());
+  for (const k in all) all[k].forEach(([name, cool, last, info], i) => {
+    if (name === '老闆買單') t('老闆買單維持 60 秒', cool, 60); else t(`${name} 比原本短`, cool < WAS[k][i]);
+    const sec = Math.max(last, ...[...info.matchAll(/(\d+) 秒/g)].map(m => +m[1])); t(`${name} 冷卻至少是效果的 1.5 倍`, cool >= sec * 1.5); /* 說明寫的秒數也算，例如閃光燈愣住 2 秒 */
+    /* 放出來之後，圓鈕從新的冷卻開始倒數，數完就能再放。帳號和角色不同 */
+    g.run(`${clear}W.levels={[levelKey('@阿明','${k}')]:{x:9999}};join('${k}','@阿明');hp=full();safe=clock+99`); shot(g, i); t(`${name} 冷卻的秒數`, g.run(`Math.round((ready[${i}]-clock)*100)/100`), cool);
+    g.run('step(1)'); t(`${name} 圓鈕倒數`, g.run(`SLOTS[${i}].t.textContent`), String(cool)); g.run(`ready[${i}]=clock+.01;step(1)`); t(`${name} 數完就能再放`, g.run(`SLOTS[${i}].t.textContent`), name);
+  });
+  /* 6 隻打不死的史萊姆圍著一個 6 級的人，站著不動。上一招的保護結束才放下一招，是最會拖的放法。
+     算的是「不會受傷，或附近的史萊姆全部被定住」占多少時間 */
+  const surround = (k, min) => { const g = load({ seed: 1 }); return JSON.parse(g.run(`(()=>{HOMES.forEach((h,i)=>{[h[0],h[1]]=i<6?[20+i%3,38+(i/3|0)*2]:[-50,-50]});for(const q in SORT)SORT[q].hp=1e12;
+    W.levels[LVL.${k}]={x:xpFor(6),a:0,b:0,c:0};join('${k}');const x=S.x=21.5*T,y=S.y=39.5*T;let n=0,held=0,dead=0,turn=0;
+    for(let f=0;f<${min}*1800;f++){stir();S.x=x;S.y=y;step(1,false);if(S.z){dead++;wake();S.x=x;S.y=y;safe=0}
+     const by=herd().filter(o=>Math.hypot(o.x-x,o.y-y)<SIGHT),safeNow=glow('jincheng')||glow('zirou')||by.length>0&&by.every(o=>o.p.stuck&&clock<o.p.till);n++;held+=safeNow;if(safeNow)continue;
+     const i=[0,1,2].map(q=>(turn+q)%3).find(q=>clock>=ready[q]);if(i!==undefined){cast(i);turn=i+1}}
+    return JSON.stringify({held:held/n,dead})})()`)); };
+  for (const k of ['jincheng', 'zirou', 'alu', 'huajiang', 'afu']) { const { held } = surround(k, 2); t(`${k} 三招輪流放，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
+  t('安哥一直補血，被圍住站著不動還是會倒', surround('ange', 4).dead > 0);
+}
 /* 隊友的效果只給附近的人 */
 for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
   g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336;S.y=600;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far},y:600,tx:336+${far},ty:600,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);
@@ -584,11 +607,14 @@ async function homes() {
   /* 重新整理：不能補血、重置冷卻、跳過倒下 */
   { const yard = 'S.x=22*T;S.y=33*T;', enters = `${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`, near = (a, b) => Math.abs(a - b) < .08; /* 兩局的時鐘差兩格，約 0.07 秒 */
     const again = async (set, sec) => { const a = await start('guagua'); a.r(`${yard}hp=full();${set};auth.token='t';fetch=async(u,o)=>{record('world/people/'+WHO.guagua,JSON.parse(o.body));return{ok:true}}`); for (const f of a.g.events.pagehide) f({}); const b = await a.next(); b.r(`${enters};pass(${sec * 1000})`); await b.go('await start();await rest()'); return b.r; };
-    let r = await again('hp=7;hurtAt=clock;ready=[clock+40,clock+3,0];sipAt=clock+12;perk.brew=clock+20;bloodOwed=2', 2);
-    t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'true@呱呱 true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [38, 1, 0, 10, 18][i])));
+    let r = await again('hp=7;hurtAt=clock;ready=[clock+10,clock+3,0];sipAt=clock+12;perk.brew=clock+20;bloodOwed=2', 2);
+    t('重新整理：真的進去了', r("playing+me+' '+outdoors()"), 'true@呱呱 true'); t('重新整理：血沒有補滿', r('hp'), 7); t('重新整理：欠的血還記著', r('bloodOwed'), 2); t('重新整理：冷卻接著算', [r('ready[0]-clock'), r('ready[1]-clock'), r('ready[2]-clock'), r('sipAt-clock'), r('perk.brew-clock')].every((v, i) => near(v, [8, 1, 0, 10, 18][i])));
     r('safe=clock+99;step(60)'); t('離開戰鬥滿 5 秒前不回血', r('hp'), 7); r('step(60)'); t('滿 5 秒之後才開始回', r('hp>7&&hp<7+full()*.1'));
     r = await again('hp=7;hurtAt=clock', 10); t('戶外離開 10 秒，只回 5 秒的血', near(r('(hp-7)/(full()*.04)'), 5));
     r = await again('hp=7;hurtAt=clock', 3600); t('隔很久再來是滿血', r('hp===full()'));
+    /* 更新後冷卻變短：手機裡記的舊秒數，接回來最多等於現在這個角色那一招的冷卻 */
+    r = await again('ready=[clock+99,clock+99,clock+4]', 2); t('舊的冷卻不會比新的長', [0, 1].every(i => near(r(`ready[${i}]-clock`), r(`SKILL.guagua[${i}][1]`)))); t('比較短的照舊接著算', near(r('ready[2]-clock'), 2));
+    { const a = await start('guagua'); a.r("ready=[clock+99,clock+99,clock+99];bodySave();S.r='mama';ready=[0,0,0];homeResume(WHO.guagua)"); t('上限看現在的角色，不是帳號', a.r('ready.map(v=>Math.round(v-clock)).join()'), a.r('SKILL.mama.map(q=>q[1]).join()')); }
     const die = "hp=1;safe=0;money=200;Math.random=()=>.999;hurt({x:S.x+5,y:S.y,sort:SORT.green})", kind = "SORT.green.n";
     r = await again(die, 2); t('倒下時重新整理：還是倒著', r("S.z+' '+hp+' '+$('dead').hidden"), 'true 0 false'); t('倒下時重新整理：畫面一樣', r(`$('dead').firstElementChild.textContent===\`你被\${${kind}}史萊姆打死了\`&&$('dead').dataset.lost`), '掉了 20 枚，'); t('錢只扣一次', r('money'), 180);
     r('step(80)'); t('時間還沒到不會醒', r('S.z')); r('step(15)'); t('等滿 5 秒才在玄關醒來', r("S.z+' '+(hp===full())+' '+outdoors()"), 'false true false');

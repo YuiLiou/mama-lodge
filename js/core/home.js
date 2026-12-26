@@ -64,12 +64,13 @@ function homeResume(k){const o=obj(W.people[k]);
 
 /* ── 身體狀況 ── 血量、冷卻、倒下只有自己知道，沒有寫到雲端。所以每秒在這支裝置記一次，離開頁面時再記一次；
    進遊戲時接回來，離開了幾秒就照遊戲的規則過幾秒。這樣重新整理、關掉再開、回首頁，都和站著等一樣，不會比較划算。
-   每個人分開記，換人登入再換回來也一樣。時間都存成「還剩幾秒」 */
+   每個人分開記，換人登入再換回來也一樣。時間都存成「還剩幾秒」。
+   招式的冷卻最多等於現在這個角色那一招的冷卻：更新後冷卻變短，才不會還要等舊的秒數 */
 const bodyNote=()=>{const left=t=>Math.max(0,t-clock);return{at:Date.now(),hp,owe:bloodOwed,calm:left(hurtAt+CALM),cool:ready.map(left),sip:left(sipAt),brew:left(perk.brew),...(S.z?{down:left(deadAt+WAKE),...fell}:{})}};
 function bodySave(){if(me&&S)store.set({body:{...store.get().body,[me]:bodyNote()}})}
 function bodyBack(k){const h=obj(obj(store.get().body)[k]),num=v=>Math.max(0,+v||0);if(!num(h.at))return;
  const gone=num((Date.now()-h.at)/1000),rest=v=>Math.max(0,num(v)-gone),left=v=>clock+rest(v);
- ready=ready.map((_,i)=>left(obj(h.cool)[i]));sipAt=left(h.sip);perk.brew=left(h.brew);
+ ready=SKILL[roleOf(k)].map(([,cool],i)=>Math.min(clock+cool,left(obj(h.cool)[i])));sipAt=left(h.sip);perk.brew=left(h.brew);
  if('down'in h){const wait=Math.min(WAKE,rest(h.down));if(wait){hp=0;S.z=true;deadAt=clock-WAKE+wait;fell={by:String(h.by||''),lost:num(h.lost)};showDead()}
   else{S.x=cam.x=DOOR[0]*T+8;S.y=cam.y=DOOR[1]*T+10;S.dir=0} /* 等的時間已經過了，直接在玄關醒來 */
   return}

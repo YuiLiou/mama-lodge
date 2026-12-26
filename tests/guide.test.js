@@ -27,7 +27,7 @@ const last = sheet(); g.run("location.hash='#nobody';goTo()"); t('不認得的�
 /* 數值和說明不能抄一份在介紹頁裡：遊戲改了，這裡就要跟著變 */
 const mine = html + files.filter(f => f.startsWith('js/guide/')).map(read).join('');
 for (const k of KEYS) for (const s of [data.ABILITY[k][4], data.CAST[k].line, ...data.SKILL[k].flatMap(q => [q[3], q[4]])]) t('沒有另外抄一份：' + s, mine.includes(s), false);
-{ const h = open((f, code) => f.endsWith('abilities.js') ? code.replace("'閃光燈',14", "'測試招式',77") : code); h.run("location.hash='#kucha';goTo()"); t('改了招式就跟著變', /測試招式.*冷卻 77 秒/.test(words(h.ids.sheet))); }
+{ const h = open((f, code) => f.endsWith('abilities.js') ? code.replace(/'閃光燈',\d+/, "'測試招式',77") : code); h.run("location.hash='#kucha';goTo()"); t('改了招式就跟著變', /測試招式.*冷卻 77 秒/.test(words(h.ids.sheet))); }
 
 /* 職業 */
 t('6 個職業', g.ids.jobPick.children.map(words).map(s => s.split('｜').pop()).join(), g.run('Object.values(JOB).map(j=>j.n).join()'));
