@@ -1,4 +1,4 @@
-/* 小案件：每一題都只有一個答案、一個人從頭解到尾、NPC 站的位置、一次說一句、家具被收走、跨過半夜、重新整理、告訴大家。用法看 tests/game.js */
+/* 小案件：每一題都只有一個答案、一個人從頭解到尾、每個人不同題、倒數三分鐘、分享、NPC 站的位置、一次說一句、家具被收走、重新整理、在頻道說。用法看 tests/game.js */
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
@@ -12,7 +12,7 @@ const MORE = `for(const k of KEYS)IMG[k]=FACE[k]=new Image;var btns=e=>e.childre
   var ask=id=>{use(id);return hear()};
   var truth=()=>caseMake(caseNow().n),right=()=>{const q=truth();return caseAnswer(q.who,q.hour,q.mark)};`;
 /* 一支手機，phone 傳同一個就是重新整理 */
-const fresh = (role = 'lulu', who = '@阿明', phone = {}, o = {}) => { const g = load({ phone, ...o }), r = c => g.run(c); r(`${MORE};clockAt=1;join('${role}','${who}');S.x=24*T;S.y=9*T;step(3)`); g.writes.length = 0; return { g, r }; };
+const fresh = (role = 'lulu', who = '@阿明', phone = {}, o = {}) => { const g = load({ phone, ...o }), r = c => g.run(c); r(`${MORE};join('${role}','${who}');S.x=24*T;S.y=9*T;step(3)`); g.writes.length = 0; return { g, r }; };
 const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes', 'zirou'], things = ['plant1', 'shoes'], solve = r => { r("ask('lulu')"); ids.forEach(id => r(`ask('${id}')`)); r("$('case').close();use('lulu')"); };
 
 (async () => {
@@ -23,17 +23,16 @@ const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes'
       const wear = say.plant1.includes('襪子') ? sock : slip, one = names.filter((_, i) => teas[i][n][1] !== hour), two = names.filter(k => wear.includes(k)), left = one.filter(k => two.includes(k));
       count[who]++; return left.length !== 1 || left[0] !== names[who] || one.length !== 2 || two.length !== 2; });
     t('384 題都只有一個答案，少一組線索就剩兩個人', wrong.length, 0); t('每個人當犯人的次數一樣', count.join(), '96,96,96,96'); t('線索沒有漏填的字', all.flatMap(q => Object.values(q.say)).filter(s => /[{}]|undefined/.test(s) || !s).length, 0);
-    t('題目都不一樣', new Set(all.map(q => Object.values(q.say).join())).size, 384); t('384 天不重複', r('new Set([...Array(CASE_ALL)].map((_,d)=>caseNo(d))).size'), 384);
-    t('連兩天同一個犯人不超過三成', r('[...Array(CASE_ALL)].filter((_,d)=>caseMake(caseNo(d)).who===caseMake(caseNo(d+1)).who).length') < 384 * .3);
-    t('任何兩週都至少有三個人當過犯人', r('[...Array(CASE_ALL)].every((_,d)=>new Set([...Array(14)].map((_,i)=>caseMake(caseNo(d+i)).who)).size>=3)'));
-    const words = r('JSON.stringify([CASE_FOLK,CASE_SEEN,CASE_TRACE,CASE_LULU,CASE_TWIN,CASE_RANK,CASE_TELL])'); t('不推測性別', /[他她]/.test(words.replace(/其他/g, '')), false);
+    t('題目都不一樣', new Set(all.map(q => Object.values(q.say).join())).size, 384); r('var next=n=>(n+CASE_STEP)%CASE_ALL'); t('再接 384 次才會重複', r('{const a=new Set;for(let n=7,i=0;i<CASE_ALL;i++){a.add(n);n=next(n)}a.size}'), 384);
+    t('連兩案同一個犯人不超過三成', r('[...Array(CASE_ALL)].filter((_,n)=>caseMake(n).who===caseMake(next(n)).who).length') < 384 * .3);
+    const words = r('JSON.stringify([CASE_FOLK,CASE_SEEN,CASE_TRACE,CASE_LULU,CASE_TWIN,CASE_RANK,CASE_SWIFT,CASE_LATE,CASE_TELL])'); t('不推測性別', /[他她]/.test(words.replace(/其他/g, '')), false);
     t('LuLu 說吾', /我/.test(r("Object.entries(CASE_LULU).filter(([k])=>k!=='self').flatMap(q=>q[1]).join()")), false); }
 
   /* ── 一個人從頭解到尾 ── */
   { const { g, r } = fresh(); t('還沒接案', r('caseNow()'), null); t('只有派對餐桌能接案', r("FURN.filter(f=>caseItem(f)).map(f=>f.id).join()"), 'buffet'); t('左上角沒有線索本', r("$('caseBtn').hidden"));
     t('接案前只有 LuLu 在', r("caseMen().map(m=>m.r).join()+label('lulu')"), 'lulu接案');
     r("use('lulu')"); t('LuLu 說明案情，一次一句', r("$('npcTalk').open&&!$('case').open&&talkNow()"), 'LuLu的分身：吾以闇影之眼看見……派對餐桌上的最後一塊小米甜甜圈，不見了。'); r('hear()'); t('全部說完', r("CASE_LULU.open.every(heard1)&&said.length>=9&&!$('npcTalk').open")); t('方向鍵可以選', r("MENUS.includes('case')")); r("$('case').close();step(2)");
-    t('左上角出現線索本', r("$('caseBtn').hidden+$('caseBtn').textContent"), 'false線索本 0／8'); t('接案後七個人都在', r('caseMen().map(m=>m.r).sort().join()'), ['lulu', ...ids.filter(id => !things.includes(id))].sort().join()); t('只有兩件東西要檢查', r("FURN.filter(f=>caseItem(f)?.[0]==='檢查').map(f=>f.id).sort().join()"), things.join());
+    t('左上角出現線索本', r("$('caseBtn').hidden+$('caseBtn').textContent"), 'false3:00　線索 0／8'); t('接案後七個人都在', r('caseMen().map(m=>m.r).sort().join()'), ['lulu', ...ids.filter(id => !things.includes(id))].sort().join()); t('只有兩件東西要檢查', r("FURN.filter(f=>caseItem(f)?.[0]==='檢查').map(f=>f.id).sort().join()"), things.join());
     t('頭上有名字', r("caseTag.lulu.textContent"), 'LuLu的分身'); t('NPC 不算在線上的人', r('crew().length+Object.keys(P).join()'), '1@阿明');
     r("$('caseBtn').onclick()"); t('線索不到齊不能回答', r("btn('線索到齊').disabled")); t('線索本說人在哪裡', r("page().includes('茶哥（'+caseWhere('kucha')+'）')&&page().includes('還沒問，在')")); t('沒有破案提示', r("!btn('提示')&&btns($('caseActs')).length"), 2); t('按了沒有用', r('right()'), '');
     for (const id of ids) { r(`ask('${id}')`); t(id + '說出線索', r(`heard1(caseClue('${id}',truth()))`)); t(id + '問過了', r(`label('${id}')`), things.includes(id) ? '' : '聊聊'); }
@@ -42,12 +41,12 @@ const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes'
     t('沒選完不能送出', r("btn('還有 3 題沒選').disabled")); r("{const q=truth();btns($('caseBody'))[q.who].onclick();btns($('caseBody'))[4+q.hour].onclick()}"); t('還少一題', r("btn('還有 1 題沒選').disabled")); r("btns($('caseBody'))[6+1-truth().mark].onclick()"); t('選完可以送出', r("btn('就是這樣').disabled"), false);
     r("btn('就是這樣').onclick()"); t('答錯由 LuLu 說，一次一句', r("!$('case').open&&$('npcTalk').open&&!caseNow().done&&talkNow()"), 'LuLu的分身：且慢。'); r('hear()'); t('只說不對，不說錯在哪裡', r("said.map(l=>l.split('：')[1]).join('')===CASE_LULU.miss&&!CASE_WHO.some((_,i)=>CASE_LULU.miss.includes(caseName(i)))")); t('聽完回到同一頁，選過的還在', r("$('case').open&&casePage+btn('就是這樣').disabled"), 'askfalse');
     t('人錯也說一樣的話', r('{const q=truth(),x=q.out[q.hour][0];caseAnswer(x,q.hour,q.mark)}hear();said.map(l=>l.split("：")[1]).join("")===CASE_LULU.miss'));
-    r("btns($('caseBody'))[6+truth().mark].onclick();btn('就是這樣').onclick()"); t('破案', r("!$('case').open&&hear()&&heard1(CASE_FOLK[CASE_WHO[truth().who]].own)&&$('case').open&&page().includes('破案了')&&page().includes('犯人是'+caseName(truth().who))")); t('錯兩次的稱號', r('page()').includes('路過的熱心民眾')); t('說明紫柔的八卦', r('heard1(CASE_FOLK[CASE_WHO[truth().odd]].why)'));
+    r("btns($('caseBody'))[6+truth().mark].onclick();btn('就是這樣').onclick()"); t('破案', r("!$('case').open&&hear()&&heard1(CASE_FOLK[CASE_WHO[truth().who]].own)&&$('case').open&&page().includes('破案了')&&btns($('caseActs')).length"), 4); t('錯兩次的稱號', r('caseRank(caseNow())'), '路過的熱心民眾'); t('說明紫柔的八卦', r('heard1(CASE_FOLK[CASE_WHO[truth().odd]].why)'));
     t('從頭到尾沒有傳任何東西', g.writes.filter(([p]) => !/^world\/people/.test(p)).length, 0); t('沒有給錢', r('money'), r('purse().c'));
-    r("$('case').close();step(2)"); t('破案後收起來', r("$('caseBtn').hidden+label('buffet')+FURN.filter(f=>caseItem(f)).length+caseMen().map(m=>m.r+caseManTask(m.r).word)"), 'true看今天的案件1lulu看結局');
+    r("$('case').close();step(2)"); t('破案後收起來', r("$('caseBtn').hidden+label('buffet')+FURN.filter(f=>caseItem(f)).length+caseMen().map(m=>m.r+caseManTask(m.r).word)"), 'true看上次的結果1lulu接案');
     /* 告訴大家 */
-    r("ask('buffet')"); await r("btn('告訴大家').onclick()"); const chat = g.writes.filter(([p]) => /chat\//.test(p)); t('頻道一則訊息', chat.length, 1); t('LuLu 說吾，不說出犯人', chat[0][1].text, '吾破了甜甜圈失竊案，稱號是路過的熱心民眾！'); t('只能說一次', r("btn('告訴大家了').disabled")); await r('caseTell()'); t('不會重複', g.writes.filter(([p]) => /chat\//.test(p)).length, 1); }
-  { const { r } = fresh('mama'); solve(r); t('第一次就對', r('right()+caseRank(caseNow())'), 'win名偵探'); r('hear()'); r('commit=async()=>{throw 1}'); t('沒送出', await r('caseTell()'), false); t('可以再試', r("$('caseNote').textContent.includes('沒有送出')&&!btn('告訴大家').disabled&&!Object.keys(W.chat).length")); r('online=false'); await r('caseTell()'); t('斷線時先不送', r("$('caseNote').textContent").includes('連線中斷')); }
+    r("ask('buffet')"); await r("btn('在頻道說').onclick()"); const chat = g.writes.filter(([p]) => /chat\//.test(p)); t('頻道一則訊息', chat.length, 1); t('LuLu 說吾，不說出犯人', chat[0][1].text, `吾花了 ${r('caseSpan(caseUsed(caseNow()))')}，破了甜甜圈失竊案，稱號是路過的熱心民眾！`); t('只能說一次', r("btn('說過了').disabled")); await r('caseTell()'); t('不會重複', g.writes.filter(([p]) => /chat\//.test(p)).length, 1); }
+  { const { r } = fresh('mama'); solve(r); t('第一次就對', r('right()+caseRank(caseNow())'), 'win神速名偵探'); r('hear()'); r('commit=async()=>{throw 1}'); t('沒送出', await r('caseTell()'), false); t('可以再試', r("$('caseNote').textContent.includes('沒有送出')&&!btn('在頻道說').disabled&&!Object.keys(W.chat).length")); r('online=false'); await r('caseTell()'); t('斷線時先不送', r("$('caseNote').textContent").includes('連線中斷')); }
   { const { r } = fresh('mama'); solve(r); r('{const q=truth(),x=[0,1,2,3].find(i=>i!==q.who&&!q.out[q.hour].includes(i));caseAnswer(x,q.hour,q.mark)}'); r('hear()'); t('第二次答對', r('right()+caseRank(caseNow())'), 'win見習偵探'); }
 
   /* ── 帳號和角色 ── */
@@ -55,14 +54,31 @@ const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes'
     r('caseFix([...Array(CASE_ALL).keys()].find(n=>CASE_WHO[caseMake(n).who]==="guagua"))'); solve(r); r('right();hear()'); t('犯人是自己的角色', r("heard1('那不就是我嗎？')")); }
   { const { r } = fresh('mama', '@小美', {}, { search: '?case=5', host: 'yuiliou.github.io' }); t('正式網站不能固定題目', r('caseFixed'), null); }
   { const phone = {}, a = fresh('lulu', '@阿明', phone); a.r("ask('buffet');ask('kucha');ask('shoes');caseNow().off.push(2);caseSave()"); const b = fresh('afu', '@阿明', phone);
-    t('重新整理、換角色，進度還在', b.r('caseNow().got.join()+caseNow().off.join()'), 'kucha,shoes2'); t('扮演 LuLu 時，站著的是分身', a.r("caseManName('lulu')") + b.r("caseManName('lulu')"), 'LuLu的分身LuLu'); const c = fresh('lulu', '@小美', phone); t('別的帳號從頭開始', c.r('caseNow()'), null); t('同一天同一題', c.r("ask('buffet');caseNow().n"), a.r('caseNow().n')); t('不會蓋掉別人的', fresh('lulu', '@阿明', phone).r('caseNow().got.length'), 2); }
-  for (const [name, v] of [['字', '"壞掉"'], ['少欄位', '{d:1}'], ['超出範圍', '{d:1,n:999,got:["kucha"]}']]) { const { r } = fresh('lulu', '@阿明', { lodge: `{"case":{"@阿明":${JSON.stringify(eval('(' + v + ')'))}}}` }); t('壞掉的進度當成沒有：' + name, r('caseNow()'), null); }
-  { const { r } = fresh('lulu', '@阿明', { lodge: '{"case":{"@阿明":{"d":1,"n":3,"got":"x","off":[9,"a"],"miss":"q"}}}' }); t('欄位壞掉就用空的', r('JSON.stringify(caseNow())'), '{"d":1,"n":3,"got":[],"off":[],"miss":0,"done":false,"told":false}'); }
+    t('重新整理、換角色，進度還在', b.r('caseNow().got.join()+caseNow().off.join()'), 'kucha,shoes2'); t('扮演 LuLu 時，站著的是分身', a.r("caseManName('lulu')") + b.r("caseManName('lulu')"), 'LuLu的分身LuLu'); const c = fresh('lulu', '@小美', phone); t('別的帳號從頭開始', c.r('caseNow()'), null); c.r("ask('buffet')"); t('不會蓋掉別人的', fresh('lulu', '@阿明', phone).r('caseNow().got.length'), 2); }
+  for (const [name, v] of [['字', '"壞掉"'], ['少欄位', '{left:9}'], ['超出範圍', '{left:9,n:999,got:["kucha"]}'], ['改成計時之前的', '{d:1,n:3,got:["kucha"],off:[],miss:0,done:false}']]) { const { r } = fresh('lulu', '@阿明', { lodge: `{"case":{"@阿明":${JSON.stringify(eval('(' + v + ')'))}}}` }); t('壞掉的進度當成沒有：' + name, r('caseNow()'), null); }
+  { const { r } = fresh('lulu', '@阿明', { lodge: '{"case":{"@阿明":{"n":3,"left":999,"got":"x","off":[9,"a"],"miss":"q"}}}' }); t('欄位壞掉就用空的', r('caseNow().left=Math.ceil(caseNow().left);JSON.stringify(caseNow())'), '{"n":3,"left":180,"got":[],"off":[],"miss":0,"done":false,"lost":false,"seen":false,"told":false,"best":0}'); }
 
-  /* ── 換日 ── */
-  { const { r } = fresh(), H = 36e5, d = r('caseDay()'); r(`pass(${H}*(24-(srv()/${H}+8)%24)-1000)`); t('台灣時間半夜前是同一天', r('caseDay()'), d); r("ask('buffet');ask('kucha')"); r('pass(2000)'); t('半夜換一天', r('caseDay()'), d + 1); t('沒解完的繼續解', r('caseNow().got.length+" "+caseNow().d'), '1 ' + d);
-    ids.slice(1).forEach(id => r(`ask('${id}')`)); r('right()'); t('解完就換今天的', r("caseNow()+label('buffet')"), 'null調查甜甜圈失竊案'); r("$('case').close();ask('buffet')"); t('新的一題', r('caseNow().d+" "+caseNow().n'), `${d + 1} ${(d + 1) * 155 % 384}`); }
-  { const { r } = fresh(); r('clockAt=0'); t('還沒對時不能接案', r("caseItem(F.buffet)"), null); }
+  /* ── 每個人不同題，解完可以馬上再接 ── */
+  { const seen = [...Array(40)].map((_, i) => fresh('mama', '@人' + i, {}, { seed: i * 7654321 }).r("ask('lulu');caseNow().n")); t('四十個人幾乎都抽到不同題', new Set(seen).size >= 34); }
+  { const { r } = fresh('mama'); r("ask('lulu')"); const a = r('caseNow().n'); t('調查中不能換一題', r('caseTake();caseNow().n'), a); solve(r); r("right();hear();btn('再接一案').onclick()"); t('馬上再接一案，題目不同', r('caseNow().n'), (a + 155) % 384); t('重新算三分鐘', r('caseNow().left+caseNow().got.length'), 180); t('第二次的說明比較短', r("hear()&&said.length<CASE_LULU.open.join('').length/12&&CASE_LULU.again.every(heard1)")); t('最快紀錄留著', r('caseNow().best') > 0); }
+
+  /* ── 倒數三分鐘 ── */
+  { const { g, r } = fresh('mama'); r("use('lulu')"); r('step(300)'); t('LuLu 說明時還沒開始倒數', r('caseNow().left'), 180); r('hear();step(30)'); const near1 = (a, b) => Math.abs(a - b) < .2; t('說完就開始', near1(r('caseNow().left'), 179)); t('左上角跟著倒數', /^(2:59|3:00)　線索 0／8$/.test(r("$('caseBtn').textContent")));
+    r("use('kucha')"); t('問一次花 3 秒', near1(r('caseNow().left'), 176)); const a = r('caseNow().left'); r('step(300)'); t('看對話時時鐘停著', r('caseNow().left'), a); r("$('npcTalk').close();step(1)"); r("ask('kucha')"); t('中途離開再問一次，要再花 3 秒', near1(r('caseNow().left'), 173)); r("ask('kucha')"); t('閒聊也花 3 秒', near1(r('caseNow().left'), 170));
+    r("caseOpen()"); const b = r('caseNow().left'); r('step(60)'); t('開著線索本時照走', near1(b - r('caseNow().left'), 2)); t('線索本上看得到時間', r("!$('caseTime').hidden&&$('caseTime').textContent===caseClock(caseNow().left)")); r("$('case').close();S.y=33*T;S.x=21*T;step(2)"); t('在院子也看得到時間', r("$('caseBtn').hidden"), false);
+    const c = fresh('mama', '@阿明', g.phone); t('重新整理後接著算，不會重來', Math.abs(c.r('caseNow().left') - r('caseNow().left')) <= 1.1); r("$('toast').textContent='';caseNow().left=30.5;step(30)"); t('剩 30 秒會提醒', r("$('toast').textContent+$('caseBtn').className"), '剩下 30 秒hurry'); t('倒數不傳到雲端', g.writes.filter(([p]) => !/^world\/people/.test(p)).length, 0); }
+  { const { g, r } = fresh('mama'); solve(r); r("caseGo('ask');caseNow().left=.5;step(30)"); t('時間到：關掉視窗，LuLu 說話', r("!$('case').open&&caseNow().lost&&caseNow().done&&$('npcTalk').open&&npcTalk.all[0].text"), '三分鐘到了。'); t('不能再回答', r('right()'), ''); r('hear()'); t('公布犯人，沒有八卦', r("page().includes('時間到了')&&page().includes('犯人是'+caseName(truth().who))&&page().includes('晚了一步的偵探')&&!said.some(l=>l.startsWith('紫柔'))"));
+    t('沒破案不能分享', r("btns($('caseActs')).map(txt).join()") + await r('caseShare()') + await r('caseTell()'), '再接一案,關閉false'); t('沒破案沒有紀錄', r('caseNow().best'), 0); r("btn('再接一案').onclick();hear()"); t('可以馬上再來', r('caseNow().left+caseMen().length'), 187); }
+  { const { r } = fresh('mama'); r("ask('lulu');show('chat');caseNow().left=.5;step(60)"); t('正在打字就不打斷', r("$('chat').open&&!npcTalk&&$('toast').textContent"), '三分鐘到了'); r("$('chat').close();step(2)"); t('關掉之後才說', r("$('npcTalk').open")); r("$('npcTalk').close();step(3)"); t('沒聽完不會一直跳出來', r("$('npcTalk').open+label('lulu')"), 'false看結局'); }
+  { const phone = {}, { r } = fresh('mama', '@阿明', phone); r("ask('lulu');caseNow().left=2;use('jincheng')"); t('秒數不會變成負的', r('caseNow().left'), 0); r('hear();step(2)'); t('最後一次問完才時間到', r("caseNow().lost&&caseNow().got.join()"), 'jincheng'); t('重新整理後還看得到結局', fresh('mama', '@阿明', phone).r("caseManTask('lulu').word"), '看結局'); }
+  { const { r } = fresh('mama'); solve(r); r('{const q=truth();caseNow().left=1;caseAnswer((q.who+1)%4,q.hour,q.mark)}hear();step(2)'); t('最後一秒答錯，直接是時間到', r("!$('case').open&&caseNow().lost&&$('npcTalk').open")); }
+  { const { r } = fresh('mama'), rank = (left, miss = 0) => r(`caseRank({left:${left},miss:${miss}})`); t('稱號', [rank(105), rank(104), rank(150, 1), rank(150, 2), rank(9, 9)].join(), '神速名偵探,名偵探,見習偵探,路過的熱心民眾,路過的熱心民眾'); t('時間的寫法', r('[caseSpan(45),caseSpan(60),caseSpan(112),caseClock(180),caseClock(9.2)].join()'), '45 秒,1 分鐘,1 分 52 秒,3:00,0:10');
+    t('頻道那一句不超過規則的 80 字', r("KEYS.every(k=>[...CASE_RANK,CASE_SWIFT].every(x=>selfWord(k,caseFill(CASE_TELL,{s:'2 分 59 秒',x})).length<=80))")); }
+
+  /* ── 分享 ── */
+  { const { r } = fresh('mama', '@秘密帳號'); solve(r); r('right();hear()'); r("var got=[];window.navigator={share:async d=>{got.push(d)}}"); t('手機的分享', await r('caseShare()'), 'share'); t('文字有時間和稱號', r('got[0].text'), `我在《一起改造民宿》花了 ${r('caseSpan(caseUsed(caseNow()))')}，破了甜甜圈失竊案，稱號是「神速名偵探」！`); t('分享的字不會有帳號', r("JSON.stringify(got)+caseCard.toString()").includes('秘密帳號') || /nick\(/.test(r('caseCard.toString()+caseShareText.toString()')), false);
+    r("window.navigator={share:async()=>{throw{name:'AbortError'}},clipboard:{writeText:async s=>got.push(s)}}"); t('自己取消就不做別的', await r('caseShare()') + r('got.length'), '1'); r("window.navigator={clipboard:{writeText:async s=>got.push(s)}}"); t('不能分享就複製', await r('caseShare()') + r("$('caseNote').textContent"), 'copy已複製，可以貼給朋友了'); r('window.navigator={}'); t('都不行就顯示文字', await r('caseShare()') + r("caseCopy&&$('caseNote').textContent"), 'text請複製上面的文字');
+    r("location={protocol:'https:',href:'https://a.b/c/?case=3#x'}"); t('網址不帶多餘的東西', r('caseLink()'), ' https://a.b/c/?openExternalBrowser=1'); }
 
   /* ── NPC ── */
   { const { r } = fresh('mama'); r("ask('lulu');$('case').close();step(2)"); t('都站在民宿裡走得到的地方，不擠在一起', r("{const a=caseMen(),c=counterMan();a.every(m=>{const x=m.x/T|0,y=m.y/T|0;return walk(x,y)&&!solid[at(x,y)]&&reached[at(x,y)]&&counterIn(x,y)})&&a.every((m,i)=>[c,...a.slice(i+1)].every(o=>Math.hypot(o.x-m.x,o.y-m.y)>20))}"));
@@ -77,7 +93,7 @@ const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes'
     t('空白鍵交給按鈕，不會被擋掉', key('Space'), false); t('按著不放不會連跳', key('Space', ',repeat:true')); t('說話時不能走路', r('var x0=S.x;keys.add("d");step(5);keys.clear();S.x===x0'));
     t('還沒聽完不算問過', r("caseNow().got.includes('jincheng')"), false); r("$('npcTalk').close();step(1)"); t('中途離開要再問一次', r("npcTalk===null&&!caseNow().got.includes('jincheng')&&caseManTask('jincheng').word"), '詢問'); r("ask('jincheng')"); t('聽完才記下來', r("caseNow().got.includes('jincheng')"));
     t('旁白沒有頭像', r("caseFind('plant1');$('npcFace').hidden&&$('npcName').textContent"), '盆栽'); r('hear()'); t('一句一句切', r(`npcCut('不是我！……好啦，是我。還有「甲。」乙').join('|')`), '不是我！|……好啦，是我。|還有「甲。」|乙'); }
-  { const { r } = fresh('mama'); solve(r); r('right();step(1)'); t('破案先聽犯人說', r("$('npcTalk').open&&!$('case').open&&caseNow().done")); r("$('npcTalk').close();step(1)"); t('結局沒聽完可以再找 LuLu', r("caseManTask('lulu').word"), '看結局'); r("ask('lulu')"); t('重聽一次', r("$('case').open&&page().includes('你的稱號')")); }
+  { const { r } = fresh('mama'); solve(r); r('right();step(1)'); t('破案先聽犯人說', r("$('npcTalk').open&&!$('case').open&&caseNow().done")); r("$('npcTalk').close();step(1)"); t('結局沒聽完可以再找 LuLu', r("caseManTask('lulu').word"), '看結局'); r("ask('lulu')"); t('重聽一次', r("$('case').open&&page().includes('破案了')&&caseManTask('lulu').word"), '接案'); }
   { const { r } = fresh('mama'); r("$('sight').hidden=$('landOut').hidden=true;$('caseBtn').hidden=false;$('caseBtn').getBoundingClientRect=()=>({left:10,top:200,right:120,bottom:244})"); t('平常左上角不用讓開', r('sideShy()'), false);
     r("counterChat(true);step(1);BUB[STAFF]??={e:mk(1,1)[0],o:me};BUB[STAFF].e.hidden=false;BUB[STAFF].e.getBoundingClientRect=()=>({left:90,top:210,right:270,bottom:260})"); t('櫃檯人員的泡泡碰到左上角時，左上角先讓開', r('sideShy()')); }
   { const { r } = fresh('mama'); t('每一對都有話聊', r("ask('lulu');KEYS.filter(k=>k in CASE_STAND&&k!=='lulu').every(b=>KEYS.every(k=>{S.r=k;npcTalk=null;caseTold[b]=0;caseChat(b);return npcTalk?.all.length>1&&npcTalk.all.every(q=>q.text&&q.name)}))")); }
@@ -91,7 +107,7 @@ const ids = ['kucha', 'jincheng', 'huajiang', 'guagua', 'afu', 'plant1', 'shoes'
   { const { r } = fresh('mama'); r("ask('lulu');$('case').close();W.items.shoes={x:10,y:50,px:0,py:0,by:me,at:1};layout()"); t('搬到空地的也由 LuLu 轉述', r("label('shoes')+label('lulu')"), '問線索'); }
 
   /* ── 不打擾別的功能 ── */
-  { const { r } = fresh(); r("ask('buffet');$('case').close();S.y=33*T;S.x=21*T;step(2)"); t('在院子時收起來', r("$('caseBtn').hidden")); r('S.x=24*T;S.y=9*T;step(2)'); t('回來又出現', r("$('caseBtn').hidden"), false); r("S.z=true;deadAt=clock;step(1);$('caseBtn').onclick()"); t('倒下時打不開', r("$('case').open"), false); }
+  { const { r } = fresh(); r("ask('buffet');$('case').close();S.y=33*T;S.x=21*T;step(2)"); r("S.z=true;deadAt=clock;step(1);$('caseBtn').onclick()"); t('倒下時打不開', r("$('case').open"), false); }
   { const { r } = fresh(); r("ask('buffet');$('case').close();tryOut('chair',2);caseOpen()"); t('搬東西時打不開', r("$('case').open"), false); }
   console.log(bad ? `小案件 ${bad}/${n} 沒過` : `小案件 ${n} 項全過`); process.exitCode = bad ? 1 : 0;
 })();
