@@ -44,9 +44,22 @@ function weathers() {
   t('換之前是晴天', be.clear === 1 && be.rain === 0); t('換到一半各半', Math.abs(mid.clear - .5) < .02 && Math.abs(mid.rain - .5) < .02); t('10 秒後換好', end.clear === 0 && end.rain === 1); t('地上慢慢變濕', be.wet === 0 && mid.wet > 0 && mid.wet < .3 && r(`skyAt(${s}+45000).wet`) === 1);
 }
 
+/* ── 積雪 ── 下雨和晴天地上沒有雪，下雪有，陰天跟前一段一樣 */
+function snowy() {
+  const k0 = J(`skySlotAt(${Date.UTC(2027, 0, 5)})`), a = J(`Array.from({length:300},(_,i)=>{const k=${k0}+i,s=skySlot(k);return{w:skyKind(k),was:skyKind(k-1),start:skyAt(s).cover,soon:skyAt(s+20500).cover,end:skyAt(skySlot(k+1)-1).cover}})`);
+  for (const w of ['rain', 'clear']) t(w + ' 20 秒後地上就沒有雪', a.filter(q => q.w === w).every(q => q.soon === 0 && q.end === 0) && a.some(q => q.w === w && q.start === 1));
+  t('下雪會慢慢積滿', a.filter(q => q.w === 'snow').every(q => q.end === 1) && a.some(q => q.w === 'snow' && q.start === 0 && q.soon > 0 && q.soon < 1));
+  t('陰天跟前一段一樣', a.filter(q => q.w === 'cloudy').every(q => q.end === +(q.was === 'snow') && q.start === q.end)); t('跨年有積雪', J(`skyAt(${PARTY[0] + 6e5}).cover`), 1);
+  const pics = w => r(`(()=>{skyFix('day,${w}');const a=[],G=new Proxy({},{get:(o,k)=>k in o?o[k]:k==='drawImage'?c=>a.push(c):()=>{},set:(o,k,v)=>{o[k]=v;return true}});for(const c of[bgC,treeC,landSignC,plotSign(0),...LAKE_ART.map(q=>q.img),...SHORE_ART.map(q=>q.img)])drawSnowy(G,c,0,0);let n=0;snowed(G,()=>n++);const all=a.length,snow=a.filter(c=>a.some(q=>q.snow===c)).length;skyFix();return[all>20,snow>0,n].join()})()`);
+  t('晴天不畫積雪', pics('clear'), 'true,false,0'); t('雨天不畫積雪', pics('rain'), 'true,false,0'); t('下雪天畫積雪', pics('snow'), 'true,true,1');
+  /* 雪的顏色只畫到積雪那一層，之後在上面畫別的會擦掉 */
+  t('雪和地面分開畫', r(`(()=>{const a=[],h={fillRect:()=>a.push('雪'),clearRect:()=>a.push('擦')},p=snowPen(()=>a.push('地'),h);p(0,0,1,1,'#487a50');p(0,0,1,1,'#eef4fa');return a.join('')})()`), '地擦雪');
+  const bare = ['js/house/land.js', 'js/lake/lake.js', 'js/lake/shore.js'].flatMap(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').filter(l => /list\.push|globalAlpha|cx,cy/.test(l) && /'#(f2f7fc|e8f0fb|d5e2ee)'/.test(l) && !/snowed\(/.test(l) && !/lakeArt\(/.test(l))); t('每一格重畫的雪都有看積雪量', bare.length, 0);
+}
+
 /* ── 不會突然跳 ── 每 0.1 秒看一次，走過三天和跨年前後；整個過程的變化夠慢 */
 function smooth() {
-  const worst = (from, hours) => J(`(()=>{const most={},keep={};for(let i=0;i<=${hours * 36000};i++){const s=skyAt(${from}+i*100),rgb=parseInt(s.air.slice(1),16),now={light0:s.light[0],light1:s.light[1],light2:s.light[2],air0:(rgb>>16)/255,air1:(rgb>>8&255)/255,air2:(rgb&255)/255,dark:s.dark,lamp:s.lamp,snow:s.snow,rain:s.rain,clear:s.clear,grey:s.grey,wet:s.wet,sun:s.sun,star:s.star,moon:s.moon};for(const k in now){if(i)most[k]=Math.max(most[k]||0,Math.abs(now[k]-keep[k]));keep[k]=now[k]}}return most})()`);
+  const worst = (from, hours) => J(`(()=>{const most={},keep={};for(let i=0;i<=${hours * 36000};i++){const s=skyAt(${from}+i*100),rgb=parseInt(s.air.slice(1),16),now={light0:s.light[0],light1:s.light[1],light2:s.light[2],air0:(rgb>>16)/255,air1:(rgb>>8&255)/255,air2:(rgb&255)/255,dark:s.dark,lamp:s.lamp,snow:s.snow,rain:s.rain,clear:s.clear,grey:s.grey,wet:s.wet,cover:s.cover,sun:s.sun,star:s.star,moon:s.moon};for(const k in now){if(i)most[k]=Math.max(most[k]||0,Math.abs(now[k]-keep[k]));keep[k]=now[k]}}return most})()`);
   for (const [name, from, hours] of [['平常', Date.UTC(2027, 0, 5), 5], ['跨年前', PARTY[0] - 18e5, 1], ['跨年後', PARTY[1] - 18e5, 1]]) { const m = worst(from, hours);
     for (const k in m) t(`${name} ${k} 沒有突然跳（最多 ${m[k].toFixed(4)}）`, m[k] < (/^light|^air/.test(k) ? .012 : .035)); }
   t('真的有在變', worst(Date.UTC(2027, 0, 5), 1).light0 > 0);
@@ -104,7 +117,7 @@ function quiet() {
 
 /* ── 掛接 ── 減少動態效果時雨雪不動、天空各處都畫得出來 */
 function wired() {
-  const s = J('skyNow()'); for (const [k, v] of [['phase', 'string'], ['dark', 'number'], ['weather', 'string'], ['wet', 'number'], ['snow', 'number']]) t('skyNow 有 ' + k, typeof s[k], v);
+  const s = J('skyNow()'); for (const [k, v] of [['phase', 'string'], ['dark', 'number'], ['weather', 'string'], ['wet', 'number'], ['snow', 'number'], ['cover', 'number']]) t('skyNow 有 ' + k, typeof s[k], v);
   for (const p of ['day', 'dusk', 'night', 'dawn']) for (const w of ['snow', 'rain', 'clear', 'cloudy']) { r(`skyFix('${p},${w}')`); for (const [x, y] of [[21, 34], [6, 8], [36, 24], [70, 24], [100, 55], [62, 74], [12, 54]]) r(`S.x=${x}*T;S.y=${y}*T;S.b=null;cam.x=S.x;cam.y=S.y;clock+=1;render()`); } t('十六種天空在七個地方都畫得出來', true); r('skyFix()');
   /* 減少動態效果：雨雪停在原地，數量也少很多 */
   const root = path.join(__dirname, '..'), sources = load.scripts(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/REDUCED=[^,;]*matches/, 'REDUCED=true') }));
@@ -113,5 +126,5 @@ function wired() {
   for (const w of ['night,rain', 'day,snow']) { t(w + ' 減少動態時不會動', drops(calm, w, 3), drops(calm, w, 9)); t(w + ' 平常會動', drops(g, w, 3) !== drops(g, w, 9)); t(w + ' 減少動態時少很多', JSON.parse(drops(calm, w, 3)).length < JSON.parse(drops(g, w, 3)).length * .5); }
   const order = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'); t('有載入台詞和天空', order.indexOf('js/core/sky-lines.js') > 0 && order.indexOf('js/core/sky-lines.js') < order.indexOf('js/core/sky.js'));
 }
-(async () => { for (const f of [together, days, weathers, smooth, party, roofs, bright, tell, quiet, wired]) try { await f(); } catch (e) { bad++; console.log('✗', f.name, e.stack.split('\n').slice(0, 4).join('\n')); }
+(async () => { for (const f of [together, days, weathers, snowy, smooth, party, roofs, bright, tell, quiet, wired]) try { await f(); } catch (e) { bad++; console.log('✗', f.name, e.stack.split('\n').slice(0, 4).join('\n')); }
   console.log(`天空 ${ok}/${ok + bad} 通過`); process.exitCode = bad ? 1 : 0; })();

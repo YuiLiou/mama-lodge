@@ -16,6 +16,7 @@ grep -n "partyNow" docs/shared.md
 | `MENUS`、`menuKey(e,d)` | core/input.js | 可以用方向鍵選按鈕的視窗；新的選單視窗只有按鈕時，把 id 加進 `MENUS` 就好 |
 | `showHome()`、`homeStay()`、`homeResume(k)` | core/home.js | 打開回首頁的確認視窗、是不是停在首頁、進遊戲時接回上次的狀況 |
 | `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
+| `drawSnowy(g,c,x,y)`、`snowed(g,f)`、`snowArt(c,g)`、`snowPen(r,h)`、`SNOW` | core/sky.js、core/base.js | 戶外的雪另外畫一層，晴天和雨天不畫，見 `docs/sky.md` |
 | `skyNow()`、`skyLamp()`、`skyOpen(x,y)`、`skyFix()` | core/sky.js | 現在的時段和天氣、燈多亮、這一格是不是露天、開發時固定天氣（也可以在網址加 `?sky=night,rain`），見 `docs/sky.md` |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |

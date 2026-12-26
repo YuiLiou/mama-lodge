@@ -93,13 +93,13 @@ function plotGrass(r,q,x,y){const X=x*T,Y=y*T,gold=plotAt(x,y)===1,[a,b,tuft,tip
 
 /* 空地的牌子：原本的小房子牌子下面掛著一塊寫號碼的板子，顏色和小地圖一樣 */
 const plotSigns=[];
-function plotSign(i){return plotSigns[i]??=(()=>{const[c,g]=mk(68,46),r=rect(g),[no,k]=[i+1,PLOTS[i].c];g.drawImage(landSignC,0,0);r(27,21,1,3,INK);r(40,21,1,3,INK);r(25,23,18,14,INK);r(26,24,16,12,k);r(26,24,16,1,'#ffffff66');
+function plotSign(i){return plotSigns[i]??=(()=>{const[c,g]=mk(68,46),r=rect(g),[no,k]=[i+1,PLOTS[i].c];c.snow=landSignC.snow;g.drawImage(landSignC,0,0);r(27,21,1,3,INK);r(40,21,1,3,INK);r(25,23,18,14,INK);r(26,24,16,12,k);r(26,24,16,1,'#ffffff66');
  for(const[a,b,w,h]of[[[33,26,3,8],[32,27,1,1],[32,33,5,1]],[[31,26,6,2],[35,28,2,1],[31,29,6,2],[31,31,2,1],[31,32,6,2]],[[31,26,6,2],[35,28,2,4],[32,29,3,2],[31,32,6,2]]][no-1])r(a,b,w,h,'#fff');return c})()}
 /* 每塊空地的牌子立在哪裡：[左邊的點 x, 底部的點 y]，路從下面穿過去 */
 const PLOT_SIGNS=[[29*T-2,46*T],[29*T-2,76*T],[107*T-2,47*T]];
 /* 空地的邊界：沿著路和樹叢插一排小旗子 */
 const PLOT_FLAGS=PLOTS.flatMap(({x0,y0,x1,y1,c},i)=>{const a=[];for(let x=x0;x<=x1+1;x+=i?5:39)for(const y of[y0,y1+1])if(i!==1||y!==y0||x!==31)a.push([x*T,y*T+(y===y0?1:0),c]);if(i)for(let y=y0+6;y<y1;y+=6)a.push([x0*T,y*T,c],[(x1+1)*T,y*T,c]);return a});
 function placeItems(g,r,cx,cy,t){const list=[];
- PLOT_SIGNS.forEach(([x,y],i)=>{if(x-cx<VW&&x+68>cx&&y-46-cy<VH&&y>cy)list.push({y:y-2,d(){g.drawImage(plotSign(i),x-cx,y-46-cy)}})});
+ PLOT_SIGNS.forEach(([x,y],i)=>{if(x-cx<VW&&x+68>cx&&y-46-cy<VH&&y>cy)list.push({y:y-2,d(){drawSnowy(g,plotSign(i),x-cx,y-46-cy)}})});
  for(const[x,y,c]of PLOT_FLAGS){const X=x-cx|0,Y=y-cy|0;if(X<-12||Y<0||X>VW+4||Y>VH+20)continue;list.push({y,d(){const w=REDUCED?0:Math.round(Math.sin(t*3+x*.1+y));r(X-1,Y-17,3,18,INK);r(X,Y-16,1,16,'#c9a87a');for(let i=0;i<7;i++)r(X+1+i,Y-16+(i>3?w:0),1,6-(i>>1),i===6?INK:c)}})}
  return list}

@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 右上角小地圖和大地圖 ─────────
-   地形先畫成一張小圖（一格一點），只有房子蓋好、拆掉時（mapStale）才重畫；人、船、碼頭每秒畫幾次疊上去。
+   地形先畫成一張小圖（一格一點），只有房子蓋好、拆掉（mapStale）或雪積起來、融掉時才重畫；人、船、碼頭每秒畫幾次疊上去。
    新手引導有給目標（guideSpot，回傳 {x,y} 點座標）就閃一個記號，太遠就貼在邊緣指方向；沒有這個函式也沒關係 */
 const MINI={w:30,h:23,k:4,every:.12},[mapC,mapPen]=mk(MW,MH); /* 看得到幾格、一格幾點、幾秒畫一次 */
 const MAP_ROOM=['#b98a5e','#a8bcb0','#a8707a','#7f93b8','#8f86b5','#b58a9c','#a8855e'];
@@ -11,11 +11,12 @@ function mapHue(x,y){const i=at(x,y),f=floor[i],b=built[i],p=plotAt(x,y);
  if(f===6)return['#4f8ea6','#3b7694','#2c5f82','#235072'][Math.min(3,lakeDeep[i]>>1)];
  if(p>=0)return mixHue('#dfe8f2',PLOTS[p].c,(x+y)%2?.42:.34);
  if(f===10)return'#c98f56';if(f===13||f===9)return'#a58a68';if(f===11||f===12)return'#b9a9ae';if(f===7)return'#8f9aa8';
- if(f===8)return x>=LODGE?'#7fa58c':'#cfdce8';
+ if(f===8)return x>=LODGE?'#7fa58c':mapWhite?'#cfdce8':'#a3c39a';
  if(f)return MAP_ROOM[look[i]]||'#a8855e';
  return x>=LODGE?'#1c332f':'#141d2c'}
 const solidTree=new Set([...TREES,...LAKE_TREES].map(([x,y])=>at(x,y)));
-function mapDraw(){if(!mapStale)return;mapStale=false;const r=rect(mapPen);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)r(x,y,1,1,mapHue(x,y))}
+let mapWhite=true; /* 地上有沒有雪：院子的顏色不一樣 */
+function mapDraw(){const white=skyNow().cover>.5;if(white!==mapWhite){mapWhite=white;mapStale=true}if(!mapStale)return;mapStale=false;const r=rect(mapPen);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)r(x,y,1,1,mapHue(x,y))}
 
 /* ── 小地圖 ── */
 const miniC=$('miniMap'),miniG=miniC.getContext('2d');miniC.width=MINI.w*MINI.k;miniC.height=MINI.h*MINI.k;let miniAt=-9,miniBottom=0;

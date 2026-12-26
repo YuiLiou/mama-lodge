@@ -20,6 +20,9 @@ function skyBlock(b){let a=skyBlocks.get(b);if(a)return a;const head=n=>skyDraw(
 const skyFete=()=>srv()>=SKY_PARTY[0]&&srv()<SKY_PARTY[1]; /* 現在是不是跨年那四小時 */
 const skyParty=k=>skySlot(k)<SKY_PARTY[1]&&skySlot(k+1)>SKY_PARTY[0];
 const skyKind=k=>skyParty(k)?'snow':skyBlock(Math.floor(k/16))[(k%16+16)%16];
+/* 第 k 段天氣過完，地上有沒有雪：下雪有，下雨和晴天沒有，陰天跟前一段一樣（不會連續兩段陰天） */
+const SKY_PILE=6e4,SKY_MELT=2e4; /* 幾毫秒積滿、融光 */
+const skyWhite=k=>{const w=skyKind(k);return+(w==='snow'||w==='cloudy'&&skyKind(k-1)==='snow')};
 function skySlotAt(ms){let k=Math.floor(ms/SKY_SLOT);if(ms<skySlot(k))k--;else if(ms>=skySlot(k+1))k++;return k}
 
 /* ── 光線 ── 用 overlay 疊在畫好的畫面上：0.5 是原本的樣子，大於變亮、小於變暗，白的雪和黑的外框都留得住。
@@ -38,11 +41,12 @@ function skyAt(ms,fix=null){const party=ms>=SKY_PARTY[0]&&ms<SKY_PARTY[1],k=skyS
  const level=w=>(weather===w?q:0)+(was===w?1-q:0),snow=fix&&fix[1]?+(weather==='snow'):(weather==='snow'?q*much(k):0)+(was==='snow'?(1-q)*much(k-1):0);
  const rain=level('rain'),clear=level('clear'),grey=rain+level('cloudy'),day=1-dark;
  const wet=fix&&fix[1]?rain:weather==='rain'?clamp(age/4e4,0,1):was==='rain'?1-skyEase(age/9e4):0;
+ const old=skyWhite(k-1),now=skyWhite(k),cover=fix&&fix[1]?+(weather==='snow'):old+(now-old)*skyEase(age/(now?SKY_PILE:SKY_MELT)); /* 地上的積雪 */
  /* 陰天和雨天：顏色往灰的靠，也暗一點；下雪的白天也沒有那麼亮 */
  const c=skyMix(SKY_LIGHT,u,(a,b,v)=>[1,2,3].map(i=>a[i]+(b[i]-a[i])*v)),mean=(c[0]+c[1]+c[2])/3,g=grey*.8+(1-grey)*(1-clear)*day*.4,low=1-grey*(.09*day+.02)-rain*.04;
  const light=c.map((v,i)=>(v+(mean*[1,.965,1.05][i]-v)*g)*low);
  const air=mixHue(skyMix(SKY_AIR,u,(a,b,v)=>mixHue(a[1],b[1],v)),mixHue('#8fa0b2','#1b2536',dark),Math.min(1,grey*.85+(1-grey)*(1-clear)*day*.45));
- return{phase,dark,weather,wet,snow,rain,clear,grey,day,light,air,
+ return{phase,dark,weather,wet,cover,snow,rain,clear,grey,day,light,air,
   lamp:skyEase((dark-.12)/.5),      /* 燈有多亮：天色一暗就開，清晨才關 */
   sun:day*clear,                    /* 陽光：水面的反光、照進窗戶的光 */
   star:dark*(1-grey)*(.6+.4*clear), /* 星星：下雪的晚上維持原本的樣子，晴天的晚上再多一點 */
@@ -51,6 +55,9 @@ function skyAt(ms,fix=null){const party=ms>=SKY_PARTY[0]&&ms<SKY_PARTY[1],k=skyS
 let skyMemo=null,skyMemoAt=-1;
 function skyNow(){const n=Math.floor(srv()/50);if(n!==skyMemoAt||!skyMemo){skyMemoAt=n;skyMemo=skyAt(n*50,skyFixed)}return skyMemo}
 const skyLamp=()=>skyNow().lamp;
+/* 積雪：snowed 用現在的積雪量畫 f 裡的東西，沒有雪就不畫；drawSnowy 畫一張圖和它的積雪層（c.snow） */
+function snowed(g,f){const v=skyNow().cover;if(v<=0)return;const was=g.globalAlpha;g.globalAlpha=was*v;f();g.globalAlpha=was}
+function drawSnowy(g,c,x,y){g.drawImage(c,x,y);if(c.snow)snowed(g,()=>g.drawImage(c.snow,x,y))}
 /* 固定時段或天氣（只在本機）：'night,rain'、'day'、'clear'，空白就恢復 */
 function skyFix(text=''){if(!LOCAL)return null;const a=String(text).split(/[,.]/),p=a.find(q=>q in SKY_WORD.phase),w=a.find(q=>q in SKY_WORD.weather);skyFixed=p||w?[p,w]:null;skyMemo=null;return skyFixed}
 skyFix(/[?&]sky=([\w,.]+)/.exec(location.search)?.[1]);

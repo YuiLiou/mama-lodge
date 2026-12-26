@@ -56,13 +56,13 @@ function landFlat(r,t,x,y){const k=LAND_OF[t],X=x*T,Y=y*T,q=landDice(x,y);
  if(k==='path'){for(const[a,b,w,h]of[[1,1,8,6],[10,2,5,5],[2,9,5,5],[8,9,7,6]]){r(X+a,Y+b,w,h,'#4b4f5e');r(X+a,Y+b,w,h-1,'#8b91a0');r(X+a+1,Y+b,w-3,1,'#b3b9c6')}}
  else if(k==='door'){r(X,Y,T,T,'#5a3a29');for(let i=0;i<4;i++)r(X,Y+i*4,T,3,i%2?'#8a5d39':'#94663f');r(X+3,Y+4,10,8,'#6b7a4a');r(X+4,Y+5,8,6,'#7f9058')}}
 /* 民宿這一邊畫在 bg，伊達邵那塊畫在湖的底圖上（那一塊還沒看過就先不用畫） */
-function landGround(x,y,r=x<LODGE?rect(bg):lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
+function landGround(x,y,r=x<LODGE?bgPen:lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
  if(landHigh(up))r(x*T,y*T,T,3,'rgba(16,12,28,.32)')} /* 窗戶照在地上的光看天色，在 core/sky.js 的 skyPatches */
 function landPaint(){for(let y=LAND;y<MH;y++)for(let x=0;x<LODGE;x++)landGround(x,y)}
 /* 立起來的東西：牆、窗戶、門、圍籬。圖寬 20、高 34，格子的左上角在 (2,16)。
    s 是四邊有沒有接著牆：1 左 2 右 4 上 8 下；mode 1 是門開著，2 是直的門 */
 const landPics={};
-function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{const[e,g]=mk(20,34),r=rect(g),k=LAND_OF[t],L=s&1,R=s&2,U=s&4,D=s&8,c=LAND_LOOKS[t%10]||LAND_LOOKS[0],cap=mixHue(c[3],c[2],.25),hi=mixHue(c[3],c[2],.7);
+function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{const[e,g]=mk(20,34),r=snowArt(e,g),k=LAND_OF[t],L=s&1,R=s&2,U=s&4,D=s&8,c=LAND_LOOKS[t%10]||LAND_LOOKS[0],cap=mixHue(c[3],c[2],.25),hi=mixHue(c[3],c[2],.7);
  const snowOn=(x,y,w,h)=>{r(x,y+1,w,h-1,'#c9d8e8');r(x,y,w,h-1,'#f2f7fc')};
  if(k==='fence'){const post=x=>{r(x-1,13,5,19,INK);r(x,14,3,17,'#a9764a');r(x,14,1,17,'#c89a63');snowOn(x-1,12,5,3)},rail=(x,w)=>{for(const y of[18,24]){r(x,y-1,w,5,INK);r(x,y,w,3,'#8a5d39');r(x,y,w,1,'#b98452')}r(x,17,w,1,'#e6eff7')};
   if(L)rail(2,8);if(R)rail(10,8);if(U){r(8,8,4,12,INK);r(9,8,2,12,'#b98452')}if(D){r(8,20,4,14,INK);r(9,20,2,14,'#8a5d39')}if(!L&&!R&&!U&&!D)rail(3,14);post(9);if(!D&&!U)for(const x of[4,14]){if(x<9?L||!R:R||!L){r(x-1,16,4,14,INK);r(x,17,2,12,'#b98452');r(x-1,15,4,2,'#f2f7fc')}}return e}
@@ -85,7 +85,7 @@ function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{c
 const landSides=(x,y,t,see)=>{const f=LAND_OF[t]==='fence'?o=>LAND_OF[o]==='fence'||landWall(o):landWall,down=LAND_OF[t]==='fence'?f:landHigh;return(f(see(x-1,y))?1:0)|(f(see(x+1,y))?2:0)|(f(see(x,y-1))?4:0)|(down(see(x,y+1))?8:0)};
 /* 門前後有人就打開 */
 const landAjar=(x,y)=>crew().some(k=>here(k)&&Math.abs(P[k].x-(x+.5)*T)<15&&Math.abs(P[k].y-(y+.7)*T)<19);
-function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;g.drawImage(landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16);if(LAND_OF[t]==='window'&&!landHigh(see(x,y+1)))skyGlass(g,X-2,Y-16)}
+function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;drawSnowy(g,landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16);if(LAND_OF[t]==='window'&&!landHigh(see(x,y+1)))skyGlass(g,X-2,Y-16)}
 const landTall=t=>LAND_SHUT[t+1]||LAND_OF[t]==='door';
 
 /* ── 給 core/render.js 用的 ── 只處理畫面上看得到的格子 */
@@ -93,7 +93,7 @@ const landSeen=(cx,cy)=>[Math.max(0,Math.floor(cx/T)),Math.max(0,Math.floor(cy/T
 /* 草稿也算進去時，這格看起來是什麼 */
 const landLook=(x,y)=>{if(landPlan){const c=landPlan.want.get(landId(x,y));if(c)return c.t}return landAt(x,y)};
 /* 入口的牌子：一間小房子和一支鎚子，掛在兩根柱子上。立在哪裡看 core/places.js */
-const [landSignC,lsg]=mk(68,46);{const r=rect(lsg);for(const x of[2,61]){r(x,8,5,37,INK);r(x+1,9,3,35,'#8a5d39');r(x+1,9,1,35,'#b98452');r(x-1,6,7,3,'#f2f7fc')}
+const [landSignC,lsg]=mk(68,46);{const r=snowArt(landSignC,lsg);for(const x of[2,61]){r(x,8,5,37,INK);r(x+1,9,3,35,'#8a5d39');r(x+1,9,1,35,'#b98452');r(x-1,6,7,3,'#f2f7fc')}
  r(10,2,48,20,INK);r(11,3,46,18,'#a9764a');r(11,3,46,1,'#d8ae7f');r(11,12,46,1,'#8a5d39');r(11,20,46,1,'#6b452e');r(10,0,48,3,'#f2f7fc');r(13,3,6,1,'#f2f7fc');r(40,3,9,1,'#f2f7fc');for(const x of[7,58]){r(x,7,3,2,INK);r(x,14,3,2,INK)}
  r(19,10,13,9,INK);r(20,11,11,7,'#fbf0d2');r(24,13,3,5,'#7d5539');r(21,12,2,2,'#4b7fc4');r(28,12,2,2,'#4b7fc4');for(let i=0;i<6;i++)r(25-i,5+i,1+i*2,1,i<5?'#c9484f':INK);
  r(38,6,11,5,INK);r(39,7,9,3,'#c3ccd6');r(39,7,9,1,'#fff');r(42,10,4,10,INK);r(43,10,2,9,'#f0c96d')}

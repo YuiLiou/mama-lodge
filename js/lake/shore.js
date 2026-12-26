@@ -72,11 +72,11 @@ const STREET_LIGHTS=[[1690,1802,828],[1802,1922,828],[1922,2050,828],[1604,1690,
 for(const[x,y]of[[41.6,34],[41.6,41],[41.6,48],[41.6,54],[44.2,60.5],[41.6,66],[41.6,72],[50.6,54.8],[60.5,75.6],[65.4,75.6],[57.6,79],[104.8,51.8],[107.4,47],[107.4,41],[107.4,35],[107.4,29],[107.4,23],[121.4,60.4],[129.8,60.4],[73.6,37.4]])LAMPS.push([x*T|0,y*T|0,LAMP_C,'post',0]);
 function shoreItems(g,r,cx,cy,t){const list=[];if(cx+VW<40*T)return list;
  for(const a of SHORE_ART){const w=a.img.width,h=a.img.height,X=a.at[0]-(w>>1)-cx|0,Y=a.at[1]-h-cy|0;if(X<-w||Y<-h||X>VW||Y>VH)continue;
-  list.push({y:a.at[1]-2,d(){g.drawImage(a.img,X,Y);if(a.smoke)for(let i=0;i<4;i++){const q=REDUCED?i/4:(t*.4+i/4)%1;g.globalAlpha=.6*(1-q);r(a.at[0]+a.smoke[0]-cx+Math.sin(q*6+i)*3|0,a.at[1]+a.smoke[1]-cy-q*18|0,3,3,'#eef4fa');g.globalAlpha=1}}})}
+  list.push({y:a.at[1]-2,d(){drawSnowy(g,a.img,X,Y);if(a.smoke)for(let i=0;i<4;i++){const q=REDUCED?i/4:(t*.4+i/4)%1;g.globalAlpha=.6*(1-q);r(a.at[0]+a.smoke[0]-cx+Math.sin(q*6+i)*3|0,a.at[1]+a.smoke[1]-cy-q*18|0,3,3,'#eef4fa');g.globalAlpha=1}}})}
  /* 步道靠湖那一側的矮欄杆，平台的三邊也有 */
  for(const[x0,y0,x1,y1]of SHORE_RAILS){if(x1*T<cx||x0*T>cx+VW||y1*T<cy-20||y0*T>cy+VH+20)continue;
-  if(x0===x1)for(let y=y0;y<y1;y+=2){const X=x0*T-cx|0,Y=y*T-cy|0;list.push({y:y*T+4,d(){r(X-1,Y-9,4,13,INK);r(X,Y-8,2,11,'#8a6340');r(X-1,Y-10,4,2,'#f2f7fc');r(X,Y+3,1,T*2-12,'#6b4a30');r(X+1,Y-3,1,T*2,'#4a3423')}})}
-  else for(let x=x0;x<x1;x++){const X=x*T-cx|0,Y=y0*T-cy|0;list.push({y:y0*T+2,d(){r(X,Y-7,T,4,INK);r(X,Y-6,T,2,'#a9764a');r(X+6,Y-9,4,13,INK);r(X+7,Y-8,2,11,'#8a6340');r(X+6,Y-10,4,2,'#f2f7fc')}})}}
+  if(x0===x1)for(let y=y0;y<y1;y+=2){const X=x0*T-cx|0,Y=y*T-cy|0;list.push({y:y*T+4,d(){r(X-1,Y-9,4,13,INK);r(X,Y-8,2,11,'#8a6340');snowed(g,()=>r(X-1,Y-10,4,2,'#f2f7fc'));r(X,Y+3,1,T*2-12,'#6b4a30');r(X+1,Y-3,1,T*2,'#4a3423')}})}
+  else for(let x=x0;x<x1;x++){const X=x*T-cx|0,Y=y0*T-cy|0;list.push({y:y0*T+2,d(){r(X,Y-7,T,4,INK);r(X,Y-6,T,2,'#a9764a');r(X+6,Y-9,4,13,INK);r(X+7,Y-8,2,11,'#8a6340');snowed(g,()=>r(X+6,Y-10,4,2,'#f2f7fc'))}})}}
  return list}
 const SHORE_RAILS=[[44,31,44,55],[44,59,44,76],[44,55,51,55],[44,59,51,59],[51,55,51,59]];
 /* 掛著的燈籠和光暈，畫在人的上面 */

@@ -18,4 +18,9 @@ const KEYS=Object.keys(CAST);
 /* 共用小工具：mk 開一張畫布、rect 畫方塊、el 做網頁元素 */
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};
 const rect=g=>(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+/* 積雪另外畫一層，下雨和晴天才能融掉：snowPen 看顏色分，SNOW 裡的顏色畫到 h（積雪那張），其他的畫到 r，順便擦掉底下的雪。
+   所以 SNOW 的顏色只能拿來畫戶外的雪，別的白色要換一個；snowArt 給一張圖加上積雪層（c.snow），用 core/sky.js 的 drawSnowy 畫出來 */
+const SNOW=new Set(['#f2f7fc','#c9d8e8','#e6eff7','#e8f0fb','#d5e2ee','#c5d3e4','#eef4fa','#c9d8e4','#dfe9f2','#dbe6f0','#e2ebf4','#b4c6d6']);
+const snowPen=(r,h)=>{const s=rect(h);return(x,y,w,e,c)=>{if(SNOW.has(c))s(x,y,w,e,c);else{r(x,y,w,e,c);h.clearRect(x,y,w,e)}}};
+const snowArt=(c,g)=>{const[e,h]=mk(c.width,c.height);c.snow=e;return snowPen(rect(g),h)};
 const el=(n,o={},...c)=>{const e=Object.assign(document.createElement(n),o);e.append(...c);return e};

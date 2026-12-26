@@ -11,7 +11,7 @@ function yard(g,cx,cy,w,h,path){const r=rect(g);
   if(road){r(X,Y,T,T,'#8a7355');for(let n=0;n<5;n++)r(X+q(n)*14|0,Y+q(n+9)*15|0,2,1,n%2?'#9c8566':'#75603f');continue}
   r(X,Y,T,T,GRASS[i+j&1]);for(let n=0;n<3;n++){const a=X+(q(n)*14|0),b=Y+(q(n+5)*12|0);r(a,b+1,1,2,'#5f9566');r(a+2,b,1,3,'#5f9566')}
   if(q(20)<.16){const a=X+(q(21)*6|0),b=Y+(q(22)*8|0);r(a+1,b,6,1,'#e6eff7');r(a,b+1,9,2,'#e6eff7');r(a+2,b+3,5,1,'#b9cbd8')}}}
-const pine=(g,x,y)=>{g.globalAlpha=.3;g.fillStyle='#000';g.fillRect(x-9,y-3,18,3);g.globalAlpha=1;g.drawImage(treeC,x-15,y-44)};
+const pine=(g,x,y)=>{g.globalAlpha=.3;g.fillStyle='#000';g.fillRect(x-9,y-3,18,3);g.globalAlpha=1;g.drawImage(treeC,x-15,y-44);g.drawImage(treeC.snow,x-15,y-44)}; /* 介紹頁一直是下雪天 */
 
 /* ───────── 招式示範 ─────────
    foes 史萊姆站在哪裡（離角色幾點），chase 會撲過來，swing 邊放招邊揮武器（一定也會撲過來），pal 旁邊有一個朋友，
