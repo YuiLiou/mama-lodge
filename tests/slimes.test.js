@@ -91,6 +91,21 @@ for (const kind of ['green', 'blue']) t(`1 級：${kind} 和以前一樣會撲�
   r(`${set}stir();strike(slime(I),100);step(30*14,false)`); t('打一打跑掉，過一陣子也會變回來', r('nameOfSort(slime(I).sort)'), plain); t('變回來是滿血，不會一出現就倒', r('slime(I).w'), null);
   r('stir();strike(slime(I),1)'); t('變回來之後可以正常打', r('slime(I).w.hp===slime(I).sort.hp-1')); r('step(30,false);stir();strike(slime(I),999)'); t('也打得倒', r('slime(I)'), null); }
 
+/* ── 旁邊的人分到經驗 ── 別人打倒第 I 隻（kind 那一種），自己離牠 far 格。before 是收到消息前做的事 */
+{ const near = (kind, far, before = '', lv = 1) => { const { g, r } = yard({ lv }); r(`globalThis.fall=()=>patch('slimes/s'+I,{n:W.slimes['s'+I].n+1,by:'@朋友',at:stime(),t:1});{let i=1,n=1;if('${kind}'==='horn'||'${kind}'==='lava')[i,n]=${FIND(kind)};else while(nameOfSort(slimeKind(1,n,0))!=='${kind}')n++;globalThis.I=i;fell2(${kind === 'horn' || kind === 'lava' ? 2 : undefined},REST+1000,n)}
+      step(1,false);stir();globalThis.go=f=>{const[x,y]=spotOf(I),a=x>336?-1:1;S.x=x+a*f*T;S.y=y};slime(I);fx.length=0;globalThis.kills=0;tourKill=()=>{kills++};globalThis.m0=money;globalThis.x0=xpOf(me);safe=clock+99;go(${far});${before};fall()`); return { g, r, xp: r('xpOf(me)-x0'), text: r("fx.filter(f=>f.text).map(f=>f.text).join()"), money: r('money-m0'), kills: r('kills') }; };
+  for (const [kind, xp] of [['green', 1], ['blue', 2], ['gold', 8], ['horn', 4], ['lava', 7]]) t(`${kind} 分到一半（進位）`, near(kind, 3).xp, xp);
+  let q = near('blue', 5.99); t('6 格以內有', q.xp, 2); t('飄字分得出來', q.text, '一起打 EXP +2'); t('字在自己腳下', q.r("fx.some(f=>f.text==='一起打 EXP +2'&&f.x===S.x&&f.y>S.y+10&&f.y<S.y+40)")); t('不分錢', q.money, 0); t('不算新手目標', q.kills, 0);
+  q.r(`patch('slimes/s'+I,{...W.slimes['s'+I]})`); t('同一筆再收到一次不會多算', q.r('xpOf(me)-x0'), 2); q.r('step(30,false);fall()'); t('已經倒下、還沒重生的不算', q.r('xpOf(me)-x0'), 2);
+  t('剛好超過 6 格沒有', near('blue', 6.01).xp, 0);
+  q = near('blue', 3, 'strike(slime(I),1)'); t('打過的拿全部，不是一半也不是一倍半', q.xp, 4); t('打過的有錢', q.money > 0); t('打過的飄字和以前一樣', /一起打/.test(q.text), false); q.r(`patch('slimes/s'+I,{...W.slimes['s'+I]})`); t('打過的再收到一次也不會多算', q.r('xpOf(me)-x0'), 4);
+  q = near('blue', 3, 'strike(slime(I),999);globalThis.fall=()=>patch("slimes/s"+I,{...W.slimes["s"+I],at:stime()})'); t('自己打倒的，雲端傳回來不會再分一次', q.xp, 4);
+  t('發呆沒有', near('blue', 3, 'stirredAt=clock-DOZE').xp, 0); t('倒下沒有', near('blue', 3, 'S.z=true').xp, 0); t('在船上沒有', near('blue', 3, 'S.b={n:0,t:1}').xp, 0);
+  t('在屋裡沒有', near('blue', 3, 'S.y=YARD*T-8;path[I].stuck=[S.x,S.y+20];path[I].till=clock+9').xp, 0); t('同樣的距離，在院子裡就有', near('blue', 3, 'S.y=YARD*T+8;path[I].stuck=[S.x,S.y+20];path[I].till=clock+9').xp, 2);
+  t('滿級不再累積', near('blue', 3, '', 15).xp, 0); t('差 1 就滿級，只加 1', near('blue', 3, "W.levels['@阿明_lulu'].x=2099;globalThis.x0=2099").xp, 1);
+  t('一次收到整包資料（登入、重新連線）不算', near('blue', 3, "patch('/',JSON.parse(JSON.stringify({...W,slimes:{...W.slimes,['s'+I]:{n:W.slimes['s'+I].n+1,by:'@朋友',at:stime()}}})));fall=()=>{}").xp, 0);
+  t('看的是被打倒的那一種，不是重生後的', (() => { const { r } = near('lava', 3); return r('path[I].sort===SORT.lava'); })()); }
+
 /* ── 好幾支手機一起玩 ── 除了位置，打倒史萊姆和等級也經過假雲端，太早重複打倒會被拒絕（和 rules.json 一樣） */
 class Yard extends Net {
   constructor(...a) { super(...a); this.box = { slimes: {}, levels: {} }; this.mail = []; this.lost = 0; for (const k in this.phones) this.hello(k); }
@@ -99,7 +114,7 @@ class Yard extends Net {
     for (const k in this.phones) { const g = this.phones[k]; for (let j = read[k]; j < g.writes.length; j++) { const [p, v] = g.writes[j], [, box, id] = p.split('/'); if (!this.box[box]) continue; const at = Math.round(this.base + this.now);
       if (box === 'slimes') { const o = this.box.slimes[id]; if (v.n !== (o ? o.n : 0) + 1 || o && at <= o.at + (o.w || 40) * 1000 - 5000) { this.lost++; continue; } this.box.slimes[id] = { ...v, at }; } else this.box.levels[id] = v;
       this.mail.push({ due: this.now + this.lag, path: box + '/' + id, v: this.box[box][id] }); } g.seen = g.writes.length; }
-    while (this.mail.length && this.mail[0].due <= this.now) { const { path, v } = this.mail.shift(); for (const j in this.phones) this.on(j, `patch('${path}',${JSON.stringify(v)})`); } } }
+    while (this.mail.length && this.mail[0].due <= this.now) { const { path, v } = this.mail.shift(); for (const j in this.phones) if (j !== this.cutAll) this.on(j, `patch('${path}',${JSON.stringify(v)})`); } } }
   late(k) { const g = this.add(k); this.hello(k); this.on(k, `patch('slimes',${JSON.stringify(this.box.slimes)});patch('levels',${JSON.stringify(this.box.levels)})`); return g; }
 }
 (async () => {
@@ -129,5 +144,11 @@ class Yard extends Net {
   /* 走掉之後放著不管 5 分鐘，三支手機同時變回來 */
   for (const k of ['lulu', 'afu', 'mama']) w.on(k, 'S.x=300;S.y=300'); await w.tick(150); w.same('過了三分鐘還一樣', 'kinds()'); await w.tick(170); const end = w.same('過了 5 分鐘還是一樣', 'kinds()'); t('強的都不見了', /horn|lava/.test(end), false);
   t('沒有多傳：每次打倒只有一筆', Object.values(w.phones).reduce((n, g) => n + g.writes.filter(([p]) => p.startsWith('world/slimes/')).length, 0), Object.values(w.box.slimes).reduce((n, o) => n + o.n, 0) + w.lost);
+  /* 四個人：一個打倒，一個打過，一個在旁邊，一個在遠遠的地方。旁邊那個中途斷線再接回來 */
+  { const y = new Yard(['lulu', 'afu', 'alu', 'mama']); await y.tick(2); const xp = k => y.on(k, 'xpOf(me)'), all = () => ['lulu', 'afu', 'alu', 'mama'].map(xp).join();
+    const i = +y.on('lulu', "HOMES.findIndex((_,i)=>nameOfSort(slime(i).sort)==='blue')"), stand = (k, dx) => y.on(k, `stir();safe=clock+99;{const q=slime(${i});S.x=clamp(q.x+(q.x>336?-1:1)*${dx},2*T,40*T);S.y=q.y}`), set = () => { stand('lulu', 20); stand('afu', 20); stand('alu', 50); stand('mama', 200); };
+    set(); y.on('afu', `strike(slime(${i}),1)`); y.on('lulu', `strike(slime(${i}),999)`); await y.tick(1); t('打倒的、打過的拿 4，旁邊的拿 2，遠的沒有', all(), '4,4,2,0'); await y.tick(8); t('等級存檔之後還是一樣', all(), '4,4,2,0'); y.same('大家看到的等級一樣', `Object.values(WHO).map(k=>obj(W.levels[Object.keys(W.levels).find(q=>q.startsWith(k+'_'))]).x|0).join()`);
+    await y.tick(40); set(); const was = xp('alu'); y.cutAll = 'alu'; y.on('lulu', `strike(slime(${i}),999)`); await y.tick(1); t('斷線時沒收到', xp('alu'), was); y.cutAll = ''; y.on('alu', `patch('/',JSON.parse(JSON.stringify({...W,slimes:${JSON.stringify(y.box.slimes)}})))`); await y.tick(1); t('接回來的整包資料不補發', xp('alu'), was);
+    await y.tick(42); set(); y.on('lulu', `strike(slime(${i}),999)`); await y.tick(1); t('接回來之後照樣分得到', xp('alu') > was); }
   console.log(`更強的史萊姆 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 })();

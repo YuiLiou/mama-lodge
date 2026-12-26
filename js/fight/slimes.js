@@ -40,11 +40,13 @@ function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.a
  if(w&&w.sort.lv&&w.sort!==sort){if(clock-w.t<HOLD)sort=w.sort;else{delete wounds[i];w=null}}
  const low=levelOf(me)<(sort.lv||0),tame=low&&!w,u=now/HOP+chance(i,99),h=Math.floor(u);
  const to=h=>[(HOMES[i][0]+.5+(chance(i,h)-.5)*4)*T,(HOMES[i][1]+.6+(chance(h,i+50)-.5)*2.4)*T];
- let p=path[i];if(p&&p.n===n&&p.stuck){const[x,y]=p.stuck;if(clock<p.till)return{i,n,sort,w,low,tame,p,ms:LEAP*2,hit:w?Math.max(0,1-(clock-w.t)/.25):0,x,y,z:0,q:1,grow:1};p=path[i]={n,h,a:[x,y],b:[x,y],on:false}}
+ let p=path[i];if(p&&p.n===n&&p.stuck){const[x,y]=p.stuck;p.sort=sort;if(clock<p.till)return{i,n,sort,w,low,tame,p,ms:LEAP*2,hit:w?Math.max(0,1-(clock-w.t)/.25):0,x,y,z:0,q:1,grow:1};p=path[i]={n,h,a:[x,y],b:[x,y],on:false}}
  if(!p||p.n!==n||h>p.h+1||h<p.h-1)p=path[i]={n,h,a:to(h-1),b:to(h),on:true};
  else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on,tame,puff(sort,h));p=path[i]={n,h,a:p.b,b,on:b===home}}
- const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),k=w?Math.max(0,1-(clock-w.t)/.25):0;
+ p.sort=sort;const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),k=w?Math.max(0,1-(clock-w.t)/.25):0;
  return{i,n,sort,w,low,tame,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*(w.push||TAP.push):0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*(w.push||TAP.push):0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
+/* 牠現在（或剛被打倒時）在哪裡，不含被打中的晃動。每支手機會差一點，因為牠會撲向不同的人 */
+function spotOf(i){const p=path[i];if(p.stuck&&clock<p.till)return p.stuck;const q=clamp((stime()+chance(i,99)*HOP-p.h*HOP)/LEAP,0,1);return[p.a[0]+(p.b[0]-p.a[0])*q,p.a[1]+(p.b[1]-p.a[1])*q]}
 const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
