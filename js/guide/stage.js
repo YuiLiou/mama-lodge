@@ -49,7 +49,7 @@ function stepStage(dt){clock+=dt;act.t+=dt;onTime();
  if(!act.cast&&act.t>=LEAD){act.cast=true;cast(act.slot)}held=!!act.q.swing&&act.cast&&act.t<act.last-REST_AFTER;
  fight(dt);magic(dt);cam.x+=(S.x-cam.x)*Math.min(1,dt*6);cam.y+=(S.y-cam.y)*Math.min(1,dt*6)}
 /* 和 core/render.js 的 render 同樣的前後順序，只畫院子裡有的東西 */
-function drawStage(g,w,h){cv=g;VW=w;VH=h;scale=(innerHeight>500?148:62)/6;const r=rect(g),cx=Math.round(cam.x-w/2),cy=Math.round(cam.y-h*.7);
+function drawStage(g,w,h){cv=g;VW=w;VH=h;const r=rect(g),cx=Math.round(cam.x-w/2),cy=Math.round(cam.y-h*.7);
  g.globalAlpha=1;yard(g,cx,cy,w,h);puddle(r,cx,cy);
  [...TREES.map(([x,y])=>({y:(y+.8)*T,d:()=>pine(g,x*T+8-cx,(y+1)*T-cy)})),...herd().map(o=>({y:o.y,d:()=>blob(g,r,o,cx,cy)})),
   ...Object.keys(P).map(k=>({y:P[k].y,d(){const p=P[k],x=Math.round(p.x-cx),y=Math.round(p.y-cy);if(p.dir===3)slash(g,p,x,y,k);if(k===me&&glow('zirou'))g.globalAlpha=.5;person(g,k,x,y,p.dir,0);g.globalAlpha=1;if(p.dir!==3)slash(g,p,x,y,k);

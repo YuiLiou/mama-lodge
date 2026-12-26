@@ -107,6 +107,13 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
   for (const k of ['jincheng', 'zirou', 'alu', 'huajiang', 'afu']) { const { held } = surround(k, 2); t(`${k} 三招輪流放，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
   t('安哥一直補血，被圍住站著不動還是會倒', surround('ange', 4).dead > 0);
 }
+/* 網路延遲：架好之後到結束前，身邊的史萊姆一刻都不能放開；結束後要放開 */
+{ const g = load(), r = c => g.run(c);
+  r(`for(let i=0;i<12;i++)HOMES[i]=i<4?[20+i%2,38+(i>>1)]:[-50,-50];join('afu','@阿明');W.levels[levelKey(me,'afu')]={x:xpFor(6),a:0,b:0,c:0};S.x=21*T;S.y=39.5*T;step(5,false);cast(1);step(5,false);globalThis.free=0;for(let i=0;i<165;i++){safe=clock+9;stir();step(1,false);if(around(80).some(o=>!(o.p.stuck&&clock<o.p.till)))free++}`);
+  t('網路延遲中間不放開', r('around(80).length>0&&free'), 0); r('step(30,false)'); t('網路延遲結束就放開', r('herd().some(o=>o.p.stuck&&clock<o.p.till)'), false); }
+/* 第三招的橫幅在角色腳下，不會疊到上面的欄位和小地圖（最低到 246）、右下的第三招圓鈕（從下面算 214） */
+{ const g = load(); for (const [w, h] of [[375, 812], [375, 667], [390, 844]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅的位置`, g.run('cutTop()*scale>246&&(cutTop()+38)*scale<=innerHeight-214')); }
+  for (const [w, h] of [[812, 375], [1100, 800]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅沒有超出畫面`, g.run('cutTop()>VH/2&&cutTop()+38<VH')); } }
 /* 隊友的效果只給附近的人 */
 for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
   g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336;S.y=600;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far},y:600,tx:336+${far},ty:600,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);

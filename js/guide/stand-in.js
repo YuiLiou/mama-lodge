@@ -5,7 +5,7 @@
    這一頁不連線：put 什麼都不送。遊戲檔案用到新的共用名稱時，npm test 會說缺了哪一個，補在這裡就好 */
 const IMG={},FACE={},P={},keys=new Set(),joy={x:0,y:0};
 let me='',playing=false,S=null,C=null,clock=0,skew=0,landPlan=null,touch=true,money=0,cues=[];
-let cv=null,VW=170,VH=112,scale=1;const cam={x:0,y:0};
+let cv=null,VW=170,VH=112;const cutTop=()=>6;const cam={x:0,y:0};
 const NOW=0,here=k=>!!P[k],crew=()=>Object.keys(P),placeOf=()=>'yard',roleOf=k=>k,nick=k=>CAST[k].n,open=()=>false,dozing=()=>false,block=()=>false,onLand=()=>false;
 function put(){return Promise.resolve()}
 function toast(){}function say(){}function ui(){}function beat(){}function save(){}function cash(){}function stickOff(){}function show(){}

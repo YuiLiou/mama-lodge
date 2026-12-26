@@ -1,6 +1,7 @@
 'use strict';
 /* ───────── 更新 ───────── */
-const cam={x:0,y:0};let VW=320,VH=200,VX=0,VY=0,scale=2;const cv=view.getContext('2d');
+const cam={x:0,y:0};let VW=320,VH=200,VX=0,VY=0,scale=2;const cutTop=()=>(VH>>1)+20; /* 第三招的橫幅從哪裡開始：鏡頭跟著人，所以是角色腳下 */
+const cv=view.getContext('2d');
 /* 鏡頭跟著自己走，一次大約看到一個房間 */
 const BAR=60;
 function resize(){if(!innerWidth||!innerHeight)return;scale=clamp(Math.round(Math.min(innerWidth,innerHeight)/190),2,6);VW=Math.ceil(innerWidth/scale);VH=Math.ceil(innerHeight/scale);view.width=VW;view.height=VH;view.style.width=VW*scale+'px';view.style.height=VH*scale+'px';cv.imageSmoothingEnabled=false;ui()}

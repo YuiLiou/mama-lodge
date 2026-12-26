@@ -69,8 +69,9 @@ const MOVE={
   {},
   {r:100,every:.25,first:.1,go(p,u){u.x+=u.dir===1?-24:24},tick(p,u){for(const o of around(100,u))lure(o,u,.35,17,.5,'ask')}},
   {r:95,end(p,u,mine){say(u.k,'不！是！我！',1.6);u.x=p.x;u.y=p.y;const a=around(95,p);for(const o of a)shove(o,p,30,1.8);if(mine)hitAll(a,20+VIT()*3+40*(1-hp/full()))}}],
+ /* 網路延遲：定住的秒數要比 every 長一點，中間才不會放開。貼在身邊的史萊姆只要放開 0.3 秒就咬得到人 */
  afu:[
   {r:120,every:.6,tick(p,u,mine){const o=around(120,p)[0];if(o){zap(p.x+16,p.y-44,o,'#8fd0ff');if(mine)strike(o,13+STR())}}},
-  {r:95,every:1,first:.1,tick(p,u){for(const o of around(95,u))freeze(o,.7,o.x,o.y,'lag');if(besideMe(u,95))perk.fast=clock+1.2}},
+  {r:95,every:1,first:.1,tick(p,u){for(const o of around(95,u))freeze(o,1.1,o.x,o.y,'lag');if(besideMe(u,95))perk.fast=clock+1.2}},
   {r:150,need:true,every:.45,first:.4,tick(p,u,mine){if(u.n>5)return;const a=around(150,p),o=a.find(o=>!u.hit[o.i+'.'+o.n])||a[0];if(!o)return;u.hit[o.i+'.'+o.n]=true;mark(u,o);if(mine)strike(o,24+STR()*2)}}]
 };
