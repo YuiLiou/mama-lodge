@@ -29,6 +29,12 @@ console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入�
 for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}\t${time(DAY / stroll(n))}`);
 const mb = b => (b * 60 / 1e6).toFixed(1) + ' MB'; console.log(`\n11 個人一小時：一般玩 ${mb(rate(11, .3, 3))}、一直打怪 ${mb(rate(11, .85, 14))}、全員閒晃 ${mb(stroll(11))}、全員站著不動 ${mb(still(11))}`);
 
+/* 線上派對（js/social/party.js）：11 個人都在、每個人都端 8 份（一則訊息加 8 筆刪除，一次寫入）、每個人都過去一次、吃 3 次。
+   過去和吃各多傳一次位置。倒數、菜單、彩帶都是自己算的，不用傳 */
+{ const n = 11, k = '@一二三四五六七八九十', id = 'cparty' + 'z'.repeat(18), many = f => { const data = { ['chat/' + id]: { k, text: '字'.repeat(80), at } }; for (let i = 0; i < f; i++) data['made/m' + at.toString(36) + i] = null; return size(`event: patch\ndata: ${JSON.stringify({ path: '/', data })}\n\n`) + TLS + CHUNK; };
+  const one = b => REPLY + n * b, most = n * one(many(8)) + n * 4 * one(move), plain = one(many(3)) + n * 4 * one(move);
+  console.log(`\n線上派對：一則訊息加 8 份食物，每個收到的人 ${many(8)} bytes。11 個人的一場：一個人端 3 份、大家都過去吃 3 次，多 ${(plain / 1000).toFixed(0)} KB；11 個人都端 8 份，多 ${(most / 1000).toFixed(0)} KB（一天 360 MB 的 ${(most / DAY * 100).toFixed(2)}%）`); }
+
 /* 每次登入或重新整理，都要把整間民宿下載一次。帳號只會增加，所以估算有多少帳號時會變多大 */
 const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
   for (let i = 0; i < people; i++) { const k = who(i); W.people[k] = { ...me, at }; W.wallet[k] = { c: 1234, d: '2026-12-31', h: 2, p: 2 }; W.names[k] = k.slice(1); W.msgs[k] = '字'.repeat(20); for (const r of ['mama', 'lulu', 'afu']) W.levels[k + '_' + r] = { x: 1234, a: 3, b: 3, c: 3, d: 3 }; }

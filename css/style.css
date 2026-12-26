@@ -250,6 +250,8 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #stallActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:8px 0 18px;background:var(--panel)}
 #stall button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}#stall .goods button:focus-visible{outline-offset:0}
 @media(min-width:480px){#stall .sw{grid-template-columns:repeat(8,44px)}}
+/* 買完還留在這一頁時（船上買蛋、送禮），圖縮小一點，「寄到了」那句才不會被按鈕蓋住 */
+@media(max-height:480px){#stall:has(#stallNote:not(:empty)) .giftPad{height:92px}#stall:has(#stallNote:not(:empty)) .giftPad canvas{width:auto!important;height:80px}}
 @media(max-height:480px){.giftPad{height:134px}#stall{padding:12px 18px}#stall header{margin-bottom:4px}#stallActs{bottom:-12px;margin:8px 0 -12px;padding:6px 0 12px}}
 /* 碼頭小吃：選朋友；收到的禮物（js/lake/snacks.js） */
 .friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:min(320px,42dvh);overflow:auto;overscroll-behavior:contain;padding:4px;margin:0 -4px}

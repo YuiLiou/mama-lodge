@@ -88,6 +88,10 @@ const swap = async () => {
   sky('day'); await s.run(4); t('天亮了也先不換', s.out(), 'night'); s.g.run(yard); await s.run(3); s.g.run(inside); await s.run(3); t('出門再回來就換回平常的', s.out(), 'home');
   sky('night'); s.g.run(yard); await s.run(3); t('戶外晚上還是戶外的歌', s.out(), 'yard'); s.g.run(inside); await s.run(3); t('晚上進屋放安靜的版本', s.out(), 'night');
 };
+/* 客廳有派對時放戶外那首；離開客廳或派對結束，換回屋裡的歌 */
+const ball = async () => { const s = stage(); await enter(s); await s.run(3); t('派對前放平常的歌', s.out(), 'home');
+  s.g.run("clockAt=1;W.names['@甲']='甲';W.chat.cpartymy3t4er4ika={k:'@甲',text:'派對',at:srv()};log()"); await s.run(3); t('人在別的地方，歌不變', s.out(), 'home'); s.g.run('S.x=18*T+8;S.y=9*T+11'); await s.run(3); t('走進客廳換熱鬧的歌', s.out(), 'yard');
+  s.g.run('W.chat={};log()'); await s.run(3); t('派對結束換回來', s.out(), 'home'); };
 /* 跨年那四小時畫面一直是晚上，屋裡照樣放平常的歌 */
 const fete = async () => { const s = stage(); await enter(s, inside, newYear); await s.run(3); t('跨年那一刻是遊戲的晚上', s.g.run('skyNow().dark'), 1); t('跨年時屋裡放平常的歌', s.out(), 'home'); s.g.run(yard); await s.run(3); s.g.run(inside); await s.run(3); t('跨年時出門再回來也一樣', s.out(), 'home'); };
 const power = async () => {
@@ -110,6 +114,6 @@ const button = async () => {
   s.g.run('MUSIC.volume(.2)'); t('音量記在手機', s.g.run('store.get().musicVol'), .2); t('沒有寫東西到雲端', s.g.writes.every(([p]) => !/music|vol/i.test(p)));
   const l = stage({}, { locked: true }); await enter(l); await l.run(3); t('瀏覽器不准播放時安靜等待', l.log.made, 0);
 };
-Promise.all([whole('home', inside, noon), whole('night', inside, deep), whole('yard', yard, noon), swap(), fete(), power(), button()])
+Promise.all([whole('home', inside, noon), whole('night', inside, deep), whole('yard', yard, noon), swap(), fete(), ball(), power(), button()])
   .catch(e => { bad++; console.log('✗ 音樂', e.stack.split('\n').slice(0, 5).join('\n')); })
   .then(() => { console.log(`音樂 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; });

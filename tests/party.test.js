@@ -123,8 +123,9 @@ async function rest() {
   /* 橫幅要等視窗關掉 */
   r("cards.length=0;partyTold.clear();sightHide=0;$('shop').open=true;step(30,false)"); t('開著視窗先不跳橫幅', r('cards.length'), 0); r("$('shop').open=false;step(30,false)"); t('關掉才跳', r("cards.filter(s=>s.endsWith('|party')).length"), 1);
   /* 閒晃：有派對就去客廳，之後留在客廳；額度不變；沒有派對和以前一樣 */
-  const stroll = load(), w = c => stroll.run(c); w(`performance.now=Date.now;${MORE}skyFix('clear');join('lulu','@阿明');clockAt=1;online=true;W.names['@甲']='甲';go(22,21);W.chat['cpartymy3t4er4ikabo']={k:'@甲',text:'派對',at:srv()};log();wanderStart()`); t('開始閒晃', w('!!wanderNow'));
+  const stroll = load(), w = c => stroll.run(c); w(`performance.now=Date.now;${MORE}skyFix('clear');join('lulu','@阿明');clockAt=1;online=true;W.names['@甲']='甲';go(22,21);W.chat['cpartymy3t4er4ikabo']={k:'@甲',text:'派對',at:srv()};log()`); t('有派對時每次都先挑客廳', w("(()=>{for(let i=0;i<40;i++){const g=wanderPick();if(!g||look[g.i]!==PARTY_ROOM)return i}return ''})()"), ''); t('沒派對時不會只挑客廳', w("(()=>{const c=W.chat;W.chat={};log();const a=[];for(let i=0;i<40;i++)a.push(look[wanderPick().i]);W.chat=c;log();return a.some(r=>r!==PARTY_ROOM)})()")); w('wanderStart()'); t('開始閒晃', w('!!wanderNow'));
   const run = async sec => { for (let i = 0; i < sec * 3; i++) { w('step(10,false)'); await quiet(); } }; await run(90); t('閒晃會走到客廳', w('partyHere()')); let out = 0; for (let i = 0; i < 30; i++) { await run(4); if (!w('partyHere()')) out++; } t('派對中留在客廳', out, 0); t('流量上限沒有變', w('wanderUsed()<=WANDER.most')); t('還在閒晃', w('!!wanderNow'));
 }
 
+process.exitCode = 1; /* 等不到回應時 node 會直接結束，那也要算失敗 */
 (async () => { codes(); await Promise.all([whole(), clash(), broken(), rest()]); console.log(`派對 ${n - bad}/${n} 通過`); process.exit(bad ? 1 : 0); })();

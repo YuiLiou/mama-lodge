@@ -137,6 +137,12 @@ t('收的人可以吃掉',await put(c,at('@阿甫','g19'),null),204);t('空出�
 /* 帶回民宿的食物：19 個代號，家具和禮物都用同一個。只有主人能吃掉（刪掉） */
 {const all='egg tofu douhua shroom kingshroom soup blacktea milktea teacake latte cocoa cinnamon cheesecake quiche mochi fishsoup eelstick teaice guabao'.split(' '),dish=(t,k,x=20)=>({t,c:0,k,x,y:20,px:x,py:20,by:k,at:N});
 for(const q of all){t('帶回民宿 '+q,await pat(a,{['made/mfood'+q]:dish(q,'@馬馬'),'wallet/@馬馬':{c:50,d:D}}),204);t('送 '+q,await put(a,'world/gifts/@阿甫/g9',{t:q,k:'@馬馬',at:N}),204);t('收下 '+q,await put(c,'world/gifts/@阿甫/g9',null),204);t('別人不能吃 '+q,await put(c,'world/made/mfood'+q,null),401);t('自己吃掉 '+q,await put(a,'world/made/mfood'+q,null),204)}}
+/* 線上派對：訊息和拿走自己的食物一次寫入。代號最長 24 個字；夾了別人的食物就整筆不算 */
+{const food=k=>({t:'egg',c:0,k,x:20,y:20,px:20,py:20,by:k,at:N}),say=(k,text='在客廳辦派對！')=>({k,text,at:N}),id='cpartymy3t4er4ikabcdefgh',eat=Object.fromEntries([...'12345678'].map(i=>['made/mpty'+i,null]));
+for(const i of'12345678')await put(a,'world/made/mpty'+i,food('@馬馬'));await put(c,'world/made/mpty9',food('@阿甫'));t('代號 24 個字',id.length,24);
+t('夾了別人的食物',await pat(a,{...eat,'made/mpty9':null,['chat/'+id]:say('@馬馬')}),401);t('整筆都沒寫',[(await get(a,'world/chat/'+id))[1],(await get(a,'world/made/mpty1'))[1]?.t,(await get(a,'world/made/mpty9'))[1]?.t].join(),',egg,egg');
+t('用別人的名字辦',await pat(a,{...eat,['chat/'+id]:say('@阿甫')}),401);t('開始派對',await pat(a,{...eat,['chat/'+id]:say('@馬馬')}),204);t('食物拿走了',(await get(a,'world/made/mpty8'))[1],null);t('大家看得到',(await get(c,'world/chat/'+id))[1].k,'@馬馬');t('時間是伺服器的',typeof(await get(c,'world/chat/'+id))[1].at,'number');
+t('別人加菜',await pat(c,{'made/mpty9':null,'chat/cpartymy3t4er4zz9':say('@阿甫','派對加菜！')}),204);t('別人不能改派對',await put(c,'world/chat/'+id,say('@阿甫')),401);t('代號 25 個字不行',await pat(a,{['chat/'+id+'i']:say('@馬馬')}),401);t('自己填時間不行',await pat(a,{'chat/cpartymy3t4er5zza':{k:'@馬馬',text:'x',at:9e12}}),401);t('81 個字不行',await pat(a,{'chat/cpartymy3t4er5zza':say('@馬馬','字'.repeat(81))}),401)}
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);

@@ -12,6 +12,7 @@
 | 湖、船、多人同步 | [lake.md](lake.md) |
 | 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
 | 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
+| 線上派對：怎麼算同一場、食物代號、流量 | [party.md](party.md) |
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
@@ -34,10 +35,10 @@ npm start
 npm test
 ```
 
-全部通過才開始改。十四組測試互不相干，趕時間可以同時跑（約 20 秒）：
+全部通過才開始改。十五組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie counter house boat map stalls wander rules account music sky; do node tests/$t.test.js & done; wait
+for t in files guide play newbie counter house boat map stalls wander rules account music sky party; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。
@@ -101,9 +102,9 @@ PORT=8781 LODGE_DB=/tmp/我的功能/world.json npm start
 | 最上面一排 | 線上名單、錢、蓋房子、字條、動態 |
 | 第二排左邊 | 經驗條 |
 | 第二排右邊 | 首頁、音樂 |
-| 經驗條下面（最寬到畫面寬減 158px） | 加點按鈕、目標、閒晃的按鈕和橫條 |
+| 經驗條下面（最寬到畫面寬減 158px） | 照順序：派對、加點、禮物、新手目標、閒晃的按鈕和橫條。橫式只留前兩個 |
 | 首頁和音樂下面（126×120，橫式 126×90） | 小地圖 |
-| 中間上方 | 提示訊息、地名、景點介紹，三者不能互相蓋住 |
+| 中間上方 | 提示訊息、地名、景點介紹、派對的橫幅，不能互相蓋住 |
 | 左下 | 搖桿、頻道訊息 |
 | 右下 | 攻擊、三招、頻道按鈕 |
 

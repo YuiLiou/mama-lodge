@@ -43,7 +43,7 @@
 
 ## 要加東西
 
-- 加一樣吃的：`FOODS` 加一筆（`kind` 決定用哪一組台詞），再放進某一攤的 `food`，`js/social/thing-lines.js` 加跟它聊天的台詞。家具會自己產生。
+- 加一樣吃的：`FOODS` 加一筆（`kind` 決定用哪一組台詞），再放進某一攤的 `food`，`js/social/thing-lines.js` 加跟它聊天的台詞。家具會自己產生。再到 `js/social/party.js` 的 `PARTY_CODE` 配一個還沒用過的字，才能端上派對（見 [party.md](party.md)）。
 - 加一樣紀念品：`GOODS` 加一筆並寫 `only`，`js/social/thing-lines.js` 加台詞。
 - 加一攤：`STALLS` 加一筆，圖放進 `SHORE_ART`，擋住的格子放進 `BLOCKS`。小地圖會自己用 `STALLS` 的 `at` 畫記號。
 
