@@ -53,7 +53,8 @@ function packWords(tap){const p=landPlan,q=p.pack;return q?{sum:`${q.w}×${q.h}�
 function packButtons(w){const q=landPlan.pack,a=$('landPack'),b=$('landOk');a.hidden=!w;b.className=w?'alt danger':'go';if(!w)return;a.textContent=landBusy?'存檔中':'收進背包';a.disabled=landBusy||!q||!!(q.why||q.no);b.textContent='拆掉';b.disabled=landBusy||!q||!!q.why;$('landNo').textContent='離開'}
 /* 選到的格子變成藍色，外圍描一圈；放著家具、不能收的那幾格是紅色 */
 function packOver(r,cx,cy){const q=landPlan.pack,all=new Set(q.ids);for(const id of q.ids){const{x,y}=obj(W.land[id]);if(x===undefined)continue;const X=x*T-cx,Y=y*T-cy,c='#d8f0ff';if(X<-T||Y<-T||X>VW||Y>VH)continue;
-  r(X,Y,T,T,q.held.has(id)?'rgba(224,85,95,.65)':'rgba(86,176,255,.5)');if(!all.has(landId(x,y-1)))r(X,Y,T,2,c);if(!all.has(landId(x,y+1)))r(X,Y+T-2,T,2,c);if(!all.has(landId(x-1,y)))r(X,Y,2,T,c);if(!all.has(landId(x+1,y)))r(X+T-2,Y,2,T,c)}}
+  const top=!all.has(landId(x,y-1)),up=top&&landTall(landAt(x,y))?11:0; /* 牆比一格高，最上面那一排要多塗一點 */
+  r(X,Y-up,T,T+up,q.held.has(id)?'rgba(224,85,95,.65)':'rgba(86,176,255,.5)');if(top)r(X,Y-up,T,2,c);if(!all.has(landId(x,y+1)))r(X,Y+T-2,T,2,c);if(!all.has(landId(x-1,y)))r(X,Y-up,2,T+up,c);if(!all.has(landId(x+1,y)))r(X+T-2,Y-up,2,T+up,c)}}
 
 /* ───────── 收進背包、拆掉 ───────── keep 是收進背包 */
 function packAsk(keep){if(!packing()||landBusy)return;landRefresh();const q=landPlan.pack;if(!q||q.why||keep&&q.no)return;const{key}=q;
@@ -65,7 +66,7 @@ async function packAway(keep,key,name){const p=landPlan;if(!p||landBusy)return;l
  if(keep){(W.bags[me]=bagMine())[slot]=bag;map[`bags/${me}/${slot}`]={...bag,at:NOW}}
  landBusy=true;p.pack=null;landSync(...ids);landRefresh();
  const ok=await packPay(keep?0:-q.back,map,async()=>await read('world/land/'+ids[0])===null);landBusy=false;
- if(ok)toast(keep?`收進背包了，在「蓋房子」的選單裡拿出來蓋`:`拆好了，拿回 ${q.back} 枚`);
+ if(ok)toast(keep?'收進背包了，按「蓋房子」拿出來':`拆好了，拿回 ${q.back} 枚`);
  else{ /* 途中重新連上的話，W 已經換成雲端的樣子，就以那一份為準 */
   if(W.land===land){for(const id of ids)land[id]??=was[id];landSync(...ids)}if(keep&&bagMine()[slot]===bag)delete W.bags[me][slot];if(landPlan===p&&p.tool==='pack')p.pack={id:q.id};toast('沒有成功，房子還在原地，請再試一次')}
  if(landPlan)landRefresh()}
