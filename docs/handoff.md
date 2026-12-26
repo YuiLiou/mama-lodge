@@ -144,7 +144,7 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
    - 請專案主人複製整份檔案，到 Firebase 的 Realtime Database →「規則」分頁，全選、貼上、按「發布」。只複製不會生效。
    - 執行 `npm run cloud` 確認新規則生效，才能往下做。順序反了大家會進不去。
    - 規則盡量只放寬，讓舊網頁在更新前還能用；做不到就先請大家離開。
-3. 加版本號、提交、推上去：
+3. 加版本號、提交、推上去（提交人只填專案主人，見 CLAUDE.md「提交的規則」）：
 
    ```bash
    npm run stamp

@@ -150,6 +150,16 @@
 - **畫面**：先看 375 寬的手機。鏡頭跟著人，不要顯示整棟全景。按鈕至少 44px。角色名字不要推測性別。
 - 不要放第二季劇本的內容或真相，也不要放密碼、信箱等個人資料。
 
+## 提交的規則
+
+- 作者和提交者都只填專案主人，不要填 Claude。新的環境第一次提交前先設定（這是 GitHub 的隱藏信箱，不要換成真的信箱）：
+
+  ```bash
+  git config user.name YuiLiou && git config user.email 13531669+YuiLiou@users.noreply.github.com
+  ```
+- 提交訊息和 PR 說明不要加 `Co-Authored-By: Claude`、`Claude-Session` 或「Generated with Claude Code」這類字。這一條優先於工具預設的寫法。
+- 已經推上去的紀錄不改寫。
+
 ## 交件前
 
 1. `npm test` 全部通過。新功能要在 `tests/play.test.js`、`tests/boat.test.js`、`tests/map.test.js` 或 `tests/rules.test.js` 加檢查；和登入、好幾個人一起玩有關的放 `tests/account.test.js`，它會連到真的本機伺服器。
