@@ -227,7 +227,7 @@ async function levels() {
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.2，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.36，「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.45，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.28，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.53，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.5，「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
   oneStat();
   r("me=WHO.kucha");
   t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
@@ -421,8 +421,8 @@ function jobs() {
   t('六種職業都有人', r('new Set(KEYS.map(jobOf)).size===6&&Object.keys(JOB).length===6')); t('每個職業 2～3 類，都用得到', r("Object.keys(JOB).every(j=>{const a=Object.keys(JOB[j].kinds);return a.length>=2&&a.length<=3&&a.every(q=>KEYS.some(k=>ROLE_JOB[k][0]===j&&ROLE_JOB[k].slice(1,4).includes(q)))})"));
   t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
   /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
-  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
-  const one = { lulu: 14, gage: 12, zirou: 8 * .65, alu: 10, jincheng: 7, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 1.25, mama: 8 * 1.2, huajiang: 9 * 1.2, guagua: 13 * 1.2 };
+  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336;S.y=560;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx},560+${dy});path[o.i].till=clock+99;globalThis.foe=o.i;globalThis.foeX=slime(o.i).x}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
+  const one = { lulu: 14, gage: 12, zirou: 8 * .95, alu: 10 * 1.5, jincheng: 7 * 1.5, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 1.75, mama: 8 * 1.68, huajiang: 9 * 1.68, guagua: 13 * 1.68 };
   /* 每個角色都測兩次：本人，和別人扮成這個角色 */
   for (const k of KEYS) for (const who of [k, k === 'lulu' ? 'mama' : 'lulu']) { const name = who === k ? k : `${who} 扮 ${k}`, at = (dx, dy) => setup(k, dx, dy, 2, who);
     at(18, 0); r('swing();step(12,false)'); t(name + ' 一下的傷害', near2(lost(), one[k]), true);
@@ -446,6 +446,7 @@ function jobs() {
   t('大家的能力都有職業', r("join('mama');teamList();$('folk').children.every(e=>Object.values(JOB).some(j=>text(e).includes(j.n)))"));
   /* 近戰的寬窄：海盜打得到正旁邊，劍士打不到，背後大家都打不到 */
   for (const [k, dx, dy, ok] of [['mama', 0, 28, true], ['alu', 0, 28, false], ['ange', 0, 28, false], ['mama', -30, 0, false], ['zirou', -24, 0, false]]) { setup(k, dx, dy); r('S.walk=1;swing()'); t(`${k} 面向右打 ${dx},${dy}`, lost() > 0, ok); }
+  punches(setup, r, lost);
   /* 箭：不進屋、不過湖、不進空地、不出地圖；玩家蓋的牆在空地上，所以也不會穿 */
   for (const k of ['kucha', 'lulu', 'gage']) for (const [x, y, dir, name] of [[344, 480, 3, '屋裡'], [560, 500, 3, '湖上'], [496, 710, 0, '空地'], [30, 560, 1, '左邊外面'], [640, 560, 2, '右邊外面']]) {
     r(`${clear}join('${k}');for(const q of herd())W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};bolts.length=0;S.x=${x};S.y=${y};S.dir=${dir};swungAt=-9;swing();globalThis.out=0;for(let i=0;i<30;i++){step(1,false);S.x=${x};S.y=${y};for(const b of bolts)if(boltGone(b.x,b.y))out++}`); t(`${k} 射不到${name}`, r('swings>0&&out+" "+bolts.length'), '0 0');
@@ -635,6 +636,26 @@ async function homes() {
   { const { g, r, go } = await start('guagua'); r(`${want}showHome();W.people[WHO.guagua]={x:1,y:1,d:0,on:true,s:session+5,at:srv()};press(0)`); await go('await rest()'); t('別的地方打開了就不存', r('leaves+" "+reloads') + ' ' + g.writes.length, '1 0 0'); }
   /* 同一個瀏覽器的另一頁換了人 */
   { const { g, r } = await start('guagua'); r("store.set({k:WHO.guagua})"); for (const f of g.events.storage) f({}); t('改別的設定沒事', r('playing')); r("store.set({k:WHO.lulu})"); for (const f of g.events.storage) f({}); t('另一頁換了人就停下來', r('leaves+" "+playing'), '1 false'); }
+}
+/* 近戰手短，所以要打得比較痛，而且感覺得到：1 級幾下打倒、每秒傷害、數字大小、後退。後退之後下一刀還是打得到 */
+function punches(setup, r, lost) {
+  const near = KEYS.filter(k => !r(`!!jobOf('${k}').far`)), rate = k => { setup(k, 18, 0); return r('power()/myJob().wait'); }, far = Math.max(...KEYS.filter(k => !near.includes(k)).map(rate)), writes = () => r("globalThis.sent??=(()=>{const was=put;globalThis.sentN=0;put=(p,v)=>{if(p.startsWith('world/slimes'))sentN++;return was(p,v)};return true})();sentN");
+  /* 沒有被定住、站在原地的靶，血很多，打幾下都不會倒 */
+  const dummy = (k, dx) => { setup(k, dx, 0); r(`{const o=slime(foe);path[foe]={n:o.n,h:o.p.h,a:[o.x,o.y],b:[o.x,o.y],on:false};wounds[foe]={n:o.n,hp:1e4,t:-9,dx:0,dy:0,sort:o.sort,x:o.x,y:o.y};fx.length=0;S.walk=1}`); }, took = () => 1e4 - r('wounds[foe].hp'), back = () => r('slime(foe).x-foeX');
+  t('七個近戰角色', near.length, 7);
+  for (const k of near) {
+    const most = k === 'zirou' ? 5 : 4, before = writes(); let hits = 0; setup(k, 18, 0); r("{const o=slime(foe);wounds[foe]={n:o.n,hp:30,t:-9,dx:0,dy:0,sort:SORT.green,x:o.x,y:o.y};globalThis.foeN=o.n}");
+    while (hits < 20 && r('slime(foe)&&slime(foe).n===foeN')) { r('clock=swungAt+myJob().wait+.001;swing()'); hits++; }
+    t(`${k} 1 級打倒綠色最多 ${most} 下`, hits <= most ? most : hits, most); t(k + ' 只有打倒時傳一筆', writes() - before, 1); t(`${k} 每秒的傷害比遠距高`, rate(k) > far);
+    /* 站在武器的邊緣打，史萊姆晃出去再回來，算好的下一刀要打得到；攻擊變快時也一樣 */
+    for (const quick of [1, 1.3]) { dummy(k, r('myJob().reach') - 4); r('swing()'); const one = took(); t(`${k} 站在邊緣打中會後退`, back() >= r('TAP.push') - .01); r(`clock+=myJob().wait/${quick}+.001;swungAt=-9;swing()`); t(`${k} 後退之後下一刀打得到（快 ${quick} 倍）`, one > 0 && Math.abs(took() - one * 2) < .01); }
+    dummy(k, 18); r('swing()'); t(k + ' 的數字比較大', r('fx.find(f=>f.text).size>TAP.size')); t(k + ' 退得比較遠', back() > r('TAP.push') + .01); t(k + ' 的碎片比較多', r('fx.filter(f=>f.c).length>TAP.bits')); r('clock+=.26'); t(k + ' 打的史萊姆會回到原地', Math.abs(back()) < .01);
+    r('fx.length=0;strike(slime(foe),1)'); t(k + ' 的招式維持原本的手感', r('fx.find(f=>f.text).size===TAP.size&&wounds[foe].push===TAP.push'));
+  }
+  for (const k of KEYS.filter(k => !near.includes(k))) t(k + ' 遠距維持原本的手感', r(`blowOf(jobOf('${k}'),18)===TAP`));
+  /* 減少動態效果：數字還是比較大，但是不多退、不噴碎片 */
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), h = load({ sources: load.scripts(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/^const REDUCED=.*$/m, 'const REDUCED=true;') })) });
+  for (const k of near) t(k + ' 減少動態時不多退', h.run(`join('${k}');S.x=336;S.y=560;step(1,false);{const o=herd()[0];freeze(o,9,354,560);fx.length=0;strike(slime(o.i),1,blowOf(myJob(),18));[wounds[o.i].push===TAP.push,fx.find(f=>f.text).size>TAP.size,fx.some(f=>f.c)].join()}`), 'true,true,false');
 }
 /* 上方的經驗條，還有最脆弱的人也挨得住幾下 */
 async function bars() {

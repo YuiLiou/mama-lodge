@@ -7,6 +7,7 @@
    guard 被咬時受傷的倍率：近戰要貼近史萊姆，所以比較耐打
    use 傷害看哪項能力（0 智力、1 力量）、dmg 傷害倍率：一下是（5＋能力）×dmg
    wait 兩下之間幾秒、reach 打多遠（遠距是瞄得到多遠；16 是一格）
+   近戰：手短，所以每秒的傷害比遠距高很多。blow 是打中的手感：[數字多大, 史萊姆退幾點, 噴幾個碎片]，越重的武器越大，不影響傷害（見 blowOf）
    近戰：arc 面前多寬，1 是正前方一條線、0 是前面半圈、負的連旁邊後面一點也打得到（貼身 15 以內不管方向）
    遠距：far、fly 最多飛多遠、speed 飛多快、shot 飛出去的樣子
    pose 揮武器的動作：t 幾秒、turn 轉的角度（一半）、stab 往前刺多遠
@@ -14,15 +15,15 @@
 const JOB={
  mage:{n:'法師',info:'站得遠遠的丟魔法彈，靠腦袋打架。',arms:'魔杖',hit:'魔法彈',use:0,dmg:1,guard:1,wait:.95,reach:85,far:true,fly:126,speed:230,shot:'orb',pose:{t:.22,turn:1.25},tone:'#46327f',
   kinds:{area:['範圍魔法','#c39bff'],trick:['幻術','#8fc4ff'],burst:['爆發魔法','#ff8fa8']}},
- rogue:{n:'俠盜',info:'匕首又輕又快，貼近了連續刺。',arms:'匕首',hit:'匕首',use:1,dmg:.65,guard:.9,wait:.26,reach:28,arc:.5,pose:{t:.16,stab:11},tone:'#1d5647',
+ rogue:{n:'俠盜',info:'匕首又輕又快，貼近了連續刺。',arms:'匕首',hit:'匕首',use:1,dmg:.95,guard:.9,wait:.26,reach:28,arc:.5,blow:[12,9,5],pose:{t:.16,stab:11},tone:'#1d5647',
   kinds:{mask:['偽裝','#8fe0c0'],boost:['強化','#ffb0d2'],clone:['分身','#ffd98a']}},
- sword:{n:'劍士',info:'拿劍站在最前面，一下一下砍得很扎實。',arms:'長劍',hit:'揮劍',use:1,dmg:1,guard:.7,wait:.4,reach:34,arc:.35,pose:{t:.22,turn:1.25},tone:'#70302b',
+ sword:{n:'劍士',info:'拿劍站在最前面，一下一下砍得很扎實。',arms:'長劍',hit:'揮劍',use:1,dmg:1.5,guard:.7,wait:.4,reach:34,arc:.35,blow:[15,12,7],pose:{t:.22,turn:1.25},tone:'#70302b',
   kinds:{cut:['斬擊','#ffb27a'],guard:['防守','#b9d2ee'],counter:['反擊','#ff948a']}},
  bow:{n:'弓箭手',info:'躲得遠遠的射箭，一箭比較輕。',arms:'弓箭',hit:'射箭',use:1,dmg:.84,guard:.85,wait:.7,reach:85,far:true,fly:135,speed:320,shot:'arrow',pose:{t:.3},tone:'#48561c',
   kinds:{volley:['連射','#d5ea7a'],trap:['陷阱','#a9d8ff'],snipe:['狙擊','#ff9d8a']}},
- nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:1.25,guard:.9,wait:.5,reach:36,arc:.6,pose:{t:.24,stab:10},tone:'#17595e',
+ nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:1.75,guard:.9,wait:.5,reach:36,arc:.6,blow:[16,13,8],pose:{t:.24,stab:10},tone:'#17595e',
   kinds:{heal:['治療','#9cf0a0'],jab:['打針','#a6e6f5']}},
- pirate:{n:'海盜',info:'彎刀揮得慢，但是一刀掃過一大片。',arms:'彎刀',hit:'彎刀',use:1,dmg:1.2,guard:.5,wait:.6,reach:40,arc:-.2,pose:{t:.3,turn:1.9},tone:'#214579',
+ pirate:{n:'海盜',info:'彎刀揮得慢，但是一刀掃過一大片。',arms:'彎刀',hit:'彎刀',use:1,dmg:1.68,guard:.5,wait:.6,reach:40,arc:-.2,blow:[17,14,9],pose:{t:.3,turn:1.9},tone:'#214579',
   kinds:{cannon:['砲擊','#ffb57a'],order:['船長號令','#ffe08a'],storm:['風暴','#9fd8ff']}}
 };
 /* 每個角色：[職業, 第一招的類別, 第二招, 第三招, 飛出去的樣子（和職業不同才寫）] */
@@ -37,6 +38,9 @@ const ROLE_JOB={
 const jobOf=role=>JOB[ROLE_JOB[role][0]];
 /* 和同職業的人不一樣耐打的角色：馬馬三招都不能擋史萊姆，前兩招也不會打痛，所以身體最硬；呱呱打得最痛，本來就一碰就倒 */
 const ROLE_GUARD={mama:.25,guagua:.85},guardOf=role=>ROLE_GUARD[role]??jobOf(role).guard;
+/* 打中一下的手感，strike 用。TAP 是平常的（遠距和招式），近戰的普通攻擊看職業的 blow。
+   史萊姆只是晃出去再回來（0.25 秒），d 是牠離我多遠：最多退到武器的邊緣，下一刀才不會揮空。減少動態效果時不多退 */
+const TAP={size:11,push:7,bits:4},blowOf=(job,d)=>job.blow?{size:job.blow[0],push:REDUCED?TAP.push:clamp(job.reach-d,TAP.push,job.blow[1]),bits:job.blow[2]}:TAP;
 /* 某個角色的第幾招屬於哪一類：{id 代號, n 名稱, c 顏色} */
 const skillKind=(role,slot)=>{const id=ROLE_JOB[role][slot+1],[n,c]=jobOf(role).kinds[id];return{id,n,c}};
 
