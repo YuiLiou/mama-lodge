@@ -30,13 +30,13 @@ function dockAsk(d){const n=boatCall(d),come=boatComing(d);if(!d&&(come||n<0))re
 /* ── 岸上的東西 ── */
 const shoreTimes={};let shoreAt=-9;
 function shoreNear(){if(S.x<LODGE*T)return null;const px=S.x/T,py=S.y/T;
- const egg=Math.hypot(px-59.8,py-68.2);if(egg<1.9)return{egg:true,word:'買茶葉蛋',use:buyEgg,x:59*T+2,y:66*T,d:egg*4};
+ const stall=stallNear(px,py);if(stall)return stall; /* 可以買東西的地方，見 stalls.js */
  const a=SHORE_THINGS.map(q=>({q,d:Math.hypot(px-q.at[0],py-q.at[1])})).sort((a,b)=>a.d-b.d)[0];
  return a.d<1.7?{shore:a.q.id,word:a.q.word,use:()=>shoreLook(a.q),x:a.q.at[0]*T,y:(a.q.at[1]-1)*T,d:a.d*6}:null}
 /* 看一樣東西：人的下面跳出介紹（上面留給角色說的話），附近的人也看得到角色說話 */
 function shoreLook(q){if(clock-shoreAt<1.2)return;shoreAt=clock;const n=shoreTimes[q.id]=(shoreTimes[q.id]??-1)+1,v=(n+SHORE_THINGS.indexOf(q))%2;
  placeCard(q.n,q.say[n%q.say.length],'','low',5);talked=`~${q.place}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;shoreSay(me,q.place,v);beat()}
-function shoreSay(k,place,v,r=roleOf(k)){const a=Object.hasOwn(SHORE_TALK,place)&&SHORE_TALK[place][r];if(!a||!P[k]||!here(k))return;stopTalk(k);say(k,a[v%a.length],4.5)}
+function shoreSay(k,place,v,r=roleOf(k)){if(Object.hasOwn(FOODS,place))return foodSay(k,place,v,r);const a=Object.hasOwn(SHORE_TALK,place)&&SHORE_TALK[place][r];if(!a||!P[k]||!here(k))return;stopTalk(k);say(k,a[v%a.length],4.5)}
 
 /* ───────── 岸上的景物 ───────── 每張圖的底部中間對準 at（點） */
 const lampPost=(r,x,y)=>{r(x-1,y,4,24,INK);r(x,y+1,2,22,'#5d6875')};
@@ -80,7 +80,7 @@ function shoreItems(g,r,cx,cy,t){const list=[];if(cx+VW<40*T)return list;
  return list}
 const SHORE_RAILS=[[44,31,44,55],[44,59,44,76],[44,55,51,55],[44,59,51,59],[51,55,51,59]];
 /* 掛著的燈籠和光暈，畫在人的上面 */
-function shoreGlow(g,r,cx,cy,t){if(cx+VW<LODGE*T)return;
+function shoreGlow(g,r,cx,cy,t){biteItems(g,cx,cy);if(cx+VW<LODGE*T)return;
  for(const a of SHORE_ART)if(a.glow){const X=a.at[0]+a.glow[0]-cx,Y=a.at[1]+a.glow[1]-cy;if(X>-60&&Y>-60&&X<VW+60&&Y<VH+60)lakeGlow(g,X,Y,a.glow[2])}
  for(const[a,b,y]of STREET_LIGHTS){if(b<cx||a>cx+VW||y<cy-30||y>cy+VH+30)continue;const n=Math.round((b-a)/22);for(let i=0;i<=n*4;i++){const q=i/(n*4),X=a+(b-a)*q-cx|0,Y=y+Math.sin(q*Math.PI)*10-cy|0;r(X,Y,Math.ceil((b-a)/n/4),1,INK)}
   for(let i=1;i<n;i++){const q=i/n,X=a+(b-a)*q-cx|0,Y=(y+Math.sin(q*Math.PI)*10-cy|0)+1+(REDUCED?0:Math.round(Math.sin(t*1.6+i*2)*.6)),c=['#ff8a5a','#ffd15a','#ff6f7a'][i%3];r(X-3,Y,7,8,INK);r(X-2,Y+1,5,6,c);r(X-1,Y+1,1,6,'#fff3cf');r(X,Y+8,1,2,c);lakeGlow(g,X,Y+4,30)}}}

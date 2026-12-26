@@ -234,3 +234,13 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 橫拿手機：整框縮到和關閉鈕一樣高，也不要伸到畫面中間蓋住自己 */
 @media(max-height:480px){#tour>div{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:1px 0;line-height:1.3}#tourPips i{display:none}#tourPips{margin:0}#tour small{grid-column:1/3;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#pointBtn,#tour.yes{animation:none}#leftSide{transition:none}}
+/* 攤子、咖啡店和紀念品店（js/lake/stalls.js）：一排商品，紀念品點進去選顏色 */
+#stall{width:min(600px,calc(100% - 24px))}
+#stall header{display:flex;align-items:center;gap:12px;margin:0 0 8px}#stall h2{margin:0 auto 0 0}#stall header button{min-height:44px;padding:0 14px}
+#stall p{margin:0 0 10px;line-height:1.5}#stall h3{margin:0 0 6px;font-size:1.05rem}#stall .goods+h3{margin-top:14px}#stall .goods{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#stall .goods small{color:var(--mute);font-weight:400;font-size:.8rem}
+#stall #stallMore{margin:10px 0 0}#stall #stallNote{margin:8px 0 0;color:var(--gold);font-weight:700}#stallNote:empty,#stallActs:empty{display:none}
+.giftPad{display:grid;place-items:center;height:156px;margin:0 0 12px;background:#6f7f95}#stall .sw{display:grid;grid-template-columns:repeat(4,44px);justify-content:center;gap:8px 12px;margin:0}#stall .sw button{border-color:var(--panel)}
+#stallActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:8px 0 18px;background:var(--panel)}
+#stall button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}#stall .goods button:focus-visible{outline-offset:0}
+@media(min-width:480px){#stall .sw{grid-template-columns:repeat(8,44px)}}
+@media(max-height:480px){.giftPad{height:134px}#stall{padding:12px 18px}#stall header{margin-bottom:4px}#stallActs{bottom:-12px;margin:8px 0 -12px;padding:6px 0 12px}}

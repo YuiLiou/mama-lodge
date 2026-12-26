@@ -129,12 +129,8 @@ function boatBusy(why='先下船，再來弄家具和房子'){if(!S||!S.b)return
 /* 離開 App 超過一分鐘才回來：船早就走了 */
 let boatHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)boatHid=Date.now();else if(playing&&S&&S.b&&Date.now()-boatHid>6e4)boatOff('你離開太久，船家先把你載回碼頭了')});
 
-/* ── 茶葉蛋 ── 只是好玩，吃了沒有效果 */
-let eggAt=-9,eggBusy=false;
-async function buyEgg(){if(eggBusy||clock-eggAt<3)return false;if(money<EGG_P){toast(`一顆 ${EGG_P} 枚，還差 ${EGG_P-money} 枚`);return false}
- eggBusy=true;const ok=await pay(EGG_P,{});eggBusy=false;if(!ok)return false;eggAt=clock;if(sightHide)sightHide=clock;const n=(store.get().eggs|0)+1,v=n%2;store.set({eggs:n});toast(`買到阿嬤香菇茶葉蛋，花 ${EGG_P} 枚。這是第 ${n} 顆`);
- talked=`~egg.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;eggSay(me,v);beat();return true}
-function eggSay(k,v,r=roleOf(k)){const a=EGG_TALK[r],p=P[k];if(!a||!p||!here(k))return;stopTalk(k);say(k,a[v%a.length],4.5);if(!REDUCED)for(let i=0;i<8;i++)fx.push({c:i%2?'#8a5430':'#eef4fa',x:p.x,y:p.y-24,vx:(i-3.5)*12,vy:-34-i%3*9,g:90,life:.7})}
+/* ── 茶葉蛋 ── 船靠近玄光寺時直接買一顆。付錢、補血、說話都在 stalls.js */
+const buyEgg=()=>buyFood('egg'),eggSay=(k,v,r)=>foodSay(k,'egg',v,r);
 
 /* ── 船上聊天 ── 說哪一段由時間和船上的角色算出來，每支手機一樣，不用傳。
    能說的先排成一圈輪流說，相鄰的兩段沒有重複的句子，所以不會連續聽到同一句 */

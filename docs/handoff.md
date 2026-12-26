@@ -35,7 +35,7 @@ npm test
 全部通過才開始改。九組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie boat map rules account music; do node tests/$t.test.js & done; wait
+for t in files guide play newbie boat map stalls rules account music; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。

@@ -46,7 +46,7 @@ function miniUi(){const on=playing&&!!S&&!C&&!landPlan&&!open(),e=$('mini');e.hi
 const pct=(v,n)=>(v/n*100).toFixed(2)+'%';
 function mapPin(cls,x,y,text=''){const e=el('span',{className:cls,textContent:text});e.style.left=pct(x,MW);e.style.top=pct(y,MH);return e}
 function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const c=$('mapPic'),g=c.getContext('2d');c.width=MW*2;c.height=MH*2;g.imageSmoothingEnabled=false;g.drawImage(mapC,0,0,MW*2,MH*2);
- const seen=sightsSeen(),been=obj(obj(store.get().places)[me]),now=placeOf(me),left=[...SIGHTS.filter(s=>!seen[s.id]&&!been[s.id]).map(s=>s.n),...['walk','lot2','lot3'].filter(i=>!been[i]).map(i=>PLACES[i].n)],mine=landMine(),goal=guidePoint();
+ const seen=sightsSeen(),been=obj(obj(store.get().places)[me]),now=placeOf(me),left=[...SIGHTS.filter(s=>!seen[s.id]&&!been[s.id]).map(s=>s.n),...['walk','lot2','lot3','cafe'].filter(i=>!been[i]).map(i=>PLACES[i].n)],mine=landMine(),goal=guidePoint();
  const pins=[...Object.entries(PLACES).map(([id,q])=>mapPin('area'+(id===now?' now':''),...q.at,q.short||q.n)),
   ...SIGHTS.filter(s=>!DOCKS.some(d=>d.id===s.id)).map(s=>mapPin('spot'+(seen[s.id]?'':' new'),...s.at,s.n)),
   ...BOATS.map(b=>{const e=mapPin('ship',b.x/T,b.y/T);e.style.background=b.c[2];return e}),
