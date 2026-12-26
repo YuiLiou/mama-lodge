@@ -43,7 +43,7 @@ async function enter(k){
  S=P[k]={x:DOOR[0]*T+8+(whoNo(k)%5-2)*9,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r:role};
  if(o&&walk(o.x/T|0,o.y/T|0)&&!LAND_SHUT[built[at(o.x/T|0,o.y/T|0)]]){S.x=o.x;S.y=o.y;S.dir=clamp(o.d|0,0,3)}else if(o&&lakeSpot(o.x,o.y))[S.x,S.y]=pierSpot(k); /* 上次停在水上又沒有船了 */
  session=Math.max(Date.now(),(o&&o.s||0)+1);playing=true;cam.x=S.x;cam.y=S.y;$('join').hidden=true;$('code').value=$('pin').value=$('pinAgain').value='';document.activeElement&&document.activeElement.blur();
- openPurse();hp=full();homeResume(k);safe=clock+2;resize();roll();beat(true);toast(o?'歡迎回來，看看哪裡變了':'打開商店，挑一件喜歡的家具吧')}
+ openPurse();hp=full();homeResume(k);safe=clock+2;resize();roll();beat(true);toast(o?'歡迎回來，看看哪裡變了':'歡迎來到民宿！先跟著左上角的目標走走看')}
 async function start(){
  try{await Promise.all(KEYS.flatMap(k=>[[IMG,`images/pixel/${k}.png`],[FACE,`images/pixel/face/${k}.png`]].map(([o,u])=>new Promise((ok,no)=>{const i=new Image;i.onload=ok;i.onerror=no;i.src=u;o[k]=i}))))}catch{$('wait').textContent='圖片載入失敗，請重新整理';return}
  if(LOCAL)try{const r=await fetch(`${DB}/world.json`);if(r.status!==401)throw 0}catch{$('wait').textContent='民宿還在準備中，晚點再來。';return}

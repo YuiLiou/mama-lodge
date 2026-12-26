@@ -13,7 +13,7 @@ const outdoors=()=>!!S&&!afloat()&&S.y>=YARD*T&&!onLand();
 const afloat=()=>!!S&&(!!S.b||S.x>=LODGE*T),wild=()=>outdoors()||afloat();
 const stime=()=>Date.now()+tick;
 const path={},LEAP=520,SIGHT=72;
-const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou');
+const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou')&&!dozing();
 /* 起跳時決定落點：看得到人就撲過去（一次最多 40），不然沿原路，跑遠了就慢慢跳回來 */
 function leap(a,p,home,on){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(prey()&&d<SIGHT){const k=Math.min(1,40/(d||1)),x=clamp(a[0]+(S.x-a[0])*k,1.6*T,40.4*T);return[x,clamp(a[1]+(S.y-a[1])*k,(x>27.5*T?30.6:29.7)*T,44.6*T)]}
  const h=Math.hypot(home[0]-a[0],home[1]-a[1]);return on||h<=64?home:[a[0]+(home[0]-a[0])*64/h,a[1]+(home[1]-a[1])*64/h]}
@@ -29,7 +29,7 @@ const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
 /* 打中一隻：扣血、跳數字，沒血就倒下 */
-function strike(o,n){if(afloat())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
+function strike(o,n){if(afloat()||dozing())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,sort:o.sort,x:o.x,y:o.y};
  fx.push({text:String(Math.round(n)),color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,4);
  const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}

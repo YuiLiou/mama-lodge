@@ -2,7 +2,7 @@
      const g = require('./game')();          載入 index.html 列出的全部檔案
      g.run('join("afu"); step(60); money')   在遊戲裡執行程式，可以直接用遊戲的變數和函式
    另外提供 join(角色, 帳號)、step(幾格)，每格 1/30 秒。帳號不寫就用和角色同名的（WHO.mama 是 @馬馬），
-   所以測試平常就在用中文帳號；等級的鍵用 LVL.mama（馬馬練馬馬）和 LVL.mama_lulu；想讓人和角色不同，寫 join('lulu','@阿明')。plain 是沒有 crypto.subtle 的瀏覽器。換 seed 就換一個開始時間和一組亂數。寫到雲端的東西都記在 g.writes，不會真的送出。
+   所以測試平常就在用中文帳號；等級的鍵用 LVL.mama（馬馬練馬馬）和 LVL.mama_lulu；想讓人和角色不同，寫 join('lulu','@阿明')。plain 是沒有 crypto.subtle 的瀏覽器。換 seed 就換一個開始時間和一組亂數。join 會當成已經看過加點畫面，要測自動打開就先寫 newcomer=true。寫到雲端的東西都記在 g.writes，不會真的送出。
    live 是本機伺服器的網址：這時候時間、亂數、連線都是真的，phone 是這支手機記住的東西（account.test.js 用） */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
@@ -45,8 +45,9 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   if (!live) vm.runInContext('{let s=' + (20271231 + seed) + ';Math.random=()=>(s=s*16807%2147483647)/2147483647;let t=Date.UTC(2026,11,31,12)+' + seed * 36e5 + ';Date.now=()=>t;globalThis.pass=ms=>{t+=ms}}', ctx);
   for (const { f, code } of sources) vm.runInContext(cloud ? code.replace(/^const CLOUD=.*$/m, `const CLOUD={db:'${cloud}',key:'x'};`) : code, ctx, { filename: f });
   if (!live) vm.runInContext(`put=async(p,v)=>record(p,v);patchAt=async(p,m)=>{for(const k in m)record((p?p+'/':'')+k,m[k])};
-    var WHO={},LVL={};if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
-    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
+    var WHO={},LVL={},newcomer=false; /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
+    if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
+    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
     function step(n=1,draw=true){for(let i=0;i<n;i++){pass(1000/30);update(1/30);if(draw)render()}}`, ctx);
   return { run: code => vm.runInContext(code, ctx), writes, ids, events, picture: () => digest.copy().digest('hex'), phone: saved, close() { for (const e of [...open]) e.close(); timers.forEach(clearTimeout); } };
 };
