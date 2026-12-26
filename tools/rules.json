@@ -4,6 +4,7 @@
     ".write": false,
     "rules2": { ".read": true },
     "rules3": { ".read": true },
+    "rules4": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
@@ -159,6 +160,18 @@
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + 35000)" },
           "$other": { ".validate": false }
+        }
+      },
+      "gifts": {
+        "$to": {
+          "$id": {
+            ".write": "auth !== null && root.child('members/' + auth.uid).exists() && (newData.exists() ? (!data.exists() && $to !== root.child('members/' + auth.uid + '/k').val() && root.child('world/names/' + $to).exists()) : (data.exists() && $to === root.child('members/' + auth.uid + '/k').val()))",
+            ".validate": "$id.matches(/^g1?[0-9]$/) && newData.hasChildren(['t', 'k', 'at'])",
+            "t": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length <= 12" },
+            "k": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
         }
       },
       "notes": {

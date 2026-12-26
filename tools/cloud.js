@@ -22,6 +22,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules2')).s === 200, '規則是帳號制的新版', '後台還是舊的規則。' + fix);
   /* rules3 是地圖變大的這一版才開放的：對岸、新空地、叫船都要新規則才存得進去 */
   say((await get('rules3')).s === 200, '規則有新地圖（對岸、二區、伊達邵空地）', '後台的規則還是地圖變大以前的。' + fix);
+  /* rules4 是可以送禮的這一版才開放的。沒貼的話送禮會失敗並退錢，其他都照常 */
+  say((await get('rules4')).s === 200, '規則有禮物', '後台的規則還不能送禮。' + fix);
   say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
   say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);

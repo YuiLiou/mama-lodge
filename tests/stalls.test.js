@@ -15,7 +15,7 @@ function places() {
   for (const id of r('STALLS.map(s=>s.id).join()').split(',')) { const s = `STALLS.find(s=>s.id==='${id}')`;
     r(`go(...${s}.at)`); t(id + ' 站的地方能走', r('!block(S.x,S.y)&&canReach(S.x/T|0,S.y/T|0)')); t(id + ' 按鈕', r("render(),$('act').textContent"), r(s + '.word')); t(id + ' 在對的地區', r('placeAt(S.x,S.y)'), r(s + '.place'));
     r('interact()'); t(id + ' 打開的是這一攤', r("$('stall').open+$('stallTitle').textContent"), 'true' + r(s + '.n')); t(id + ' 東西都列出來', r("btns($('stallGoods')).length"), r(`(${s}.food||[]).length+giftsOf(${s}).length`)); r("$('stall').close()"); }
-  t('賣的吃的都有', r("STALLS.flatMap(s=>s.food||[]).every(id=>FOODS[id])&&Object.keys(FOODS).every(id=>STALLS.some(s=>(s.food||[]).includes(id)))")); t('每種紀念品都有店賣', r("Object.keys(GOODS).filter(t=>GOODS[t].only).every(t=>STALLS.some(s=>giftsOf(s).includes(t)))"));
+  t('賣的吃的都有', r("STALLS.flatMap(s=>s.food||[]).every(id=>FOODS[id])&&Object.keys(FOODS).every(id=>STALLS.some(s=>(s.food||[]).includes(id)))")); t('每種紀念品都有店賣', r("Object.keys(GOODS).filter(t=>GOODS[t].only).every(t=>STALLS.some(s=>giftsOf(s).includes(t)||GOODS[t].dish&&(s.food||[]).includes(t)))"));
   t('攤子不會搶走碼頭的按鈕', r("DOCKS.slice(1).map((d,i)=>{[S.x,S.y]=pierSpot(me,i+1);S.b=null;S.dir=0;step(1,false);return $('act').textContent}).every(w=>w.includes('船'))"));
   t('攤子前面離得夠遠，不會搞混', r('STALLS.every((a,i)=>STALLS.every((b,j)=>i===j||Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>STALL_NEAR*2))'));
   /* 咖啡店 */
@@ -32,14 +32,14 @@ function places() {
 
 async function eating() {
   const g = start(), r = g.run;
-  t('食物代號', r("Object.keys(FOODS).every(id=>/^[a-z]{1,12}$/.test(id)&&!Object.hasOwn(SHORE_TALK,id)&&id!=='shop')")); t('食物價錢', r('Object.values(FOODS).every(q=>Number.isInteger(q.p)&&q.p>=5&&q.p<=25)'));
-  const lines = JSON.parse(r('JSON.stringify(FOOD_TALK)')), roles = r('KEYS.join()').split(','); for (const kind of new Set(r("Object.values(FOODS).map(q=>q.kind).join()").split(',').filter(k => k !== 'egg'))) for (const k of roles) { const a = lines[kind]?.[k] || []; t(`${kind} ${k} 有兩句`, a.length, 2); t(`${kind} ${k} 寫得對`, a.every(s => s.length <= 40 && !/(?<!其)他|她/.test(s))); }
+  t('食物代號', r("Object.keys(FOODS).every(id=>/^[a-z]{1,12}$/.test(id)&&!Object.hasOwn(SHORE_TALK,id)&&id!=='shop')")); t('食物價錢', r('Object.values(FOODS).every(q=>Number.isInteger(q.p)&&q.p>=5&&q.p<=(q.snack?40:25))'));
+  const lines = JSON.parse(r('JSON.stringify(FOOD_TALK)')), roles = r('KEYS.join()').split(','); for (const kind of new Set(r("Object.keys(FOODS).filter(id=>id!=='egg').map(id=>FOOD_TALK[id]?id:FOODS[id].kind).join()").split(','))) for (const k of roles) { const a = lines[kind]?.[k] || []; t(`${kind} ${k} 有台詞`, a.length >= (['bite', 'drink', 'sweet'].includes(kind) ? 2 : 1)); t(`${kind} ${k} 寫得對`, a.every(s => s.length <= 40 && !/(?<!其)他|她/.test(s))); }
   for (const id of r('Object.keys(FOODS).join()').split(',')) { r(`rich(100);hp=5;ateAt=-9;stallBusy=false;S.b=null`); const ok = await r(`buyFood('${id}')`); t(id + ' 買得到', ok); t(id + ' 花的錢', r('money'), 100 - r(`FOODS.${id}.p`)); t(id + ' 血滿了', r('hp===full()')); t(id + ' 傳出去的樣子', new RegExp(`^~${id}\\.[01][a-z0-9]{3}$`).test(r('talked')) && r('talked').length <= 24); t(id + ' 會說話', r('!!BUB[me]&&BUB[me].until>clock&&!!bites[me]')); r('step(3);step(100,false);render()'); }
   t('吃完就收起來', r('render(),Object.keys(bites).length'), 0); t('吃過的紀錄', r('tasteSum()'), `吃過 ${r('Object.keys(FOODS).length')}／${r('Object.keys(FOODS).length')} 種`); t('蛋另外算顆數', r('store.get().eggs'), 1); t('換人就重新算', r("(()=>{const k=me;me=WHO.afu;const s=tasteSum();me=k;return s})()").startsWith('吃過 0／')); t('紀錄沒有上傳', g.writes.some(([p, v]) => JSON.stringify([p, v]).includes('tasted')), false);
   /* 買不到的時候 */
   r('rich(3);ateAt=-9'); t('錢不夠', await r("buyFood('soup')"), false); t('錢沒有少', r('money'), 3); r("shopAt('mushroom')"); r("goodsBtn('香菇雞湯').onclick()"); await rest(); t('視窗裡說差多少', r("$('stallNote').textContent"), '香菇雞湯要 25 枚，還差 22 枚'); r("$('stall').close()");
   r('rich(100);ateAt=-9'); const two = [r("buyFood('latte')"), r("buyFood('cocoa')")]; t('連點兩下只買一份', (await Promise.all(two)).join() + r('money'), 'true,false82'); t('嘴巴還是滿的', await r("buyFood('cocoa')"), false); t('沒有多花錢', r('money'), 82);
-  r("step(120,false);globalThis.was=commit;commit=async()=>{throw 0};shopAt('cafe');globalThis.tastes=JSON.stringify(tasted());hp=9;talked=''"); t('付款失敗', await r("buyFood('quiche')"), false); t('錢還回來，也沒有吃到', r("money+talked+hp+(tastes===JSON.stringify(tasted()))+$('stall').open"), '829truetrue'); t('說了原因', r("$('stallNote').textContent").includes('錢已經還給你')); r("commit=was;$('stall').close()");
+  r("step(120,false);globalThis.was=commit;commit=async()=>{throw 0};shopAt('cafe');globalThis.tastes=JSON.stringify(tasted());hp=9;talked=''"); t('付款失敗', await r("buyFood('quiche')"), false); t('錢還回來，也沒有吃到', r("money+talked+hp+(tastes===JSON.stringify(tasted()))+$('stall').open"), '829truetrue'); t('說了原因', r("$('stallNote').textContent").includes('一枚都沒有少')); r("commit=was;$('stall').close()");
   /* 吃的不會讓人變強，也不會多傳 */
   r('step(300,false);rich(100);globalThis.sentN=0'); const before = g.writes.length; await r("buyFood('teacake')"); await rest(); const sent = g.writes.slice(before).map(([p]) => p.split('/').slice(0, 2).join('/')); t('一次吃東西，位置最多傳一次', sent.filter(p => p === 'world/people').length <= 1); t('只多寫錢包', sent.every(p => ['world/people', 'wallet/' + WHO.mama, 'world/wallet'].includes(p)));
   /* 別人吃 */
@@ -48,9 +48,9 @@ async function eating() {
 }
 
 async function gifts() {
-  const g = start(), r = g.run, all = JSON.parse(r("JSON.stringify(Object.entries(GOODS).filter(([,q])=>q.only).map(([t,q])=>({t,...q})))"));
+  const g = start(), r = g.run, all = JSON.parse(r("JSON.stringify(Object.entries(GOODS).filter(([,q])=>q.only&&!q.dish).map(([t,q])=>({t,...q})))"));
   t('紀念品的數量', r("STALLS.filter(s=>s.gift).map(s=>giftsOf(s).length).join()"), '5,5,3'); for (const q of all) t(q.t + ' 代號和價錢', /^[a-z]{1,12}$/.test(q.t) && q.p >= 80 && q.p <= 400 && Number.isInteger(q.p));
-  t('民宿的商店沒有賣', r("(()=>{rich(9999);tab='goods';const names=e=>e.children.flatMap(c=>typeof c==='string'?[c]:c&&c.children?[c.textContent,...names(c)]:[]);stock();const s=names($('shelf')).join();return s.length>50&&!Object.values(GOODS).some(q=>q.only&&s.includes(q.n))})()")); t('新手目標的最低價不受影響', r("cheapest()<Math.min(...Object.values(GOODS).filter(q=>q.only).map(q=>q.p))"));
+  t('民宿的商店沒有賣', r("(()=>{rich(9999);tab='goods';const names=e=>e.children.flatMap(c=>typeof c==='string'?[c]:c&&c.children?[c.textContent,...names(c)]:[]);stock();const s=names($('shelf')).join();return s.length>50&&!Object.values(GOODS).some(q=>q.only&&s.includes(q.n))})()")); t('新手目標的最低價不受影響', r("cheapest()<Math.min(...Object.values(GOODS).filter(q=>q.only&&!q.dish).map(q=>q.p))&&cheapest()===20"));
   r("go(58.6,76.7);pass(Math.ceil(Date.now())-Date.now())"); /* 假的時鐘有小數，代號會多一個點 */
   for (const q of all) { r('W.made={};layout();rich(500);stallBusy=false'); const ok = await r(`buyGift('${q.t}',3)`), id = r("Object.keys(W.made)[0]||''"), v = JSON.parse(r(`JSON.stringify(W.made['${id}']||{})`)); t(q.t + ' 買得到', ok); t(q.t + ' 花的錢', r('money'), 500 - q.p); t(q.t + ' 寄回民宿', v.t === q.t && v.c === 3 && v.k === WHO.mama && v.x < 42 && v.y < 29 && /^m[a-z0-9]{1,15}$/.test(id)); t(q.t + ' 沒有擋到路', r(`(()=>{const f=F['${id}'];return !!f&&!problem(f,f.x,f.y)})()`)); t(q.t + ' 退掉不會賺', r(`back(F['${id}'])`) < q.p); }
   /* 沒地方放、買太多、錢不夠、失敗 */
@@ -62,6 +62,29 @@ async function gifts() {
   /* 鍵盤：方向鍵管得到這個視窗 */
   t('方向鍵可以選', r("MENUS.includes('stall')")); r("lift(FURN.find(f=>f.made))"); t('搬家具時不開店', r("openStall(STALLS[0]),$('stall').open"), false); r('put_down(false)');
   t('代號都有台詞', r("Object.keys(GOODS).filter(t=>GOODS[t].only).every(t=>GOODS_TALK[t].length>=2)"));
+}
+
+/* 碼頭小吃：三個選擇、送禮、收禮 */
+async function snacks() {
+  const g = start(), r = g.run, IDS = ['mochi', 'fishsoup', 'eelstick', 'teaice', 'guabao'], B = WHO.afu;
+  t('五樣的名字一字不差', r("STALLS.find(s=>s.id==='snacks').food.map(id=>FOODS[id].n).sort().join()"), ['小米烤麻糬', '劉家總統魚羹', '杜啦！白鰻棍', '紅茶冰淇淋', '東東刈包'].sort().join()); t('家具和食物是同一份', IDS.every(id => r(`FOODS.${id}.snack&&GOODS.${id}.dish&&FOODS.${id}.n===GOODS.${id}.n&&FOODS.${id}.p===GOODS.${id}.p&&GOODS.${id}.w*GOODS.${id}.d===1&&FOODS.${id}.p>=15&&GOODS_TALK.${id}.length>1`)));
+  t('下船走得到，前後都不會擋住', r("[at(100,60),at(104,60),at(102,62),at(101,59)].every(i=>!solid[i])&&canReach(102,61)&&[101,102,103].every(x=>solid[at(x,60)])")); t('從碼頭走過去不到十格', r("Math.hypot(DOCKS[2].deck.x+3-102.5,DOCKS[2].deck.y-61.6)<10"));
+  /* 三個選擇 */
+  r(`W.names={'${WHO.mama}':'馬馬'};W.gifts={};rich(200);shopAt('snacks');goodsBtn('東東刈包').onclick()`); t('三個選擇', r("btns($('stallActs')).map(b=>b.textContent).join()"), '自己吃,送給好友,放到民宿,看別的'); r("actBtn('送給好友').onclick()"); t('沒有別的帳號就說清楚', r("btns($('stallGoods')).length+$('stallMore').textContent").startsWith('0還沒有別的帳號'));
+  r(`W.names={...W.names,'${B}':'阿甫','@小明':'小明'};W.people['@小明']={r:'alu',x:9,y:9,on:false,at:srv()-5e8};W.people['${B}']={r:'afu',x:9,y:9,on:false,at:srv()-9e4};snackWay('to')`); t('不在線上的也列出來，沒有自己，最近來過的在前', r("friends().join()"), [B, '@小明'].join()); t('每個人一顆按鈕', r("btns($('stallGoods')).length"), 2);
+  r("btns($('stallGoods'))[0].onclick()"); t('送之前先確認', r("money+$('stallText').textContent"), '200送一份東東刈包給阿甫'); const at0 = g.writes.length; r("actBtn('送出').onclick()"); await rest(); const w = g.writes.slice(at0), gift = w.find(([p]) => p.includes('gifts/')); t('花錢送出', r('money'), 170); t('寫到對方那裡', new RegExp(`^world/gifts/${B}/g1?\\d$`).test(gift[0])); t('只有三樣內容', Object.keys(gift[1]).sort().join() + gift[1].t + gift[1].k, 'at,k,tguabao' + WHO.mama); t('錢包同一次寫入', w.some(([p]) => p === 'world/wallet/' + WHO.mama)); t('說送出去了', r("$('stallNote').textContent"), '送出去了，阿甫會收到一份東東刈包'); t('自己家裡沒有多東西', r('Object.keys(W.made).length'), 0);
+  /* 不能送的時候 */
+  r(`W.gifts['${B}']=Object.fromEntries(Array.from({length:20},(_,i)=>['g'+i,{t:'mochi',k:'@小明',at:i+1}]))`); t('滿 20 份不能送', await r(`sendGift('mochi','${B}')`), false); t('告訴送的人', r("$('stallNote').textContent"), '阿甫的禮物已經放滿 20 份，等對方打開才能再送'); t('沒有扣錢', r('money'), 170); r(`delete W.gifts['${B}'].g7`); t('空出來就能送', await r(`sendGift('mochi','${B}')`)); t('放進空的那一格', g.writes.filter(([p]) => p.includes('gifts/')).at(-1)[0].endsWith('/g7'));
+  t('不能送給自己', await r('sendGift("mochi",me)'), false); t('不能送給沒有註冊的', await r('sendGift("mochi","@沒有")'), false); t('別的食物不能送', await r('sendGift("latte","@小明")'), false); r('rich(3)'); t('錢不夠不能送', [await r('sendGift("mochi","@小明")'), r('money')].join(''), 'false3'); r("rich(50);globalThis.was=commit;commit=async()=>{throw 0}"); t('送失敗會還錢', [await r('sendGift("mochi","@小明")'), r('money')].join(''), 'false50'); r("commit=was;$('stall').close()");
+  /* 放到民宿：退掉沒有錢 */
+  for (const id of IDS) { r(`pass(Math.ceil(Date.now())-Date.now());W.made={};layout();rich(100);go(102.5,61.6)`); t(id + ' 放到民宿', await r(`snackHome('${id}')`)); t(id + ' 退掉沒有錢', r(`money+back(Object.values(F).find(f=>f.made))`), 100 - r(`FOODS.${id}.p`)); } t('退掉的說法', r("ITEM.find(q=>q.order===40).label(Object.values(F).find(f=>f.made))"), '銷毀，不會退錢'); t('一般家具還是退一半', r("back({p:41})+backWord({p:41})"), '20拿回 20 枚'); t('不能當紀念品買', await r("buyGift('mochi',0)"), false);
+  /* 收禮：按鈕、提示、吃掉、放到民宿 */
+  r(`W.made={};layout();W.gifts={};giftsIn();rich(100);go(21,24);$('toast').textContent=''`); t('沒有禮物就沒有按鈕', r("$('giftBtn').hidden")); r(`patch('/gifts/'+me,{g3:{t:'guabao',k:'${B}',at:srv()},g4:{t:'teaice',k:'@小明',at:srv()-9e4},g5:{t:'chair',k:'${B}',at:1},g99:{t:'mochi',k:'${B}',at:1},bad:5})`); t('線上馬上看到', r("$('toast').textContent"), '阿甫送你一份東東刈包'); t('按鈕', r("$('giftBtn').hidden+$('giftBtn').textContent+$('giftBtn').className"), 'false收到 2 份禮物go');
+  r("$('giftBtn').onclick()"); t('看得到誰送的', r("$('giftList').children.map(l=>l.children[1].children.map(e=>e.textContent).join()).join('/')"), '東東刈包,阿甫送的，剛剛/紅茶冰淇淋,小明送的，1 分鐘前'); t('看過就不再閃', r("$('giftBtn').className+$('giftBtn').textContent"), 'alt禮物 2 份');
+  r("pass(Math.ceil(Date.now())-Date.now())"); const at1 = g.writes.length; r("btns($('giftList').children[0])[1].onclick()"); await rest(); const p = g.writes.slice(at1); t('擺好和拿走是同一次', p.some(([q, v]) => q === `world/gifts/${WHO.mama}/g3` && v === null) && p.some(([q, v]) => q.startsWith('world/made/m') && v.t === 'guabao' && v.k === WHO.mama)); t('沒有花錢，剩一份', r("money+','+giftsTo(me).length"), '100,1'); t('沒有變兩份', [await r("placeGift({id:'g3',t:'guabao',k:me,at:1})"), r('Object.keys(W.made).length')].join(''), 'false1');
+  r("ateAt=-9;hp=5"); r("btns($('giftList').children[0])[0].onclick()"); await rest(); t('吃掉', r("hp===full()&&talked.startsWith('~teaice.')&&!$('giftBox').open&&giftsTo(me).length===0&&$('giftBtn').hidden"));
+  r(`patch('/gifts/'+me+'/g0',{t:'mochi',k:'${B}',at:srv()});go(20,38);ateAt=-9;hp=5`); t('有史萊姆的地方不能吃', await r('eatGift(giftsTo(me)[0])') + r("hp+','+giftsTo(me).length"), 'false5,1'); r("go(21,24);commit=async()=>{throw 0}"); t('吃失敗，禮物還在', [await r('eatGift(giftsTo(me)[0])'), r('giftsTo(me).length')].join(''), 'false1'); t('放失敗，禮物還在也沒有多家具', await r('placeGift(giftsTo(me)[0])') + r("giftsTo(me).length+','+Object.keys(W.made).length"), 'false1,1'); r('commit=was');
+  t('最近動態', r("giftDeeds().map(d=>d.t).join()"), '阿甫送了一份小米烤麻糬給馬馬'); r("playing=false;patch('/',{...W});playing=true"); t('方向鍵可以選', r("MENUS.includes('giftBox')")); t('壞掉的禮物資料不會壞', r("patch('/gifts',{'@x':5,[me]:'abc',constructor:{g0:null}});giftDeeds().length+giftsTo(me).length"), 0);
 }
 
 /* 真的伺服器：現在的規則接受這些寫法，重新整理留在原地 */
@@ -81,5 +104,11 @@ async function live() {
     await more(a, b, { t, wait, file, open });
   } finally { phones.forEach(g => g.close()); server.kill(); }
 }
-const more = async () => {};
-(async () => { for (const [name, f] of [['地方', places], ['吃東西', eating], ['紀念品', gifts], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`攤子 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
+/* 兩個帳號真的送一次 */
+async function more(a, b, { t, wait, file, open }) {
+  const money = a.r('money'); a.r("money=200;W.names['@乙乙']||0"); await a.until("Object.hasOwn(W.names,'@乙乙')"); t('在線上送', await a.run("sendGift('guabao','@乙乙')")); t('對方馬上看到', await b.until("giftsTo(me).length===1&&!$('giftBtn').hidden&&$('toast').textContent==='甲甲送你一份東東刈包'")); t('花三十枚', a.r('money'), 170);
+  t('放到民宿', await b.run('placeGift(giftsTo(me)[0])')); t('送的人看得到', await a.until("FURN.some(f=>f.made&&f.t==='guabao'&&f.k==='@乙乙')")); await wait(300); t('禮物拿走了', file().world.gifts === undefined); t('只有一份', Object.values(file().world.made).filter(o => o.t === 'guabao').length, 1);
+  /* 不在線上 */
+  b.r('beat(false)'); await wait(100); const later = {}; for (const k in b.g.phone) later[k] = b.g.phone[k]; b.g.close(); await a.until("!here('@乙乙')"); t('不在線上也能送', await a.run("sendGift('mochi','@乙乙')")); const b2 = open(later); t('下次登入', await b2.until('playing')); t('一進來就看到', b2.r("$('giftBtn').hidden+$('giftBtn').textContent"), 'false收到 1 份禮物'); b2.r('ateAt=-9'); t('吃掉', await b2.run('eatGift(giftsTo(me)[0])')); await wait(300); t('雲端也沒有了', file().world.gifts === undefined); t('送的人看到清空', await a.until("giftSlots('@乙乙').length===20"));
+}
+(async () => { for (const [name, f] of [['地方', places], ['吃東西', eating], ['紀念品', gifts], ['小吃和送禮', snacks], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`攤子 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();

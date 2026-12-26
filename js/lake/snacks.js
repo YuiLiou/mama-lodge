@@ -1,0 +1,80 @@
+'use strict';
+/* ───────── 碼頭小吃和送禮 ─────────
+   伊達邵碼頭的五樣小吃（FOODS 裡有 snack 的）可以自己吃、送給好友、放到民宿。名字是專案主人指定的，不要改；只用名字，不畫任何店家的商標。
+   ・送禮寫在雲端的 world/gifts/<收禮的帳號>/g0～g19 = {t 哪一樣, k 誰送的, at}。只有 20 個位置，所以每個人最多留 20 份，兩個人同時送到同一格時只有一個會成功
+   ・付錢和送出、拿走禮物和擺進民宿都是同一次寫入，不會只成功一半
+   ・放到民宿的小吃是 GOODS 裡有 dish 的家具，退掉不退錢（purse.js 的 back），才不能用送禮轉錢
+   ・收到的禮物不能在有史萊姆的院子裡吃，不然就變成免費的補藥
+   看過哪些禮物只記在這支裝置（store 的 giftSeen） */
+const GIFT_MOST=20;
+/* 擺在民宿的樣子：一個小架子端著，c 是盤子的顏色 */
+function dishArt(r,c,id){r(5,18,6,3,INK);r(6,18,4,2,c[1]);r(2,20,12,2,INK);r(3,20,10,1,c[1]);r(0,15,16,4,INK);r(1,16,14,2,c[0]);r(1,16,14,1,c[2]);FOODS[id].v((x,y,w,h,k)=>r(x,y,w,h,k))}
+
+/* ───────── 禮物的資料 ───────── 格式不對、不認得的一律跳過 */
+const giftsTo=k=>Object.entries(obj(W.gifts[k])).filter(([id,o])=>/^g1?\d$/.test(id)&&o&&Object.hasOwn(FOODS,o.t)&&FOODS[o.t].snack&&isWho(o.k)&&Number.isFinite(o.at)).map(([id,o])=>({id,...o})).sort((a,b)=>b.at-a.at);
+const giftSlots=k=>{const box=obj(W.gifts[k]);return Array.from({length:GIFT_MOST},(_,i)=>'g'+i).filter(id=>!Object.hasOwn(box,id))};
+/* 最近動態：還沒打開的禮物 */
+const giftDeeds=()=>Object.keys(W.gifts).filter(isAccount).flatMap(to=>giftsTo(to).map(o=>({k:o.k,at:o.at,t:`${nick(o.k)}送了一份${FOODS[o.t].n}給${nick(to)}`})));
+/* 可以送的人：註冊過的帳號都可以。在線上的排前面，再來是最近來過的 */
+const friends=()=>Object.keys(W.names).filter(k=>isAccount(k)&&k!==me).sort((a,b)=>!!here(b)-!!here(a)||(obj(W.people[b]).at||0)-(obj(W.people[a]).at||0)||nick(a).localeCompare(nick(b)));
+
+/* ───────── 送出去 ───────── */
+async function sendGift(t,to){const q=FOODS[t];if(!playing||S.z||stallBusy||!q.snack||to===me||!Object.hasOwn(W.names,to))return false;
+ const poor=stallPoor(q),free=giftSlots(to);if(poor){stallTell(poor);return false}
+ if(!free.length){stallTell(`${nick(to)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送`);return false}
+ stallBusy=true;const ok=await pay(q.p,{[`gifts/${to}/${free[Math.random()*free.length|0]}`]:{t,k:me,at:NOW}});stallBusy=false;
+ if(!ok){stallTell(STALL_FAIL);return false}
+ if($('stall').open)stallTurn('',t);stallTell(`送出去了，${nick(to)}會收到一份${q.n}`);return true}
+
+/* ───────── 選了一樣小吃之後 ───────── stallNow.way：'' 三個選擇、'to' 選朋友、帳號 是確認送給這個人 */
+const snackWay=(way,i=0)=>{stallNow.way=way;$('stallNote').textContent='';stallPage();if($('stall').open)stallFocus(i)};
+function snackPage(){const{pick:t,way}=stallNow,q=FOODS[t],poor=stallPoor(q),btn=(text,fn,main,off)=>Object.assign(itemBtn(text,fn,main?'go':'alt'),{disabled:!!off});
+ const pad=el('canvas',{width:16,height:16,className:'px'});pad.getContext('2d').drawImage(q.img,0,0);pad.style.width='112px';const pic=el('div',{className:'giftPad'},pad);
+ if(way==='to'){const all=friends();$('stallText').textContent=`${q.n}要送給誰？`;$('stallMore').textContent=all.length?'不在線上也可以送，下次進來就會收到。':'還沒有別的帳號。等有人來玩，就可以送禮了。';
+  $('stallGoods').replaceChildren(el('div',{className:'friends'},...all.map(k=>el('button',{type:'button',onclick:()=>snackWay(k)},rolePic(roleOf(k)),el('span',{},el('b',{textContent:nick(k)}),el('small',{textContent:here(k)?'在線上':'不在線上'}))))));
+  $('stallActs').replaceChildren(btn('回上一步',()=>snackWay('',1)));return}
+ $('stallGoods').replaceChildren(pic);
+ if(way){const full=!giftSlots(way).length;$('stallText').textContent=`送一份${q.n}給${nick(way)}`;$('stallMore').textContent=poor||(full?`${nick(way)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送。`:'送出去就不能拿回來了。');
+  $('stallActs').replaceChildren(btn(`送出，${q.p} 枚`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>snackWay('to')));return}
+ const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=`${q.n}，一份 ${q.p} 枚`;$('stallMore').textContent=poor||(why?`不能放到民宿：${why}`:'放到民宿的小吃可以搬來搬去，退掉不會退錢。');
+ $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('送給好友',()=>snackWay('to'),true,poor),btn('放到民宿',()=>snackHome(t),true,poor||why),btn('看別的',()=>stallTurn('',t)))}
+async function snackHome(t){if(!playing||S.z||stallBusy)return false;const q=FOODS[t],poor=stallPoor(q);if(poor){stallTell(poor);return false}
+ const room=await mailHome(t,GOODS[t].hue,q.p);if(!room)return false;tourDid('buy');if($('stall').open)stallTurn('',t);stallTell(`${q.n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
+
+/* ───────── 收到的禮物 ───────── 左上角的按鈕和 #giftBox 視窗 */
+MENUS.push('giftBox');
+let giftWho='',giftKnown=new Set();
+const giftSeen=()=>+obj(store.get().giftSeen)[me]||0;
+/* 雲端的禮物有變（net.js 呼叫）。剛登入時只更新按鈕，玩到一半收到才跳提示 */
+function giftsIn(){if(!me)return;const all=giftsTo(me),news=all.filter(o=>!giftKnown.has(o.id+o.at));if(giftWho===me&&playing&&news.length)toast(`${nick(news[0].k)}送你一份${FOODS[news[0].t].n}`);
+ giftWho=me;giftKnown=new Set(all.map(o=>o.id+o.at));giftBadge();if($('giftBox').open)giftPages()}
+function giftBadge(){const all=giftsTo(me),fresh=all.some(o=>o.at>giftSeen()),b=$('giftBtn');b.hidden=!all.length;b.className=fresh?'go':'alt';b.textContent=fresh?`收到 ${all.length} 份禮物`:`禮物 ${all.length} 份`}
+function openGifts(){if(!playing||C||landPlan||S.z||open())return;$('giftNote').textContent='';giftPages();show('giftBox');giftFocus(0)}$('giftBtn').onclick=openGifts;
+const giftKeys=()=>[...$('giftList').querySelectorAll('button')],giftFocus=i=>{const a=giftKeys(),b=a[Math.min(i,a.length-1)]||$('giftKeep');b.focus()};
+function giftPages(){const all=giftsTo(me),i=giftKeys().indexOf(document.activeElement);if(all.length)store.set({giftSeen:{...store.get().giftSeen,[me]:Math.max(giftSeen(),all[0].at)}});giftBadge();
+ $('giftText').textContent=all.length?`最多留 ${GIFT_MOST} 份。吃掉會把血補滿，也可以放到民宿當擺飾。`:'禮物都打開了。';$('giftKeep').textContent=all.length?'先留著':'關閉';
+ $('giftList').replaceChildren(...all.map(o=>{const q=FOODS[o.t],c=el('canvas',{width:16,height:16,className:'px'});c.getContext('2d').drawImage(q.img,0,0);
+  return el('li',{},c,el('div',{},el('b',{textContent:q.n}),el('small',{textContent:`${nick(o.k)}送的，${ago(o.at)}`})),el('div',{className:'giftDo'},itemBtn('吃掉',()=>eatGift(o),'go'),itemBtn('放到民宿',()=>placeGift(o))))}));
+ if($('giftBox').open&&i>=0)giftFocus(i)}
+/* 這份禮物還在不在。編號會重複使用，所以時間也要一樣 */
+const giftStill=o=>obj(obj(W.gifts[me])[o.id]).at===o.at,giftGone=o=>{if(giftStill(o))delete W.gifts[me][o.id];giftsIn()};
+async function eatGift(o){if(!playing||S.z||stallBusy||!giftStill(o))return false;
+ if(outdoors()){stallTell('這裡有史萊姆，先到安全的地方再吃');return false}if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
+ stallBusy=true;try{await commit({[`gifts/${me}/${o.id}`]:null})}catch{stallTell('沒有成功，請再試一次');return false}finally{stallBusy=false}
+ giftGone(o);if(playing)toast(`吃了${nick(o.k)}送的${FOODS[o.t].n}。`+eatFood(o.t));return true}
+async function placeGift(o){if(!playing||S.z||stallBusy||!giftStill(o))return false;const room=await mailHome(o.t,GOODS[o.t].hue,0,{[`gifts/${me}/${o.id}`]:null});if(!room)return false;
+ giftGone(o);stallTell(`${FOODS[o.t].n}放到民宿的${room}了`);return true}
+
+/* ───────── 攤子的樣子 ───────── 比別的攤子長一點，掛一排燈籠，招牌畫小吃 */
+const snackCart=lakeArt(66,58,r=>{const S='#f2f7fc',G='#f0c96d';
+ for(const x of[4,59]){r(x,14,3,44,INK);r(x+1,14,1,42,'#8a5d39')}
+ r(15,0,36,13,INK);r(16,1,34,11,'#fbf0d2');r(15,0,36,2,S);
+ r(19,4,6,6,INK);r(20,5,4,4,'#f0c96d');r(28,3,2,9,'#c98a4a');r(27,3,4,6,INK);r(28,4,2,4,'#fbf0d2');r(34,4,5,3,INK);r(35,5,3,2,'#c98a5a');r(35,7,3,4,'#e0a94a');r(41,5,7,5,INK);r(42,6,5,3,'#fff');r(42,7,5,1,'#8a4a24');
+ for(let i=0;i<10;i++){const k=i%2?'#f4efe2':'#c9484f';r(i*6+3,12,6,11,INK);r(i*6+3,13,6,8,k);r(i*6+4,21,4,1,k)}r(2,11,62,3,INK);r(3,11,60,2,S);
+ r(4,24,58,1,INK);for(const x of[8,20,41,53]){r(x+2,24,1,2,INK);r(x,26,6,8,INK);r(x+1,27,4,6,x%3?'#ff8a5a':'#ffd15a');r(x+2,27,1,6,'#fff3cf');r(x+2,34,2,2,'#d9434f')}
+ r(28,24,11,5,INK);r(29,25,9,3,'#c9484f');r(29,28,9,9,INK);r(30,29,7,7,'#f0c8a0');r(31,31,1,2,INK);r(35,31,1,2,INK);r(32,34,3,1,'#b3323e');r(27,36,13,8,INK);r(28,37,11,7,'#3f6f8f');r(31,37,5,7,'#fbf0d2');
+ r(2,42,62,16,INK);r(3,43,60,3,'#e0b67c');r(3,46,60,11,'#8a5d39');for(let i=0;i<5;i++){r(6+i*12,48,8,7,INK);r(7+i*12,49,6,5,['#f0c96d','#c9484f','#fbf0d2','#c98a5a','#5a9c62'][i])}
+ r(6,38,9,5,INK);for(const x of[7,10,12])r(x,39,2,3,'#f0b84a');r(17,37,8,6,INK);r(18,38,6,2,'#e0a94a');r(18,40,6,2,'#fff');r(42,33,2,10,INK);r(46,33,2,10,INK);r(42,34,1,7,'#fbf0d2');r(46,34,1,7,'#fbf0d2');r(52,37,9,6,INK);r(53,38,7,4,'#fff');r(53,40,7,1,'#8a4a24')});
+SHORE_ART.push({at:[102.5*T,61*T],glow:[0,-26,110],smoke:[-12,-22],img:snackCart});
+for(const x of[101,102,103])BLOCKS.push(at(x,60));
+for(const s of[-25,24])LAMPS.push([102.5*T+s,61*T-28,'#ffb27a','bulb',0]);

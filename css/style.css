@@ -244,10 +244,19 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 攤子、咖啡店和紀念品店（js/lake/stalls.js）：一排商品，紀念品點進去選顏色 */
 #stall{width:min(600px,calc(100% - 24px))}
 #stall header{display:flex;align-items:center;gap:12px;margin:0 0 8px}#stall h2{margin:0 auto 0 0}#stall header button{min-height:44px;padding:0 14px}
-#stall p{margin:0 0 10px;line-height:1.5}#stall h3{margin:0 0 6px;font-size:1.05rem}#stall .goods+h3{margin-top:14px}#stall .goods{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#stall .goods small{color:var(--mute);font-weight:400;font-size:.8rem}
+#stall p{margin:0 0 10px;line-height:1.5}#stall h3{margin:0 0 6px;font-size:1.05rem}#stall .goods+h3{margin-top:14px}#stall .goods{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}#stall .goods button{padding-inline:2px;font-size:.92rem}#stall .goods small{color:var(--mute);font-weight:400;font-size:.8rem}
 #stall #stallMore{margin:10px 0 0}#stall #stallNote{margin:8px 0 0;color:var(--gold);font-weight:700}#stallNote:empty,#stallActs:empty{display:none}
 .giftPad{display:grid;place-items:center;height:156px;margin:0 0 12px;background:#6f7f95}#stall .sw{display:grid;grid-template-columns:repeat(4,44px);justify-content:center;gap:8px 12px;margin:0}#stall .sw button{border-color:var(--panel)}
 #stallActs{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:8px 0 18px;background:var(--panel)}
 #stall button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}#stall .goods button:focus-visible{outline-offset:0}
 @media(min-width:480px){#stall .sw{grid-template-columns:repeat(8,44px)}}
 @media(max-height:480px){.giftPad{height:134px}#stall{padding:12px 18px}#stall header{margin-bottom:4px}#stallActs{bottom:-12px;margin:8px 0 -12px;padding:6px 0 12px}}
+/* 碼頭小吃：選朋友；收到的禮物（js/lake/snacks.js） */
+.friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:min(320px,42dvh);overflow:auto;overscroll-behavior:contain;padding:4px;margin:0 -4px}
+.friends button{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 8px;border:2px solid var(--line);background:#0f1a2b;text-align:left}.friends img{flex:none;width:40px;height:40px;background:#33435a}.friends span{min-width:0;line-height:1.3}.friends b,.friends small{display:block;overflow-wrap:anywhere}.friends small{color:var(--mute);font-size:.8rem}
+#giftBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;line-height:1.25}#giftBtn.go{border:3px solid #fff1c4;box-shadow:0 0 0 2px #0b1320;animation:pointGlow 1.1s infinite alternate}
+#giftBox{width:min(520px,calc(100% - 24px))}#giftBox header{display:flex;align-items:center;gap:12px;margin:0 0 8px}#giftBox h2{margin:0 auto 0 0}#giftBox header button{min-height:44px;padding:0 14px}#giftBox p{margin:0 0 10px;line-height:1.5}#giftNote{color:var(--gold);font-weight:700}#giftNote:empty{display:none}
+#giftList{list-style:none;margin:0;padding:0}#giftList li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}#giftList canvas{flex:none;width:48px;height:48px}#giftList li>div:nth-child(2){flex:1 1 150px;min-width:0;line-height:1.35}#giftList b,#giftList small{display:block;overflow-wrap:anywhere}#giftList small{color:var(--mute)}
+.giftDo{display:flex;gap:8px}.giftDo button{min-height:44px;padding:0 14px}#giftBox button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+@media(max-height:480px){.friends{max-height:40dvh}#giftBox{padding:12px 18px}}
+@media(prefers-reduced-motion:reduce){#giftBtn.go{animation:none}}

@@ -17,7 +17,7 @@ t('匿名讀',(await get(null,'world'))[0],401);t('未加入讀',(await get(a,'w
 /* 帳號：建立、登入、冒名。密碼在網頁裡先算成 64 個字，這裡直接給算好的樣子 */
 const h=c=>c.repeat(64),pin1=h('a'),pin2=h('b'),root=async(a,m)=>(await fetch(`${B}/db/.json?x-http-method-override=PATCH&print=silent${a?'&auth='+a.t:''}`,{method:'POST',body:JSON.stringify(m)})).status;
 const birth=(a,k,n,pin,code='2027')=>({['members/'+a.u]:{code,k,pin},['pins/'+k]:pin,['world/names/'+k]:n}),open=(a,k,n,pin,code)=>root(a,birth(a,k,n,pin,code)),log=(a,k,pin,code='2027')=>put(a,'members/'+a.u,{code,k,pin});
-t('地圖變大的記號',(await get(null,'rules3')).join(),'200,');t('改版的記號誰都看得到',(await get(null,'rules2')).join(),'200,');t('記號不能寫',await put(a,'rules2',1),401);
+t('可以送禮的記號',(await get(null,'rules4')).join(),'200,');t('地圖變大的記號',(await get(null,'rules3')).join(),'200,');t('改版的記號誰都看得到',(await get(null,'rules2')).join(),'200,');t('記號不能寫',await put(a,'rules2',1),401);
 t('沒有房間密碼查不到帳號',(await get(a,'world/names/@馬馬'))[0],401);t('房間密碼錯',await put(a,'doors/'+a.u,'x'),401);t('錯了還是查不到',(await get(a,'world/names/@馬馬'))[0],401);t('替別人敲門',await put(a,'doors/'+b.u,'2027'),401);t('匿名敲門',await put(null,'doors/'+a.u,'2027'),401);
 t('房間密碼對',await put(a,'doors/'+a.u,'2027'),204);t('查得到有沒有這個帳號',(await get(a,'world/names/@馬馬')).join(),'200,');t('只能一個一個查',(await get(a,'world/names'))[0],401);t('敲門不等於登入',(await get(a,'world'))[0],401);t('敲門的紀錄不能讀',(await get(a,'doors/'+a.u))[0],401);
 t('沒有這個帳號不能登入',await log(a,'@馬馬',pin1),401);t('建立時房間密碼錯',await open(a,'@馬馬','馬馬',pin1,'x'),401);t('建立時沒有登入憑證',await root(null,birth(a,'@馬馬','馬馬',pin1)),401);t('替別人的裝置建立',await root(a,birth(b,'@馬馬','馬馬',pin1)),401);
@@ -110,6 +110,16 @@ for(const[x,y]of[[20,100],[40,114],[110,20],[135,45]]){t(`家具可以放 ${x},$
 for(const[x,y]of[[20,115],[42,60],[80,40],[109,30],[136,30],[120,19],[120,46]])t(`家具不能放 ${x},${y}`,await put(a,'world/items/tv',{...it,x,y}),401),t(`也不能從那裡搬來 ${x},${y}`,await put(a,'world/items/tv',{...it,px:x,py:y}),401);
 t('對岸的字條',await put(a,'world/notes/nmap2',{k:'@馬馬',text:'嗨',x:120,y:56,at:N}),204);t('地圖外的字條',await put(a,'world/notes/nmap3',{k:'@馬馬',text:'嗨',x:140,y:56,at:N}),401);
 t('家具放新地',await put(a,'world/items/tv',{...it,y:60,py:60}),204);
+/* 禮物：只能用自己的名字送給有帳號的人，送出去不能改，只有收的人能拿走 */
+{const G={t:'guabao',k:'@馬馬',at:N},at=(k,id)=>`world/gifts/${k}/${id}`,x=await su();
+t('送禮',await put(a,at('@阿甫','g0'),G),204);t('大家看得到',(await get(c,at('@阿甫','g0')))[1].k,'@馬馬');t('最後一格',await put(a,at('@阿甫','g19'),G),204);
+for(const id of['g20','g','g01','m1','g1a','g99'])t('只有二十格 '+id,await put(a,at('@阿甫',id),G),401);
+t('不能冒名',await put(a,at('@阿甫','g1'),{...G,k:'@阿甫'}),401);t('不能送給自己',await put(a,at('@馬馬','g1'),G),401);t('沒有這個帳號',await put(a,at('@沒有這個人','g1'),G),401);t('舊代號不能收',await put(a,at('mama','g1'),G),401);
+t('沒登入不能送',await put(null,at('@阿甫','g1'),G),401);t('沒加入不能送',await put(x,at('@阿甫','g1'),G),401);t('沒登入不能拿',await put(null,at('@阿甫','g0'),null),401);
+for(const[name,v]of[['沒有哪一樣',{k:'@馬馬',at:N}],['沒有誰送的',{t:'guabao',at:N}],['沒有時間',{t:'guabao',k:'@馬馬'}],['時間亂寫',{...G,at:5}],['代號有大寫',{...G,t:'Guabao'}],['代號太長',{...G,t:'a'.repeat(13)}],['代號不是字',{...G,t:5}],['多寫東西',{...G,text:'嗨'}],['只是一句話','嗨']])t('格式不對：'+name,await put(a,at('@阿甫','g1'),v),401);
+t('不能改自己送的',await put(a,at('@阿甫','g0'),{...G,t:'mochi'}),401);t('送的人不能拿回來',await put(a,at('@阿甫','g0'),null),401);t('收的人也不能改',await put(c,at('@阿甫','g0'),{...G,k:'@阿甫'}),401);t('不能一次清空別人的',await put(a,'world/gifts/@阿甫',null),401);
+const home={t:'guabao',c:0,k:'@阿甫',x:20,y:20,px:20,py:20,by:'@阿甫',at:N};t('收的人放到民宿，同時拿走',await pat(c,{'made/mgift1':home,'gifts/@阿甫/g0':null}),204);t('同一份不能再放一次',await pat(c,{'made/mgift2':home,'gifts/@阿甫/g0':null}),401);t('沒有多出來',(await get(c,'world/made/mgift2'))[1],null);
+t('收的人可以吃掉',await put(c,at('@阿甫','g19'),null),204);t('空出來又能送',await put(a,at('@阿甫','g0'),G),204);t('付錢和送出一起',await pat(a,{'wallet/@馬馬':{c:70,d:D},'gifts/@阿甫/g2':G}),204);t('格子有人放了就連錢也不扣',await pat(a,{'wallet/@馬馬':{c:40,d:D},'gifts/@阿甫/g2':G}),401);t('錢還在',(await get(a,'world/wallet/@馬馬'))[1].c,70)}
 /* 憑證過期後自動換新 */
 const w=await(await fetch(B+'/auth/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r})})).json();t('換憑證',(await get({t:w.id_token},'world'))[0],200);
 for(const f of['','index.html','css/style.css','js/core/base.js','images/pixel/lulu.png'])t('打得開 '+f,(await fetch(B+'/'+f)).status,200);

@@ -43,6 +43,7 @@ function patch(path,v){
  if(!k.length||k[0]==='styles')paint();
  if(!k.length||k[0]==='people')crowd(k[1]);
  if(!k.length||k[0]==='chat')heard(k[1]);
+ if(!k.length||k[0]==='gifts')giftsIn();
  if(k[0]==='slimes'&&k[1])down(+k[1].slice(1));
  if(!k.length||k[0]==='notes')near=null}
 let es=null,retry=0,online=false;

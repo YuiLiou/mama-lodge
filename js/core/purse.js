@@ -2,7 +2,7 @@
 /* ───────── 錢幣 ─────────
    第一次進來有 100 枚，之後要到門外打史萊姆才會變多。買之前可以先擺擺看，退貨只退一半 */
 const START=100,LIMIT=40;
-const back=f=>Math.floor(f.p/2); /* 退貨只退一半 */
+const back=f=>f.dish?0:Math.floor(f.p/2),backWord=f=>back(f)?`拿回 ${back(f)} 枚`:'不會退錢'; /* 退貨只退一半。碼頭小吃不退，才不能用送禮轉錢 */
 let money=0,today='',owed=false,saveT,line=Promise.resolve();
 const queue=f=>{const p=line.then(f);line=p.catch(()=>{});return p}; /* 錢包一次只寫一筆，順序才不會亂 */
 /* 藥水瓶數：h 補藥、p 攻擊藥。flaskDue 是正在付錢的，存成功才移到 flask。

@@ -41,7 +41,7 @@ const FURN=[
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
 /* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、notes 字條、chat 公共頻道 */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},chat:{},notes:{},names:{}};
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},chat:{},notes:{},names:{},gifts:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});
@@ -60,7 +60,7 @@ const BASICS=FURN.slice(); /* 民宿原有的家具，收進倉庫的也算。FU
 /* 做出一件商品；同樣的款式和顏色共用一張圖 */
 const pics={};
 function goodsPic(t,c,art=''){return pics[t+c+art]??=(()=>{const q=GOODS[t],w=q.w*T,h=q.d*T+q.e,[e,g]=mk(w,h),r=rect(g);q.v(r,w,h,COLORS[c].slice(1));if(art)for(let i=0;i<256;i++)r(8+i%16,5+(i/16|0),1,1,INKS[parseInt(art[i],16)]||'#fff');return e})()}
-function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
+function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
 const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
 /* 依照雲端資料重排家具。同一件一直用同一個物件，搬到一半或選單打開時才不會認錯 */
 function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy;f.gone=!!ok&&o.gone===true;f.c=ok&&COLORS[o.c]?o.c:null;f.img=basicPic(f,f.c);if(!f.gone)FURN.push(f)}

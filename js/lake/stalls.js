@@ -5,15 +5,16 @@
      「~食物代號.第幾句＋兩個亂碼＋角色」，和看風景一樣，不會多傳一次。代號只能小寫英文，不能和 SHORE_TALK 的地區同名
    ・紀念品（GOODS 裡有 only 的）：買了直接寄回民宿，放在玄關附近的空位；沒有地方放就不能買
    吃過哪些只存在這支裝置（store 的 tasted），每個帳號分開記；eggs 是這支裝置一共買過幾顆蛋，照舊累計。
-   店面的圖：紀念品店在這個檔案最後，咖啡店在 cafe.js */
+   碼頭的小吃是例外，可以送人、放到民宿，見 snacks.js。
+   店面的圖：紀念品店在這個檔案最後，咖啡店在 cafe.js，小吃攤在 snacks.js */
 const mugArt=(r,c,top)=>{r(2,5,10,9,INK);r(12,6,3,1,INK);r(14,7,1,4,INK);r(12,11,3,1,INK);r(3,6,8,7,c);r(3,6,8,2,top);r(3,8,1,5,'#ffffff88');r(1,13,12,2,INK);r(2,13,10,1,'#d8cdb6');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff')};
 const FOODS={
  egg:{n:'阿嬤香菇茶葉蛋',kind:'egg',p:EGG_P,v(r){r(4,4,8,10,INK);r(5,3,6,12,INK);r(3,6,10,6,INK);r(5,4,6,10,'#a8683a');r(4,6,8,6,'#a8683a');r(5,5,3,3,'#d39a63');r(8,4,1,4,'#6b3d20');r(6,8,5,1,'#6b3d20');r(6,9,1,4,'#6b3d20');r(10,9,1,3,'#6b3d20')}},
- tofu:{n:'滷豆乾',kind:'bite',p:8,v(r){r(7,0,2,16,INK);for(const y of[1,6,11]){r(2,y,12,5,INK);r(3,y+1,10,3,'#8a5430');r(3,y+1,10,1,'#b97a48');r(5,y+3,2,1,'#5c3218')}r(7,15,1,1,'#e0c08a')}},
+ tofu:{n:'滷豆乾',kind:'bite',p:8,v(r){for(const[x,y]of[[1,7],[8,7],[4,1]]){r(x,y,8,7,INK);r(x+1,y+1,6,2,'#c98a55');r(x+1,y+3,6,3,'#8a5430');r(x+2,y+1,2,1,'#e0b07c');r(x+5,y+4,1,1,'#5c3218')}r(11,1,2,1,'#5a9c62');r(6,2,3,1,'#5a9c62');r(0,13,16,3,INK);r(1,14,14,1,'#dfe3ea')}},
  douhua:{n:'熱豆花',kind:'sweet',p:12,v(r){r(1,6,14,4,INK);r(2,9,12,5,INK);r(4,13,8,2,INK);r(2,7,12,2,'#fbf4e4');r(3,9,10,4,'#4b7fc4');r(4,12,8,2,'#2f4a7a');r(3,5,5,3,'#fffaf0');r(8,4,5,4,'#fffaf0');r(5,6,2,1,'#c98a4a');r(9,6,2,1,'#c98a4a');r(5,1,1,2,'#dfe9ff');r(10,0,1,2,'#dfe9ff')}},
  shroom:{n:'炭烤香菇串',kind:'bite',p:10,v(r){r(7,0,2,16,INK);for(const y of[1,6,11]){r(2,y+1,12,4,INK);r(4,y,8,5,INK);r(3,y+2,10,1,'#8a5a38');r(4,y+1,8,2,'#a9764a');r(5,y+1,3,1,'#d8ae7f');r(6,y+3,4,1,'#f0dcb0')}}},
  kingshroom:{n:'酥炸杏鮑菇',kind:'bite',p:15,v(r){for(const[x,y]of[[2,3],[6,1],[10,3],[4,4],[8,4]]){r(x,y,4,6,INK);r(x+1,y+1,2,4,'#e8b04a')}r(2,7,12,8,INK);r(3,8,10,6,'#f4efe2');for(const x of[4,8,12])r(x,8,1,6,'#d9434f')}},
- soup:{n:'香菇雞湯',kind:'drink',p:25,v(r){r(1,5,14,5,INK);r(2,9,12,4,INK);r(4,12,8,3,INK);r(2,6,12,3,'#e0a94a');r(3,9,10,3,'#c9484f');r(5,12,6,2,'#8a2b35');r(4,6,4,2,'#8a5a38');r(5,6,2,1,'#c9955c');r(9,6,3,2,'#fbe6c0');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff');r(11,1,1,3,'#dfe9ff')}},
+ soup:{n:'香菇雞湯',kind:'soup',p:25,v(r){r(1,5,14,5,INK);r(2,9,12,4,INK);r(4,12,8,3,INK);r(2,6,12,3,'#e0a94a');r(3,9,10,3,'#c9484f');r(5,12,6,2,'#8a2b35');r(4,6,4,2,'#8a5a38');r(5,6,2,1,'#c9955c');r(9,6,3,2,'#fbe6c0');r(5,1,1,3,'#dfe9ff');r(8,0,1,3,'#dfe9ff');r(11,1,1,3,'#dfe9ff')}},
  blacktea:{n:'熱紅茶',kind:'drink',p:8,v(r){mugArt(r,'#fbf0d2','#a8442a')}},
  milktea:{n:'紅茶鮮奶',kind:'drink',p:15,v(r){r(8,0,2,6,INK);r(8,0,1,5,'#d9434f');r(2,4,12,3,INK);r(3,5,10,1,'#fff');r(3,6,10,9,INK);r(4,7,8,7,'#d8a478');r(4,7,8,2,'#fbf0d2');r(5,10,1,3,'#ecc9a4');r(6,10,4,3,'#a8553a')}},
  teacake:{n:'紅茶蛋糕',kind:'sweet',p:20,v(r){r(2,4,12,10,INK);r(3,5,10,8,'#c98a5a');r(3,5,10,2,'#fffaf0');r(3,9,10,1,'#fbf0d2');r(4,11,2,1,'#8a5430');r(9,11,2,1,'#8a5430');r(7,1,4,4,INK);r(8,2,2,2,'#d9434f');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
@@ -21,7 +22,13 @@ const FOODS={
  cocoa:{n:'熱可可',kind:'drink',p:15,v(r){mugArt(r,'#c9484f','#5a3020');r(4,5,3,2,'#fff');r(7,6,3,1,'#fff');r(6,4,2,2,'#ffd0da')}},
  cinnamon:{n:'肉桂捲',kind:'sweet',p:22,v(r){r(2,3,12,11,INK);r(1,5,14,7,INK);r(3,4,10,9,'#d99a55');r(2,6,12,5,'#d99a55');r(4,5,8,1,'#8a4a24');r(4,5,1,6,'#8a4a24');r(4,11,8,1,'#8a4a24');r(11,7,1,5,'#8a4a24');r(6,7,5,1,'#8a4a24');r(6,7,1,3,'#8a4a24');r(6,9,3,1,'#8a4a24');r(3,4,4,1,'#fff6e4');r(9,6,3,1,'#fff6e4');r(5,10,1,2,'#fff6e4');r(8,8,2,1,'#fff6e4')}},
  cheesecake:{n:'重乳酪蛋糕',kind:'sweet',p:25,v(r){for(let i=0;i<6;i++)r(9-i*1.4|0,3+i,6+(i*1.4|0),1,INK);r(1,8,14,6,INK);for(let i=0;i<5;i++)r(10-i*1.6|0,4+i,4+(i*1.6|0),1,'#fff1c4');r(2,9,12,3,'#fbe09a');r(2,12,12,1,'#a8683a');r(10,1,3,4,INK);r(11,2,1,2,'#d9434f');r(0,14,16,2,INK);r(1,14,14,1,'#dfe3ea')}},
- quiche:{n:'野菇鹹派',kind:'bite',p:20,v(r){r(1,7,14,6,INK);r(3,5,10,3,INK);r(4,6,8,2,'#f0c96d');r(2,8,12,2,'#f0c96d');r(4,7,2,1,'#8a5a38');r(9,6,2,1,'#8a5a38');r(7,8,3,1,'#5a9c62');r(12,8,1,1,'#8a5a38');r(2,10,12,2,'#c98a4a');for(let i=0;i<6;i++)r(2+i*2,10,1,2,'#8a5d39');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}}
+ quiche:{n:'野菇鹹派',kind:'bite',p:20,v(r){r(1,7,14,6,INK);r(3,5,10,3,INK);r(4,6,8,2,'#f0c96d');r(2,8,12,2,'#f0c96d');r(4,7,2,1,'#8a5a38');r(9,6,2,1,'#8a5a38');r(7,8,3,1,'#5a9c62');r(12,8,1,1,'#8a5a38');r(2,10,12,2,'#c98a4a');for(let i=0;i<6;i++)r(2+i*2,10,1,2,'#8a5d39');r(0,13,16,2,INK);r(1,13,14,1,'#dfe3ea')}},
+ /* 伊達邵碼頭的小吃，可以送人也可以放到民宿，見 snacks.js */
+ mochi:{n:'小米烤麻糬',kind:'snack',snack:true,p:15,v(r){for(const[x,y]of[[5,1],[1,7],[8,7]]){r(x+1,y,5,8,INK);r(x,y+1,7,6,INK);r(x+1,y+1,5,6,'#f4cf6a');r(x+1,y+1,3,2,'#fff0b0');r(x+2,y+3,3,2,'#b9692a');r(x+4,y+5,2,1,'#c98a3a');r(x+1,y+5,1,1,'#fff6d8')}r(0,14,16,2,INK);r(1,14,14,1,'#5a9c62')}},
+ fishsoup:{n:'劉家總統魚羹',kind:'snack',snack:true,p:35,v(r){r(0,5,16,5,INK);r(1,9,14,4,INK);r(4,12,8,3,INK);r(1,6,14,3,'#e6b96a');r(2,9,12,3,'#f4efe2');r(2,10,12,1,'#4b7fc4');r(5,12,6,2,'#d8d2c4');r(3,5,5,3,INK);r(4,5,3,2,'#fff');r(8,6,4,2,'#fffaf0');r(12,6,2,1,'#5a9c62');r(7,7,2,1,'#5a9c62');r(2,7,1,1,'#d9774a');r(5,0,1,3,'#dfe9ff');r(8,1,1,3,'#dfe9ff');r(11,0,1,3,'#dfe9ff')}},
+ eelstick:{n:'杜啦！白鰻棍',kind:'snack',snack:true,p:40,v(r){r(0,13,4,3,INK);r(1,13,2,2,'#d9a860');for(let i=0;i<11;i++)r(1+i,10-i,5,5,INK);r(10,0,6,6,INK);for(let i=0;i<10;i++){r(2+i,11-i,3,3,'#fbf3dc');r(4+i,13-i,1,1,'#dcae5c')}r(11,1,4,4,'#fbf3dc');for(const[x,y]of[[3,11],[5,10],[6,8],[8,7],[9,5]])r(x,y,1,1,'#c98a3a');r(12,2,1,2,INK);r(14,3,1,1,'#d9786a');r(6,5,3,2,INK);r(7,6,1,1,'#fbf3dc')}},
+ teaice:{n:'紅茶冰淇淋',kind:'snack',snack:true,p:20,v(r){r(7,0,2,2,INK);r(5,1,6,4,INK);r(3,4,10,4,INK);r(2,6,12,3,INK);r(7,1,2,1,'#d9a070');r(6,2,4,2,'#b9714a');r(4,5,8,2,'#b9714a');r(3,7,10,1,'#9a5636');r(6,2,2,1,'#e6b48a');r(4,5,4,1,'#e6b48a');r(3,7,3,1,'#c98a5a');for(let i=0;i<4;i++){r(3+i,9+i*2-(i?1:0),10-i*2,2,INK);r(4+i,9+i*2-(i?1:0),8-i*2,2,i%2?'#c9853a':'#e8b05a')}r(7,15,2,1,INK)}},
+ guabao:{n:'東東刈包',kind:'snack',snack:true,p:30,v(r){r(2,2,12,5,INK);r(0,4,16,9,INK);r(2,12,12,2,INK);r(3,3,10,3,'#fffaf0');r(1,5,14,2,'#fffaf0');r(3,3,4,1,'#fff');r(1,7,14,1,'#e6dcc8');r(1,8,14,1,'#8a4a24');r(2,8,4,1,'#b9643a');r(8,8,5,1,'#b9643a');r(3,9,3,1,'#5a9c62');r(7,9,2,1,'#d9b060');r(10,9,4,1,'#5a9c62');r(1,10,14,2,'#fffaf0');r(3,12,10,1,'#e6dcc8');r(1,9,2,1,'#d9b060')}}
 };
 for(const id in FOODS)FOODS[id].img=lakeArt(16,16,FOODS[id].v);
 
@@ -30,6 +37,7 @@ for(const id in FOODS)FOODS[id].img=lakeArt(16,16,FOODS[id].v);
 const STALLS=[
  {id:'eggs',n:'阿嬤的茶葉蛋攤',place:'temple',at:[59.8,68.5],tip:[59*T+2,66*T],word:'買茶葉蛋',food:['egg','tofu','douhua'],say:['鍋子從早上滷到現在，阿嬤說不急，慢慢挑。','阿嬤說天氣冷，吃飽一點再走。']},
  {id:'giftlake',n:'看湖紀念品店',place:'temple',at:[58.6,76.7],tip:[58.4*T,73.2*T],word:'買紀念品',gift:'temple',say:['每一樣都寫著「易碎」，連木頭的也寫。','店裡最貴的是窗外那片湖，可惜不能包起來。']},
+ {id:'snacks',n:'碼頭小吃攤',place:'ita',at:[102.5,61.6],tip:[102.5*T,56.8*T],word:'買小吃',food:['mochi','teaice','guabao','fishsoup','eelstick'],say:['老闆說自己吃、送人、帶回民宿都可以，三種各來一份更好。','剛下船的先暖暖手，老闆說看著看著就會餓了。']},
  {id:'mushroom',n:'烤香菇攤',place:'ita',at:[113,56.6],tip:[113*T,55.6*T],word:'買香菇',food:['shroom','kingshroom','soup'],say:['香味不用錢，深呼吸三次算一份。想吃的要付錢。','老闆說烤好了會叫你，這次是醒著說的。']},
  {id:'tea',n:'紅茶攤',place:'ita',at:[119,56.6],tip:[119*T,55.6*T],word:'買紅茶',food:['blacktea','milktea','teacake'],say:['壺裡的茶一直是熱的，先暖暖手也可以。','老闆試喝太多，現在非常清醒。']},
  {id:'giftstreet',n:'燈籠街紀念品店',place:'ita',at:[127.6,54.7],tip:[127.6*T,51.2*T],word:'買紀念品',gift:'ita',say:['老闆說隨便看看，然後一直看著你看。','試坐、試搖、試聞都可以，試搬回家不行。']},
@@ -45,22 +53,22 @@ function stallNear(px,py){const a=STALLS.map(s=>({s,d:Math.hypot(px-s.at[0],py-s
 const tasted=()=>obj(obj(store.get().tasted)[me]),tasteSum=()=>`吃過 ${Object.keys(FOODS).filter(id=>tasted()[id]).length}／${Object.keys(FOODS).length} 種`;
 let ateAt=-9,stallBusy=false;
 /* 開著視窗時 toast 會被蓋住，所以寫在視窗裡 */
-const stallTell=m=>{if($('stall').open)$('stallNote').textContent=m;else toast(m)};
-const stallPoor=({n,p})=>money<p?`${n}要 ${p} 枚，還差 ${p-money} 枚`:'',STALL_FAIL='沒有成功，錢已經還給你，請再試一次';
+const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':'';if(e)$(e).textContent=m;else toast(m)};
+const stallPoor=({n,p})=>money<p?`${n}要 ${p} 枚，還差 ${p-money} 枚`:'',STALL_FAIL='沒有成功，一枚都沒有少，請再試一次';
 async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return false;
  if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
  const poor=stallPoor(q);if(poor){stallTell(poor);return false}
  stallBusy=true;const ok=await pay(q.p,{});stallBusy=false;if(!playing)return ok;if(!ok){stallTell(STALL_FAIL);return false}
  toast(`買到${q.n}，花 ${q.p} 枚。`+eatFood(id));return true}
 /* 真的吃下去：記一筆、補血、說話、讓別人看到。回傳接在提示後面的話 */
-function eatFood(id){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;if($('stall').open)$('stall').close(); /* 關掉視窗才看得到自己在吃 */
+function eatFood(id){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;for(const d of['stall','giftBox'])if($(d).open)$(d).close(); /* 關掉視窗才看得到自己在吃 */
  const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});
  let n=Object.keys(FOODS).reduce((s,i)=>s+(FOODS[i].kind===q.kind?mine[i]|0:0),0);if(id==='egg'){n=(store.get().eggs|0)+1;store.set({eggs:n})}
  if(Math.ceil(hp)<full())fx.push({text:'血補滿了',color:'#9ff0a0',x:S.x,y:S.y-54,vy:-10,life:1.4});hp=full();
  const v=n%2;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}
 /* 某個人吃東西：說一句話，手上的食物一口一口變少。別人吃的時候由 people.js、shore.js 叫 */
 const bites={},BITE=.55; /* 幾秒咬一口，四口吃完 */
-function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(id==='egg'?EGG_TALK:FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
+function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(id==='egg'?EGG_TALK:FOOD_TALK[id]||FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
  stopTalk(k);say(k,a[v%a.length],4.5);bites[k]={img:q.img,t:clock};
  if(!REDUCED)for(let i=0;i<8;i++)fx.push({c:i%2?'#a8683a':'#eef4fa',x:p.x+8,y:p.y-16,vx:(i-3.5)*11,vy:-30-i%3*9,g:90,life:.7})}
 /* 畫在人的旁邊，由 shoreGlow 呼叫 */
@@ -71,30 +79,30 @@ function biteItems(g,cx,cy){for(const k in bites){const b=bites[k],p=P[k],n=Math
 /* 寄一件東西回民宿會怎樣：不能寄就是 {why}，可以就是 {f 家具, x, y 寄到哪一格}。位置和買家具一樣找玄關附近的空位 */
 function mailPlan(t,c){if(mineCount()>=LIMIT)return{why:`每個人最多放 ${LIMIT} 件家具，先回民宿退掉幾件吧`};
  const f=goods(t,c,'','new');f.k=me;const[x,y]=roomFor(f);return problem(f,x,y)?{why:'玄關附近沒有空位了，先回民宿把東西搬開一點'}:{f,x,y}}
-/* 真的寄：花 cost 枚，extra 是要一起寫進雲端的東西。成功才算，失敗就當作沒寄 */
+/* 真的寄：花 cost 枚，extra 是要一起寫進雲端的東西。成功回傳寄到哪個房間，失敗就當作沒寄 */
 async function mailHome(t,c,cost,extra={}){const{why,f,x,y}=mailPlan(t,c);if(why){stallTell(why);return false}
  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t,c,k:me,x,y,px:x,py:y,by:me,at:srv()};
  stallBusy=true;W.made[id]=v;layout();const ok=await pay(cost,{...extra,['made/'+id]:{...v,at:NOW}});stallBusy=false;
  if(!ok){if(W.made[id]===v){delete W.made[id];layout()}stallTell(STALL_FAIL);return false}
- return`${f.n}寄到民宿的${ROOMS[look[at(x,y)]]?.[0]||'大門口'}了，回去可以搬到喜歡的地方`}
-async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only)return false;const poor=stallPoor(GOODS[t]);if(poor){stallTell(poor);return false}
- const told=await mailHome(t,c,GOODS[t].p);if(!told)return false;
- tourDid('buy');if($('stall').open){stallNow.pick='';stallPage(t)}stallTell(told);return true}
+ return ROOMS[look[at(x,y)]]?.[0]||'大門口'}
+async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t].dish)return false;const poor=stallPoor(GOODS[t]);if(poor){stallTell(poor);return false}
+ const room=await mailHome(t,c,GOODS[t].p);if(!room)return false;
+ tourDid('buy');if($('stall').open){stallNow.pick='';stallPage(t)}stallTell(`${GOODS[t].n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
 
 /* ───────── 視窗 ───────── stallNow：在哪一攤、正在看哪一件紀念品、選了什麼顏色 */
 let stallNow=null;const stallTimes={};
 MENUS.push('stall');
-function openStall(s){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick:'',c:0,say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
-const stallFocus=i=>{const b=$('stallGoods').querySelectorAll('button')[i];if(b)b.focus()};
-const stallTurn=(pick,last)=>{stallNow.pick=pick;$('stallNote').textContent='';stallPage(last)};
+function openStall(s){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick:'',c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
+const stallFocus=i=>{const a=$('stallGoods').querySelectorAll('button'),b=a.length?a[i]:$('stallActs').querySelectorAll('button:not([disabled])')[i];if(b)b.focus()};
+const stallTurn=(pick,last)=>{stallNow.pick=pick;stallNow.way='';$('stallNote').textContent='';stallPage(last)};
 /* last：剛剛看的那一件，回到清單時焦點放回去。重畫會丟掉焦點，所以視窗開著時都要還回去 */
 function stallPage(last=''){const{s,pick}=stallNow,on=$('stall').open;$('stallTitle').textContent=s.n;$('stallPurse').replaceChildren(...price(money).childNodes);
- if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
+ if(pick&&FOODS[pick]){snackPage();if(on)stallFocus(0);return}if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
  const food=s.food||[],gifts=giftsOf(s),both=food.length&&gifts.length,shelf=(name,all)=>all.length?[...(both?[el('h3',{textContent:name})]:[]),el('div',{className:'goods'},...all)]:[];
  $('stallText').textContent=stallNow.say;$('stallActs').replaceChildren();
- $('stallMore').textContent=[food.length?`吃的喝的當場享用，血會補滿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
+ $('stallMore').textContent=[food.some(id=>FOODS[id].snack)?`可以自己吃、送給好友，或放到民宿。${tasteSum()}。`:food.length?`吃的喝的當場享用，血會補滿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
  $('stallGoods').replaceChildren(...shelf('吃的喝的',food.map(foodTile)),...shelf('紀念品',gifts.map(giftTile)));if(on)stallFocus(Math.max(0,[...food,...gifts].indexOf(last)))}
-function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.p,()=>buyFood(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
+function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.p,()=>q.snack?stallTurn(id):buyFood(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
 const giftTile=t=>tile(goodsPic(t,GOODS[t].hue),GOODS[t].n,GOODS[t].p,()=>{stallNow.c=GOODS[t].hue;stallTurn(t)});
 /* 看一件紀念品：大圖、選顏色、買 */
 function giftPage(){const{pick:t,c}=stallNow,q=GOODS[t],img=goodsPic(t,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),why=stallPoor(q)||mailPlan(t,c).why;

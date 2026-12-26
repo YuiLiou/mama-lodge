@@ -20,7 +20,7 @@
 <div id="toast" role="status"></div>
 <div id="sight" role="status" hidden><b id="sightName"></b><p id="sightText"></p><small id="sightNew"></small></div>
 <div id="xpBar" role="img" hidden><i></i><b></b></div>
-<div id="leftSide" hidden><button id="pointBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section></div>
+<div id="leftSide" hidden><button id="pointBtn" class="go" type="button" hidden></button><button id="giftBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section></div>
 <div id="stick" class="idle" hidden><b></b></div>
 <button id="act" type="button" hidden>靠近家具</button>
 <div id="skills" role="group" aria-label="招式" hidden></div>
@@ -54,6 +54,7 @@
 <dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><p id="mapMine" class="hint"></p></div></div></dialog>
 <dialog id="boatMenu" aria-labelledby="boatTitle"><h2 id="boatTitle"></h2><p id="boatText" style="margin:0"></p><p class="hint" id="boatSights"></p><div class="row" id="boatActs"></div></dialog>
 <dialog id="stall" aria-labelledby="stallTitle"><header><h2 id="stallTitle"></h2><span class="price" id="stallPurse"></span><button class="alt" type="button" data-close>關閉</button></header><p id="stallText"></p><div id="stallGoods"></div><p class="hint" id="stallMore"></p><p id="stallNote" role="status"></p><div class="row" id="stallActs"></div></dialog>
+<dialog id="giftBox" aria-labelledby="giftTitle"><header><h2 id="giftTitle">收到的禮物</h2><button class="alt" id="giftKeep" type="button" data-close>先留著</button></header><p class="hint" id="giftText"></p><p id="giftNote" role="status"></p><ul id="giftList"></ul></dialog>
 
 <div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
  <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
@@ -114,6 +115,7 @@
 <script src="js/lake/shore.js?v=2468ed0c"></script>
 <script src="js/lake/stall-lines.js"></script>
 <script src="js/lake/stalls.js"></script>
+<script src="js/lake/snacks.js"></script>
 <script src="js/lake/cafe.js"></script>
 <script src="js/core/minimap.js?v=42ffc9e9"></script>
 <script src="js/core/tour.js?v=a4f495a9"></script>

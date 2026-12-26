@@ -4,7 +4,7 @@
 const DYE_P=20; /* 換一次顏色的價錢 */
 const ITEM=[{order:20,label:()=>'搬動',run:f=>lift(f)},
  {order:30,label:f=>mayDye(f)?'換顏色':'',run:f=>dyePage(f)},
- {order:40,label:f=>isCounter(f)?'':shared(f)?'收進倉庫':f.k===me?`銷毀，拿回 ${back(f)} 枚`:'',run:f=>shared(f)?stash(f):scrapPage(f)}];
+ {order:40,label:f=>isCounter(f)?'':shared(f)?'收進倉庫':f.k===me?`銷毀，${backWord(f)}`:'',run:f=>shared(f)?stash(f):scrapPage(f)}];
 /* 大家都能收起來的：民宿原有的，還有改版前的人買的（那些帳號不能再登入，沒有人能銷毀） */
 const shared=f=>!f.made||isOldWho(f.k);
 const mayDye=f=>!f.made||f.k===me; /* 買來的只有主人能換顏色 */
@@ -39,8 +39,8 @@ async function dye(f,c){const p=c===null?0:DYE_P;if(c===f.c||!mayDye(f)||!freeNo
 
 /* ───────── 銷毀與收起來 ───────── 買來的只有主人能銷毀；大家共用的（shared）只能收進倉庫，隨時可以拿出來 */
 function scrapPage(f){if(!freeNow(f))return;const t=Date.now(); /* 剛跳出來時不算，免得連點兩下就銷毀 */
- itemPage(f,'銷毀後就沒有了，不能復原。',[],[itemBtn(`確定銷毀，拿回 ${back(f)} 枚`,()=>{if(Date.now()-t<500)return;$('item').close();scrap(f)},'alt danger')],'留著')}
-async function scrap(f,word='銷毀'){if(!f.made||f.k!==me||!freeNow(f))return;if(await saveItem(f,null,-back(f)))toast(`${word}${f.n}，拿回 ${back(f)} 枚`)}
+ itemPage(f,'銷毀後就沒有了，不能復原。',[],[itemBtn(`確定銷毀，${backWord(f)}`,()=>{if(Date.now()-t<500)return;$('item').close();scrap(f)},'alt danger')],'留著')}
+async function scrap(f,word='銷毀'){if(!f.made||f.k!==me||!freeNow(f))return;if(await saveItem(f,null,-back(f)))toast(`${word}${f.n}，${backWord(f)}`)}
 async function stash(f){if(isCounter(f))return toast('櫃檯要留著，大家才買得到東西');if(!shared(f)||!freeNow(f))return;if(await saveItem(f,{...(f.made?keepMade(f):keepHue(f)),x:f.x,y:f.y,px:f.x,py:f.y,by:me,at:srv(),gone:true}))toast(`${f.n}收好了，到櫃檯的「倉庫」拿得回來`)}
 function takeOut(f){if(boatBusy())return;const no=()=>{const w=mover(f.id);return!f.gone?`${f.n}已經被拿出來了`:w?`${nick(w)}正在搬${f.n}`:''};if(no())return toast(no());
  placeAsk(f,z=>{for(const d of['shop','news'])if($(d).open)$(d).close();if(no())return toast(no());const[x,y]=roomFor(f,z);C={f,x,y,why:'',out:true};hold()})} /* 選要擺哪裡的時候，可能被別人先拿走 */
