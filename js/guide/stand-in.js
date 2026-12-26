@@ -6,7 +6,7 @@
 const IMG={},FACE={},P={},keys=new Set(),joy={x:0,y:0};
 let me='',playing=false,S=null,C=null,clock=0,skew=0,landPlan=null,touch=true,money=0,cues=[];
 let cv=null,VW=170,VH=112,scale=1;const cam={x:0,y:0};
-const NOW=0,here=k=>!!P[k],roleOf=k=>k,nick=k=>CAST[k].n,open=()=>false,dozing=()=>false,block=()=>false,onLand=()=>false;
+const NOW=0,here=k=>!!P[k],crew=()=>Object.keys(P),placeOf=()=>'yard',roleOf=k=>k,nick=k=>CAST[k].n,open=()=>false,dozing=()=>false,block=()=>false,onLand=()=>false;
 function put(){return Promise.resolve()}
 function toast(){}function say(){}function ui(){}function beat(){}function save(){}function cash(){}function stickOff(){}function show(){}
 function dozeTick(){}function tourKill(){}

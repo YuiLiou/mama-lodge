@@ -55,6 +55,10 @@ t('換地板',await pat(c,{'styles/r1':{f:7,w:2,by:'@阿甫',at:N}}),204);t('沒
 
 const sl=(a,id,n,by)=>put(a,'world/slimes/'+id,{n,by,at:N});
 t('打倒',await sl(a,'s3',1,'@馬馬'),204);t('同一隻再打',await sl(c,'s3',1,'@阿甫'),401);t('還沒重生',await sl(c,'s3',2,'@阿甫'),401);t('冒名打',await sl(c,'s4',1,'@馬馬'),401);t('跳號',await sl(c,'s4',5,'@阿甫'),401);t('沒這隻',await sl(c,'s12',1,'@阿甫'),401);t('未加入打',await sl(e,'s4',1,'@阿甫'),401);t('刪紀錄',await put(c,'world/slimes/s3',null),401);
+/* 下一隻是第幾階：可有可無，只能是數字 1 或 2（沒有 t 可以，上面的「打倒」已經試過） */
+const st=(id,tier)=>put(c,'world/slimes/'+id,{n:1,by:'@阿甫',at:N,t:tier});
+for(const[n,v]of[['0',0],['3',3],['1.5',1.5],['負的',-1],['文字','1'],['對錯',true],['物件',{a:1}]])t('史萊姆階級不能是 '+n,await st('s5',v),401);
+t('史萊姆第 1 階',await st('s5',1),204);t('史萊姆第 2 階',await st('s6',2),204);t('階級有存進去',(await get(c,'world/slimes/s6'))[1].t,2);
 t('在戶外',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',w:3,at:N}),204);t('倒下',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:true,at:N}),204);t('用技能',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:'x',at:N}),401);t('太遠',await put(c,'world/people/@阿甫',{x:300,y:1900,d:0,on:true,s:1,r:'afu',at:N}),401);
 
 const ch=(a,id,k,text)=>pat(a,{['chat/'+id]:{k,text,at:N}});
