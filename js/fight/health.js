@@ -13,12 +13,14 @@ const NOVICE=[.7,.8,.9],biteCut=()=>guardOf(roleOf(me))*(NOVICE[levelOf(me)-1]??
 function pointGain(i){const r=roleOf(me);if(i===3){const n=Math.min(GROW.dodge.more,GROW.dodge.most-dodgeRate(me));return n>0?`迴避率 +${n}%`:''}
  const moves=SKILL[r].flatMap(([n],s)=>BOOST[r][s]===String(i)?[`「${n}」`+(levelOf(me)<UNLOCK[s]?`（${UNLOCK[s]} 級學會）`:'')]:[]);
  return[i===2?`血量上限 +${GROW.tough*LIFE.each}`:i===myJob().use?`${myJob().hit}傷害 +${+(GROW.hit*myJob().dmg).toFixed(2)}`:'',moves.length?moves.join('')+'更痛':''].filter(Boolean).join('，')}
+/* 有幾點加在對自己沒有效果的攻擊能力上（智力或力量）。體力一定會加血、靈巧一定會閃，都不算浪費 */
+const wastedPoints=()=>[0,1].reduce((n,i)=>n+(pointGain(i)?0:gained(me,i)),0);
 /* 自己那一列：等級、經驗、加點 */
-function growth(){const left=spare(me),{n,top,got,need,v}=xpStep(),
+function growth(){const left=spare(me),lost=wastedPoints(),{n,top,got,need,v}=xpStep(),
   bar=el('i',{className:'xp'});bar.style.setProperty('--v',v+'%');bar.setAttribute('role','img');bar.setAttribute('aria-label',top?'已經滿級':`經驗 ${got}／${need}`);
  const back=el('button',{type:'button',className:'alt takeBack',textContent:'重新分配',disabled:!used(me),onclick(){if(takeBack()){teamList(0);toast('點數全部收回來了，可以重新加')}}});
  return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':`再 ${need-got} 經驗升級`})),bar,
-  el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),
+  el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),...(lost?[el('p',{className:'wasted',textContent:`有 ${lost} 點加在沒有效果的能力上，可以免費重新分配`})]:[]),
   bars(me,20,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||(i===3?`迴避率最高 ${GROW.dodge.most}%，再加沒有效果`:'對你沒有效果，不用加');e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${myJob().hit}傷害 ${+power().toFixed(1)}，血量上限 ${full()}，迴避率 ${dodgeRate(me)}%`),back]}
 /* 重畫名單；focus 是剛剛按的那一項，畫完把焦點放回去 */

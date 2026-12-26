@@ -221,13 +221,14 @@ async function levels() {
   r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
   const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
   t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
-  t('加智力技能更痛', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
+  t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
   for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
   r('mine().more=0;W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4}');
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25'], ['afu', 1, '射箭傷害 +0.25'], ['zirou', 1, '匕首傷害 +0.2'], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.36']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.3，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.2，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.38，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.36，「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  oneStat();
   r("me=WHO.kucha");
   t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
   r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
@@ -244,6 +245,27 @@ async function levels() {
   r("W.levels[LVL.kucha]={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
   t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.afu]={x:2100,a:10,b:4,c:0};bars('afu');bars('afu',20);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
   const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(me,k)===1&&shown(me,0,k)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
+}
+/* 一個角色只要點一種攻擊能力：力量和智力只有一種有用，另一種會提醒可以重新分配 */
+function oneStat() {
+  const fresh = (role, who) => { const { run } = load(); run(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;join('${role}'${who ? `,'${who}'` : ''});globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('');globalThis.give=(v,q=roleOf(me))=>{W.levels[levelKey(me,q)]={x:2100,a:0,b:0,c:0,...v}}`); return run; };
+  const r = fresh('kucha');
+  t('沒有人同時用到力量和智力', r("KEYS.filter(k=>{const code=MOVE[k].flatMap(m=>Object.values(m)).join();return[0,1].filter(i=>jobOf(k).use===i||code.includes(['INT()','STR()'][i])).length!==1}).join()"), '');
+  t('加點說明也只有一種有用', r("KEYS.filter(k=>{me=WHO[k];S=P[me]={x:0,y:0,dir:0,walk:0,c:'',r:k};return!pointGain(0)===!pointGain(1)}).join()"), '');
+  /* 真的放一次招，量史萊姆每一下扣多少血：沒加點和以前一樣，力量加滿變強，智力加滿不變 */
+  const hits = (k, s, who, v) => { const q = fresh(k, who); q(`for(const q in SORT)SORT[q].hp=1e6;give(${v});S.x=336;S.y=560;S.dir=2;safe=clock+99;globalThis.alone=()=>{for(const q of herd())if(q.i!==foe)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()}};{const o=herd()[0];globalThis.foe=o.i;freeze(o,99,366,560);path[foe].till=clock+99}alone();globalThis.all=[];globalThis.sum=0;cast(${s})`);
+    q('for(let i=0;i<330;i++){safe=clock+9;stir();alone();step(1,false);const h=wounds[foe]?1e6-wounds[foe].hp:0;if(h!==sum){all.push(Math.round((h-sum)*1e3)/1e3);sum=h}}'); return q('[...new Set(all)].join()+"×"+all.length'); };
+  for (const [k, s, low, high, times] of [['kucha', 0, 38, 47, 1], ['kucha', 1, 8, 11, 5], ['kucha', 2, 28, 37, 1], ['mama', 2, 16, 19, 1], ['zirou', 2, 11, 14, 12], ['afu', 0, 16, 19, 13], ['afu', 2, 30, 36, 6]]) for (const who of ['', '@阿明']) { const name = `${who}${k} 第 ${s + 1} 招`;
+    t(name + '沒加點的傷害不變', hits(k, s, who, '{}'), `${low}×${times}`); t(name + '加力量更痛', hits(k, s, who, '{b:10}'), `${high}×${times}`); t(name + '加智力沒有用', hits(k, s, who, '{a:10}'), `${low}×${times}`); }
+  /* 加點畫面：力量寫出普通攻擊和招式，智力寫不用加；有浪費的點數才提醒 */
+  for (const [k, who, hit, move] of [['kucha', '@阿明', '射箭', '閃光燈'], ['mama', '', '彎刀', '遊覽車進站'], ['zirou', '@阿明', '匕首', '哪個才是我'], ['afu', '', '射箭', '無人機出動']]) { const q = fresh(k, who), tip = i => q(`(()=>{give({});const e=growth().find(e=>e.className==='abil plus').children.filter(e=>String(e.className).startsWith('gain'))[${i}];return e.className+'｜'+e.textContent})()`);
+    t(k + ' 智力不用加', tip(0), 'gain none｜對你沒有效果，不用加'); const s = tip(1); t(k + ' 力量兩種都變強', s.startsWith(`gain｜${hit}傷害 +`) && s.includes(`「${move}」`) && s.endsWith('更痛')); }
+  { const q = fresh('kucha', '@阿明'), hint = v => q(`${v ? `give(${v});` : ''}growth().filter(e=>e.className==='wasted').map(e=>e.textContent).join()`), says = n => `有 ${n} 點加在沒有效果的能力上，可以免費重新分配`;
+    t('沒加點不提醒', hint('{}'), ''); t('加對了不提醒', hint('{b:10,c:4}'), ''); t('體力和靈巧不算浪費', hint('{c:7,d:7}'), ''); t('智力白加了會提醒', hint('{a:9,b:5}'), says(9)); t('提醒不會幫人改點數', q("[0,1,2,3].map(i=>gained(me,i)).join()"), '9,5,0,0');
+    q('takeBack()'); t('重新分配後就不見', hint(), ''); q('addPoint(0)'); t('又加錯會再出現', hint(), says(1));
+    q("give({a:9,b:5});mine().pick=null;S.x=336;S.y=400;give({a:9,b:5},'lulu');changeRole('lulu')"); t('換成法師，浪費的是力量', hint(), says(5)); q("changeRole('mama')"); t('換成沒加點的角色就沒有', hint(), ''); q("changeRole('kucha')"); t('換回來又看得到', hint(), says(9));
+    q('teamList()'); t('只寫在自己那一列', q("text($('folk'))").split('沒有效果的能力').length, 2); }
+  { const q = fresh('lulu'); q("give({d:10});W.levels[levelKey(me,'lulu')].d=10;ABILITY.lulu[3]=30"); t('靈巧到上限也不算浪費', q("dodgeRate(me)+' '+growth().some(e=>e.className==='wasted')"), '40 false'); }
 }
 /* 空地：蓋房子、拆房子、換掉、付錢、封路、家具、連線 */
 async function land() {
