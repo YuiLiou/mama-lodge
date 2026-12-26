@@ -4,7 +4,7 @@
    這裡自己寫的只有 FIT：給新手的建議，不寫數字，招式大改時再看一下還對不對 */
 const FIT={
  kucha:'想先讓整群停下來，再慢慢收拾的人。史萊姆常常愣在原地，手忙腳亂時很好用。',
- mama:'想快點存錢買家具的人。招式不怎麼痛，但是身體很硬，錢加倍的那幾秒很有感。',
+ mama:'喜歡站在史萊姆中間大鬧一場的人。身體很硬，三招都是一次打一整群。',
  gage:'喜歡站遠遠出招的人。公文自己會飛過去，議事槌一下去就是一群。',
  alu:'喜歡正面開打的人。招式會把史萊姆推開或排整齊，被包圍時很好脫身。',
  zirou:'常常跟朋友一起打的人。上妝之後旁邊的人也變強，落單時還能讓史萊姆認不出來。',
@@ -71,7 +71,7 @@ function vitals(k){const was=[me,S];me=k;S={x:0,y:0};const v=[['血量',full()],
 let shownRole='',films=[];
 function moveCard(k,slot){const[name,cool,,info,shout]=SKILL[k][slot],film=filmOf(k,slot,name);films.push(film);
  return el('li',{className:'move'},film.box,el('div',{className:'about'},el('h4',{textContent:name}),el('p',{className:'facts'},kindTag(k,slot),el('span',{textContent:slot?`${UNLOCK[slot]} 級學會`:'一開始就會'}),el('span',{textContent:`冷卻 ${cool} 秒`})),el('p',{textContent:info}),el('p',{className:'shout',textContent:shout})))}
-function showRole(k){if(k===shownRole)return;stopLive();const old=$('sheet').portrait;if(old)dropScene(old);shownRole=k;films=[];
+function showRole(k){if(k===shownRole)return;stopLive();W.levels={}; /* 示範會把等級調到滿級，這裡要寫 1 級的數字 */const old=$('sheet').portrait;if(old)dropScene(old);shownRole=k;films=[];
  const j=bookOf(k),e=$('sheet'),c=el('canvas',{className:'px'}),name=el('h2',{id:'who',textContent:CAST[k].n}),list=rolesNow().length>2?rolesNow():KEYS,at=list.indexOf(k),step=n=>list[(at+n+list.length)%list.length];
  c.setAttribute('aria-hidden','true');e.portrait=c;e.style.setProperty('--hue',HUE[k]);
  const copy=el('button',{type:'button',className:'alt',textContent:'複製這個角色的網址',onclick(){copyLink(k,copy)}});copy.setAttribute('aria-live','polite');

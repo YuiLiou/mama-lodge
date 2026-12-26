@@ -1,7 +1,7 @@
 'use strict';
 /* 史萊姆倒下：自己打過就有錢，每一隻只算一次。沒打過但是在旁邊，分到一部分經驗。
    path[i] 是這支手機最後看到的那一隻，算過就記 told；自己打倒的消息會再從雲端傳回來一次，才不會多算 */
-function down(i){const w=wounds[i],o=W.slimes['s'+i],p=path[i],fresh=!!(o&&p&&p.sort&&p.n===o.n-1&&!p.told);if(fresh)p.told=true;if(!w||!o||o.n!==w.n+1){if(fresh)nearXp(i,p.sort);return}delete wounds[i];tourKill();const gain=Math.round(w.sort.pay*smart()*(glow('mama')?2:1));gainXp(w);money=Math.min(99999,money+gain);cash(true);save();splat(w,12);
+function down(i){const w=wounds[i],o=W.slimes['s'+i],p=path[i],fresh=!!(o&&p&&p.sort&&p.n===o.n-1&&!p.told);if(fresh)p.told=true;if(!w||!o||o.n!==w.n+1){if(fresh)nearXp(i,p.sort);return}delete wounds[i];tourKill();const gain=Math.round(w.sort.pay*smart());gainXp(w);money=Math.min(99999,money+gain);cash(true);save();splat(w,12);
  fx.push({text:'+'+gain,x:w.x,y:w.y-12,vy:-16,life:1.1});for(let k=0;k<Math.min(6,Math.ceil(gain/5));k++)fx.push({coin:true,x:w.x,y:w.y-6,vx:(Math.random()-.5)*90,vy:-50-Math.random()*40,life:.7})}
 /* 旁邊的人分到的經驗：離牠 far 格以內，拿 part 倍（小數進位）。只有經驗，沒有錢，也不算新手目標。發呆、倒下、不在院子都沒有 */
 const NEARBY={far:6,part:.5};

@@ -115,7 +115,7 @@
 
 ## 交件前
 
-1. `npm test` 全部通過。新功能要加檢查（放哪裡見下表）。測試裡寫死的舊數字可以改成新的，不可以把檢查刪掉或放寬。
+1. `npm test` 全部通過（好幾份同時跑，約 1～2 分鐘）。改到一半時只跑有關的，例如 `npm test -- slimes play`；平衡先用 `ONLY=mama,lulu` 只算兩三個角色，多人模擬最後才跑一次。新功能要加檢查（放哪裡見下表）。測試裡寫死的舊數字可以改成新的，不可以把檢查刪掉或放寬。
 2. 改到打怪、能力、技能、價錢時跑 `npm run balance`，把前後數字寫進回報，目標在 [docs/levels.md](docs/levels.md) 的「平衡的目標」。再跑 `npm run numbers` 更新 [docs/numbers.md](docs/numbers.md)。
 3. 用瀏覽器在 375×812 實際看過。測試要用別的 port 和存檔，不要動到試玩的進度：
    `PORT=8781 LODGE_DB=/tmp/某個資料夾/world.json npm start`

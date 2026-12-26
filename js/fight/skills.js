@@ -30,7 +30,7 @@ function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[
 
 /* 每一格：飛行中的魔法彈和箭、持續型的招式、加成 */
 let wasX=0,wasY=0;
-function magic(dt){for(const b of bolts){const a=b.i===undefined?null:slime(b.i);if(a){const x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y)||1;b.vx=x/d*b.v;b.vy=y/d*b.v}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(boltGone(b.x,b.y))b.life=0;else if(b.n){const o=herd().find(o=>Math.hypot(o.x-b.x,o.y-b.y)<13);if(o){b.life=0;strike(o,b.n)}}}for(let i=bolts.length;i--;)if(bolts[i].life<=0)bolts.splice(i,1);
+function magic(dt){for(const b of bolts){const a=b.i===undefined?null:slime(b.i);if(a){const x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y)||1;b.vx=x/d*b.v;b.vy=y/d*b.v}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(boltGone(b.x,b.y))b.life=0;else{const all=herd(),o=all.find(o=>Math.hypot(o.x-b.x,o.y-b.y)<b.near);if(o){b.life=0;if(b.blast){b.x=o.x;b.y=o.y}pop(b);if(b.n)for(const q of b.blast?all:[o])if(q===o||Math.hypot(q.x-b.x,q.y-b.y)<b.blast)strike(q,b.n)}}}for(let i=pops.length;i--;)if(clock-pops[i].t>.4)pops.splice(i,1);for(let i=bolts.length;i--;)if(bolts[i].life<=0)bolts.splice(i,1);
  for(let i=soon.length;i--;)if(soon[i].t<=clock)soon.splice(i,1)[0].f();
  for(const id in aura){const u=aura[id],p=P[u.k],m=MOVE[u.role][u.slot],mine=u.k===me;if(!p||u.done)continue;
   if(p.z){u.done=u.slot>0;continue}

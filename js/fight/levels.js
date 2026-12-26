@@ -5,10 +5,11 @@
    函式的 k 是人，r 是角色，不填就是那個人現在的角色。
    內容是 {x:經驗, a:智力加點, b:力量加點, c:體力加點, d:靈巧加點}，d 是 0 就不寫
    加 n 點要有 10*n*(n+1) 的經驗，規則也照這個算，兩邊要一起改。
-   most 最多加幾點（14 點就是 15 級），each 每項最多加幾點。
+   most 最多加幾點（14 點就是 15 級），each 每項最多加幾點（規則也要一起改；現在等於 most，可以全部加在同一項）。
+   gift 每升 1 級自動加幾點 [智力, 力量, 體力, 靈巧]，效果和自己加的一樣。從等級算出來，不用存，也不能重新分配
    hit、tough：智力和力量、體力每加 1 點，實際只算多少點。數字調大會讓錢變好賺，改了要跑 npm run balance -- 14
    dodge 是迴避率（%）：own 原本的靈巧每 1 點、more 升級每加 1 點、most 上限 */
-const GROW={most:14,each:10,hit:.3,tough:.5,dodge:{own:1.5,more:1,most:40}};
+const GROW={most:14,each:14,gift:[0,0,1,1],hit:.3,tough:.5,dodge:{own:1.5,more:1,most:40}};
 const xpFor=n=>10*n*(n+1);
 /* 自己的進度：雲端那份隨時會被收到的消息蓋過去，所以還沒存好的部分另外記。
    more 還沒送出的經驗，fly 正在送的那一筆，pick 還沒存好的加點，at 幾時送，fails 連續失敗幾次。
@@ -17,21 +18,22 @@ const levelKey=(k,r)=>k+'_'+r;
 const growing={},mine=(r=roleOf(me))=>growing[levelKey(me,r)]??={k:me,r,more:0,fly:null,pick:null,at:0,fails:0};
 const cloudXp=id=>Math.max(0,obj(W.levels[id]).x|0);
 const xpOf=(k,r=roleOf(k))=>{const x=cloudXp(levelKey(k,r));if(k!==me)return x;const m=mine(r);return Math.max(x,m.fly?m.fly.x:0)+m.more};
-/* 加了幾點（0 智力 1 力量 2 體力 3 靈巧） */
+/* 自己加了幾點（0 智力 1 力量 2 體力 3 靈巧）。grown 再算上升級自動加的 */
 const gained=(k,i,r=roleOf(k))=>clamp(k===me&&mine(r).pick?mine(r).pick[i]:obj(W.levels[levelKey(k,r)])['abcd'[i]]|0,0,GROW.each);
+const grown=(k,i,r=roleOf(k))=>gained(k,i,r)+GROW.gift[i]*(levelOf(k,r)-1);
 /* shown 是給人看的能力，stat 是算傷害和血量用的。賺錢的加成只用原本的 ABILITY，升級不會讓錢變好賺 */
-const shown=(k,i,r=roleOf(k))=>ABILITY[r][i]+gained(k,i,r);
-const stat=(k,i)=>ABILITY[roleOf(k)][i]+gained(k,i)*(i<2?GROW.hit:GROW.tough);
+const shown=(k,i,r=roleOf(k))=>ABILITY[r][i]+grown(k,i,r);
+const stat=(k,i)=>ABILITY[roleOf(k)][i]+grown(k,i)*(i<2?GROW.hit:GROW.tough);
 /* 迴避率（%）。靈巧只影響這個，不走 stat */
-function dodgeRate(k){return Math.min(GROW.dodge.most,ABILITY[roleOf(k)][3]*GROW.dodge.own+gained(k,3)*GROW.dodge.more)}
+function dodgeRate(k){return Math.min(GROW.dodge.most,ABILITY[roleOf(k)][3]*GROW.dodge.own+grown(k,3)*GROW.dodge.more)}
 const levelOf=(k,r=roleOf(k))=>{const x=xpOf(k,r);let n=0;while(n<GROW.most&&x>=xpFor(n+1))n++;return n+1};
 /* 用掉幾點、還有幾點沒加 */
 const used=k=>gained(k,0)+gained(k,1)+gained(k,2)+gained(k,3),spare=k=>Math.max(0,levelOf(k)-1-used(k));
 
 /* 打倒史萊姆得到經驗，數字飄在金錢數字的下面。note 是加在前面的字（旁邊的人分到的）。滿級就不再累積，少傳一點資料 */
-function gainXp(w,note=''){const m=mine(),was=levelOf(me),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
- if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`${note}EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:note?-3:-16,life:1.1});if(levelOf(me)>was)levelUp()}
-function levelUp(){const n=levelOf(me);const i=UNLOCK.indexOf(n);toast(`升到 ${n} 級！`+(i>0?`學會第 ${i+1} 招「${SKILL[roleOf(me)][i][0]}」`:''));fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
+function gainXp(w,note=''){const m=mine(),was=levelOf(me),life=full(),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
+ if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`${note}EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:note?-3:-16,life:1.1});if(levelOf(me)>was){if(!S.z)hp+=full()-life;levelUp()}}
+function levelUp(){const n=levelOf(me);const i=UNLOCK.indexOf(n);toast(`升到 ${n} 級！體力、靈巧 +1`+(i>0?`，學會第 ${i+1} 招「${SKILL[roleOf(me)][i][0]}」`:''));fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
  if(!REDUCED){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#fff6d0',x:S.x+Math.cos(a)*8,y:S.y-10+Math.sin(a)*6,vx:Math.cos(a)*75,vy:Math.sin(a)*58,life:.7})}
   for(let i=0;i<18;i++)fx.push({c:['#f0c96d','#fff6d0','#9fd8ff'][i%3],x:S.x-15+i*11%30,y:S.y+4-i%8,vx:0,vy:-24-i*17%42,life:.8+i*7%9/10})}
  if($('team').open)teamList()}

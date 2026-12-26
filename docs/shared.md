@@ -33,11 +33,11 @@ grep -n "partyNow" docs/shared.md
 | `roleTurned(k)`、`endSpells(k)` | fight/roles.js | 有人換了角色時要做的事、收掉某個人正在放的招式 |
 | `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
 | `levelKey(k,r)`、`mine(r)`、`saveAllLevels()` | fight/levels.js | 等級存在雲端的哪裡、自己某個角色還沒存好的進度、把每個角色都存好 |
-| `shown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、還有幾點沒加、升級的強度 |
+| `shown(k,i)`、`grown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、比原本多了幾點（自己加的 `gained` 再加上升級自動加的）、還有幾點沒加、升級的強度 |
 | `SKILL[r][i]`、`MOVE`、`UNLOCK`、`cast(i)` | fight/abilities.js、moves.js、skills.js | 每個角色三招的文字、效果、幾級學會、放第幾招 |
 | `jobOf(r)`、`myJob()`、`skillKind(r,i)` | fight/jobs.js、health.js | 某個角色的職業（名稱、武器、攻擊方式）、自己現在的職業、某一招的類別。`r` 是**角色**，查人要寫 `jobOf(roleOf(k))` |
 | `jobTag(r)`、`jobCard(r)`、`jobIcon(r,倍)`、`kindTag(r,i)` | fight/jobs.js | 畫面上的職業小標籤、職業卡、小圖示、招式類別的小標籤。每次都給新的元素 |
-| `bolt()`、`showHit(r,p)`、`slash()` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器 |
+| `bolt()`、`showHit(r,p)`、`slash()`、`trail()`、`pop(b)` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器、揮出去的光、打中炸開的光 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
@@ -48,6 +48,8 @@ grep -n "partyNow" docs/shared.md
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
 | `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 院子裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
+| `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |
+| `yardTop()`、`restFor(人數,等級)`、`yardRest()` | fight/slimes.js | 院子裡最高幾級、這樣的院子幾秒重生、現在打倒的幾秒重生 |
 | `wastedPoints()`、`blowOf(job,d)`、`TAP` | fight/health.js、jobs.js | 有幾點加在沒有效果的能力上、近戰打中的手感、平常的手感 |
 | `cutTop()` | core/update.js | 第三招的橫幅從哪裡開始畫（角色腳下）。介紹頁另外寫在 `stand-in.js` |
 

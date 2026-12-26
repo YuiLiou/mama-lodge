@@ -25,8 +25,8 @@ const MOVE={
   {r:100,need:true,every:.5,first:0,tick(p,u,mine){const o=around(100,p)[0];if(!o)return;mark(u,o);if(mine)strike(o,4+STR())}},
   {r:100,need:true,go(p,u){for(const o of around(100,p))freeze(o,4.3)},end(p,u,mine){if(mine)hitAll(around(100,u),16+STR()*3)}}],
  mama:[
-  {},
-  {r:90,need:true,aim:true,go(p,u){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2})})}},
+  {r:95,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(95,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)strike(q,8+STR())}))}}},
+  {r:90,need:true,aim:true,go(p,u,mine){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2});later(.45+i*.12,()=>ifStill(o,q=>{if(mine)strike(q,16+STR()*3)}))})}},
   {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)strike(o,13+STR())}}}],
  gage:[
   {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120).slice(0,3)){for(let i=0;i<5;i++)fx.push({c:'#fff',big:true,x:o.x+(i-2)*5,y:o.y-46-i*5,vx:0,vy:110,life:.4});strike(o,15+INT()*4)}}},
@@ -43,9 +43,9 @@ const MOVE={
   {r:90,go(p,u,mine){if(!besideMe(p,90))return;perk.might=clock+8;if(!mine)toast(`${nick(u.k)}幫你上了戰鬥妝，傷害變高`)}},
   {r:105,need:true,every:.5,first:.4,tick(p,u,mine){const a=around(105,p);if(!a.length)return;const o=a[u.n%Math.min(3,a.length)];mark(u,o,{who:u.n%5});freeze(o,.35);if(mine)strike(o,8+STR())}}],
  ange:[
-  {r:80,go(p,u,mine){if(mine||besideMe(p,80))heal()}},
+  {r:80,go(p,u,mine){if(mine||besideMe(p,80))heal(.4)}},
   {r:70,need:true,aim:true,go(p,u,mine){const o=around(70,p)[0];if(!o)return;mark(u,o);freeze(o,6,o.x,o.y,'z');later(.3,()=>ifStill(o,q=>{if(mine)strike(q,22+STR()*5)}))}},
-  {r:75,every:1,first:.6,tick(p,u,mine){if(besideMe(u,75))heal(.08);if(mine)hitAll(around(75,u),5+VIT())}}],
+  {r:75,every:1,first:.6,tick(p,u,mine){if(besideMe(u,75))heal(.06);if(mine)hitAll(around(75,u),5+VIT())}}],
  huajiang:[
   {r:75,need:true,go(p,u,mine){if(mine)for(const o of around(75)){freeze(o,6);path[o.i].weak=clock+6}}},
   {r:110,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;const a=around(110,p),o=a[u.n%Math.min(2,a.length||1)],big=u.n===2;if(!o)return;mark(u,o,{big,fx:p.x,fy:p.y});

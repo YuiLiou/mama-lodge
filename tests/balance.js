@@ -1,7 +1,7 @@
 /* 平衡模擬：每個角色打 6 分鐘、重複 4 次取平均，會躲一半的攻擊。
    金額是扣掉「被打死掉錢」之後真正留下來的。改了史萊姆、能力、技能或價錢之後看一下。
      npm run balance            1 級
-     npm run balance -- 14      和加了 14 點之後比較：先加攻擊用的能力（每項最多 10 點），剩下的加體力，不加靈巧
+     npm run balance -- 14      和加了 14 點之後比較：先加攻擊用的能力（每項最多 14 點，所以是全部加攻擊），剩下的加體力，不加靈巧
      npm run balance -- 14 ca   自己決定順序：a 智力、b 力量、c 體力、d 靈巧。沒寫完的照原本的順序接下去
      npm run balance -- potions   喝藥和不喝比較：血量低於 40% 就喝補藥、攻擊藥沒了就喝，藥錢從淨賺扣掉。可以寫成 14 skills potions
      SIP=h npm run balance -- potions   只喝補藥；SIP=p 只喝攻擊藥
@@ -40,5 +40,5 @@ if (!isMainThread) { parentPort.postMessage(play(workerData)); return; }
     const up = rows.find(u => u.k === r.k && u.points);
     console.log(`${r.n}\t每分鐘 ${min(r.net)} 枚（${Math.round(r.low)}–${Math.round(r.high)}），死 ${(r.dead / MIN).toFixed(1)} 次，經驗 ${min(r.xp)}` + (up ? `　加 ${points} 點：${min(up.net)} 枚（${(up.net / r.net).toFixed(2)} 倍），死 ${(up.dead / MIN).toFixed(1)} 次` : ''));
   }
-  if (points) { const all = up => rows.filter(r => !!r.points === up).reduce((n, r) => n + r.net, 0); console.log(`平均 ${(all(true) / all(false)).toFixed(2)} 倍（目標不超過 1.3 倍）`); }
+  if (points) { const all = up => rows.filter(r => !!r.points === up).reduce((n, r) => n + r.net, 0); console.log(`平均 ${(all(true) / all(false)).toFixed(2)} 倍（目標 1.3～1.7 倍，等級越高越好賺）`); }
 })();

@@ -24,7 +24,7 @@ const SPELL={
    const left=Math.max(0,3-s/4*3),h=left|0;word(g,`曝光中 ${h}:${String((left%1)*60|0).padStart(2,'0')}:00`,X,Y-52,11,'#ff8a84');if((clock*2|0)%2)r(X-54|0,Y-60|0,5,5,'#e0555f')}
    else if(!REDUCED)fade(g,1-(clock-u.until)/.5,()=>r(0,0,VW,VH,'#fff'))}},
  mama1:{tail:.4,top({g,r,u,s,x,y,cx,cy}){const d=u.dir===1?-1:1,X=x+d*13|0,Y=y-54|0;r(X-1,Y-1,4,48,INK);r(X,Y,2,46,'#c98a4a');for(let i=0;i<24;i++){const h=18-i*.6|0,w=REDUCED?0:Math.sin(clock*9-i*.35)*2|0;r(X+(d>0?2+i:-1-i),Y+w-1,1,h+2,INK);r(X+(d>0?2+i:-1-i),Y+w,1,h,i>5&&i<10?'#d9434f':'#f3c94f')}
-   u.shots.forEach((q,i)=>{if(s>i*.12)word(g,String(i+1),q.x-cx,q.y-cy-24,10,'#ffdf80')})}},
+   u.shots.forEach((q,i)=>{if(s>i*.12)word(g,String(i+1),q.x-cx,q.y-cy-24,10,'#ffdf80');const a=(s-.45-i*.12)/.25;if(a>=0&&a<1)fade(g,1-a,()=>{const X=q.x-cx,Y=q.y-cy-8;oval(g,X,Y,8+a*14,8+a*14,'#fff',2);r(X-1|0,Y-16+a*8|0,3,16,'#f3c94f');r(X-7|0,Y-1|0,15,2,'#fff')})})}},
  mama2:{ground({g,r,Y}){fade(g,.5,()=>{r(0,Y-17|0,VW,32,'#3a4150');for(let i=-1;i<VW/24;i++)r(i*24+(cam.x*-1%24)|0,Y-2|0,12,2,'#f0c96d')})},top({g,r,u,Y,cx}){if(!u.bus)return;const d=u.dir===1?-1:1,x=u.bus-cx,y=Y+12+(REDUCED?0:Math.sin(clock*40))|0;for(let i=0;i<9;i++)fade(g,.7-i*.07,()=>r(x-d*(52+i*9+odd(i)*8)|0,y-4-odd(i+(clock*12|0))*16|0,7-i*.4,6-i*.3,'#e6ddc8'));
    g.save();g.translate(x|0,y-46|0);if(d<0)g.scale(-1,1);g.drawImage(busC,-46,0);KEYS.filter(k=>k!=='mama').slice(0,4).forEach((k,i)=>g.drawImage(FACE[k],-37+i*14,7,13,12));g.drawImage(FACE.mama,26,8,14,14);g.restore();word(g,'馬馬旅行社',x-d*5,y-14,9,'#7a2530','#f0c96d');if(clock-u.t<.8)word(g,'叭——！',x+d*30,y-52,13,'#fff')}},
  gage1:{top({g,r,s,x,y,u}){const t=['第一點……','第二點……','第三點……','補充第一點……','我講最後一點……'][Math.min(4,s|0)];for(let i=0;i<6;i++){const q=(s*.35+i/6)%1,a=i*2.4;fade(g,(1-q)*.8,()=>r(x+Math.cos(a)*q*85-8|0,y-10+Math.sin(a)*q*62|0,16,2,i%2?'#fff':'#b3c0d2'))}if(s>1.5)word(g,t,x,y-44,11,'#fff');r(x+12,y-14|0,3,14,INK);r(x+10,y-19|0,7,6,INK);r(x+11,y-18|0,5,4,'#8e98a3')}},
@@ -79,13 +79,14 @@ function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id]
   if(role==='lulu'&&q<1.6){g.globalAlpha=Math.max(0,1-q/1.6);for(let i=0;i<9;i++){const a=i*.7+1,d=R*.8*((i*37%10)/10+.1),h=26+i*7%20;r(X+Math.cos(a)*d-1|0,Y+Math.sin(a)*d*.8-h|0,3,h,i%2?'#b07bff':'#6a3fd0')}g.globalAlpha=1}
   if(role==='kucha'&&q<.7&&!REDUCED){g.globalAlpha=.6*(1-q/.7);r(0,0,VW,VH,'#fff');g.globalAlpha=1}
   if(clock>u.until||!here(k)||p.z)continue;const b=Math.sin(clock*4)*2|0;
-  if(role==='mama'){g.save();g.translate(x+13,y-26+b);g.scale(.6,.6);coin(g,0,0);g.restore()}
+  if(role==='mama'&&!u.slot)for(const q of u.shots){const a=clock-q.t,X=q.x-cx,Y=q.y-cy;if(a>.55)continue;if(a<.22)for(let i=0;i<3;i++)coin(g,X-8+(i-1)*13|0,Y-14-(.22-a)*(360+i*50)|0);
+   else fade(g,1-(a-.22)/.33,()=>{oval(g,X,Y-2,8+a*40,5+a*24,'#ffdf80',2);for(let i=0;i<5;i++){const c=i*1.26+.4,d=8+(a-.22)*90;r(X+Math.cos(c)*d-2|0,Y-6+Math.sin(c)*d*.6-(REDUCED?0:Math.sin((a-.22)*9)*14)|0,4,4,i%2?'#fff1b0':'#f0c96d')}})}
   if(role==='zirou')for(let i=0;i<4;i++)r(x-14+i*9,y-8-(clock*20+i*9)%28|0,2,2,'#ffd3e6');
   if(role==='ange')for(let i=0;i<5;i++){const c=x-16+i*8,d=y-6-(clock*26+i*7)%26|0;r(c-2,d,5,1,'#8ee88a');r(c,d-2,1,5,'#8ee88a')}
   if(role==='guagua')g.drawImage(cloudC,x-14,y-62+b);
   if(role==='afu')g.drawImage(droneC,x+6,y-52+b);
   if(role==='jincheng'){g.strokeStyle='#ff9d8f';g.lineWidth=2;g.globalAlpha=.6+.3*Math.sin(clock*9);g.beginPath();g.ellipse(x,y-12,19,21,0,0,7);g.stroke();g.globalAlpha=1}}
- for(const b of bolts){drawShot(g,r,b,b.x-cx|0,b.y-cy-10|0)}
+ for(const b of bolts)drawShot(g,r,b,b.x-cx|0,b.y-cy-10|0);for(const o of pops)drawPop(g,o,o.x-cx|0,o.y-cy-8|0);
  perks(g,r,cx,cy);if(star)cutIn(g,r,star)}
 /* 自己身上的加成：頭旁邊的小記號 */
 function perks(g,r,cx,cy){if(!S||S.z)return;const x=Math.round(S.x-cx)+12,y=Math.round(S.y-cy)-8;[['might','#ff6b8f'],['haste','#ffe98a'],['fast','#8fd0ff']].forEach(([n,c],i)=>{if(clock>=perk[n])return;const Y=y-i*8-(clock*3|0)%2;r(x-1,Y-1,7,6,INK);r(x+2,Y,1,1,c);r(x+1,Y+1,3,1,c);r(x,Y+2,5,1,c);r(x+2,Y+3,1,1,c)});brewMark(g,r,cx,cy)}

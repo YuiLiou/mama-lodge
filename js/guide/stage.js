@@ -19,7 +19,7 @@ const pine=(g,x,y)=>{g.globalAlpha=.3;g.fillStyle='#000';g.fillRect(x-9,y-3,18,3
 const PLAIN={foes:[[42,-16],[56,16],[-46,12],[-36,-26],[14,34]]},CLOSE=[[34,-8],[44,18],[-36,14],[-30,-22],[62,2]],AHEAD=[[40,-6],[60,14],[58,-22],[76,0],[34,26]];
 const SCENES={
  kucha:[{still:.2},{still:1.25},{still:2.2}],
- mama:[{foes:CLOSE,swing:true,still:.52},{still:.9},{foes:AHEAD,still:.8}],
+ mama:[{foes:CLOSE,still:.55},{still:.9},{foes:AHEAD,still:.8}],
  gage:[{still:.2},{pal:true,still:1.9},{foes:AHEAD,still:1.05}],
  alu:[{still:.2},{pal:true,chase:true,still:1.4},{still:1.42}],
  zirou:[{foes:CLOSE,swing:true,still:.8},{foes:CLOSE,swing:true,pal:true,still:.7},{still:2.2}],
@@ -36,8 +36,8 @@ let act=null;
 /* 擺好舞台：清掉上一招留下的東西 */
 function setStage(k,slot){const q=sceneOf(k,slot),[x,y]=SPOT;
  for(const o of[aura,wounds,path,P,perk])for(const i in o)delete o[i];Object.assign(perk,{might:0,haste:0,fast:0,brew:0});
- fx.length=bolts.length=soon.length=0;ready=[0,0,0];cues=[];casts=0;held=false;told=true;swungAt=hurtAt=dodgedAt=-9;money=0;clock=10;
- me=k;S=P[k]={x,y,dir:2,walk:0};playing=true;W.levels={[levelKey(k,k)]:{x:xpFor(GROW.most)}};hp=full()*(q.hp||1); /* 滿級但沒加點：每一招都放得出來，傷害是原本的數字 */
+ fx.length=pops.length=bolts.length=soon.length=0;ready=[0,0,0];cues=[];casts=0;held=false;told=true;swungAt=hurtAt=dodgedAt=-9;money=0;clock=10;
+ me=k;S=P[k]={x,y,dir:2,walk:0};playing=true;W.levels={[levelKey(k,k)]:{x:xpFor(GROW.most)}};hp=full()*(q.hp||1); /* 滿級但沒加點：每一招都放得出來 */
  if(q.pal){const j=KEYS[(KEYS.indexOf(k)+4)%KEYS.length];P[j]={x:x-26,y:y+13,dir:2,walk:0}}
  onTime();HOMES.length=0;W.slimes={};q.foes.forEach(([a,b],i)=>{HOMES.push([(x+a)/T-.5,(y+b)/T-.6]);let n=1;while(chance(i*31+5,n)<(i===1?.03:.38)||chance(i*31+5,n)>=(i===1?.38:1))n++;W.slimes['s'+i]={n,at:0};
   path[i]={n,h:Math.floor(stime()/HOP+chance(i,99)),a:[x+a,y+b],b:[x+a,y+b],on:false}});
