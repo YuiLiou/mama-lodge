@@ -2,14 +2,14 @@
 /* ───────── 小案件 ─────────
    一個人就能解的推理：角色變成 NPC 站在民宿各處，去問話、檢查現場，劃掉不可能的人，說出是誰、幾點、什麼腳印。設計見 docs/case.md，台詞在 case-lines.js，說話的框框在 npc-talk.js。
    ・每個人的題目都不一樣：第一次隨機抽，之後每接一案就換一題，384 題內不重複。解完或時間到可以馬上再接
-   ・接案後倒數三分鐘。看對話時時鐘停著，但每問一次花 3 秒；線索本開著時時鐘照走。時間到就公布答案
+   ・接案後倒數三分鐘。看對話時時鐘停著，但每問一次花 3 秒；線索本開著時時鐘照走。答案只能說一次，答錯或時間到就是失敗，會公布犯人
    ・解題過程不傳任何資料；進度和剩下的時間只留在這支裝置（store 的 case，每個帳號分開），關掉網頁再回來會接著算
    ・四個人用兩種方式各分成兩組（那時候在不在露台、穿什麼），兩種分法不一樣，所以剛好剩一個人
    ・NPC 是角色，不是玩家：只畫在自己的畫面上，不擋路、不傳到雲端，代號是 ~ 加角色（~lulu）。
      LuLu 一直都在派對餐桌旁邊；其他人接案後才出現，破案就離開
    ・要檢查的家具被收起來或搬出民宿時，由 LuLu 轉述，所以一定解得開 */
 const CASE_ALL=384,CASE_STEP=155; /* 有幾種題目；再接一案時往前跳幾題，和 384 沒有公因數，384 題內不會重複 */
-const CASE_TIME=180,CASE_ASK=3,CASE_FAST=75; /* 一案幾秒；問一次、檢查一次、答錯一次花幾秒；幾秒內第一次就答對算神速（最快大約 45 秒） */
+const CASE_TIME=180,CASE_ASK=3,CASE_FAST=[75,120]; /* 一案幾秒；問一次、檢查一次花幾秒；幾秒內破案算神速名偵探、名偵探（最快大約 45 秒） */
 const CASE_PAIR=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
 /* 第 n 題的內容，人都是 CASE_WHO 的第幾個：out[0] 九點在露台的、out[1] 十點的；wear[0] 只穿襪子的、wear[1] 穿拖鞋的；
    hour、mark 是案發時間和腳印，odd 是紫柔說的八卦在講誰，who 是犯人 */
@@ -24,19 +24,19 @@ function caseClue(id,q){const i=CASE_WHO.indexOf(id),h=CASE_HOUR[q.hour];if(i>=0
 /* 第 i 個人幾點在露台、和誰、另一個時間是幾點 */
 function caseTea(i,q){const n=q.out[0].includes(i)?0:1;return{h:CASE_HOUR[n],o:CASE_HOUR[1-n],y:caseName(q.out[n].find(j=>j!==i))}}
 
-/* ───────── 進度 ───────── {n 第幾題, left 剩幾秒, got 找到哪些線索, off 劃掉誰, miss 答錯幾次, done 結束了, lost 時間到才結束的, seen 看過結局, told 告訴大家了, best 最快幾秒破案（0 是還沒有）}
+/* ───────── 進度 ───────── {n 第幾題, left 剩幾秒, got 找到哪些線索, off 劃掉誰, done 結束了, lost 失敗了, wrong 答錯時說的 [誰,幾點,腳印]（時間到是 null）, seen 看過結局, told 告訴大家了, best 最快幾秒破案（0 是還沒有）}
    改成計時之前的進度沒有 left，不接著用，只記得做過哪一題 */
 let caseBook=null,caseFixed=null; /* caseFixed：開發時固定第幾題，網址加 ?case=17，只在本機有效 */
 function caseFix(v){caseFixed=LOCAL&&/^\d+$/.test(v??'')?v%CASE_ALL:null;return caseFixed}
 caseFix(/[?&]case=(\d+)/.exec(location.search)?.[1]);
 function caseLoad(){if(caseBook&&caseBook.k===me)return caseBook;const o=obj(obj(store.get().case)[me]),ok=Number.isInteger(o.n)&&o.n>=0&&o.n<CASE_ALL,list=v=>Array.isArray(v)?v:[],num=(v,b)=>Number.isFinite(v)?clamp(v,0,b):0;
- return caseBook={k:me,last:ok?o.n:null,o:ok&&Number.isFinite(o.left)?{n:o.n,left:num(o.left,CASE_TIME),got:CASE_IDS.filter(id=>list(o.got).includes(id)),off:[0,1,2,3].filter(i=>list(o.off).includes(i)),miss:num(o.miss,99)|0,done:!!o.done,lost:!!o.lost,seen:!!o.seen,told:!!o.told,best:num(o.best,CASE_TIME)}:null}}
+ return caseBook={k:me,last:ok?o.n:null,o:ok&&Number.isFinite(o.left)?{n:o.n,left:num(o.left,CASE_TIME),got:CASE_IDS.filter(id=>list(o.got).includes(id)),off:[0,1,2,3].filter(i=>list(o.off).includes(i)),done:!!o.done,lost:!!o.lost,wrong:Array.isArray(o.wrong)&&o.wrong.length===3&&o.wrong.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i?2:4))?o.wrong:null,seen:!!o.seen,told:!!o.told,best:num(o.best,CASE_TIME)}:null}}
 /* 正在解的，或上一次結束的那一案；從來沒接過就是 null */
 function caseNow(){if(!playing)return null;const o=caseLoad().o;return o&&!(caseFixed!==null&&o.n!==caseFixed)?o:null}
 const caseOn=()=>{const o=caseNow();return o&&!o.done?o:null};
 function caseSave(){store.set({case:{...obj(store.get().case),[me]:caseBook.o}})}
 function caseStart(){const b=caseLoad(),n=caseFixed??(b.last===null?Math.random()*CASE_ALL|0:(b.last+CASE_STEP)%CASE_ALL),best=b.o?b.o.best:0;
- caseBook={k:me,last:n,o:{n,left:CASE_TIME,got:[],off:[],miss:0,done:false,lost:false,seen:false,told:false,best}};caseSave()}
+ caseBook={k:me,last:n,o:{n,left:CASE_TIME,got:[],off:[],done:false,lost:false,wrong:null,seen:false,told:false,best}};caseSave()}
 const caseUsed=o=>Math.max(1,Math.round(CASE_TIME-o.left)); /* 花了幾秒，含問話扣的 */
 const caseClock=s=>{s=Math.ceil(s);return`${s/60|0}:${String(s%60).padStart(2,'0')}`},caseSpan=s=>s<60?`${s} 秒`:`${s/60|0} 分${s%60?` ${s%60} 秒`:'鐘'}`;
 /* 解案時說話：先扣 3 秒，看對話時時鐘停著（caseTick） */
@@ -87,7 +87,7 @@ ITEM.push({order:4,label:f=>caseItem(f)?.[0]||'',run:f=>caseItem(f)?.[1]()});
 
 /* ───────── 說出答案 ───────── */
 const caseRight=(q,who,hour,mark)=>who===q.who&&hour===q.hour&&mark===q.mark;
-const caseRank=o=>o.lost?CASE_LATE:o.miss?CASE_RANK[Math.min(o.miss,CASE_RANK.length-1)]:caseUsed(o)<=CASE_FAST?CASE_SWIFT:CASE_RANK[0];
+const caseRank=o=>o.lost?o.wrong?CASE_WRONG:CASE_LATE:CASE_RANK[CASE_FAST.filter(s=>caseUsed(o)>s).length];
 
 /* ───────── 視窗 ───────── 三頁：book 線索本、ask 說出答案、end 結局 */
 MENUS.push('case');
@@ -113,20 +113,21 @@ const CASE_PAGE={
    [Object.assign(itemBtn(all?'說出答案':'線索到齊才能說出答案',()=>{casePick={};caseGo('ask')},'go'),{disabled:!all}),caseShut('關閉','alt')]]},
  ask(o,q){const{who,hour,mark}=casePick,left=[who,hour,mark].filter(v=>!Number.isInteger(v)).length;return['說出答案',[el('div',{className:'caseAsk'},
    caseChoose('who','是誰？',CASE_WHO.map((r,i)=>[i,caseFace(r),el('span',{textContent:caseName(i)}),...(o.off.includes(i)?[el('small',{textContent:'劃掉了'})]:[])]),'who'),
-   caseChoose('hour','幾點動手的？',CASE_HOUR.map((s,i)=>[i,el('span',{textContent:s})])),caseChoose('mark','留下什麼腳印？',CASE_MARK.map((s,i)=>[i,el('span',{textContent:s})])))],
+   caseChoose('hour','幾點動手的？',CASE_HOUR.map((s,i)=>[i,el('span',{textContent:s})])),caseChoose('mark','留下什麼腳印？',CASE_MARK.map((s,i)=>[i,el('span',{textContent:s})]))),el('p',{className:'hint caseOnce',textContent:'只能回答一次，答錯就失敗。'})],
    [Object.assign(itemBtn(left?`還有 ${left} 題沒選`:'就是這樣！',()=>caseAnswer(who,hour,mark),'go'),{disabled:!!left}),itemBtn('回線索本',()=>caseGo('book'))]]},
  end(o,q){const r=CASE_WHO[q.who],again=itemBtn('再接一案',()=>{$('case').close();caseTake()},o.lost?'go':'alt');
   const who=el('div',{className:'caseSay own'},caseFace(r),el('div',{},el('b',{textContent:`犯人是${caseName(q.who)}`}),el('p',{textContent:`${CASE_HOUR[q.hour]}動手，留下${CASE_MARK[q.mark]}的印子。`})));
-  if(o.lost)return['時間到了',[who,el('p',{className:'caseRank'},'你的稱號：',el('b',{textContent:caseRank(o)})),el('p',{className:'hint',textContent:'再接一案，線索會全部換過。'})],[again,caseShut('關閉')]];
+  if(o.lost)return[o.wrong?'答錯了':'時間到了',[who,...(o.wrong?[el('p',{textContent:`你說的是${caseName(o.wrong[0])}、${CASE_HOUR[o.wrong[1]]}、${CASE_MARK[o.wrong[2]]}。`})]:[]),el('p',{className:'caseRank'},'你的稱號：',el('b',{textContent:caseRank(o)})),el('p',{className:'hint',textContent:'再接一案，線索會全部換過。'})],[again,caseShut('關閉')]];
   return['破案了！',[caseCard(o,q),el('p',{className:'hint',textContent:`${caseUsed(o)===o.best?'這是你最快的一次！':`你最快的一次是 ${caseSpan(o.best)}。`}${touch?'長按':'在圖片上按右鍵，'}可以存成圖片。`}),...(caseCopy?[Object.assign(el('textarea',{id:'caseCopy',readOnly:true,rows:3,value:caseShareText(o)+caseLink()}),{ariaLabel:'分享文字'})]:[])],
    [itemBtn('分享成就',caseShare,'go'),Object.assign(itemBtn(caseTelling?'送出中……':o.told?'說過了':'在頻道說',caseTell,'alt'),{disabled:o.told||caseTelling}),again,caseShut('關閉','alt')]]}
 };
-/* 結局：LuLu、犯人自白、紫柔說明八卦，都說完才看成績。時間到的沒有八卦 */
+/* 結局：LuLu、犯人自白、紫柔說明八卦，都說完才看成績。失敗的沒有八卦 */
 function caseEnding(){const o=caseNow();if(!o||!o.done)return;const q=caseMake(o.n),r=CASE_WHO[q.who];
- npcSay([caseSpeak('lulu',o.lost?CASE_LULU.late:CASE_LULU.win),caseSpeak(r,CASE_FOLK[r].own),...(roleOf(me)===r?[caseMe(selfWord(r,CASE_LULU.self))]:[]),...(o.lost?[]:[caseSpeak('zirou',CASE_SEEN.zirou.why+CASE_FOLK[CASE_WHO[q.odd]].why)]),caseSpeak('lulu',CASE_LULU.end)],()=>caseGo('end'))}
-/* 答錯只說不對，不說錯在哪裡；聽完回到同一頁，選過的還在 */
-function caseAnswer(who,hour,mark){const o=caseNow();if(!o||o.done||o.got.length<CASE_IDS.length)return'';if(caseRight(caseMake(o.n),who,hour,mark)){const s=caseUsed(o);o.done=true;o.best=o.best?Math.min(o.best,s):s;caseSave();$('case').close();caseEnding();return'win'}
- o.miss++;caseSave();$('case').close();caseSay([caseSpeak('lulu',CASE_LULU.miss)],()=>{if(caseNow()===o&&!o.done&&o.left>0)caseGo('ask')});return'miss'}
+ npcSay([caseSpeak('lulu',o.wrong?CASE_LULU.miss:o.lost?CASE_LULU.late:CASE_LULU.win),caseSpeak(r,CASE_FOLK[r].own),...(roleOf(me)===r?[caseMe(selfWord(r,CASE_LULU.self))]:[]),...(o.lost?[]:[caseSpeak('zirou',CASE_SEEN.zirou.why+CASE_FOLK[CASE_WHO[q.odd]].why)]),caseSpeak('lulu',CASE_LULU.end)],()=>caseGo('end'))}
+/* 只能回答一次：三題有一題錯就是失敗，直接看結局 */
+function caseAnswer(who,hour,mark){const o=caseOn();if(!o||o.got.length<CASE_IDS.length)return'';const win=caseRight(caseMake(o.n),who,hour,mark);o.done=true;
+ if(win){const s=caseUsed(o);o.best=o.best?Math.min(o.best,s):s}else{o.lost=true;o.wrong=[who,hour,mark]}
+ caseSave();$('case').close();caseEnding();return win?'win':'miss'}
 /* 分享到遊戲外面：系統分享（含圖片）→ 複製文字 → 顯示文字讓人自己複製。圖片和文字只有角色，不會有帳號 */
 let caseFile=null,caseCopy=false;
 const caseShareText=o=>`我在《一起改造民宿》花了 ${caseSpan(caseUsed(o))}，破了甜甜圈失竊案，稱號是「${caseRank(o)}」！`;
@@ -141,7 +142,7 @@ function caseCard(o,q){const W=640,H=640,[c,g]=mk(W,H),r=rect(g),me1=roleOf(me),
  r(0,0,W,H,'#ead9ae');r(0,0,W,12,'#b3323e');r(0,H-12,W,12,'#b3323e');
  txt('一起改造民宿',40,58,22,'#7a5a3a');txt('已破案',W-40,60,26,'#b3323e','right');txt('偵探報告',40,120,48);r(40,142,W-80,3,INK);
  face(me1,44,170,160);txt('偵探',236,196,20,'#7a5a3a');txt(CAST[me1].n,236,236,36);txt('稱號',236,280,20,'#7a5a3a');txt(caseRank(o),236,322,36,'#b3323e');
- r(40,358,W-80,2,'#b79f6c');txt('破案時間',40,396,22,'#7a5a3a');txt(caseSpan(caseUsed(o)),40,440,38);txt('答錯',W-40,396,22,'#7a5a3a','right');txt(`${o.miss} 次`,W-40,440,38,INK,'right');
+ r(40,358,W-80,2,'#b79f6c');txt('破案時間',40,396,22,'#7a5a3a');txt(caseSpan(caseUsed(o)),40,440,38);txt('最快紀錄',W-40,396,22,'#7a5a3a','right');txt(caseSpan(o.best),W-40,440,38,INK,'right');
  r(40,466,W-80,2,'#b79f6c');face(bad,44,490,96);txt('犯人',164,520,20,'#7a5a3a');txt(CAST[bad].n,164,566,36);txt(CASE_NAME,W-40,582,20,'#7a5a3a','right');
  caseFile=null;let e=c;try{const s=c.toDataURL('image/png'),i=new Image;i.src=s;e=i;caseFile=new File([Uint8Array.from(atob(s.split(',')[1]),a=>a.charCodeAt(0))],'detective-report.png',{type:'image/png'})}catch{}
  e.className='caseCard';e[e===c?'ariaLabel':'alt']=caseShareText(o)+`犯人是${CAST[bad].n}。`;return e}

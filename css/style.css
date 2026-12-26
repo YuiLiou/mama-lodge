@@ -299,7 +299,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #leftSide>#caseBtn:not([hidden])~:not(#wanderBar){display:none}#caseBtn.hurry{border-color:#ff8a80;background:#5a1a22;color:#fff}
 @media(max-width:699px) and (min-height:481px){#leftSide:has(>#caseBtn:not([hidden])){top:calc(146px + env(safe-area-inset-top))}}
 #caseHead{position:sticky;top:-18px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px 0 8px;padding:14px 0 6px;background:var(--panel)}#case #caseHead h2{margin:0}#caseTime{flex:none;padding:2px 10px;border:2px solid var(--gold);color:var(--gold);font-size:1.15rem;font-variant-numeric:tabular-nums}#caseTime.hurry{border-color:#ff8a80;background:#5a1a22;color:#fff}
-.caseCard{display:block;width:min(100%,340px);height:auto;margin:0 auto 10px}#caseCopy{width:100%;min-height:80px;font:inherit}
+#case .caseOnce{margin:12px 0 0;text-align:center}.caseCard{display:block;width:min(100%,340px);height:auto;margin:0 auto 10px}#caseCopy{width:100%;min-height:80px;font:inherit}
 #case{width:min(560px,calc(100% - 24px))}#case p{margin:0 0 10px;line-height:1.55}#case h3{margin:14px 0 6px;font-size:1.05rem}#caseBody>h3:first-child,.caseAsk>:first-child h3{margin-top:0}#case #caseNote{margin:0 0 10px;color:var(--gold);font-weight:700}#caseNote:empty{display:none}
 .caseSay{display:flex;gap:12px;margin:0 0 12px;padding:10px 12px;border-left:5px solid var(--line);background:#0f1a2b}.caseSay.own{border-color:var(--gold)}.caseSay img{width:48px;height:48px;flex:none;background:#33435a}.caseSay>div{min-width:0}.caseSay b{color:var(--gold)}#case .caseSay p{margin:2px 0 0}
 #case .caseQuote{padding:12px 14px;background:var(--paper);color:var(--dark);font-weight:700}
