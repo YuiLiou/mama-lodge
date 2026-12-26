@@ -179,6 +179,7 @@
           "n": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)" },
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + 35000)" },
+          "t": { ".validate": "newData.val() === 1 || newData.val() === 2" },
           "$other": { ".validate": false }
         }
       },

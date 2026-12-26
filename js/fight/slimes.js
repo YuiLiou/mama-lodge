@@ -2,10 +2,22 @@
 /* ───────── 史萊姆 ─────────
    平常的位置只看伺服器時間和編號，每個人算出來都一樣，不必傳來傳去；
    有人靠近時，牠在那個人的畫面上會撲過去，離開後再跳回原路。雲端只記「第幾次被打倒、什麼時候」。
-   扣血算在自己這邊，打倒時所有打過牠的人都拿得到錢 */
+   扣血算在自己這邊，打倒時所有打過牠的人都拿得到錢。
+   院子裡有高等級的人，下一隻可能是更強的：打倒牠的人算好第幾階，寫在 t（1 或 2，第 0 階不寫），每個人看到的才會一樣 */
 const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,33],[38,34],[34,40],[38,42]],REST=40000,HOP=1500;
-const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']}};
+const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']},
+ /* 更強的兩種。lv 是院子裡要有幾級的人才會出現；自己還沒到 lv 級的人：沒打過牠就不會被撲，打了牠會還手，但只咬 GENTLE 倍 */
+ horn:{n:'長角',lv:5,hp:90,bite:10,pay:5,xp:8,c:['#a679e6','#dcc4ff','#6a45a8']},lava:{n:'岩漿',lv:10,hp:160,bite:13,pay:7,xp:14,c:['#e8573f','#ffb27a','#96281f']}};
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+/* 院子裡（在線上、不在屋裡也不在船上）等級最高的人決定第幾階：5 級起是 1，10 級起是 2 */
+function yardTier(){let n=0;for(const k of crew())if(here(k)&&placeOf(k)==='yard')n=Math.max(n,levelOf(k));return n>=SORT.lava.lv?2:n>=SORT.horn.lv?1:0}
+/* 第 i 隻的第 n 次是哪一種，只看編號和第幾階 t。只有偶數號會變強，所以不管第幾階，院子裡一定有一半是原本的綠、藍、金。
+   全部合起來，第 1 階起四分之一是長角，第 2 階再多六分之一是岩漿 */
+function slimeKind(i,n,t){const v=chance(i*31+5,n),u=t&&i%2===0?chance(i*31+11,n):1;return SORT[u<1/2?'horn':t===2&&u<5/6?'lava':v<.03?'gold':v<.38?'blue':'green']}
+/* 強的史萊姆重生後 LINGER 毫秒沒有被打倒，就變回原本的；正在打的（HOLD 秒內打中過）等打完再變 */
+const LINGER=300000,HOLD=10,GENTLE=.5;
+/* 強的史萊姆比較重：撲一次，下一次就在原地喘口氣，這時候不會咬人。h 是第幾跳 */
+const puff=(sort,h)=>!!sort.lv&&h%2===1;
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
 /* 在有史萊姆的院子裡。空地（LAND 以南）和玩家蓋的房子都不算，史萊姆不會過去；界線留在樹叢缺口中間，才不能站在咬不到的地方打 */
 const outdoors=()=>!!S&&!afloat()&&S.y>=YARD*T&&!onLand();
@@ -14,25 +26,27 @@ const afloat=()=>!!S&&(!!S.b||S.x>=(LODGE-.8)*T),wild=()=>outdoors()||afloat();
 const stime=()=>Date.now()+tick;
 const path={},LEAP=520,SIGHT=72;
 const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou')&&!dozing();
-/* 起跳時決定落點：看得到人就撲過去（一次最多 40），不然沿原路，跑遠了就慢慢跳回來 */
-function leap(a,p,home,on){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(prey()&&d<SIGHT){const k=Math.min(1,40/(d||1)),x=clamp(a[0]+(S.x-a[0])*k,1.6*T,40.4*T);return[x,clamp(a[1]+(S.y-a[1])*k,(x>27.5*T?30.6:29.7)*T,44.6*T)]}
+/* 起跳時決定落點：看得到人就撲過去（一次最多 40；rest 是在原地喘口氣），不然沿原路，跑遠了就慢慢跳回來 */
+function leap(a,p,home,on,tame,rest){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(!tame&&prey()&&d<SIGHT){if(rest)return[...a];const k=Math.min(1,40/(d||1)),x=clamp(a[0]+(S.x-a[0])*k,1.6*T,40.4*T);return[x,clamp(a[1]+(S.y-a[1])*k,(x>27.5*T?30.6:29.7)*T,44.6*T)]}
  const h=Math.hypot(home[0]-a[0],home[1]-a[1]);return on||h<=64?home:[a[0]+(home[0]-a[0])*64/h,a[1]+(home[1]-a[1])*64/h]}
 function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.at-REST:9e9;if(age<0)return null;
- const v=chance(i*31+5,n),sort=SORT[v<.03?'gold':v<.38?'blue':'green'],u=now/HOP+chance(i,99),h=Math.floor(u);
+ let w=wounds[i]&&wounds[i].n===n?wounds[i]:null,sort=slimeKind(i,n,age<LINGER&&(o.t===1||o.t===2)?o.t:0);
+ if(w&&w.sort.lv&&w.sort!==sort){if(clock-w.t<HOLD)sort=w.sort;else{delete wounds[i];w=null}}
+ const low=levelOf(me)<(sort.lv||0),tame=low&&!w,u=now/HOP+chance(i,99),h=Math.floor(u);
  const to=h=>[(HOMES[i][0]+.5+(chance(i,h)-.5)*4)*T,(HOMES[i][1]+.6+(chance(h,i+50)-.5)*2.4)*T];
- let p=path[i];if(p&&p.n===n&&p.stuck){const[x,y]=p.stuck;if(clock<p.till){const w=wounds[i]&&wounds[i].n===n?wounds[i]:null;return{i,n,sort,w,p,ms:LEAP*2,hit:w?Math.max(0,1-(clock-w.t)/.25):0,x,y,z:0,q:1,grow:1}}p=path[i]={n,h,a:[x,y],b:[x,y],on:false}}
+ let p=path[i];if(p&&p.n===n&&p.stuck){const[x,y]=p.stuck;if(clock<p.till)return{i,n,sort,w,low,tame,p,ms:LEAP*2,hit:w?Math.max(0,1-(clock-w.t)/.25):0,x,y,z:0,q:1,grow:1};p=path[i]={n,h,a:[x,y],b:[x,y],on:false}}
  if(!p||p.n!==n||h>p.h+1||h<p.h-1)p=path[i]={n,h,a:to(h-1),b:to(h),on:true};
- else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on);p=path[i]={n,h,a:p.b,b,on:b===home}}
- const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),w=wounds[i]&&wounds[i].n===n?wounds[i]:null,k=w?Math.max(0,1-(clock-w.t)/.25):0;
- return{i,n,sort,w,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*(w.push||TAP.push):0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*(w.push||TAP.push):0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
+ else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on,tame,puff(sort,h));p=path[i]={n,h,a:p.b,b,on:b===home}}
+ const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),k=w?Math.max(0,1-(clock-w.t)/.25):0;
+ return{i,n,sort,w,low,tame,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*(w.push||TAP.push):0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*(w.push||TAP.push):0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
 const herd=()=>HOMES.map((_,i)=>slime(i)).filter(Boolean);
 /* 面前最近的史萊姆；r 是伸手可及的距離 */
 const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d)[0]?.o;
 /* 打中一隻：扣血、跳數字，沒血就倒下。blow 是手感（jobs.js 的 blowOf），只影響畫面，不寫就是平常的 */
 function strike(o,n,blow=TAP){if(afloat()||dozing())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
- const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,push:blow.push,sort:o.sort,x:o.x,y:o.y};
+ const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,push:blow.push,sort:last?last.sort:o.sort,x:o.x,y:o.y};
  fx.push({text:String(Math.round(n)),size:blow.size,color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,blow.bits);
- const m=o.n+1;W.slimes['s'+o.i]={n:m,by:me,at:stime()};down(o.i);put('world/slimes/s'+o.i,{n:m,by:me,at:NOW}).catch(()=>{})}
+ const t=yardTier(),v={n:o.n+1,by:me,...(t?{t}:{})};W.slimes['s'+o.i]={...v,at:stime()};down(o.i);put('world/slimes/s'+o.i,{...v,at:NOW}).catch(()=>{})}
 const FACES=[[0,1],[-1,0],[1,0],[0,-1]];
 /* 普通攻擊：速度、範圍、傷害都看職業（jobs.js 的 JOB）。遠距射出東西，近戰打面前的每一隻 */
 function swing(){const role=roleOf(me),job=jobOf(role);if(S.z||C||landPlan||!outdoors()||clock-swungAt<job.wait)return;swungAt=S.sw=clock;swings=(swings+1)%1000;
