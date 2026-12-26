@@ -52,7 +52,7 @@ const SIDE_SHY={toast:e=>e.className==='on',sight:e=>!e.hidden,landOut:e=>!e.hid
 function sideShy(){const a=Object.keys(SIDE_SHY).map(id=>$(id)).filter((e,i)=>e&&Object.values(SIDE_SHY)[i](e));for(const k in BUB)if(!BUB[k].e.hidden)a.push(BUB[k].e);if(!a.length)return false;const own=SIDE_OWN.map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
  return a.some(e=>{const q=e.getBoundingClientRect();return own.some(b=>q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4)})}
 let tourSeen='',sideSeen=false;
-function tourTick(dt){if(S.b)tourDid('boat');if(used(me))tourDid('point');
+function tourTick(dt){if(S.b)tourDid('boat');if(used(me)||trainUsed(me))tourDid('point');
  const b=tourMine(),q=tourGoal(),busy=open()||!!C||!!landPlan||!!S.z,shy=!busy&&sideShy();if(shy!==sideSeen){sideSeen=shy;$('leftSide').classList.toggle('shy',shy)}
  if(tourCheer&&!busy&&!shy&&(tourCheer.left-=dt)<=0)tourCheer=null;
  const on=!b.off&&!S.z&&(!!tourCheer||!!q&&!S.b);$('tour').hidden=!on;if(!on||busy)return;

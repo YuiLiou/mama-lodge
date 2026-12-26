@@ -63,5 +63,16 @@ const SKILL={
 /* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對。
    0 只給法師，1 只給其他職業（和 JOB 的 use 相同），才不用兩種都加點 */
 const BOOST={kucha:'111',mama:'111',gage:'0-0',alu:'1-1',zirou:'--1',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'2-2',afu:'1-1'};
+/* 技能點：每升 1 級拿 1 點，用來強化學會的招式，每一招最多 TRAIN.most 級（雲端規則也要一起改）。
+   會打人的招式每級傷害 +TRAIN.hit；其他的寫在 TRAIN_ODD：cool 冷卻變短、wide 範圍變大、might 傷害倍率增加、heal 幫朋友多補幾成血。
+   安哥自己不能補更多：6 級時站著被六隻圍住，再多補 7% 就永遠不會倒（play.test.js 會檢查）。
+   晉丞的「替身頂罪」不能用 cool，不然會一直不會受傷 */
+const TRAIN={most:7,hit:.1};
+const TRAIN_ODD={gage:{1:['cool',.04]},alu:{1:['cool',.04]},zirou:{0:['might',.07],1:['might',.04]},ange:{0:['heal',.05]},huajiang:{0:['wide',.05],2:['cool',.03]},jincheng:{1:['wide',.05]},afu:{1:['cool',.04]}};
+const trainOf=(role,slot)=>TRAIN_ODD[role]?.[slot]||['hit',TRAIN.hit];
+/* 強化到 n 級時某一種效果加了多少，不是這一種就是 0 */
+const trainUp=(role,slot,kind,n)=>{const[a,v]=trainOf(role,slot);return a===kind?v*n:0};
+/* 給人看的寫法：強化 n 級總共多了什麼 */
+const trainText=(role,slot,n)=>{const[a,v]=trainOf(role,slot),p=Math.round(v*n*100)+'%';return{hit:`傷害 +${p}`,cool:`冷卻 -${p}`,wide:`範圍 +${p}`,might:`傷害加成 +${p}`,heal:`朋友多補 +${p}`}[a]};
 /* 進門畫面和「大家的能力」用的招式清單，k 是角色 */
 const moveList=k=>SKILL[k].map(([n,,,info],i)=>el('p',{className:'move'},el('b',{textContent:n}),kindTag(k,i),el('small',{textContent:i?`${UNLOCK[i]} 級學會`:'一開始就會'}),el('br'),info));

@@ -25,7 +25,7 @@ $('goHome').addEventListener('close',()=>{if(homeStep==='fail')homePlay();else i
 /* ── 存檔 ── 錢、藥水、經驗、加點、位置和離線一次寫完：不是全部成功，就是全部沒改。
    經驗和 levels.js 的 saveLevels 一樣先移到 fly，就算逾時之後其實有寫進去，也不會重複加 */
 async function homeWrite(){const map={['wallet/'+me]:purse(),['people/'+me]:self(false)},sent=[];
- for(const id in growing){const m=growing[id],{k,r}=m;if(k!==me||!unsaved(r))continue;const d=gained(k,3,r),v=map['levels/'+id]={x:xpOf(k,r),a:gained(k,0,r),b:gained(k,1,r),c:gained(k,2,r),...(d?{d}:{})},f=m.fly={x:v.x,n:m.more,pick:m.pick,now:false};m.more=0;sent.push([id,m,f,v])}
+ for(const id in growing){const m=growing[id],{k,r}=m;if(k!==me||!unsaved(r))continue;const v=map['levels/'+id]=levelNote(k,r),f=m.fly={x:v.x,n:m.more,pick:m.pick,now:false};m.more=0;sent.push([id,m,f,v])}
  try{await commit(map);for(const[id,m,f,v]of sent){if(cloudXp(id)<=v.x)W.levels[id]=v;if(m.fly===f){m.fly=null;m.fails=0;if(m.pick===f.pick)m.pick=null}}}
  catch(e){for(const[id,m,f]of sent)if(m.fly===f){m.fly=null;if(cloudXp(id)<f.x)m.more+=f.n}throw e}}
 /* 先等正在路上的寫入都到了再寫，比較舊的才不會後來居上 */

@@ -6,6 +6,7 @@
     "rules3": { ".read": true },
     "rules4": { ".read": true },
     "rules5": { ".read": true },
+    "rules6": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
@@ -128,6 +129,9 @@
           "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
           "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
           "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
+          "e": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['f', 'g']) && (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) <= 14 && newData.parent().child('x').val() >= 10 * (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) * ((newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) + 1)" },
+          "f": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 60)" },
+          "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 300)" },
           "$other": { ".validate": false }
         }
       },

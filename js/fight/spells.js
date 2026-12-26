@@ -73,7 +73,7 @@ const showing=u=>clock<u.until+((SPELL[bid(u.role,u.slot)]||{}).tail||0);
 /* 地上的部分：花生醬、火鍋、舞池…… */
 function puddle(r,cx,cy){peanut(r,cx,cy);ghosts(cv,cx,cy);for(const id in aura){const u=aura[id],p=P[u.k],q=SPELL[bid(u.role,u.slot)];if(q&&q.ground&&p&&showing(u))q.ground(spellArgs(cv,r,cx,cy,u,p))}}
 /* 上面的部分。每一招都先有一圈向外擴散的光，第一招的樣子直接寫在這裡 */
-function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id],k=u.k,role=u.role,p=P[k],q=(clock-u.t)/.55;if(!p||q>1&&!showing(u))continue;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),R=MOVE[role][u.slot].r||34,X=u.x-cx,Y=u.y-cy-6;
+function spell(g,r,cx,cy,t){let star=null;for(const id in aura){const u=aura[id],k=u.k,role=u.role,p=P[k],q=(clock-u.t)/.55;if(!p||q>1&&!showing(u))continue;const x=Math.round(p.x-cx),y=Math.round(p.y-cy),R=(MOVE[role][u.slot].r||34)*(u.wide||1),X=u.x-cx,Y=u.y-cy-6;
   if(q<=1){g.strokeStyle=HUE[role];g.lineWidth=3;g.globalAlpha=1-q;g.beginPath();g.ellipse(X,Y,R*q,R*q*.8,0,0,7);g.stroke();if(role==='lulu'&&!u.slot){g.fillStyle='#5a2fb0';g.globalAlpha=.55*(1-q);g.fill()}g.globalAlpha=1}
   if(u.slot){if(here(k)&&!p.z&&showing(u)&&SPELL[bid(role,u.slot)].top)SPELL[bid(role,u.slot)].top(spellArgs(g,r,cx,cy,u,p));if(u.slot===2&&clock-u.t<1&&x>-20&&x<VW+20&&y>-20&&y<VH+40&&(!star||star.t<u.t))star=u;continue}
   if(role==='lulu'&&q<1.6){g.globalAlpha=Math.max(0,1-q/1.6);for(let i=0;i<9;i++){const a=i*.7+1,d=R*.8*((i*37%10)/10+.1),h=26+i*7%20;r(X+Math.cos(a)*d-1|0,Y+Math.sin(a)*d*.8-h|0,3,h,i%2?'#b07bff':'#6a3fd0')}g.globalAlpha=1}

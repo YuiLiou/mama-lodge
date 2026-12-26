@@ -129,6 +129,7 @@
 | 內容 | 檔案（`tests/`） |
 |---|---|
 | 打怪、招式、加點、買賣，其他沒有專用檔案的 | `play.test.js` |
+| 技能點、強化招式 | `train.test.js` |
 | 更強的史萊姆、重生、旁邊的人分經驗 | `slimes.test.js` |
 | 新手目標、發呆、加點提示 | `newbie.test.js` |
 | 櫃檯、「擺在哪裡」 | `counter.test.js` |

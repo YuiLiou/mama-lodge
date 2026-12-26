@@ -26,6 +26,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules4')).s === 200, '規則有禮物', '後台的規則還不能送禮。' + fix);
   /* rules5 是每項能力可以加到 14 點的這一版才開放的，也包含更強的史萊姆（t、w）。沒貼的話，一項加超過 10 點的人會存不了等級 */
   say((await get('rules5')).s === 200, '規則有新的能力上限和更強的史萊姆', '後台的規則還是舊的，加點會存不進去。' + fix);
+  /* rules6 是有技能點的這一版才開放的。沒貼的話，用了技能點的角色會存不了等級和經驗 */
+  say((await get('rules6')).s === 200, '規則有技能點', '後台的規則還是舊的，強化招式之後等級會存不進去。' + fix);
   say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
   say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);

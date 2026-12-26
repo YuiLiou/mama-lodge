@@ -101,14 +101,18 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
   });
   /* 6 隻打不死的史萊姆圍著一個 6 級的人，站著不動。上一招的保護結束才放下一招，是最會拖的放法。
      算的是「不會受傷，或附近的史萊姆全部被定住」占多少時間 */
-  const surround = (k, min) => { const g = load({ seed: 1 }); return JSON.parse(g.run(`(()=>{HOMES.forEach((h,i)=>{[h[0],h[1]]=i<6?[20+i%3,38+(i/3|0)*2]:[-50,-50]});for(const q in SORT)SORT[q].hp=1e12;
-    W.levels[LVL.${k}]={x:xpFor(6),a:0,b:0,c:0};join('${k}');const x=S.x=21.5*T,y=S.y=39.5*T;let n=0,held=0,dead=0,turn=0;
+  const surround = (k, min, more = 'x:xpFor(6),a:0,b:0,c:0') => { const g = load({ seed: 1 }); return JSON.parse(g.run(`(()=>{HOMES.forEach((h,i)=>{[h[0],h[1]]=i<6?[20+i%3,38+(i/3|0)*2]:[-50,-50]});for(const q in SORT)SORT[q].hp=1e12;
+    W.levels[LVL.${k}]={${more}};join('${k}');const x=S.x=21.5*T,y=S.y=39.5*T;let n=0,held=0,dead=0,turn=0;
     for(let f=0;f<${min}*1800;f++){stir();S.x=x;S.y=y;step(1,false);if(S.z){dead++;wake();S.x=x;S.y=y;safe=0}
      const by=herd().filter(o=>Math.hypot(o.x-x,o.y-y)<SIGHT),safeNow=glow('jincheng')||glow('zirou')||by.length>0&&by.every(o=>o.p.stuck&&clock<o.p.till);n++;held+=safeNow;if(safeNow)continue;
      const i=[0,1,2].map(q=>(turn+q)%3).find(q=>clock>=ready[q]);if(i!==undefined){cast(i);turn=i+1}}
     return JSON.stringify({held:held/n,dead})})()`)); };
   for (const k of ['jincheng', 'zirou', 'alu', 'huajiang', 'afu']) { const { held } = surround(k, 2); t(`${k} 三招輪流放，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
   t('安哥一直補血，被圍住站著不動還是會倒', surround('ange', 4).dead > 0);
+  /* 技能點練滿也一樣：冷卻變短的那幾招不能變成一直定住 */
+  for (const [k, f, g] of [['jincheng', 7, 0], ['alu', 7, 0], ['huajiang', 0, 7], ['afu', 7, 0]]) { const { held } = surround(k, 2, `x:2100,a:0,b:0,c:0,e:7,f:${f},g:${g}`); t(`${k} 強化之後，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
+  t('安哥強化宵夜之後，被圍住站著不動還是會倒', surround('ange', 6, 'x:xpFor(7),a:0,b:0,c:0,e:7,f:0,g:0').dead > 0);
+  t('練滿之後冷卻至少是效果的 1.5 倍', g.run("levelKey;me='@阿明';KEYS.flatMap(k=>SKILL[k].filter((q,i)=>q[1]*(1-trainUp(k,i,'cool',TRAIN.most))<1.5*Math.max(q[2],...[...q[3].matchAll(/(\\d+) 秒/g)].map(m=>+m[1])))).map(q=>q[0]).join()"), '');
 }
 /* 網路延遲：架好之後到結束前，身邊的史萊姆一刻都不能放開；結束後要放開 */
 { const g = load(), r = c => g.run(c);
@@ -251,12 +255,12 @@ async function levels() {
   kill('blue'); t('藍色 4 經驗', r('xpOf(me)'), 6);
   r(`{const o=${near};W.slimes['s'+o.i]={n:o.n+1,by:WHO.mama,at:stime()};down(o.i)}`); t('沒打過的不算', r('xpOf(me)'), 6);
   t('還沒升級', r('levelOf(me)'), 1); kill('gold'); t('金色 15 經驗並升級', r('xpOf(me)+" "+levelOf(me)+" "+spare(me)'), '21 2 1'); t('有升級特效', r("fx.some(f=>f.text==='升級！Lv.2')"));
-  r('step()'); t('左上角提醒加點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！可加 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
+  r('step()'); t('左上角提醒加點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！能力 1 點、技能 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
   r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
-  const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
+  const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('剩技能點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false技能點還有 1 點'); t('用技能點', r('trainSkill(0)')); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
   t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
   t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
-  for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！體力、靈巧 +1，學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
+  for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！體力、靈巧、技能點 +1，學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
   r('mine().more=0;W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4}');
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
@@ -284,7 +288,7 @@ async function levels() {
 function grows() {
   for (const who of ['', '@阿明']) { const { run: r, writes } = load(), n = m => `${who || 'kucha'} ${m}`; r(`join('kucha'${who ? `,'${who}'` : ''});S.x=336;S.y=560`);
     const base = r('JSON.stringify([full(),dodgeRate(me),power(),stat(me,0)])'), [life, dodge, hit, wit] = JSON.parse(base); r('hp=full()-20');
-    r('gainXp({sort:{xp:xpFor(1)},x:S.x,y:S.y})'); t(n('升一級'), r('levelOf(me)+" "+spare(me)+" "+used(me)'), '2 1 0'); t(n('血量上限變多'), r('full()'), life + 3); t(n('目前的血也補上差額'), r('full()-hp'), 20); t(n('迴避率變高'), r('dodgeRate(me)'), dodge + 1); t(n('攻擊不會自動變強'), r('power()===' + hit + '&&stat(me,0)===' + wit)); t(n('有提示'), r("$('toast').textContent"), '升到 2 級！體力、靈巧 +1');
+    r('gainXp({sort:{xp:xpFor(1)},x:S.x,y:S.y})'); t(n('升一級'), r('levelOf(me)+" "+spare(me)+" "+used(me)'), '2 1 0'); t(n('血量上限變多'), r('full()'), life + 3); t(n('目前的血也補上差額'), r('full()-hp'), 20); t(n('迴避率變高'), r('dodgeRate(me)'), dodge + 1); t(n('攻擊不會自動變強'), r('power()===' + hit + '&&stat(me,0)===' + wit)); t(n('有提示'), r("$('toast').textContent"), '升到 2 級！體力、靈巧、技能點 +1');
     r('S.z=true;hp=0;mine().more=0;gainXp({sort:{xp:xpFor(4)},x:S.x,y:S.y})'); t(n('倒下時升級不會補血'), r('hp'), 0);
     r('S.z=false;mine().more=0;W.levels[levelKey(me,"kucha")]={x:2100,a:0,b:14,c:0}'); t(n('滿級'), r("shown(me,2,'kucha')-ABILITY.kucha[2]+' '+(shown(me,3,'kucha')-ABILITY.kucha[3])+' '+(full()-LIFE.base-LIFE.each*ABILITY.kucha[2])+' '+gained(me,2)"), '14 14 42 0');
     t(n('重新分配收不走'), r("takeBack()+' '+shown(me,2,'kucha')+' '+spare(me)"), r("true+' '+(ABILITY.kucha[2]+14)+' 14'")); t(n('沒練過的角色沒有'), r("shown(me,2,'lulu')===ABILITY.lulu[2]")); writes.length = 0; r('step(60)'); t(n('不用多存欄位'), Object.keys((writes.find(w => w[0].startsWith('world/levels/')) || [, {}])[1]).join(), 'x,a,b,c');

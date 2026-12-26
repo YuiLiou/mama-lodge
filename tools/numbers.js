@@ -33,15 +33,15 @@ function build() {
   /* 招式的傷害：從 MOVE 的程式裡找「幾＋能力×幾」那一段來算 */
   const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*\d+)?/, damage = (k, s) => {
     const boost = r(`BOOST['${k}'][${s}]`), unit = NOTE[k][s][1], src = r(`Object.values(MOVE['${k}'][${s}]).map(String).join('\\n')`);
-    if (k === 'jincheng' && s === 0) { const e = r('hurt.toString()').match(/strike\(o,(\d+\+stat\(me,2\)\*\d+)\)/); if (!e) throw Error('找不到反擊的傷害'); return [NAMES[2], `${Math.round(as(k, none, e[1]))} → ${Math.round(as(k, add(2), e[1]))}（${unit}）`]; }
+    if (k === 'jincheng' && s === 0) { const e = r('hurt.toString()').match(/strike\(o,\((\d+\+stat\(me,2\)\*\d+)\)/); if (!e) throw Error('找不到反擊的傷害'); return [NAMES[2], `${Math.round(as(k, none, e[1]))} → ${Math.round(as(k, add(2), e[1]))}（${unit}）`]; }
     const m = src.match(FIND);
-    if (!m) { if (boost !== '-') throw Error(`${name(k)} 第 ${s + 1} 招找不到傷害`); const flat = src.match(/strike\(o,(\d+)\)/); return ['—', flat ? `${flat[1]}（${unit}）` : '—']; }
+    if (!m) { if (boost !== '-') throw Error(`${name(k)} 第 ${s + 1} 招找不到傷害`); const flat = src.match(/smite\(u,o,(\d+)\)/); return ['—', flat ? `${flat[1]}（${unit}）` : '—']; }
     if (boost === '-') throw Error(`${name(k)} 第 ${s + 1} 招有傷害，但是 BOOST 沒寫`);
     const pair = big => { const e = m[0].replace('big', big); return `${Math.round(as(k, none, e))} → ${Math.round(as(k, add(+boost), e))}`; };
     return [NAMES[+boost], m[0].includes('big') ? `${unit} ${pair(false)}，第三罐 ${pair(true)}` : `${pair(false)}（${unit}）`];
   };
   const skills = KEYS.flatMap(k => [0, 1, 2].map(s => { const [n, cool, , info] = r(`SKILL['${k}'][${s}]`), more = NOTE[k][s][0], [who, hit] = damage(k, s);
-    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit]; }));
+    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit, r(`trainText('${k}',${s},1)`), r(`trainText('${k}',${s},TRAIN.most)`)]; }));
   const hits = k => { const one = as(k, none, 'power()'); return [name(k), J(jobOf(k), 'n'), n1(one), SORTS.map(s => Math.ceil(O(s, 'hp') / one)).join('／'), Math.round(one / J(jobOf(k), 'wait'))]; };
   const top = (k, i, code) => as(k, add(i), code), use = k => J(jobOf(k), 'use');
   const useless = k => [0, 1].filter(i => J(jobOf(k), 'use') !== i && !r(`BOOST['${k}']`).includes(String(i))).map(i => NAMES[i]).join('、') || '—';
@@ -82,9 +82,9 @@ ${table(['角色', '職業', ...NAMES, '1 級', '滿級，全加攻擊', '滿級
 
 ## 招式
 
-照第一、二、三招的順序。傷害左邊是 1 級，右邊是滿級、那項能力加滿 ${MOST} 點；「—」是加點不會改變這一招，或這一招不會痛。
+照第一、二、三招的順序。傷害左邊是 1 級，右邊是滿級、那項能力加滿 ${MOST} 點；「—」是加點不會改變這一招，或這一招不會痛。傷害都還沒算技能點的強化，最後兩欄是強化 1 級和練滿時多了什麼（冷卻最短大約剩七成）。
 
-${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害'], skills)}
+${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害', '技能點每級', `強化 ${r('TRAIN.most')} 級`], skills)}
 `;
 }
 module.exports = { build, OUT };

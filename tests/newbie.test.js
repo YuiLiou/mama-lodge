@@ -71,7 +71,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
     { const { g, r } = point(); r('step(30)'); t('手剛停下來先不開', isOpen(r), false); r('step(30)'); t('第一次有點數自動打開', isOpen(r));
       const click = () => { r('globalThis.blocked=0'); g.ids.team.on.click[g.ids.team.on.click.length - 1](r('({preventDefault(){blocked++},stopImmediatePropagation(){blocked++}})')); return r('blocked'); };
       t('剛打開時按了不算', click(), 2); r('step(30)'); t('過一下就能按', click(), 0);
-      r("$('team').close();step(30*20)"); t('同一次不會再打開', isOpen(r), false); t('按鈕還在', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！可加 1 點'); r("$('pointBtn').onclick()"); t('按了就打開', isOpen(r)); r("$('team').close();mine().more+=40;step(30*20)"); t('之後升級不自動打開', isOpen(r), false); t('兩點', r("$('pointBtn').textContent"), '升級了！可加 2 點');
+      r("$('team').close();step(30*20)"); t('同一次不會再打開', isOpen(r), false); t('按鈕還在', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！能力 1 點、技能 1 點'); r("$('pointBtn').onclick()"); t('按了就打開', isOpen(r)); r("$('team').close();mine().more+=40;step(30*20)"); t('之後升級不自動打開', isOpen(r), false); t('兩點', r("$('pointBtn').textContent"), '升級了！能力 2 點、技能 2 點');
       const next = fresh('mama', '@阿明', g.phone, "W.levels['@阿明_mama']={x:60,a:0,b:0,c:0}"); next.r('step(30*20)'); t('重新整理後也不再打開', isOpen(next.r), false);
       const other = fresh('mama', '@小美', g.phone, "W.levels['@小美_mama']={x:60,a:0,b:0,c:0}"); other.r('step(30*3)'); t('別的帳號各自一次', isOpen(other.r)); }
     { const { r } = point("W.levels['@阿明_alu']={x:60,a:0,b:1,c:0}"); r('step(30*10)'); t('別的角色加過點就不用教', isOpen(r), false); }
