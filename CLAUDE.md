@@ -102,7 +102,13 @@
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
-| `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆 |
+| `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆。船上和發呆時都沒有作用 |
+| `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
+| `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（院子裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
+| `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
+| `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
+| `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`buy`、`point`、`boat`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
+| `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
 
 ## 不能破壞的事
 
@@ -128,4 +134,4 @@
 
 坐船和多人同步的檢查在 `tests/boat.test.js`，裡面的 `Net` 可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
-寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。
+寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`。
