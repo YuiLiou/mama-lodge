@@ -1,6 +1,6 @@
 # 小案件：最後一塊小米甜甜圈
 
-程式在 `js/social/case.js`，台詞在 `js/social/case-lines.js`，檢查在 `tests/case.test.js`。**還沒上線，也還沒有真人試玩。**
+程式在 `js/social/case.js`，台詞在 `js/social/case-lines.js`，檢查在 `tests/case.test.js`。**2026-12-26 上線。**
 
 一個人登入就能玩的推理小案件，大約 3 到 5 分鐘（估計，還沒有真人試過）。角色變成 NPC 站在民宿各處，去問話、檢查現場，自己推出是誰。
 
