@@ -1,0 +1,160 @@
+/* 拆整棟、背包、門牌。前半不連線，檢查選房子、錢、門牌的規則；
+   後半好幾支手機連到自己開的暫時伺服器（真的存取規則、真的即時更新），檢查失敗還原、途中斷線、不會變成兩棟。不會動到試玩的存檔 */
+'use strict';
+const os = require('os'), path = require('path'), fs = require('fs'), { spawn } = require('child_process'), load = require('./game');
+const PORT = 20000 + (process.pid + 15555) % 40000, DB = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mama-lodge-')), 'world.json'), URL_ = 'http://127.0.0.1:' + PORT;
+let bad = 0, n = 0; const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
+const rest = ms => new Promise(ok => setTimeout(ok, ms));
+/* 兩邊都用得到：蓋一間、選整棟、按視窗裡的按鈕 */
+const HELP = `globalThis.words=()=>$('landText').children.map(e=>e.textContent).join('｜');globalThis.said=()=>$('toast').textContent;
+  globalThis.pick=(x,y)=>{if(!landPlan||landPlan.tool!=='pack')landStart('pack');packTap(x,y);landRefresh()};
+  globalThis.press=(w,text)=>{if(text!==undefined)$('nameWord').value=text;const b=$('nameActs').children.find(b=>b.textContent.startsWith(w));if(!b)throw Error('沒有按鈕 '+w+'：'+$('nameActs').children.map(b=>b.textContent));b.onclick()};
+  globalThis.mineAt=(x0,y0,x1,y1)=>{let s='';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=W.land[landId(x,y)];s+=o&&o.by===me?o.t.toString(36):'_'}return s};
+  globalThis.hold=(id,x,y)=>{landStart('bag',id);landGo(plotAt(x,y));landHold(x,y);landRefresh()};
+  globalThis.bags=()=>bagIds().map(id=>id+bagOpen(W.bags[me][id]).n).join();
+  globalThis.worth=()=>money+Object.values(W.land).reduce((n,o)=>n+(o.by===me?landBack(o.t):0),0)+bagIds().reduce((n,id)=>n+bagOpen(W.bags[me][id]).cells.reduce((n,c)=>n+landBack(c[2]),0),0);`;
+
+/* ───────── 不連線 ───────── */
+async function solo() {
+  const start = (role = 'lulu', who = '@阿明') => { const g = load(), r = c => g.run(c); r(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;${HELP}
+      globalThis.house=(x0,y0,i=0,k=me)=>{for(const[a,b,q]of landHouse(i,0,0)){const x=x0+a,y=y0+b;W.land[landId(x,y)]={x,y,t:q,by:k,at:1}}landSync()};
+      globalThis.put1=(x,y,t,k=me,s)=>{W.land[landId(x,y)]={x,y,t,by:k,at:1,...(s?{s}:{})};landSync(landId(x,y))};globalThis.realCommit=commit;globalThis.realPut=put;
+      join('${role}','${who}');money=5000;step(2)`); return { g, r, go: code => r(`(async()=>{${code}})()`), done: async () => { for (let i = 0; i < 4; i++) { await r('line'); await new Promise(ok => setImmediate(ok)); } } }; };
+
+  /* 選到哪些格 */
+  { const { r } = start(); r('house(10,50);house(20,50,0,WHO.afu)');
+    r('put1(12,55,39);put1(12,56,39);put1(9,50,38);put1(8,50,38);put1(15,55,10);put1(7,51,38)'); /* 小路、相連的圍籬、只有斜角碰到的牆和圍籬 */
+    r('pick(12,52)'); t('選到整棟', r("landPlan.pack.ids.length+' '+landPlan.pack.w+'×'+landPlan.pack.h"), '27 7×5'); t('小路和斜角的不算', r("['12_55','15_55','7_51'].some(id=>landPlan.pack.ids.includes(id))"), false); t('相連的圍籬算', r("landPlan.pack.ids.includes('8_50')"));
+    t('看得到幾格和多少錢', r('words()'), `7×5，共 27 格｜拆掉拿回 ${r('landPlan.pack.back')} 枚`); t('兩個按鈕都能按', r("[$('landPack').hidden,$('landPack').disabled,$('landOk').disabled,$('landPack').textContent,$('landOk').textContent].join()"), 'false,false,false,收進背包,拆掉');
+    r('pick(14,54)'); t('再點一次取消', r('landPlan.pack'), null); t('沒選就不能按', r("$('landPack').disabled&&$('landOk').disabled")); t('有說明怎麼做', r('words()').includes('自己的房子'));
+    r('pick(20,50)'); t('不能選別人的', r("landPlan.pack+landPlan.hint"), 'null這是阿甫蓋的'); r('pick(12,56)'); t('小路要用逐格拆', r('landPlan.pack+landPlan.hint').includes('小路')); r('pick(30,60)'); t('空地', r('landPlan.pack+landPlan.hint'), 'null要點自己蓋的房子');
+    r('landPlan.pack=null;pick(12,49)'); t('點牆的上半部也算', r('landPlan.pack.ids.length'), 27); r("landUse('wall')"); t('換工具就不選了', r("landPlan.pack+' '+$('landPack').hidden+' '+$('landOk').textContent+$('landOk').className"), 'null true 蓋好go');
+    r("landUse('drop')"); t('逐格拆除還在', r("landPlan.stroke={x:10,y:50};landLine(10,50);landPlan.drops.size+$('landOk').textContent"), '1拆掉'); r('landPlan.drops.clear();landStop()'); }
+  { const { r, g } = start(); r('house(10,50);landStart("pack");step(90)'); const ev = (type, id, x, y, more = '') => r(`for(const f of view.on.${type})f({pointerId:${id},pointerType:'mouse',button:0,clientX:(${x}*T-VX)*scale,clientY:(${y}*T-VY)*scale${more}})`), key = code => { r(`globalThis.sentKey={code:'${code}',key:'',target:{tagName:'BODY'},preventDefault(){}}`); g.events.keydown.forEach(f => f(r('sentKey'))); };
+    ev('pointerdown', 1, 12.5, 52.5); t('放開才算', r('!!landPlan.pack'), false); ev('pointerup', 1, 12.5, 52.5); t('滑鼠點一下', r('landPlan.pack.ids.length'), 25);
+    ev('pointerdown', 1, 12.5, 52.5); ev('pointermove', 1, 16.5, 52.5); ev('pointerup', 1, 16.5, 52.5); t('拖曳是移動畫面，不會改到選的', r('!!landPlan.pack')); r('step(2)'); ev('pointerdown', 1, 12.5, 52.5); ev('pointerdown', 2, 14.5, 52.5); ev('pointerup', 2, 14.5, 52.5); ev('pointerup', 1, 12.5, 52.5); t('兩指也不會', r('!!landPlan.pack'));
+    r('landPlan.pack=null;landPlan.x=12;landPlan.y=52;landPlan.cursor=true'); key('Space'); t('空白鍵', r('landPlan.pack.ids.length'), 25); key('Enter'); t('Enter 是收進背包', r("$('nameBox').open&&$('nameTitle').textContent"), '收進背包'); r("$('nameBox').close()"); key('ArrowLeft'); key('Space'); t('方向鍵加空白鍵取消', r('landPlan.pack'), null); key('Escape'); t('Esc 離開', r('landPlan'), null); }
+
+  /* 不能收的情況 */
+  { const { r, go } = start(); r("house(10,50);W.made.mc={t:'chair',c:1,k:WHO.afu,x:11,y:51,px:11,py:51,by:WHO.afu,at:1};layout();pick(12,52)");
+    t('有家具不能收也不能拆', r("words().includes('上面有椅子，要先搬走')&&$('landPack').disabled&&$('landOk').disabled")); t('標出是哪一格', r('[...landPlan.pack.held].join()'), '11_51'); r('packAsk(true);packAsk(false)'); t('視窗不會打開', r("$('nameBox').open"), false); await go("await packAway(true,landPlan.pack.key,'')"); t('硬收也不行', r("landMine()+bags()"), '25');
+    r('delete W.made.mc;layout();landRefresh()'); t('搬走就可以', r("$('landPack').disabled"), false);
+    r("for(let i=0;i<10;i++)(W.bags[me]??={})['b'+i]={o:'1_50',w:1,h:1,c:'a',at:1};landRefresh()"); t('背包滿了', r("words().includes('背包滿了')&&$('landPack').disabled&&!$('landOk').disabled")); r('landStop();W.bags={}');
+    r('for(let y=60;y<72;y++)for(let x=2;x<13;x++)put1(x,y,1);pick(3,61)'); t('超過 120 格不能收，可以拆', r("landPlan.pack.ids.length>120&&words().includes('一棟最多收 120 格')&&$('landPack').disabled&&!$('landOk').disabled")); }
+
+  /* 有人站在裡面：拆掉以後走得出去 */
+  { const { r, go } = start(); r("house(10,50);S.x=12.5*T;S.y=52.6*T;P[WHO.afu]={x:11.5*T,y:51.8*T,tx:11.5*T,ty:51.8*T,on:true,at:srv(),r:'afu',dir:0,walk:0};step(2);pick(12,52)"); t('有人在裡面沒關係', r("$('landPack').disabled"), false); await go("await packAway(true,landPlan.pack.key,'')"); t('大家都沒有卡住', r('[me,WHO.afu].every(k=>!block(P[k].x,P[k].y)&&canReach(P[k].x/T|0,P[k].y/T|0))'));
+    r("hold('b0',10,50)"); t('蓋回去時人在地板上沒關係', r('landPlan.why'), ''); r('landHold(12,48);landRefresh()'); t('牆不能壓到人', /在這裡/.test(r('landPlan.why'))); }
+
+  /* 收、換地方蓋、再拆：格子一模一樣，錢不會變多 */
+  { const { g, r, go } = start(); r("house(10,50,1);put1(13,55,21,me,'阿明的家')"); const was = r('mineAt(10,50,16,55)'), w0 = r('worth()'); g.writes.length = 0;
+    r("pick(12,52);packAsk(true)"); t('沒寫名字就用門牌當提示', r("$('nameWord').placeholder+$('nameWord').value"), '阿明的家'); r("press('收進背包','')"); await go('await line;await null;await null');
+    t('地上沒有了，背包有一棟', r("landMine()+bags()+said().slice(0,5)"), '0b0阿明的家收進背包了'); t('不退錢', r('money'), 5000); t('一次寫入', g.writes.map(w => w[0]).filter(p => p.startsWith('world/land/')).length + ' ' + g.writes.filter(w => w[0] === 'world/bags/@阿明/b0').length + ' ' + g.writes.filter(w => w[0].startsWith('world/wallet')).length, '42 1 1');
+    t('存的欄位', JSON.stringify(g.writes.find(w => w[0].includes('/bags/'))[1]), `{"o":"12_52","w":7,"h":6,"c":"${[...was].map(c => c).join('').replace(/_/g, '_')}","s":{"d38":"阿明的家"},"at":{".sv":"timestamp"}}`);
+    r("landStop();tab='land';stock();step(3)"); const shelf = r("$('shelf').children.map(function f(e){return typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(f).join('')}).join()"); t('選單有拆房子、門牌、背包', ['拆房子', '門牌', '背包，1／10 棟', '阿明的家', '42 格', '一格一格拆'].filter(w => !shelf.includes(w)).join(), '');
+    r("landStart('bag','b0')"); t('拿在手上，找得到地方', r("landPlan.why+landPlan.house.bag+' '+landPlan.n+' '+landPlan.cost"), 'b0 42 0'); t('寫免費', r('words()').startsWith('共 42 格，免費')); r('landGo(1);landRefresh()'); t('換到二區', r('landPlan.why+plotAt(landPlan.house.x,landPlan.house.y)'), '1'); r('landGo(2);landRefresh()'); t('換到伊達邵', r('landPlan.why+plotAt(landPlan.house.x,landPlan.house.y)'), '2');
+    r('landStop()'); t('取消還在背包', r('bags()+landMine()'), 'b0阿明的家0'); r("landStart('bag','b0');landUse('wall')"); t('換工具就放回背包，不會變成草稿', r("landPlan.cells.size+String(landPlan.house)+bags()"), '0nullb0阿明的家');
+    r("put1(116,33,0,WHO.afu);hold('b0',115,30)"); t('放不下說明原因', r('landPlan.why'), '這是阿甫蓋的'); await go('await landBuild()'); t('放不下就留在背包', r('bags()+landMine()'), 'b0阿明的家0'); r("delete W.land['116_33'];landSync('116_33')");
+    g.writes.length = 0; r('landRefresh()'); await go('await landBuild()'); t('蓋出來一模一樣', r('mineAt(115,30,121,35)'), was); t('門牌還在', r("W.land['118_35'].s+plateList().map(p=>p.id+p.s)"), '阿明的家118_35阿明的家'); t('背包空了，不用錢', r("bags()+money"), '5000'); t('背包那一筆也在同一次刪掉', g.writes.filter(w => w[0] === 'world/bags/@阿明/b0' && w[1] === null).length, 1); t('蓋好後不是還拿著', r('landPlan.house'), null);
+    t('總值沒變', r('worth()'), w0); r("pick(118,33);packAsk(false)"); t('拆掉要再確認', r("$('nameLabel').hidden&&$('nameTitle').textContent"), '拆掉整棟？'); r("press('拆掉')"); await go('await line;await null;await null'); t('退一半', r('money'), w0); t('都拆了', r('landMine()+bags()'), '0'); }
+
+  /* 錢：蓋在自己原有的格子上 */
+  { const { r, go } = start(); r("house(10,50);pick(12,52)"); await go("await packAway(true,landPlan.pack.key,'小窩')"); t('自己取的名字', r('bags()'), 'b0小窩'); r('house(10,50)'); const w = r('worth()'), all = r('landHouse(0,0,0).reduce((n,c)=>n+landBack(c[2]),0)');
+    r("hold('b0',10,50)"); t('完全蓋掉一樣的房子，等於拆掉舊的', r("landPlan.n+' '+landPlan.cost+landPlan.why"), `25 ${-all}`); await go('await landBuild()'); t('總值沒變多', r('worth()'), w); t('地上只有一棟', r('landMine()+bags()'), '25'); r('put1(12,52,3)');
+    /* 亂做一百次：總值（錢＋全部拆掉可以拿回的）只會變少，不會變多 */
+    const out = await r(`(async()=>{let seed=7,log=[];const d=n=>(seed=seed*16807%2147483647)%n;for(let i=0;i<100;i++){const was=worth(),k=d(4),ids=bagIds();landStop();
+      if(k===0){landStart('house',d(3));landHold(2+d(25),48+d(18));landRefresh();await landBuild()}
+      else if(k===1&&ids.length){hold(ids[d(ids.length)],2+d(25),48+d(18));await landBuild()}
+      else{const a=Object.keys(W.land);if(a.length){const o=W.land[a[d(a.length)]];pick(o.x,o.y);if(landPlan.pack&&!landPlan.pack.why&&!landPlan.pack.no)await packAway(k===2,landPlan.pack.key,'')}}
+      if(worth()>was)log.push(i+':'+k+' '+was+'→'+worth())}return log.join()+' '+(landMine()<=300)})()`); t('怎麼收怎麼蓋都不會賺', out, ' true'); }
+
+  /* 300 格上限、把人圍住 */
+  { const { r } = start(); r("house(10,50);pick(12,52)"); await r("packAway(true,landPlan.pack.key,'')"); r("{let n=0;for(let y=84;y<113;y++)for(let x=2;x<39&&n<280;x++)if(landSpot(x,y)){W.land[landId(x,y)]={x,y,t:1,by:me,at:1};n++}landSync()}hold('b0',10,50)"); t('超過 300 格蓋不下', r('landPlan.why'), '每個人最多蓋 300 格'); t('房子留在背包', r('bags()'), 'b05×5 的房子');
+    r("for(const id in W.land)delete W.land[id];landSync();W.bags[me].b1={o:'1_1',...bagWrap([[0,0,10],[1,0,10],[2,0,10],[0,1,10],[1,1,0],[2,1,10],[0,2,10],[1,2,10],[2,2,10]]),at:1};hold('b1',20,60)"); t('沒有門的蓋不出來', r('landPlan.why'), '圍起來會進不去，要留一個門'); r("delete W.bags[me].b1;landRefresh()"); t('在別的地方蓋掉了，手上的就不見', r("landPlan.house+landPlan.tool+landPlan.hint"), 'nullwall這棟房子已經不在背包裡了'); }
+
+  /* 壞掉的背包資料：不能當掉 */
+  { const { r } = start(); t('壞掉的跳過', r("W.bags={[me]:{b0:null,b1:5,b2:{w:2,h:2,c:'aaa'},b3:{w:1,h:1,c:'_'},b4:{w:1.5,h:2,c:'aaa'},b5:{w:1,h:1,c:'!'},b6:{w:2,h:1,c:'aZ',s:'x',n:7},b7:{w:2,h:1,c:'ak',s:{d0:'牆不能有',d1:'門\\u0000牌'}},zz:{w:1,h:1,c:'a'}}};tab='land';stock();bags()"), 'b62×1 的房子,b7門牌'); t('代號來回一樣', r("{let ok=true;for(let i=0;i<40;i++)if(LAND_OF[i]){const c=bagOpen({at:1,...bagWrap([[5,6,i],[7,7,0]])}).cells;ok&&=c[0][2]===i&&c.length===2&&c[1][0]===2&&c[1][1]===1}ok&&BAG_CODE.length===40}")); r("patch('/bags',null);patch('/',{people:{}})"); t('沒有背包的舊存檔', r('bags()'), ''); }
+
+  /* 門牌 */
+  { const { g, r, go } = start('lulu', '@一二三四五六七八九十'); r("house(10,50);house(20,50,0,WHO.afu);landStart('sign')"); const at = '12_54';
+    r('plateTap(5,60)'); t('要點門', r("landPlan.hint+$('nameBox').open"), '要點自己蓋好的門false'); r('plateTap(22,54)'); t('別人的門', r('landPlan.hint'), '這是阿甫的門'); r("landPlan.cells.set('30_60',{x:30,y:60,t:20});landRefresh();plateTap(30,60)"); t('草稿的門', r('landPlan.hint').includes('先按「蓋好」')); r('landPlan.cells.clear()');
+    r('plateTap(12,53)'); t('點門的上半部也算，有建議', r("$('nameBox').open&&$('nameWord').value"), '一二三四五六七八的家'); g.writes.length = 0;
+    const enter = more => { r(`globalThis.sentKey={key:'Enter',code:'Enter',keyCode:13,preventDefault(){},target:$('nameWord'),...${JSON.stringify(more)}};for(const f of $('nameWord').on.keydown)f(sentKey)`); };
+    enter({ isComposing: true }); enter({ keyCode: 229 }); enter({ repeat: true }); t('選字的 Enter 不送出', r("$('nameBox').open") && g.writes.length === 0); t('打字時快捷鍵沒作用', r("typing({target:$('nameWord')})") || r("$('nameWord').tagName"), 'DIV'); /* 假網頁沒有標籤名稱，真的是 INPUT */
+    r("$('nameWord').value='  小 新 ＜b＞的家家家家  '"); enter({}); await go('await line'); t('最多 10 個字', r(`W.land['${at}'].s`), '小 新 ＜b＞的家家'); t('寫入整格，只多 s', JSON.stringify(g.writes[0]), `["world/land/${at}",{"x":12,"y":54,"t":20,"by":"@一二三四五六七八九十","at":{".sv":"timestamp"},"s":"小 新 ＜b＞的家家"}]`);
+    r('plateTap(12,54)'); t('可以改', r("$('nameWord').value"), '小 新 ＜b＞的家家'); r("press('換上','新家')"); await go('await line'); t('改好了', r(`W.land['${at}'].s`), '新家');
+    r("landUse('door');landPick.look=3;landPlan.cells.set('12_54',{x:12,y:54,t:23});landRefresh()"); await go('await landBuild()'); t('換門的樣式，門牌留著', r(`W.land['${at}'].t+W.land['${at}'].s`), '23新家'); r("landPlan.cells.set('12_54',{x:12,y:54,t:0});landRefresh()"); await go('await landBuild()'); t('改成地板就沒有門牌', r(`'s' in W.land['${at}']`), false); r("put1(12,54,20,me,'新家')");
+    r("put=async()=>{throw 0};plateTap(12,54);press('換上','失敗')"); await go('await line;await null;await null'); t('沒存到就還原', r(`W.land['${at}'].s+said()`), '新家門牌沒有存到，請再試一次'); r("put=realPut;plateTap(12,54);press('拿掉門牌')"); await go('await line'); t('拿掉', r(`'s' in W.land['${at}']`), false);
+    t('表情符號不會切一半', r("plateCut('123456789😀')+plateCut('12345678😀9')"), '12345678912345678😀'); t('看不見的字去掉', r("plateCut('\\u202e\\u200b家\\n')"), '家'); r('landStop()'); }
+  /* 門牌的顯示：附近的、不蓋住名字、不是門的不顯示 */
+  { const { r } = start(); r("put1(10,50,20,WHO.afu,'阿甫的家');put1(10,52,10,WHO.afu,'牆不行');put1(11,53,20,WHO.afu);W.land['12_53']={x:12,y:53,t:20,by:WHO.afu,at:1,s:7};W.land['60_53']={x:60,y:53,t:20,by:WHO.afu,at:1,s:'外面'};landSync()"); t('只有門才有', r('plateList().map(p=>p.id+p.s).join()'), '10_50阿甫的家');
+    r('S.x=10.5*T;S.y=51.9*T;cam.x=S.x;cam.y=S.y;step(3)'); t('看得到字', r("plateEls['10_50'].textContent+plateEls['10_50'].hidden+plateEls['10_50'].className"), '阿甫的家falseplate'); const y = () => +r("plateEls['10_50'].style.transform.match(/,(-?\\d+)px/)[1]"), name = () => +r("TAG[me].style.transform.match(/,(-?\\d+)px/)[1]"); t('不蓋住名字', Math.abs(y() - name()) >= 19);
+    r('S.x=20*T;S.y=35*T;cam.x=S.x;cam.y=S.y;step(3)'); t('走遠就不顯示', r('Object.keys(plateEls).length'), 0);
+    r("for(let y=48;y<72;y+=2)for(let x=2;x<38;x+=3)if(landSpot(x,y))put1(x,y,20,WHO.afu,'門牌'+x+y);S.x=20*T;S.y=60*T;cam.x=S.x;cam.y=S.y;step(3)"); t('很多房子時最多顯示 4 塊', r('Object.keys(plateEls).length<=4&&Object.keys(plateEls).length>1')); t('留的是最近的', r("Object.keys(plateEls).every(id=>{const o=W.land[id];return Math.hypot(o.x*T-S.x,o.y*T-S.y)<5*T})"));
+    const at = r('performance.now()'); void at; const t0 = process.hrtime.bigint(); r('for(let i=0;i<60;i++)render()'); t('畫得夠快', Number(process.hrtime.bigint() - t0) / 6e7 < 16); }
+}
+
+/* ───────── 好幾支手機，真的連線 ───────── */
+const phones = [];
+function open(phone = {}) { const g = load({ live: URL_, phone }), r = c => g.run(c); phones.push(g);
+  /* 只有改很多地方的那種寫入會出錯：drop 沒送到、lost 送到了但回應不見、hold 先卡住（let go 才送出） */
+  r(`globalThis.mode='';globalThis.sentN=0;{const real=fetch;globalThis.free=null;fetch=async(u,o)=>{if(!String(u).includes('override=PATCH'))return real(u,o);sentN++;const m=mode;if(m==='drop'){mode='';throw new TypeError('x')}if(m==='hold'){mode='';await new Promise(ok=>{free=ok})}const a=await real(u,o);if(m==='lost'){mode='';throw new TypeError('x')}return a}}${HELP}`);
+  const until = async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await rest(15)) if (r(code)) return true; return false; };
+  const send = async () => { r("globalThis.did=false;Promise.resolve($('form').onsubmit({preventDefault(){}})).then(()=>did=true)"); await until("did||doorStep==='role'&&!doorBusy||playing"); };
+  const go = async code => { r(`globalThis.did=false;(async()=>{${code}})().then(()=>did=true,e=>{did=true;console.log('✗ 出錯',e)})`); return until('did', 12000); };
+  const own = { g, r, until, go, reload: () => { g.close(); return open(phone); },
+    birth: async (account, role) => { await until("$('wait').hidden"); r(`$('code').value='2027';$('account').value='${account}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
+    login: async account => { await until("$('wait').hidden"); r(`$('code').value='2027';$('account').value='${account}';$('pin').value='secret1'`); await send(); return until('playing'); },
+    build: (x, y, i = 0) => go(`landStart('house',${i});landGo(plotAt(${x},${y}));landHold(${x},${y});landRefresh();if(landPlan.why)throw Error(landPlan.why);await landBuild();landStop()`),
+    pack: (x, y, name = '') => go(`landPlan&&landStop();pick(${x},${y});if(landPlan.pack.why||landPlan.pack.no)throw Error(landPlan.pack.why+landPlan.pack.no);await packAway(true,landPlan.pack.key,'${name}')`) };
+  return own; }
+const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db.world;
+/* 雲端和每一支手機看到的都要一樣：地上幾格、背包幾棟 */
+async function same(name, ps, who, cells, bagN) { const see = "Object.values(W.land).filter(o=>o.by==='" + who + "').length+'格'+Object.keys(obj(W.bags['" + who + "'])).length+'棟'", want = `${cells}格${bagN}棟`; for (const [i, p] of ps.entries()) t(`${name}：手機 ${i + 1}`, await p.until(`${see}==='${want}'`) || p.r(see)); await rest(260); const w = file(); t(`${name}：雲端`, `${Object.values(w.land || {}).filter(o => o.by === who).length}格${Object.keys((w.bags || {})[who] || {}).length}棟`, want); }
+
+async function many() {
+  const server = spawn(process.execPath, [path.join(__dirname, '../tools/serve.js')], { env: { ...process.env, PORT, LODGE_DB: DB }, stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    await new Promise((ok, no) => { server.stdout.once('data', ok); server.once('exit', () => no(new Error('伺服器沒有開起來'))); });
+    const pa = {}; let a = open(pa); const b = open(), c = open(), me = '@阿明'; await Promise.all([a.birth('阿明', 'lulu'), b.birth('小新', 'afu'), c.birth('花花', 'mama')]);
+    a.r('money=3000;save(true)'); await a.until('obj(W.wallet[me]).c===3000');
+    /* 蓋、掛門牌、收、換地方蓋 */
+    await a.build(10, 50); await same('蓋好', [a, b, c], me, 25, 0); await a.go("await plateSet('12_54','阿明的家')"); for (const [i, p] of [b, c].entries()) t(`別人看得到門牌 ${i + 1}`, await p.until("plateList().some(p=>p.id==='12_54'&&p.s==='阿明的家')"));
+    const money = a.r('money'); await a.pack(12, 52); await same('收進背包', [a, b, c], me, 0, 1); t('收了不退錢', a.r('money'), money); t('別人的地圖也空了', await b.until('built.every(v=>!v)&&!solid[at(10,50)]')); t('別人的背包不會出現在我這裡', b.r('bagIds().length'), 0);
+    a = a.reload(); await a.until('playing'); t('重新整理還在背包', await a.until("bags()==='b0阿明的家'"));
+    await a.go("hold('b0',115,30);await landBuild();landStop()"); await same('蓋到伊達邵', [a, b, c], me, 25, 0); t('別人看到門牌跟著過去', await b.until("plateList().map(p=>p.id+p.s).join()==='117_34阿明的家'")); t('錢沒變', a.r('money'), money);
+
+    /* 沒送到：收 */
+    a.r("mode='drop'"); await a.pack(117, 32); t('收失敗有說', a.r('said()').includes('房子還在原地')); t('選到的還在', a.r('!!landPlan.pack')); t('錢沒變', a.r('money'), money); await same('收失敗', [a, b, c], me, 25, 0); t('門牌也還原', a.r("W.land['117_34'].s"), '阿明的家');
+    /* 送到了但是回應不見：不能變成兩棟 */
+    a.r("mode='lost'"); await a.pack(117, 32, '老家'); await same('收成功但回應不見', [a, b, c], me, 0, 1); t('不會說失敗', a.r('said()').includes('收進背包了')); t('名字', a.r('bags()'), 'b0老家');
+    /* 沒送到：蓋 */
+    a.r("mode='drop'"); await a.go("hold('b0',5,85);await landBuild()"); t('蓋失敗有說', a.r('said()').includes('還在背包裡')); t('還拿在手上，位置一樣', a.r("landPlan.house&&landPlan.house.bag+landPlan.house.x+','+landPlan.house.y"), 'b05,85'); t('沒有變成要付錢的草稿', a.r('landPlan.cells.size'), 0); await same('蓋失敗', [a, b, c], me, 0, 1);
+    a.r("mode='lost'"); await a.go('landRefresh();await landBuild();landStop()'); await same('蓋成功但回應不見', [a, b, c], me, 25, 0); t('錢還是沒變', a.r('money'), money);
+
+    /* 收到一半重新連線：先拿到舊的樣子，再成功 */
+    a.r("mode='hold';landPlan&&landStop();pick(7,87);globalThis.did=false;packAway(true,landPlan.pack.key,'').then(()=>did=true)"); t('先從自己的畫面拿掉', a.r('landMine()+bags()'), '0b0阿明的家'); await a.until('!!free'); t('存檔時按鈕不能按', a.r("landRefresh();$('landPack').disabled&&$('landOk').disabled")); a.r('globalThis.old=W.land;listen()'); await a.until('W.land!==old'); t('重新連上，看到的是還沒收的樣子', a.r('landMine()+bags()'), '25'); a.r('free()'); await a.until('did'); await same('連回來之後收好', [a, b, c], me, 0, 1);
+    /* 收到一半重新連線，然後失敗 */
+    await a.go("landPlan&&landStop();hold('b0',20,60);await landBuild();landStop()"); await same('再蓋出來', [a, b, c], me, 25, 0); a.r("mode='hold';pick(22,62);globalThis.did=false;{const real=fetch;fetch=async(u,o)=>{if(!String(u).includes('PATCH'))return real(u,o);fetch=real;await new Promise(ok=>{free=ok});throw new TypeError('x')}}free=null;mode='';packAway(true,landPlan.pack.key,'').then(()=>did=true)"); await a.until('!!free'); a.r('globalThis.old=W.land;listen()'); await a.until('W.land!==old'); a.r('free()'); await a.until('did'); await same('連回來之後失敗', [a, b, c], me, 25, 0);
+    /* 蓋到一半重新連線 */
+    await a.pack(22, 62); a.r("landStop();mode='hold';free=null;hold('b0',30,60);globalThis.did=false;landBuild().then(()=>did=true)"); await a.until('!!free'); a.r('globalThis.old=W.land;listen()'); await a.until('W.land!==old'); t('連上時房子在背包', a.r('landMine()+bags()'), '0b0阿明的家'); a.r('free()'); await a.until('did'); a.r('landStop()'); await same('連回來之後蓋好', [a, b, c], me, 25, 0);
+
+    /* 畫面是舊的（以為房子還在）：再收一次不能多一棟；背包已經空了，再蓋一次也不能多一棟 */
+    await a.go(`globalThis.old=JSON.stringify(W.land);pick(32,62);await packAway(true,landPlan.pack.key,'')`); await same('收好', [a, b, c], me, 0, 1);
+    await a.go("landStop();W.land=JSON.parse(old);landSync();try{await commit({'bags/@阿明/b1':{o:'30_60',w:1,h:1,c:'a',at:NOW},'land/30_60':null});throw 1}catch(e){globalThis.no=e.status}"); t('同一棟不能收兩次', a.r('no'), 401); a.r('landSync()'); await a.go("await listen()"); await a.until('landMine()===0');
+    await a.go("globalThis.bagOld=JSON.stringify(W.bags[me].b0);hold('b0',30,60);await landBuild();landStop();W.bags[me]={b0:JSON.parse(bagOld)};hold('b0',20,60);await landBuild();landStop()"); t('背包是舊的，蓋不出第二棟', a.r('said()').includes('沒有成功')); await same('還是只有一棟', [a, b, c], me, 25, 0);
+
+    /* 兩個人搶同一塊地：只有一個人成功，另一棟留在背包 */
+    await b.go("money=3000;save(true)"); await b.until('obj(W.wallet[me]).c===3000'); await b.build(5, 90); await b.pack(7, 92); await a.pack(32, 62); a.r("hold('b0',12,95)"); b.r("landStop();hold('b0',14,96)"); await Promise.all([a.go('await landBuild();landStop()'), b.go('await landBuild();landStop()')]); await rest(200);
+    { const see = p => p.r("landMine()+'格'+bagIds().length+'棟'"), got = [see(a), see(b)].sort().join(); t('搶同一塊地', got, '0格1棟,25格0棟'); const w = file(); t('雲端也是', Object.keys(w.land).length + ' ' + Object.values(w.bags).flatMap(Object.keys).length, '25 1'); for (const p of [a, b, c]) t('每支手機都一樣', p.r('Object.keys(W.land).length'), 25); }
+
+    /* 一次收 120 格、蓋 120 格、拆 300 格 */
+    await a.go("landPlan&&landStop();const m={};for(const id in W.land)if(W.land[id].by===me)m['land/'+id]=null;if(Object.keys(m).length)await commit(m)"); await a.until('landMine()===0'); const bagsNow = a.r('bagIds().length');
+    const fillUp = (x0, y0, w, h) => `{const all=[];for(let y=0;y<${h};y++)for(let x=0;x<${w};x++)all.push([${x0}+x,${y0}+y]);for(let i=0;i<all.length;i+=60)await commit(Object.fromEntries(all.slice(i,i+60).map(([x,y])=>['land/'+landId(x,y),{x,y,t:y===${y0}?20:9,by:me,at:NOW,...(y===${y0}?{s:'一二三四五六七八九十'}:{})}])))}`;
+    await a.go(fillUp(112, 22, 12, 10)); await a.until('landMine()===120'); await a.pack(115, 25); await same('一次收 120 格', [a, b, c], me, 0, bagsNow + 1); t('每一扇門的門牌都在', a.r("Object.keys(W.bags[me][bagIds().at(-1)].s).length"), 12); await a.go("landStop();hold(bagIds().at(-1),112,33);await landBuild();landStop()"); await same('一次蓋 120 格', [a, b, c], me, 120, bagsNow); t('門牌也都回來', await c.until('plateList().length===12'));
+    await a.go("{const m={};for(const id in W.land)if(W.land[id].by===me)m['land/'+id]=null;await commit(m)}" + fillUp(112, 22, 20, 15)); await a.until('landMine()===300'); const m1 = a.r('money'); await a.go("pick(115,25);await packAway(false,landPlan.pack.key)"); await same('一次拆 300 格', [a, b, c], me, 0, bagsNow); t('退一半', a.r('money') - m1, 20 * 15 + 280 * 2); await a.until('obj(W.wallet[me]).c===money'); t('雲端的錢一樣', a.r('W.wallet[me].c===money'));
+    /* 換一支手機登入：背包跟著帳號 */
+    await a.build(10, 60); await a.pack(12, 62, '搬家'); const d = open(); await d.login('阿明'); t('換手機背包也在', await d.until("bags().includes('搬家')"));
+  } finally { phones.forEach(p => p.close()); server.kill(); }
+}
+(async () => { await solo(); await many(); })().catch(e => { bad++; console.log('✗ 測試中斷', e); }).finally(() => { console.log(`房子和背包 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; });

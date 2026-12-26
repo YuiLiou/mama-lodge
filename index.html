@@ -31,7 +31,7 @@
 <button id="homeBtn" type="button" aria-label="回首頁" title="回首頁" hidden><canvas class="px" width="16" height="16"></canvas></button>
 <button id="mini" type="button" aria-label="小地圖，按一下打開大地圖" title="按 M 打開大地圖" hidden><canvas id="miniMap" class="px" width="120" height="92"></canvas><b id="miniName"></b></button>
 <div id="carry" role="group" aria-label="搬家具" hidden><p id="carryText" aria-live="polite"></p><button class="go" id="drop" type="button">放在這裡</button><button class="alt" id="undo" type="button">放回原位</button><button class="alt" id="sell" type="button">退掉</button></div>
-<div id="landTop" role="group" aria-label="蓋房子" hidden><p id="landText" aria-live="polite"></p><button class="go" id="landOk" type="button">蓋好</button><button class="alt" id="landNo" type="button">取消</button></div>
+<div id="landTop" role="group" aria-label="蓋房子" hidden><p id="landText" aria-live="polite"></p><button class="go" id="landPack" type="button" hidden>收進背包</button><button class="go" id="landOk" type="button">蓋好</button><button class="alt" id="landNo" type="button">取消</button></div>
 <div id="landZones" role="group" aria-label="看哪一塊空地" hidden></div>
 <div id="landBar" role="toolbar" aria-label="蓋房子的工具" hidden></div>
 <button id="landOut" class="go" type="button" hidden>回到大門口</button>
@@ -46,6 +46,7 @@
 <dialog id="news" aria-labelledby="newsTitle"><h2 id="newsTitle">最近動態</h2><ul id="feed"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="shop" aria-labelledby="shopTitle"><header><h2 id="shopTitle">櫃檯</h2><span class="price" id="purse"></span><button class="alt" type="button" data-close style="min-height:44px">關閉</button></header><div id="tabs" role="tablist"></div><div id="shelf" role="tabpanel"></div></dialog>
 <dialog id="landPick" aria-labelledby="landPickTitle"><h2 id="landPickTitle">換樣式</h2><div id="landPickList"></div><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
+<dialog id="nameBox" aria-labelledby="nameTitle"><h2 id="nameTitle"></h2><p id="nameText" style="margin:0 0 12px"></p><label id="nameLabel"><span id="nameWhat"></span><input id="nameWord" maxlength="10" autocomplete="off" enterkeyhint="done"></label><div class="row" id="nameActs"></div></dialog>
 <dialog id="item" aria-labelledby="itemName"><h2 id="itemName"></h2><p id="itemText" class="hint" style="margin:0"></p><div id="itemMore"></div><div class="row" id="itemActs"></div><div class="row"><button class="go" id="itemClose" type="button" data-close>關閉</button></div></dialog>
 <dialog id="sound" aria-labelledby="soundTitle"><h2 id="soundTitle">音樂</h2><label>音量<input id="musicVol" type="range" min="0" max="100" step="5"></label><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><button class="alt" id="helpTour" type="button" hidden>看新手目標</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
@@ -106,6 +107,8 @@
 <script src="js/house/counter.js?v=24c8c375"></script>
 <script src="js/core/input.js?v=9277bea8"></script>
 <script src="js/house/land-plan.js?v=051191c5"></script>
+<script src="js/house/plate.js"></script>
+<script src="js/house/pack.js"></script>
 <script src="js/lake/lake-lines.js?v=6ece7463"></script>
 <script src="js/lake/lake.js?v=d0874f00"></script>
 <script src="js/lake/boat.js?v=fe5ab53e"></script>

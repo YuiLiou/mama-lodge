@@ -1,10 +1,11 @@
 'use strict';
 /* ───────── 蓋房子的操作 ─────────
    先在畫面上畫草稿，按「蓋好」才一次付錢、一次寫入。人留在原地，只有鏡頭移到空地。
-   landPlan：tool 現在的工具（種類代號，或 erase 擦草稿、drop 拆自己的、pan 移動畫面、house 放一鍵小屋）
-     cells 草稿、drops 要拆的格子、house 還沒放定的小屋、want 草稿加小屋（畫圖用）
+   landPlan：tool 現在的工具（種類代號，或 erase 擦草稿、drop 拆自己的、pan 移動畫面、house 放一鍵小屋或背包裡的房子、
+     pack 選整棟、sign 寫門牌。最後兩種是點一下，見 pack.js、plate.js）
+     cells 草稿、drops 要拆的格子、house 還沒放定的小屋（bag 是背包裡的代號）、pack 選到的整棟、want 草稿加小屋（畫圖用）
      bad 不能蓋的格子、why 原因、n 幾格、cost 多少錢（負的是拿回來的） */
-const LAND_ONCE=60,LAND_MOST=300; /* 一次最多幾格、每人最多幾格 */
+const LAND_ONCE=60,LAND_MOST=300; /* 自己畫的一次最多幾格（整棟收、整棟蓋不算在內）、每人最多幾格 */
 let landBusy=false; /* 正在存檔。存好之前不能再送一次，錢才不會算錯 */
 const landFingers=new Map();
 
@@ -37,19 +38,19 @@ function landSealed(want,drops,bad){const m=solid.slice();
  if(!why)for(const f of FURN){if(f.flat||f.loose||f.y+f.d<=LAND&&f.x<LODGE)continue;const near=map=>tiles(f).some(([x,y])=>[1,-1,MW,-MW].some(d=>map[at(x,y)+d]));if(near(was)&&!near(now)){tiles(f).forEach(([x,y])=>bad.add(landId(x,y)));why=`會把${f.n}圍住`}}
  return why}
 /* 把整份草稿算一遍：幾格、多少錢、哪裡不行 */
-function landReview(){const p=landPlan,s=landScene(),h=p.house;p.want=new Map(p.cells);p.bad=new Set();p.why='';p.n=p.cost=0;let total=landMine();
- if(h)for(const[a,b,t]of h.cells)p.want.set(landId(h.x+a,h.y+b),{x:h.x+a,y:h.y+b,t});
+function landReview(){const p=landPlan,s=landScene();if(p.house&&p.house.bag&&!bagThere(p.house)){p.house=null;p.tool='wall';landHint('這棟房子已經不在背包裡了')}const h=p.house;p.want=new Map(p.cells);p.bad=new Set();p.why='';p.n=p.cost=0;let total=landMine();
+ if(h)for(const[a,b,t,text]of h.cells)p.want.set(landId(h.x+a,h.y+b),{x:h.x+a,y:h.y+b,t,...(h.bag?{bag:true,s:text}:{})});
  const no=(id,why)=>{if(why){p.bad.add(id);p.why||=why}};
- for(const[id,{x,y,t}]of p.want){const o=W.land[id];if(o&&o.by===me&&o.t===t)continue;no(id,landWhy(x,y,t,s));p.n++;p.cost+=landPrice(t)-(o?landBack(o.t):0);if(!o)total++}
+ for(const[id,{x,y,t,bag}]of p.want){const o=W.land[id];if(o&&o.by===me&&o.t===t&&!bag)continue;no(id,landWhy(x,y,t,s));p.n++;p.cost+=(bag?0:landPrice(t))-(o?landBack(o.t):0);if(!o)total++} /* 背包裡的已經付過錢；蓋掉自己原有的，等於先拆掉那一格 */
  for(const id of p.drops){const o=W.land[id];if(!o||o.by!==me||p.want.has(id)){p.drops.delete(id);continue}const[x,y]=id.split('_');no(id,landHeld(+x,+y,s));p.n++;p.cost-=landBack(o.t);total--}
- if(p.n>LAND_ONCE)p.why||=`一次最多 ${LAND_ONCE} 格`;if(total>LAND_MOST&&total>landMine())p.why||=`每個人最多蓋 ${LAND_MOST} 格`;
- if(!p.why&&p.n)p.why=landSealed(p.want,p.drops,p.bad);if(!p.why&&p.cost>money)p.why=`還差 ${p.cost-money} 枚，去打史萊姆賺錢吧`}
+ if(p.n-(h&&h.bag?h.cells.length:0)>LAND_ONCE)p.why||=`一次最多 ${LAND_ONCE} 格`;if(total>LAND_MOST&&total>landMine())p.why||=`每個人最多蓋 ${LAND_MOST} 格`;
+ if(!p.why&&p.n)p.why=landSealed(p.want,p.drops,p.bad);if(!p.why&&p.cost>money)p.why=`還差 ${p.cost-money} 枚，去打史萊姆賺錢吧`;packReview(s)}
 
 /* ───────── 開始與結束 ───────── */
-function landStart(tool='wall',house=0){if(!playing||S.z||C||boatBusy())return;
+function landStart(tool='wall',house=0){if(!playing||S.z||C||boatBusy())return;const bag=tool==='bag'&&bagHold(house);if(tool==='bag'&&!bag)return;
  if(!landPlan){const zone=landNear(),{x0,y0,x1,y1,view}=PLOTS[zone],[x,y]=onLand()?[clamp(S.x/T|0,x0,x1),clamp(S.y/T|0,y0,y1)]:view;landPlan={zone,tool:'wall',cells:new Map(),drops:new Set(),want:new Map(),bad:new Set(),house:null,why:'',n:0,cost:0,x,y,tx:(x+.5)*T,ty:(y+.5)*T,stroke:null,brush:false,cursor:false,hint:'',till:0,next:0,foot:0}}
  keys.clear();stickOff();held=false;near=null;landFingers.clear();
- if(tool==='house'){const[,w,h]=LAND_HOUSES[house];landPlan.house={i:house,w,h,cells:landHouse(house,landPick.look,landPick.floor),x:0,y:0};landPlan.tool='house';[landPlan.house.x,landPlan.house.y]=landRoom(landPlan.house)}else landUse(tool);
+ if(bag||tool==='house'){const[,w,h]=LAND_HOUSES[house]||[];landPlan.pack=null;landPlan.house={...(bag||{i:house,w,h,cells:landHouse(house,landPick.look,landPick.floor)}),x:0,y:0};landPlan.tool='house';[landPlan.house.x,landPlan.house.y]=landRoom(landPlan.house)}else landUse(tool);
  landRefresh();ui()}
 /* 先看哪一塊：站在哪一塊（或旁邊的路上）就看哪一塊，在伊達邵街上看伊達邵的，其他地方看上次那一塊 */
 let landZone=0;
@@ -57,8 +58,8 @@ const landNear=()=>onLand()?plotUnder(S.x,S.y):{ita:2,lot3:2,lot2:1,lot1:0}[plac
 /* 換一塊空地看。草稿留著，可以幾塊一起蓋；還沒放定的小屋跟著過去 */
 function landGo(i){const p=landPlan;if(!p||p.zone===i)return;const{view:[x,y]}=PLOTS[i];p.zone=landZone=i;p.stroke=null;p.x=x;p.y=y;p.tx=(x+.5)*T;p.ty=(y+.5)*T;p.cursor=false;landFingers.clear();cam.x=p.tx;cam.y=p.ty;if(p.house)[p.house.x,p.house.y]=landRoom(p.house);landRefresh()}
 function landStop(){landPlan=null;landFingers.clear();ui()}
-/* 換工具。還沒放定的小屋會變成草稿，可以再擦掉或改幾格 */
-function landUse(tool){const p=landPlan;if(p.house){for(const[a,b,t]of p.house.cells){const x=p.house.x+a,y=p.house.y+b;if(landSpot(x,y))p.cells.set(landId(x,y),{x,y,t})}p.house=null}p.tool=tool;p.hint='';p.stroke=null;landRefresh()}
+/* 換工具。還沒放定的小屋會變成草稿，可以再擦掉或改幾格；背包裡拿出來的就放回背包 */
+function landUse(tool){const p=landPlan;p.pack=null;if(p.house&&p.house.bag)p.house=null;if(p.house){for(const[a,b,t]of p.house.cells){const x=p.house.x+a,y=p.house.y+b;if(landSpot(x,y))p.cells.set(landId(x,y),{x,y,t})}p.house=null}p.tool=tool;p.hint='';p.stroke=null;landRefresh()}
 /* 離鏡頭最近、整間都放得下的位置 */
 function landRoom(h){const p=landPlan,s=landScene(),cx=Math.round(p.tx/T-h.w/2),cy=Math.round(p.ty/T-h.h/2);const{x0,y0,x1,y1}=PLOTS[p.zone];let best=[clamp(cx,x0,x1+1-h.w),clamp(cy,y0,y1+1-h.h)],bd=1e9;
  for(let y=y0;y<=y1+1-h.h;y++)for(let x=x0;x<=x1+1-h.w;x++){const d=Math.hypot(x-cx,y-cy);if(d<bd&&h.cells.every(([a,b,t])=>!W.land[landId(x+a,y+b)]&&!landWhy(x+a,y+b,t,s))){bd=d;best=[x,y]}}
@@ -85,12 +86,15 @@ const landPan=(x,y)=>{const p=landPlan,q=PLOTS[p.zone],a=(q.x0-1)*T,b=(q.x1+2)*T
 view.addEventListener('pointerdown',e=>{const p=landPlan;if(!p||open()||e.button>0)return;if(e.pointerType!=='mouse'&&!touch){touch=true;ui()}try{view.setPointerCapture(e.pointerId)}catch{}
  landFingers.set(e.pointerId,{x:e.clientX,y:e.clientY});p.cursor=false;
  /* 第二根手指放上來：剛剛那一筆不算，改成移動畫面 */
- if(landFingers.size>1){const k=p.stroke;if(k){p.cells=k.cells;p.drops=k.drops;if(p.house)[p.house.x,p.house.y]=k.at;p.stroke=null;landRefresh()}return}
- if(p.tool==='pan')return;const[a,b]=spot(e),h=p.house,x=Math.floor(a),y=Math.floor(b);p.stroke={id:e.pointerId,x,y,cells:new Map(p.cells),drops:new Set(p.drops)};
+ if(landFingers.size>1){p.tap=null;const k=p.stroke;if(k){p.cells=k.cells;p.drops=k.drops;if(p.house)[p.house.x,p.house.y]=k.at;p.stroke=null;landRefresh()}return}
+ if(p.tool==='pan')return;const[a,b]=spot(e),h=p.house,x=Math.floor(a),y=Math.floor(b);if(LAND_TAPS[p.tool]){p.tap={id:e.pointerId,x,y,at:[e.clientX,e.clientY]};return}p.stroke={id:e.pointerId,x,y,cells:new Map(p.cells),drops:new Set(p.drops)};
  if(h){const on=a>=h.x&&a<=h.x+h.w&&b>=h.y-1&&b<=h.y+h.h;Object.assign(p.stroke,{at:[h.x,h.y],dx:on?a-h.x:h.w/2,dy:on?b-h.y:h.h/2});return landMove(e)}
  p.stroke.e={clientX:e.clientX,clientY:e.clientY};landLine(x,y);landTo(x,y)});
 view.addEventListener('pointermove',e=>{const p=landPlan,f=landFingers.get(e.pointerId);if(!p||!f)return;const x=e.clientX-f.x,y=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;
  if(p.stroke){if(p.stroke.id===e.pointerId)landMove(e)}else landPan(x/scale/landFingers.size,y/scale/landFingers.size)});
+/* 點一下就好的工具：放開手指才算，拖曳是移動畫面 */
+const LAND_TAPS={pack:(x,y)=>packTap(x,y),sign:(x,y)=>plateTap(x,y)};
+view.addEventListener('pointerup',e=>{const p=landPlan,k=p&&p.tap;if(!k||k.id!==e.pointerId)return;p.tap=null;if(LAND_TAPS[p.tool]&&!open()&&Math.hypot(e.clientX-k.at[0],e.clientY-k.at[1])<10){landTo(k.x,k.y);LAND_TAPS[p.tool](k.x,k.y);landRefresh()}});
 for(const t of['pointerup','pointercancel'])view.addEventListener(t,e=>{landFingers.delete(e.pointerId);if(landPlan&&landPlan.stroke&&landPlan.stroke.id===e.pointerId)landPlan.stroke=null});
 view.addEventListener('wheel',e=>{if(landPlan&&!landPlan.stroke)landPan(-e.deltaX/scale,-e.deltaY/scale)},{passive:true});
 /* 鍵盤：方向鍵移動格子或小屋，空白鍵畫（按著邊走邊畫），Enter 蓋好，Esc 取消 */
@@ -99,36 +103,38 @@ function landKey(e,d){const p=landPlan,button=e.target&&e.target.tagName==='BUTT
   if(p.cursor)landTo(p.x+a,p.y+b);p.cursor=true;p.tx=(p.x+.5)*T;p.ty=(p.y+.5)*T;if(p.brush&&p.stroke)landLine(p.x,p.y)}
  else if(e.code==='Escape')landStop();
  else if(button)return;
- else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(!e.repeat)landBuild()}
- else if(e.code==='Space'||e.code==='KeyE'){e.preventDefault();if(e.repeat||p.house||p.tool==='pan')return;p.cursor=p.brush=true;p.stroke={x:p.x,y:p.y};landLine(p.x,p.y)}}
+ else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(!e.repeat){if(packing())packAsk(true);else landBuild()}}
+ else if(e.code==='Space'||e.code==='KeyE'){e.preventDefault();if(e.repeat||p.house||p.tool==='pan')return;if(LAND_TAPS[p.tool]){p.cursor=true;LAND_TAPS[p.tool](p.x,p.y);return landRefresh()}p.cursor=p.brush=true;p.stroke={x:p.x,y:p.y};landLine(p.x,p.y)}}
 addEventListener('keyup',e=>{const p=landPlan;if(p&&p.brush&&(e.code==='Space'||e.code==='KeyE')){p.brush=false;p.stroke=null}});
 
 /* ───────── 付錢蓋好 ───────── */
 async function landBuild(){const p=landPlan;if(!p||landBusy)return;landReview();if(!p.n||p.why)return landRefresh();
- const now=srv(),map={},was={},mine={};
- for(const[id,{x,y,t}]of p.want){const o=W.land[id];if(o&&o.by===me&&o.t===t)continue;was[id]=o;W.land[id]=mine[id]={x,y,t,by:me,at:now};map['land/'+id]={x,y,t,by:me,at:NOW}}
+ const now=srv(),map={},was={},mine={},land=W.land,h=p.house&&p.house.bag?p.house:null,bags=obj(W.bags[me]),bag=h&&bags[h.bag]; /* h：從背包拿出來的那一棟 */
+ for(const[id,c]of p.want){const{x,y,t}=c,o=W.land[id];if(o&&o.by===me&&o.t===t&&!c.bag)continue;const s=plateKeep(c,o);was[id]=o;W.land[id]=mine[id]={x,y,t,by:me,at:now,...s};map['land/'+id]={x,y,t,by:me,at:NOW,...s}}
  for(const id of p.drops){was[id]=W.land[id];mine[id]=undefined;delete W.land[id];map['land/'+id]=null}
- const{cost,n}=p,only=!p.want.size,cells=p.want,drops=p.drops;landBusy=true;p.cells=new Map();p.drops=new Set();p.want=new Map();if(p.house){p.house=null;p.tool='wall'}p.stroke=null;landSync(...Object.keys(map).map(q=>q.slice(5)));landRefresh();
- const ok=await pay(cost,map);landBusy=false;
+ const{cost,n}=p,only=!p.want.size,cells=p.want,drops=p.drops;landBusy=true;p.cells=new Map();p.drops=new Set();p.want=new Map();if(p.house){p.house=null;p.tool='wall'}p.stroke=null;landSync(...Object.keys(was));if(h){delete bags[h.bag];map[`bags/${me}/${h.bag}`]=null}landRefresh();
+ const id0=h&&landId(h.x+h.cells[0][0],h.y+h.cells[0][1]),ok=await(h?packPay(cost,map,bagDone(h.bag,id0,obj(was[id0]).at)):pay(cost,map));landBusy=false;
  if(ok)toast(only?`拆好了，拿回 ${-cost} 枚`:`蓋好了，${n} 格`);
  else{ /* 只還原還是自己剛剛改的那幾格；期間重新連上的話，以雲端的為準 */
-  for(const id in was)if(W.land[id]===mine[id]){if(was[id])W.land[id]=was[id];else delete W.land[id]}landSync(...Object.keys(was));
-  if(landPlan===p){for(const[id,c]of cells)if(!p.cells.has(id))p.cells.set(id,c);for(const id of drops)p.drops.add(id)}}
+  if(W.land===land)for(const id in was)if(W.land[id]===mine[id]){if(was[id])W.land[id]=was[id];else delete W.land[id]}landSync(...Object.keys(was));
+  if(h){if(W.bags[me]===bags)bags[h.bag]??=bag;toast('沒有成功，房子還在背包裡，請再試一次')}
+  if(landPlan===p){for(const[id,c]of cells)if(!p.cells.has(id)&&!c.bag)p.cells.set(id,c);for(const id of drops)p.drops.add(id);if(h&&!p.house&&bagThere(h)){p.house=h;p.tool='house';p.pack=null}}}
  if(landPlan)landRefresh()}
 
 /* ───────── 上下兩條列 ───────── */
-const LAND_TOOLS=[...Object.entries(LAND_KINDS).map(([k,q])=>[k,q.n]),['look','換樣式'],['erase','擦草稿'],['drop','拆除'],['pan','移動畫面']],landKeys={};
+const LAND_TOOLS=[...Object.entries(LAND_KINDS).map(([k,q])=>[k,q.n]),['look','換樣式'],['erase','擦草稿'],['drop','拆除'],['pack','拆房子'],['sign','門牌'],['pan','移動畫面']],landKeys={};
 for(const[k,n]of LAND_TOOLS){const c=el('canvas',{className:'px'}),b=landKeys[k]=el('button',{type:'button',onclick(){b.blur();if(k==='look')landStyles();else landUse(k)}},...(LAND_KINDS[k]?[c]:[]),el('span',{textContent:n}));b.pic=c;$('landBar').append(b)}
 /* 上面那一條列下面的三顆按鈕：切換看哪一塊空地 */
 const landZones=PLOTS.map((q,i)=>{const b=el('button',{type:'button',textContent:q.n,onclick(){b.blur();landGo(i)}});b.style.setProperty('--c',q.c);b.setAttribute('aria-label',`看${PLACES[q.id].n}`);$('landZones').append(b);return b});
 /* 蓋到一半換樣式：和「蓋房子」選單同一份清單 */
-function landStyles(){const e=$('landPickList'),fill=()=>{e.textContent='';landShelf(e,fill);const h=landPlan&&landPlan.house;if(h)h.cells=landHouse(h.i,landPick.look,landPick.floor);landRefresh()};fill();show('landPick')}
-$('landOk').onclick=()=>{$('landOk').blur();landBuild()};$('landNo').onclick=landStop;
-function landRefresh(){const p=landPlan;if(!p)return;landReview();p.next=clock+.4;const why=p.why||(clock<p.till?p.hint:''),k=LAND_KINDS[p.tool],by=touch?'用手指':'用滑鼠';
- const help=p.house?`${touch?'拖曳':'用滑鼠或方向鍵移動'}小屋到想放的地方`:p.tool==='pan'?`${by}拖曳來移動畫面`:p.tool==='erase'?`${by}擦掉還沒蓋的草稿`:p.tool==='drop'?`${by}選自己蓋的東西來拆，拿回一半的錢`:`${by}在草地上畫${k.n}，每格 ${k.p} 枚${touch?'':'。也可以按方向鍵移動、空白鍵畫'}`;
- const sum=p.n?`共 ${p.n} 格，${p.cost<0?`拿回 ${-p.cost}`:p.cost} 枚`:'',e=$('landText'),parts=[...(sum?[el('b',{textContent:sum})]:[]),el('span',{className:why?'bad':'',textContent:why||(sum&&!p.house?`你有 ${money} 枚`:help)})],key=sum+why+help+money;
+function landStyles(){const e=$('landPickList'),fill=()=>{e.textContent='';landShelf(e,fill);const h=landPlan&&landPlan.house;if(h&&!h.bag)h.cells=landHouse(h.i,landPick.look,landPick.floor);landRefresh()};fill();show('landPick')}
+$('landOk').onclick=()=>{$('landOk').blur();if(packing())packAsk(false);else landBuild()};$('landPack').onclick=()=>{$('landPack').blur();packAsk(true)};$('landNo').onclick=landStop;
+function landRefresh(){const p=landPlan;if(!p)return;landReview();p.next=clock+.4;let why=p.why||(clock<p.till?p.hint:'');const k=LAND_KINDS[p.tool],by=touch?'用手指':'用滑鼠';
+ let help=p.tool==='pack'?'':p.tool==='sign'?`${touch?'點':'點一下'}自己的門來寫門牌，免費`:p.house?`${touch?'拖曳':'用滑鼠或方向鍵移動'}小屋到想放的地方`:p.tool==='pan'?`${by}拖曳來移動畫面`:p.tool==='erase'?`${by}擦掉還沒蓋的草稿`:p.tool==='drop'?`${by}選自己蓋的東西來拆，拿回一半的錢`:`${by}在草地上畫${k.n}，每格 ${k.p} 枚${touch?'':'。也可以按方向鍵移動、空白鍵畫'}`;
+ let sum=p.n?`共 ${p.n} 格，${p.house&&p.house.bag&&!p.cost?'免費':`${p.cost<0?`拿回 ${-p.cost}`:p.cost} 枚`}`:'';const words=p.tool==='pack'&&packWords(touch?'點':'點一下');if(words)({sum,why,help}=words);
+ const e=$('landText'),parts=[...(sum?[el('b',{textContent:sum})]:[]),el('span',{className:why?'bad':'',textContent:why||(sum&&!p.house&&!words?`你有 ${money} 枚`:help)})],key=sum+why+help+money;
  if(e.dataset.key!==key){e.dataset.key=key;e.replaceChildren(...parts)}
- $('landOk').textContent=landBusy?'存檔中':p.n&&!p.want.size?'拆掉':'蓋好';$('landOk').disabled=landBusy||!p.n||!!p.why;$('landNo').textContent=p.n?'取消':'離開';
+ $('landOk').textContent=landBusy?'存檔中':p.n&&!p.want.size?'拆掉':'蓋好';$('landOk').disabled=landBusy||!p.n||!!p.why;$('landNo').textContent=p.n?'取消':'離開';packButtons(words);
  landZones.forEach((b,i)=>b.setAttribute('aria-pressed',i===p.zone));
  for(const[t]of LAND_TOOLS)if(t!=='look')landKeys[t].setAttribute('aria-pressed',t===p.tool);
  const look=[landPick.look,landPick.floor].join();if(p.look!==look){p.look=look;for(const t in LAND_KINDS){const c=landKeys[t].pic,i=landShot([[0,0,landTile(t)]],1,1);c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0)}}}
@@ -153,5 +159,6 @@ function landOver(g,r,cx,cy){const p=landPlan;if(!p)return;const cell=id=>id.spl
  for(const id of p.bad){const[X,Y]=cell(id);r(X,Y,T,T,'rgba(224,85,95,.55)')}
  for(const id of p.drops){const[X,Y]=cell(id);r(X+1,Y+1,14,14,'rgba(224,85,95,.35)');for(let i=0;i<8;i++){r(X+4+i,Y+4+i,2,2,'#fff');r(X+11-i,Y+4+i,2,2,'#fff')}}
  const frame=(X,Y,w,h,c)=>{r(X,Y,w,1,c);r(X,Y+h-1,w,1,c);r(X,Y,1,h,c);r(X+w-1,Y,1,h,c)},h=p.house;
+ if(p.pack&&p.pack.ids)packOver(r,cx,cy);if(p.tool==='sign')plateOver(r,cx,cy);
  if(h)frame(h.x*T-cx-1,h.y*T-cy-1,h.w*T+2,h.h*T+2,p.why?'#ff9d97':'#8ee88a');else if(p.cursor)frame(p.x*T-cx,p.y*T-cy,T,T,'#f0c96d')}
 GUIDE.splice(-2,0,[['空白','Enter'],'蓋房子的時候：畫上去、蓋好，方向鍵移動格子']);
