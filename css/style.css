@@ -273,5 +273,5 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #wanderBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border-color:#8ff0df;background:#0f1a2bec;color:#c9f7ee;font-weight:700;line-height:1.25}
 #wanderBar{margin:0;max-width:100%;padding:6px 12px;background:#12443fec;border:2px solid #8ff0df;border-left-width:5px;line-height:1.35}#wanderBar b,#wanderBar small{display:block;text-wrap:balance}#wanderBar b{color:#c9f7ee}#wanderBar small{font-size:.85rem}
 #leftSide.strolling #tour{display:none}
-/* 橫拿手機放不下三排：加點、禮物、新手目標有兩個在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
-@media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#giftBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#pointBtn:not([hidden])~#giftBtn:not([hidden])~#wanderBtn{display:none}}
+/* 橫拿手機放不下三排：加點和禮物都在時先收起新手目標；三個裡有兩個在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
+@media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#giftBtn:not([hidden])~#tour,#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#giftBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#pointBtn:not([hidden])~#giftBtn:not([hidden])~#wanderBtn{display:none}}
