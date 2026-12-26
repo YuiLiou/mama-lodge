@@ -1,6 +1,6 @@
 # 接手指南
 
-給第一次接手的 agent。看完這份就能開工。更新日期：2026-12-25。
+給第一次接手的 agent。看完這份就能開工。更新日期：2026-12-26。
 
 規則寫在別的文件，這裡只講怎麼做事，不重複：
 
@@ -10,6 +10,7 @@
 | 接下來做什麼、目前的數字 | [roadmap.md](roadmap.md) |
 | 等級、職業、招式、平衡 | [levels.md](levels.md) |
 | 湖、船、多人同步 | [lake.md](lake.md) |
+| 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
@@ -31,10 +32,10 @@ npm start
 npm test
 ```
 
-全部通過才開始改。七組測試互不相干，趕時間可以同時跑（約 20 秒）：
+全部通過才開始改。九組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play boat rules account music; do node tests/$t.test.js & done; wait
+for t in files guide play newbie boat map rules account music; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。
@@ -183,13 +184,11 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
 - 角色名字看不出性別，不要推測，台詞和文件都不用「他」「她」。
 - 每天下載量只有 360 MB。改到傳輸就跑 `npm run usage`，把前後數字寫進回報。
 
-## 現在的狀況（2026-12-25）
+## 現在的狀況（2026-12-26）
 
 合併或上線後由 PM 更新這一段。
 
-- **線上版本**：帳號登入、11 個角色、六種職業、三招與升級、家具、蓋房子、坐船、頻道、音樂、經驗條、回首頁、介紹頁。
-- **進行中**：
-  - 分支 `newbie`：新手引導、放著不動不會被打、容易死的角色加強、明顯的加點提示。
-  - 分支 `atlas`：碼頭能上岸、兩塊新空地、地區轉換提示、右上角小地圖。會改 `tools/rules.json`，上線前要重貼。
+- **已經有的**：帳號登入、11 個角色、六種職業、三招與升級、家具、三塊蓋房子的空地、坐船、四個能上岸的碼頭、地區提示、小地圖和大地圖、新手引導、發呆保護、頻道、音樂、介紹頁。
+- **上線前**：`tools/rules.json` 有改，要先請專案主人重貼，`npm run cloud` 看到「規則有新地圖」打勾才能推 `main`。
 - **還沒決定**：跨年倒數和煙火（草案在 roadmap）。
 - **還沒測過**：真的手機（iPhone、Android）、很多人同時在線、Firebase 後台的實際用量。
