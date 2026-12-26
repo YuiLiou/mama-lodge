@@ -2,7 +2,7 @@
 /* ───────── 右上角小地圖和大地圖 ─────────
    地形先畫成一張小圖（一格一點），只有房子蓋好、拆掉時（mapStale）才重畫；人、船、碼頭每秒畫幾次疊上去。
    新手引導有給目標（guideSpot，回傳 {x,y} 點座標）就閃一個記號，太遠就貼在邊緣指方向；沒有這個函式也沒關係 */
-const MINI={w:36,h:26,k:3,every:.12},[mapC,mapPen]=mk(MW,MH); /* 看得到幾格、一格幾點、幾秒畫一次 */
+const MINI={w:30,h:23,k:4,every:.12},[mapC,mapPen]=mk(MW,MH); /* 看得到幾格、一格幾點、幾秒畫一次 */
 const MAP_ROOM=['#b98a5e','#a8bcb0','#a8707a','#7f93b8','#8f86b5','#b58a9c','#a8855e'];
 /* 每一格的顏色 */
 function mapHue(x,y){const i=at(x,y),f=floor[i],b=built[i],p=plotAt(x,y);
@@ -30,13 +30,18 @@ function miniSpot(px,py){const[a,b]=miniView(),k=MINI.k,W0=MINI.w*k,H0=MINI.h*k,
 function mapArrow(r,x,y,dir,c){x=Math.round(x);y=Math.round(y);const up=dir===0||dir===3,s=dir===0||dir===2?1:-1;for(const[k,e]of[[INK,2],['#fff',1],[c,0]])for(let i=-e;i<=5+e;i++){const w=Math.min(4+e,Math.ceil((6-i)*.8)+(e>>1)),o=(i-3)*s;if(w<=0)continue;if(up)r(x-w+1,y+o,w*2-1,1,k);else r(x+o,y-w+1,1,w*2-1,k)}}
 const mapDot=(r,x,y,c,n=3)=>{x=Math.round(x-n/2);y=Math.round(y-n/2);r(x-1,y-1,n+2,n+2,INK);r(x,y,n,n,c)};
 const mapBoat=(r,x,y,c)=>{x|=0;y|=0;r(x-4,y-1,9,4,INK);r(x-3,y,7,2,c);r(x-1,y-4,3,4,INK);r(x,y-3,1,3,'#fff')};
+/* 買東西的地方：民宿櫃台（counterSpot）和對岸的攤子（STALLS），回傳點座標 */
+const mapShops=()=>{const c=typeof counterSpot==='function'?counterSpot():null;return[...(c?[[c.x,c.y]]:[]),...(typeof STALLS==='undefined'?[]:STALLS.map(s=>[s.at[0]*T,s.at[1]*T]))]};
+/* 店的記號：紅白棚子的小攤 */
+const mapShop=(r,x,y)=>{x=Math.round(x);y=Math.round(y);r(x-5,y-5,11,10,INK);r(x-4,y-1,9,5,'#fbf0d2');r(x-1,y+1,3,3,'#8a5d39');for(let i=0;i<3;i++){r(x-4+i*3,y-4,3,3,i%2?'#fff':'#e2574c')}};
 function miniDraw(){mapDraw();const g=miniG,r=rect(g),[a,b]=miniView(),k=MINI.k,on=q=>!q.out;g.imageSmoothingEnabled=false;g.drawImage(mapC,a,b,MINI.w,MINI.h,0,0,MINI.w*k,MINI.h*k);
  for(const d of DOCKS){const q=miniSpot((d.deck.x+d.deck.w/2)*T,(d.deck.y+d.deck.h/2)*T);if(on(q)){r(q.x-3|0,q.y-3|0,7,7,INK);r(q.x-2|0,q.y-2|0,5,5,'#fff');r(q.x|0,(q.y-1|0),1,3,'#24406a')}}
  const seen=sightsSeen();for(const s of SIGHTS)if(!DOCKS.some(d=>d.id===s.id)){const q=miniSpot(s.at[0]*T,s.at[1]*T);if(on(q)){r(q.x-1|0,q.y-3|0,3,7,INK);r(q.x-3|0,q.y-1|0,7,3,INK);const c=seen[s.id]?'#c5d3e4':'#ffd15a';r(q.x|0,q.y-2|0,1,5,c);r(q.x-2|0,q.y|0,5,1,c)}}
  for(const o of BOATS){const q=miniSpot(o.x,o.y);if(on(q))mapBoat(r,q.x,q.y,o.c[2])}
  for(const j of crew())if(j!==me&&here(j)&&!boatSeat(j)){const q=miniSpot(P[j].x,P[j].y);if(on(q))mapDot(r,q.x,q.y,'#7fe08a')}
- {const o=S.b?BOATS[S.b.n]:S,q=miniSpot(o.x,o.y);mapArrow(r,q.x,q.y,S.dir,'#ff5d5d')}
+ {const o=S.b?BOATS[S.b.n]:S,q=miniSpot(o.x,o.y),R=REDUCED?9:6+clock%1.4*5|0;g.globalAlpha=REDUCED?.8:Math.max(0,1-clock%1.4/1.4);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(q.x,q.y,R,0,7);g.stroke();g.globalAlpha=1;mapArrow(r,q.x,q.y,S.dir,'#ff5d5d')}
  const goal=guidePoint();if(goal){const q=miniSpot(goal.x,goal.y),lit=REDUCED||Math.floor(clock*3)%2===0;if(q.out){g.save();g.translate(Math.round(q.x),Math.round(q.y));g.rotate(q.turn);for(const[c,e]of[[INK,1],['#ffe14d',0]]){g.fillStyle=c;g.beginPath();g.moveTo(5+e,0);g.lineTo(-3-e,-4-e);g.lineTo(-3-e,4+e);g.fill()}g.restore()}else{r(q.x-4|0,q.y-4|0,9,9,INK);r(q.x-3|0,q.y-3|0,7,7,lit?'#ffe14d':'#a8801f');r(q.x-1|0,q.y-1|0,3,3,INK)}}
+ for(const[x,y]of mapShops()){const q=miniSpot(x,y);if(on(q))mapShop(r,q.x,q.y)}
  const n=placeName(S.x,S.y,!!S.b);if($('miniName').textContent!==n)$('miniName').textContent=n}
 function miniTick(){if($('mini').hidden||clock-miniAt<MINI.every&&clock>=miniAt)return;miniAt=clock;miniDraw()}
 /* ui() 會叫。搬家具、蓋房子、開視窗時先收起來：蓋房子有自己的切換按鈕，搬家具要看清楚放哪裡 */
@@ -49,6 +54,7 @@ function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const 
  const seen=sightsSeen(),been=obj(obj(store.get().places)[me]),now=placeOf(me),left=[...SIGHTS.filter(s=>!seen[s.id]&&!been[s.id]).map(s=>s.n),...['walk','lot2','lot3'].filter(i=>!been[i]).map(i=>PLACES[i].n)],mine=landMine(),goal=guidePoint();
  const pins=[...Object.entries(PLACES).map(([id,q])=>mapPin('area'+(id===now?' now':''),...q.at,q.short||q.n)),
   ...SIGHTS.filter(s=>!DOCKS.some(d=>d.id===s.id)).map(s=>mapPin('spot'+(seen[s.id]?'':' new'),...s.at,s.n)),
+  ...mapShops().map(([x,y])=>mapPin('mart',x/T,y/T)),
   ...BOATS.map(b=>{const e=mapPin('ship',b.x/T,b.y/T);e.style.background=b.c[2];return e}),
   ...crew().filter(k=>k!==me&&here(k)).map(k=>mapPin('who',P[k].x/T,P[k].y/T)),
   ...(goal?[mapPin('goal',goal.x/T,goal.y/T)]:[]),mapPin('self',S.x/T,S.y/T)];
@@ -59,5 +65,5 @@ function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const 
  $('mapMine').textContent=mine?`金色的格子是你蓋的房子，一共 ${mine} 格：${PLOTS.map((p,i)=>[p.n,landMine(i)]).filter(q=>q[1]).map(q=>`${q[0]} ${q[1]} 格`).join('、')}。`:'你還沒有蓋房子。三塊空地都可以蓋，人不用過去。';
  show('map')}
 $('mini').onclick=()=>{$('mini').blur();showMap()};
-WINDOWS.KeyG=['map',showMap];
-GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),2,[['G'],'大地圖，看大家在哪裡'],[['H','Esc'],'這個說明、關掉視窗']);
+WINDOWS.KeyM=WINDOWS.KeyG=['map',showMap];
+GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),2,[['M','G'],'大地圖，看大家在哪裡'],[['H','Esc'],'這個說明、關掉視窗']);

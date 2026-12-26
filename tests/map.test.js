@@ -139,8 +139,9 @@ function names() {
 }
 /* ── 小地圖 ── */
 function mini() {
-  const g = start(), r = g.run; r('go(80,58)'); t('自己在正中間', r('(()=>{const q=miniSpot(S.x,S.y);return q.x===MINI.w*MINI.k/2&&q.y===MINI.h*MINI.k/2&&!q.out})()')); t('右邊三格', r('miniSpot(S.x+3*T,S.y-2*T).x-miniSpot(S.x,S.y).x'), 9);
-  r('go(2,2)'); t('地圖角落不會捲出去', r('miniView().join()'), '0,0'); t('角落的位置還是對的', r('(()=>{const q=miniSpot(S.x,S.y);return q.x+","+q.y})()'), '6,6'); r('go(138,114)'); t('另一個角落', r('miniView().join()'), '104,90');
+  const g = start(), r = g.run; r('go(80,58)'); t('自己在正中間', r('(()=>{const q=miniSpot(S.x,S.y);return q.x===MINI.w*MINI.k/2&&q.y===MINI.h*MINI.k/2&&!q.out})()')); t('右邊三格', r('miniSpot(S.x+3*T,S.y-2*T).x-miniSpot(S.x,S.y).x'), 12);
+  r('go(2,2)'); t('地圖角落不會捲出去', r('miniView().join()'), '0,0'); t('角落的位置還是對的', r('(()=>{const q=miniSpot(S.x,S.y);return q.x+","+q.y})()'), '8,8'); r('go(138,114)'); t('另一個角落', r('miniView().join()'), '110,93');
+  t('沒有店也不會錯', r('mapShops().length>=0')); r('globalThis.counterSpot=()=>({x:300,y:360})'); t('櫃台有記號', r('mapShops()[0].join()'), '300,360'); r('delete globalThis.counterSpot;go(80,58)');
   r('go(20,50)'); t('太遠的貼在邊緣', r('(()=>{const q=miniSpot(130*T,50*T);return q.out&&q.x===MINI.w*MINI.k-5&&Math.abs(q.turn)<.01})()')); t('在下面就貼下緣', r('(()=>{const q=miniSpot(20*T,110*T);return q.out&&q.y===MINI.h*MINI.k-5})()'));
   r('globalThis.guideSpot=undefined;step(30)'); /* 先當作沒有新手引導 */ t('那就沒有目標', r('guidePoint()'), null); r('globalThis.guideSpot=()=>({x:130*T,y:50*T});step(30)'); t('有目標', r('guidePoint().x/T'), 130); r('globalThis.guideSpot=()=>null;step(30);globalThis.guideSpot=()=>({x:NaN,y:1});step(10)'); t('壞掉的目標不理', r('guidePoint()'), null); r('globalThis.guideSpot=undefined');
   /* 地形只在房子變了才重畫 */
@@ -151,6 +152,6 @@ function mini() {
   /* 大地圖 */
   r("P[WHO.afu]={r:'afu',x:116*T,y:56*T,tx:116*T,ty:56*T,dir:0,walk:0,on:true,at:srv(),v:20};W.people[WHO.afu]={r:'afu',x:116*T,y:56*T,d:0,on:true,s:1,at:srv()};go(20,50);$('mini').onclick()"); t('按小地圖打開大地圖', r("$('map').open")); t('寫得出大家在哪裡', r("$('mapWho').children.map(l=>l.children[1].textContent+l.children[2].textContent).join()"), '你建築用地一區,阿甫伊達邵'); t('列出還沒去過的', r("$('mapLeft').textContent").includes('水蛙頭')); t('名字、船、人、自己都在圖上', r("['area','ship','who','self'].map(c=>$('mapPins').children.filter(e=>e.className.split(' ')[0]===c).length).join()"), '11,2,1,1');
   r("W.land['5_90'].by=me;$('map').close();showMap()"); t('寫得出房子在哪裡', r("$('mapMine').textContent"), '金色的格子是你蓋的房子，一共 1 格：二區 1 格。'); r("$('map').close()");
-  const key = code => { r(`globalThis.sentKey={code:'${code}',key:'',preventDefault(){}}`); g.events.keydown.forEach(f => f(r('sentKey'))); }; key('KeyG'); t('按 G 打開', r("$('map').open")); key('KeyG'); t('再按一次關掉', r("$('map').open"), false); t('說明有 G，而且沒有變長', r("GUIDE.some(([k])=>k[0]==='G')&&GUIDE.length<=19")); r("landStart('wall')"); key('KeyG'); t('蓋房子時不開', r("$('map').open"), false);
+  const key = code => { r(`globalThis.sentKey={code:'${code}',key:'',preventDefault(){}}`); g.events.keydown.forEach(f => f(r('sentKey'))); }; key('KeyM'); t('按 M 打開', r("$('map').open")); key('KeyM'); t('再按一次 M 關掉', r("$('map').open"), false); key('KeyG'); t('按 G 打開', r("$('map').open")); key('KeyG'); t('再按一次關掉', r("$('map').open"), false); t('說明有 M 和 G，而且沒有變長', r("GUIDE.some(([k])=>k.join('')==='MG')&&GUIDE.length<=19")); r("landStart('wall')"); key('KeyG'); t('蓋房子時不開', r("$('map').open"), false);
 }
 (async () => { for (const [name, f] of [['走路', ground], ['台詞', words], ['上岸', alone], ['一起上岸', together], ['離開', leaving], ['空地', plots], ['地名', names], ['小地圖', mini]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`地圖 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
