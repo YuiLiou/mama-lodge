@@ -59,7 +59,8 @@ const SKILL={
   ['網路延遲',20,6,'架一台路由器 6 秒：史萊姆一直斷線卡住，隊友跑得更快。','你們的網路好像不太順。'],
   ['呼叫衛星',36,3,'衛星從天上連射 6 道雷射，射程很遠。','定位完成。三、二、一。']]
 };
-/* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對 */
-const BOOST={kucha:'000',mama:'--0',gage:'0-0',alu:'1-1',zirou:'--0',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'2-2',afu:'0-0'};
+/* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對。
+   0 只給法師，1 只給其他職業（和 JOB 的 use 相同），才不用兩種都加點 */
+const BOOST={kucha:'111',mama:'--1',gage:'0-0',alu:'1-1',zirou:'--1',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'2-2',afu:'1-1'};
 /* 進門畫面和「大家的能力」用的招式清單，k 是角色 */
 const moveList=k=>SKILL[k].map(([n,,,info],i)=>el('p',{className:'move'},el('b',{textContent:n}),kindTag(k,i),el('small',{textContent:i?`${UNLOCK[i]} 級學會`:'一開始就會'}),el('br'),info));
