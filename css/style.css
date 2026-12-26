@@ -37,6 +37,7 @@ a{color:var(--gold)}
 #dead{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(360px,calc(100% - 32px));padding:14px 16px;background:#1a0f16ee;border:3px solid #d9434f;text-align:center;pointer-events:none;z-index:2}#dead b{display:block;font-size:1.3rem;color:#ff9d97}#dead p{margin:4px 0 0}
 #says{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #says span{position:absolute;left:0;top:0;width:max-content;max-width:min(15em,72vw);padding:5px 10px;background:#fff;color:#1b1626;border:3px solid #1b1626;font-weight:700;line-height:1.4;overflow-wrap:anywhere;will-change:transform}
+#xpBar,#mini,#homeBtn,#musicBtn,#chatBtn{transition:opacity .15s .2s,visibility 0s}#xpBar.aside,#mini.aside,#homeBtn.aside,#musicBtn.aside,#chatBtn.aside{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
 #says span::after{content:'';position:absolute;left:var(--tip,50%);bottom:-9px;width:8px;height:8px;margin-left:-4px;background:#fff;border:solid #1b1626;border-width:0 3px 3px 0;transform:rotate(45deg)}
 /* 三招的圓鈕：沿著攻擊鈕左邊往上排，避開頻道鈕和左下搖桿 */
 #skills button{position:fixed;width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid var(--kind);background:var(--tone);font-weight:700;font-size:.8rem;line-height:1.15;touch-action:none;display:grid;place-items:center}

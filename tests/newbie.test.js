@@ -23,7 +23,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
     r('step(30*8)'); t('沒有點數時先去打怪', spot(r).y > r('YARD*T') && text().includes('還差')); r('mine().more=20;step(1)'); t('有點數就不用走路', spot(r), '');
     r("$('team').close();addPoint(0);step(1)"); t('加點完成', goal(), 'boat'); r('step(100)'); { const p = spot(r); t('碼頭', r(`floor[at(${p.x}/T|0,${p.y}/T|0)]`), 10); }
     r('S.x=36*T;S.y=24*T;S.b=null;hurtAt=-99;step(2)'); r('boatBoard(0);step(2)'); t('坐船完成', goal(), 'none'); t('說全部完成', text().includes('四個目標都完成了')); t('做完就沒有點', spot(r), '');
-    r('step(30*12)'); t('全部完成就收起來', shown(), false); t('沒有再打開的按鈕', r('tourAgain().length'), 0); t('沒有多傳東西', g.writes.every(([p]) => /^world\/(people|wallet|levels|slimes|made)|^(made|wallet)/.test(p)));
+    r('step(30*30)'); /* 說話時左上角會讓開，等說完才繼續算 */ t('全部完成就收起來', shown(), false); t('沒有再打開的按鈕', r('tourAgain().length'), 0); t('沒有多傳東西', g.writes.every(([p]) => /^world\/(people|wallet|levels|slimes|made)|^(made|wallet)/.test(p)));
     const again = fresh('lulu', '@阿明', g.phone); t('下次進來不再出現', again.shown(), false); const other = fresh('lulu', '@小美', g.phone); t('別的帳號從頭開始', other.goal() + other.shown(), 'slimetrue');
     t('原本的紀錄沒被蓋掉', JSON.parse(g.phone.lodge).tour['@阿明'].kills, 3); }
   /* 順序不對也算：先做過的，輪到時直接跳過 */

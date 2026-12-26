@@ -133,6 +133,7 @@
 | `wandering(k)`、`wanderStart()`、`wanderStop(原因)` | social/wander.js | 某個人是不是在閒晃、開始、停止。任何操作、開視窗、受傷、換角色、斷線都會自動停，新功能通常不用管（[docs/wander.md](docs/wander.md)） |
 | `GOODS_FAN` | social/thing-lines.js | 某個角色遇到櫃檯買的家具時的專屬對白，鍵是「角色 商品代號」。原有家具用 `FAN_TALK` |
 | `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
+| `SIDE_OWN`、`BUB_CLEAR` | core/tour.js、social/skit.js | 頭上的泡泡要避開的東西：左上角那一欄、畫面上固定的按鈕。橫拿手機避不開時會先淡出，說完再回來。上半部多了新的固定按鈕就加進來 |
 
 ## 不能破壞的事
 

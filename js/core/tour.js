@@ -46,9 +46,10 @@ function tourTurn(p){if(!p)return null;const m=tourSteps(p);let i=at(S.x/T|0,S.y
  return Math.round(Math.atan2(((i/MW|0)+.5)*T-S.y,(i%MW+.5)*T-S.x)*4/Math.PI)*45}
 
 /* ── 小框 ── 每一格由 update 呼叫 */
-/* 出現在畫面上方的訊息，和怎麼看它現在有沒有顯示：真的碰到左邊這一欄時，這一欄先讓開。以後多了別的，在這裡加一個。跟櫃檯人員聊天的泡泡也算 */
+/* 出現在畫面上方的訊息，和怎麼看它現在有沒有顯示：真的碰到左邊這一欄時，這一欄先讓開。以後多了別的，在這裡加一個。頭上的泡泡也算，不然橫拿手機時會被蓋住 */
+const SIDE_OWN=['partyBtn','pointBtn','giftBtn','tour','caseBtn','wanderBtn','wanderBar'];
 const SIDE_SHY={toast:e=>e.className==='on',sight:e=>!e.hidden,landOut:e=>!e.hidden};
-function sideShy(){const a=Object.keys(SIDE_SHY).map(id=>$(id)).filter((e,i)=>e&&Object.values(SIDE_SHY)[i](e));for(const k in BUB)if((k===STAFF||BUB[k].o===STAFF)&&!BUB[k].e.hidden)a.push(BUB[k].e);if(!a.length)return false;const own=['partyBtn','pointBtn','giftBtn','tour','caseBtn','wanderBtn','wanderBar'].map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
+function sideShy(){const a=Object.keys(SIDE_SHY).map(id=>$(id)).filter((e,i)=>e&&Object.values(SIDE_SHY)[i](e));for(const k in BUB)if(!BUB[k].e.hidden)a.push(BUB[k].e);if(!a.length)return false;const own=SIDE_OWN.map(id=>$(id)).filter(e=>!e.hidden).map(e=>e.getBoundingClientRect());
  return a.some(e=>{const q=e.getBoundingClientRect();return own.some(b=>q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4)})}
 let tourSeen='',sideSeen=false;
 function tourTick(dt){if(S.b)tourDid('boat');if(used(me))tourDid('point');
