@@ -2,14 +2,14 @@
 /* ───────── 坐船 ─────────
    雲端沒有「船」的資料，每支手機都從 people 自己算，規則一樣，結果就一樣：
    ・people/人 多一個短字串 b：船號（0、1）＋號碼牌（1–999）＋船頭方向（a–p，只有船長寫）。例如 "03" 是花生號 3 號，"12e" 是烏雲號 2 號、正在開船
-   ・上船時拿「船上最大的號碼＋1」。號碼小的坐前面，一樣大就比人的代號；第一位是船長，最多 4 位，排在後面的人自己會下船
+   ・上船時拿「船上最大的號碼＋1」。號碼小的坐前面，一樣大就比人的代號；第一位是船長，最多 3 位，排在後面的人自己會下船
    ・船的位置就是船長的 x、y。乘客的 x、y 固定寫碼頭，坐著不動就不用一直傳
    ・船長下船、離線或 BOAT_LIVE 毫秒沒消息，下一位自動變船長，從自己畫面上的位置接著開，並馬上傳一次
    ・斷線太久的人回來時換一張新的號碼牌，排到最後面，不會把方向盤搶回去
    ・離開時（關網頁、回首頁、切到別的 App）傳出去的位置一律是碼頭，所以不會有人留在水中央
    ・空船平常停民宿。要停在對岸，或有人叫船時，最後下船的人（或叫船的人）多帶一張字條 f：船號＋碼頭代號＋時間，
      BOAT_STAY 毫秒內有效，每支手機都照最新的那張把空船開過去；過期就自己回民宿。沒有人留字條也一樣回民宿 */
-const BOAT_SEATS=[[15,0],[3,-4],[-9,4],[-21,-3]]; /* 四個座位：離船中心多遠（往船頭, 往右舷） */
+const BOAT_SEATS=[[15,0],[1,-4],[-14,3]]; /* 三個座位，第一個是船長：離船中心多遠（往船頭, 往右舷） */
 const BOAT_TOP=108,BOAT_WIDE=16,BOAT_NOSE=26,BOAT_LIVE=15000,BOAT_REACH=48; /* 最快每秒幾點、船的碰撞半徑、船頭多長、多久沒消息就換人開、離碼頭多近才能下船 */
 const BOAT_IDLE=[4,9],BOAT_HOME=95,BOAT_TALK=26000; /* 空船等幾秒才自己回去（在碼頭邊, 在湖上）、回去的速度、每幾毫秒聊一次 */
 const EGG_P=5;
@@ -70,7 +70,7 @@ function boatTick(dt,mx,my){if(S.b&&S.z)S.b=null;if(S.b)boatCheck();
  BOATS.forEach((b,n)=>{const crew=b.crew=boatCrew(n),cap=crew[0]||'',old=b.cap,x=b.x,y=b.y;
   if(cap!==old){b.cap=cap;b.from=null;if(!cap)b.idle=clock+BOAT_IDLE[+!boatByPier(b)];
    if(cap===me){boatFree(b);if(old){toast(`換你當${b.n}的船長了，${touch?'用搖桿':'用方向鍵'}開船`);beat(true)}}}
-  if(cap)b.used=srv();
+  if(cap)b.used=srv();boatNews(b,crew,old);
   if(!cap){const q=notes[n],goal=q&&q.at>b.used-5000?q.d:0,[X,Y]=DOCKS[goal].berth[n];
    if(b.goal===undefined){b.x=X;b.y=Y}else if(goal!==b.goal&&q){b.goal=goal;boatSkip(b,boatWay(goal,n))}b.goal=goal;
    b.sp*=1-Math.min(1,dt*2);if(b.x===X&&b.y===Y)b.h+=clamp(angleGap(b.h,0),-2*dt,2*dt);else if(clock>b.idle)boatHome(b,n,dt)}
@@ -102,11 +102,17 @@ function boatFollow(b,o,dt){const q=boatRead(o.b);if(!q||q.h<0)return;const X=in
  if(Math.hypot(tx-b.x,ty-b.y)>150){b.x=tx;b.y=ty;b.h=w.h;b.trail.length=0}else{const k=1-Math.exp(-dt*5);b.x+=(tx-b.x)*k;b.y+=(ty-b.y)*k;b.h+=angleGap(b.h,w.h)*(1-Math.exp(-dt*6))}
  b.sp=Math.hypot(b.vx,b.vy)}
 
+/* 有人上船時告訴同船的人；附近的人看到有人開船，知道還有位子可以一起搭。剛進遊戲時已經在船上的人不說 */
+const BOAT_CALL=26,BOAT_AGAIN=60; /* 離幾格以內聽得到、同一艘船幾秒內不再邀 */
+function boatNews(b,crew,old){const was=b.known;b.known=crew;if(!playing||!was)return;const news=crew.filter(k=>k!==me&&!was.includes(k));if(!news.length)return;
+ if(crew.includes(me)){if(was.includes(me))toast(`${nameOf(news[0])}上船了，${crew.length>=BOAT_SEATS.length?'坐滿了':`還能再坐 ${BOAT_SEATS.length-crew.length} 個人`}`)}
+ else if(!old&&!S.b&&!S.z&&!C&&!landPlan&&!open()&&!armed()&&Math.hypot(b.x-S.x,b.y-S.y)<BOAT_CALL*T&&!(clock-b.called<BOAT_AGAIN)){b.called=clock;toast(`${nameOf(news[0])}在${b.n}上，還有 ${BOAT_SEATS.length-crew.length} 個位子，可以一起搭`)}}
+
 /* ── 上船 ── */
 const boatSay=n=>{const b=BOATS[n],c=b.crew;return`${b.n}：`+(!c.length?'空船，上船就由你開':c.length>=BOAT_SEATS.length?'坐滿了，等下一趟':`${nameOf(c[0])}在開，還有 ${BOAT_SEATS.length-c.length} 個位子`)};
 const onPier=()=>!!S&&floor[at(S.x/T|0,S.y/T|0)]===10;
 /* 站在碼頭上時，最近的船；都不在就是等船。碼頭上常常站滿人，所以船優先，除非正對著旁邊的人 */
-function boatNear(){if(!onPier())return shoreNear();const here=dockHere();const a=BOATS.map((b,n)=>({boat:n,word:'坐船',x:b.x,y:b.y+4,d:Math.hypot(b.x-S.x,b.y-S.y)})).filter(q=>q.d<68&&!(here&&BOATS[q.boat].crew.length>=BOAT_SEATS.length)).sort((p,q)=>p.d-q.d)[0];return a?{...a,d:Math.min(2,a.d/3)}:{pier:true,word:here||boatCall(here)>=0?'叫船':'等船',use:()=>dockAsk(here),x:S.x,y:S.y-24,d:25}}
+function boatNear(){if(!onPier())return shoreNear();const here=dockHere();const a=BOATS.map((b,n)=>({boat:n,word:b.crew.length?'一起搭船':'坐船',x:b.x,y:b.y+4,d:Math.hypot(b.x-S.x,b.y-S.y)})).filter(q=>q.d<68&&!(here&&BOATS[q.boat].crew.length>=BOAT_SEATS.length)).sort((p,q)=>p.d-q.d)[0];return a?{...a,d:Math.min(2,a.d/3)}:{pier:true,word:here||boatCall(here)>=0?'叫船':'等船',use:()=>dockAsk(here),x:S.x,y:S.y-24,d:25}}
 const boatWait=(d=0)=>BOATS.map((b,n)=>b.crew.length?boatSay(n):b.goal===d?`${b.n}正在${d?'過':'回'}來的路上`:`${b.n}停在${DOCKS[b.goal||0].n}`).join('；');
 function boatBoard(n){if(!playing||S.b||S.z||C||landPlan||open()||!onPier())return false;const wait=Math.ceil(hurtAt+CALM-clock),b=BOATS[n];
  if(wait>0){toast(`剛被咬，先喘口氣，${wait} 秒後再上船`);return false}
