@@ -15,7 +15,7 @@ function render(){
  landUnder(g,r,cx,cy);
  const held=new Set(crew().filter(k=>k!==me&&here(k)&&P[k].c).map(k=>P[k].c)),pic=(f,x,y)=>g.drawImage(f.img,x*T-cx,(y+f.d)*T-f.h-cy);
  const one=f=>{g.globalAlpha=C&&C.f===f?.3:held.has(f.id)?.6:1;pic(f,f.x,f.y);g.globalAlpha=1};for(const f of FURN)if(f.flat)one(f);
- puddle(r,cx,cy);const list=[...FURN.filter(f=>!f.flat).map(f=>({y:(f.y+f.d/2)*T,d:()=>one(f)})),...TREES.map(([x,y])=>({y:(y+.8)*T,d(){g.globalAlpha=.3;r(x*T-1-cx,(y+1)*T-3-cy,18,3,'#000');g.globalAlpha=1;g.drawImage(treeC,x*T-7-cx,(y+1)*T-44-cy)}})),...landItems(g,r,cx,cy),...plateItems(g,r,cx,cy),...counterItems(g,cx,cy,t),...lakeItems(g,r,cx,cy,t),...placeItems(g,r,cx,cy,t),...shoreItems(g,r,cx,cy,t),...partyItems(g,r,cx,cy),...herd().map(o=>({y:o.y,d:()=>blob(g,r,o,cx,cy)})),
+ puddle(r,cx,cy);const list=[...FURN.filter(f=>!f.flat).map(f=>({y:(f.y+f.d/2)*T,d:()=>one(f)})),...TREES.map(([x,y])=>({y:(y+.8)*T,d(){g.globalAlpha=.3;r(x*T-1-cx,(y+1)*T-3-cy,18,3,'#000');g.globalAlpha=1;g.drawImage(treeC,x*T-7-cx,(y+1)*T-44-cy)}})),...landItems(g,r,cx,cy),...plateItems(g,r,cx,cy),...counterItems(g,cx,cy,t),...caseItems(g,cx,cy,t),...lakeItems(g,r,cx,cy,t),...placeItems(g,r,cx,cy,t),...shoreItems(g,r,cx,cy,t),...partyItems(g,r,cx,cy),...herd().map(o=>({y:o.y,d:()=>blob(g,r,o,cx,cy)})),
   ...crew().filter(k=>!boatSeat(k)).map(k=>{const p=P[k];return{y:p.y,d(){const x=Math.round(p.x-cx),y=Math.round(p.y-cy);if(here(k)&&p.z)fallen(g,r,k,x,y,t);else if(here(k)){if(k===me&&clock<hurtAt+.8&&(clock*12|0)%2)return;if(p.dir===3)slash(g,p,x,y,roleOf(k));if(casting(k,'zirou'))g.globalAlpha=.5;person(g,roleOf(k),x,y-partyHop(k),p.dir,p.walk?(p.walk|0)%4:0);g.globalAlpha=1;if(p.dir!==3)slash(g,p,x,y,roleOf(k));if(k===me&&(hp<full()||outdoors())){const v=hp/full();r(x-13,y+3,26,5,INK);r(x-12,y+4,24,3,'#4a4456');r(x-12,y+4,Math.ceil(24*v),3,v>.5?'#6fcf6a':v>.25?'#f0c96d':'#e0555f')}}else sleeper(g,r,k,x,y,t)}}})].sort((a,b)=>a.y-b.y);
  list.forEach(o=>o.d());
  for(const id in W.notes){const n=W.notes[id];if(!isWho(n.k))continue;const x=n.x*T+4-cx,y=n.y*T+4-cy;r(x,y,9,10,INK);r(x+1,y+1,7,8,'#fbf0d2');r(x+2,y+3,5,1,'#7a6a55');r(x+2,y+5,4,1,'#7a6a55');r(x+3,y-1,3,2,'#d9566b')}
@@ -28,6 +28,6 @@ function render(){
  else if(near&&!open()){const f=near.id?near:null,x=Math.round((f?clamp(s.x,f.x*T+6,(f.x+f.w)*T-6):near.x)-cx),y=Math.round((f?(f.y+f.d)*T-f.h:near.y-(near.k?46:14))-cy)-8+(Math.sin(t*5)>0?1:0);r(x-4,y-1,9,3,INK);r(x-3,y+1,7,3,INK);r(x-2,y+3,5,3,INK);r(x-3,y,7,1,'#f0c96d');r(x-2,y+1,5,2,'#f0c96d');r(x-1,y+3,3,1,'#f0c96d');r(x,y+4,1,1,'#f0c96d')}
  for(const k in TAG)if(!P[k]){TAG[k].remove();delete TAG[k]}
  for(const k in P){const p=P[k],on=here(k);tag(k,p.x-cx,boatHead(k)-cy-(on?31:20),k===me?dozing()?'me doze':'me':on?'':'off',`${tagName(k)}${tagName(k).endsWith('）')?'':' '}Lv.${levelOf(k)}`+(on&&p.z?' 被打死了':'')+(k===me&&dozing()?' 發呆中':'')+(wandering(k)?' 閒晃中':'')+(!on&&near&&near.k===k&&p.at?`，${ago(p.at)}離開`:'')+(on&&p.c&&F[p.c]?` 正在搬${F[p.c].n}`:''))}
- lakeTags(cx,cy);counterTag(cx,cy);spreadTags();plateTags(cx,cy);bubbles(cx,cy)}
+ lakeTags(cx,cy);counterTag(cx,cy);caseTags(cx,cy);spreadTags();plateTags(cx,cy);bubbles(cx,cy)}
 /* 先排好下一格再更新：某一格出錯時，遊戲才不會整個停住 */
 let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}}
