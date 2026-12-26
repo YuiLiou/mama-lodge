@@ -1,13 +1,13 @@
 'use strict';
 /* ───────── 空地：玩家蓋的房子 ─────────
-   W.land['x_y'] = {x,y,t,by,at}，每格一件，只有 by 那個人能換掉或拆掉。
+   W.land['x_y'] = {x,y,t,by,at}，每格一件，只有 by 那個人能換掉或拆掉。門可以多一個 s，是門牌的字（plate.js）。
    t 會寫進存檔，上線後不能改名改號，只能往後加：
      0–9   地板：0 木地板 1 磁磚 2 紅地毯 3 藍地毯 4 木棧板 5 榻榻米 6 黑白格 7 草地 8 粉紅地毯 9 石板
      10–17 牆  ：10 木牆 11 白牆 12 藍牆 13 粉牆 14 綠牆 15 夜色 16 磚牆 17 石牆（18、19 保留）
      20–27 門  ：和牆同樣的順序（28、29 保留）
      30–37 窗戶：和牆同樣的順序
      38 圍籬   39 小路
-   這個檔案管資料、畫圖和選單；蓋房子的操作在 land-plan.js */
+   這個檔案管資料、畫圖和選單；蓋房子的操作在 land-plan.js，拆整棟和背包在 pack.js */
 const LAND_FLOORS=[...FLOORS.slice(1,10),'石板'];
 /* [名稱, 牆面, 上緣, 牆腳, 牆腳線, 直紋]，前六種和民宿的牆一樣 */
 const LAND_LOOKS=[...WALLS.slice(0,6),['磚牆','#b0563f','#d68a6c','#7e3a2c','#5c271e','#93452f'],['石牆','#8d95a3','#b9c0cc','#626a79','#474e5c','#7b8392']];
@@ -35,7 +35,7 @@ function landSync(...ids){const next=new Map();
  const dirty=new Set();let shut=false;
  for(const[i,v]of next)if(built[i]!==v){shut||=LAND_SHUT[built[i]]!==LAND_SHUT[v];built[i]=v;dirty.add(i);if(i+MW<built.length)dirty.add(i+MW)} /* 下面那格有牆的影子和窗戶的光 */
  for(const i of dirty)landGround(i%MW,i/MW|0);
- if(dirty.size)mapStale=true;if(shut)fill(solid);if(landPlan)landPlan.next=0}
+ if(dirty.size)mapStale=true;if(shut)fill(solid);plateStale=true;if(landPlan)landPlan.next=0}
 const landMine=zone=>{let n=0;for(const id in W.land){const o=obj(W.land[id]);if(o.by===me&&(zone===undefined||plotAt(o.x,o.y)===zone))n++}return n}; /* zone 是第幾塊空地，不寫就全部 */
 /* 最近動態：同一個人半小時內蓋的合併成一則 */
 function landDeeds(){const last={},all=[];
@@ -124,9 +124,9 @@ function landShelf(e,redo){const group=(...c)=>el('div',{className:'goods'},...c
  const styles=(title,names,box,now,shot)=>[el('h3',{textContent:title}),el('div',{className:'goods small'},...names.map((n,i)=>tile(shot(i),n,null,()=>{landPick[box]=i;landKeep();redo()},i===now)))];
  const looks=[...styles('牆的樣式，門和窗戶會跟著換',LAND_LOOKS.map(c=>c[0]),'look',landPick.look,i=>landShot([[0,0,10+i],[1,0,30+i],[2,0,10+i]],3,1)),...styles('地板的樣式',LAND_FLOORS,'floor',landPick.floor,i=>landShot([0,1,2].flatMap(x=>[[x,0,i],[x,1,i]]),3,2))];
  const houses=[el('h3',{textContent:'一鍵小屋'}),group(...LAND_HOUSES.map(([n,w,h],i)=>{const a=landHouse(i,landPick.look,landPick.floor);return tile(landShot(a,w,h),`${n} ${w}×${h}`,a.reduce((s,c)=>s+landPrice(c[2]),0),()=>go('house',i))}))];
- if(landPlan)return e.append(...looks,...houses); /* 蓋到一半只要換樣式，或再放一間 */
- e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...houses,
+ if(landPlan)return e.append(...looks,...houses,...bagShelf(go)); /* 蓋到一半只要換樣式，或再放一間 */
+ e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...packMenu(go),...bagShelf(go),...houses,
   el('h3',{textContent:'自己畫，每格的價錢'}),group(...Object.keys(LAND_KINDS).map(k=>tile(landShot(row(k,k==='door'?1:3),k==='door'?1:3,1),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),...looks,
-  el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'拆掉自己蓋的，拿回一半的錢',onclick:()=>go('drop')}))}
+  el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'一格一格拆，拿回一半的錢',onclick:()=>go('drop')}))}
 /* 右上角的「蓋房子」、按 B，或站在空地上按按鈕 */
 function landShop(){if(C||landPlan||open())return;if(tab!=='land')counterTab=tab;tab='land';showShop();$('shelf').scrollTop=0}

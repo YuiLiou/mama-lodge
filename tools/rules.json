@@ -139,7 +139,27 @@
           "t": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40 && newData.val() % 1 === 0" },
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now" },
+          "s": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10 && newData.parent().child('t').val() >= 20 && newData.parent().child('t').val() < 30" },
           "$other": { ".validate": false }
+        }
+      },
+      "bags": {
+        "$k": {
+          "$id": {
+            ".write": "auth !== null && root.child('members/' + auth.uid + '/k').val() === $k && data.exists() !== newData.exists()",
+            ".validate": "$k.beginsWith('@') && $id.matches(/^b[0-9]$/) && newData.hasChildren(['o', 'w', 'h', 'c', 'at'])",
+            "o": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]+_[0-9]+$/) && root.child('world/land/' + newData.val() + '/by').val() === $k && !newData.parent().parent().parent().parent().child('land/' + newData.val()).exists()" },
+            "w": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40 && newData.val() % 1 === 0" },
+            "h": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40 && newData.val() % 1 === 0" },
+            "c": { ".validate": "newData.isString() && newData.val().length <= 600 && newData.val().length === newData.parent().child('w').val() * newData.parent().child('h').val() && newData.val().matches(/^[0-9a-zA-D_]+$/)" },
+            "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10" },
+            "s": {
+              ".validate": "newData.hasChildren()",
+              "$i": { ".validate": "$i.matches(/^d[0-9][0-9]?[0-9]?$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 10" }
+            },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
         }
       },
       "chat": {

@@ -39,6 +39,7 @@ function patch(path,v){
  else if(k.length===1)W[k[0]]=obj(v);
  else{let o=W[k[0]];for(const q of k.slice(1,-1))o=o[q]=obj(o[q]);const q=k.at(-1);if(v===null)delete o[q];else o[q]=v}
  if(!k.length||k[0]==='land')landSync(k[1]);
+ if(!k.length||k[0]==='bags')bagSync(k[1]);
  if(!k.length||k[0]==='items'||k[0]==='made')layout();
  if(!k.length||k[0]==='styles')paint();
  if(!k.length||k[0]==='people')crowd(k[1]);

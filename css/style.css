@@ -260,3 +260,12 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .giftDo{display:flex;gap:8px}.giftDo button{min-height:44px;padding:0 14px}#giftBox button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
 @media(max-height:480px){.friends{max-height:40dvh}#giftBox{padding:12px 18px}}
 @media(prefers-reduced-motion:reduce){#giftBtn.go{animation:none}}
+/* 拆整棟、背包（js/house/pack.js） */
+#landBar{grid-template-columns:repeat(6,1fr);gap:5px}@media(min-width:700px){#landBar{grid-template-columns:repeat(12,1fr)}}
+#landTop .danger{border-color:#d9434f;color:#ff9d97}#landTop button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){#landTop{gap:6px}#landTop button{padding:0 9px}}
+.packMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.packMenu button{padding:8px 10px;border-color:var(--gold);text-align:left;line-height:1.35}.packMenu b{display:block;color:var(--gold);font-size:1.1rem}.packMenu small{color:var(--mute);font-size:.85rem}
+.goods.bags{margin-bottom:18px}.goods.bags button>canvas{max-height:104px;object-fit:contain}
+/* 門牌（js/house/plate.js）：門上面的字，和寫字的視窗 */
+#tags span.plate{z-index:-1;padding:0 6px;border:2px solid #6b452e;background:#f3dfb0;color:#3d2616;font-size:.8rem;line-height:16px}
+#nameBox{margin-top:max(12px,12vh)}#nameBox input{font-size:16px}@media(max-height:480px){#nameBox{margin-top:8px}}

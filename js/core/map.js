@@ -40,8 +40,8 @@ const FURN=[
  ['deck','露台桌',30,20,1,1,6,'一壺紅茶，已經涼了。'],
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
-/* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、notes 字條、chat 公共頻道 */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},chat:{},notes:{},names:{},gifts:{}};
+/* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、bags 收進背包的房子、notes 字條、chat 公共頻道、gifts 還沒打開的禮物 */
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});

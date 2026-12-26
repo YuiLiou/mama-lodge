@@ -32,5 +32,10 @@ const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, 
   return event('/', W); };
 /* 三塊空地全部蓋滿就是這麼多格，再多人也不會超過 */
 const full = g.run('(()=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);return n})()');
+/* 背包和門牌：一棟 25 格的小屋、最大的一棟（120 格，連空格 600，每扇門都有門牌的情況不算）、門牌一塊 */
+const bagOf = (cells, box) => JSON.stringify({ o: '110_30', n: '阿明的家', w: box / 5, h: 5, c: 'a'.repeat(cells) + '_'.repeat(box - cells), s: { d22: '阿明的家' }, at }), bagSizeOf = (cells, box) => size('"b0":,') + size(bagOf(cells, box)), plateSize = size(',"s":"一二三四五六七八九十"');
+console.log(`\n登入時多下載：背包裡每棟小木屋 ${bagSizeOf(25, 25)} bytes，最大的一棟 ${bagSizeOf(120, 600)} bytes，門牌每塊最多 ${plateSize} bytes`);
+console.log(`  30 個帳號各收 2 棟小木屋、掛 2 塊門牌：多 ${(30 * 2 * (bagSizeOf(25, 25) + plateSize) / 1000).toFixed(1)} KB；30 個帳號背包都塞滿最大的 10 棟：多 ${Math.round(300 * bagSizeOf(120, 600) / 1000)} KB`);
+console.log(`整棟收或整棟蓋，每個線上的人要下載：25 格收 ${size(JSON.stringify(Object.fromEntries(Array.from({ length: 25 }, (_, i) => ['land/110_' + (20 + i), null])))) + bagSizeOf(25, 25)} bytes、蓋 ${25 * size(JSON.stringify({ 'land/110_30': { x: 110, y: 30, t: 10, by: '@一二三四五', at } }))} bytes`);
 console.log('\n每次登入要下載（每人練 3 個角色）');
 for (const [p, m, c] of [[11, 60, 600], [30, 150, 600], [100, 400, 600], [11, 60, 1500], [30, 150, full], [100, 400, full]]) { const b = snapshot(p, m, c); console.log(`${p} 個帳號、${m} 件家具、房子 ${c} 格\t${Math.round(b / 1000)} KB，一天登入 100 次用掉 ${(b * 100 / DAY * 100).toFixed(1)}%`); }
