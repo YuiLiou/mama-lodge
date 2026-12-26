@@ -1,6 +1,6 @@
 # 戰鬥調整：六件待辦
 
-2026-12-26 專案主人提出。**六件都做完、合併了，還沒上線。** 最後的數字以 levels.md 和程式為準，下面是當初的規格。 每一件都可以交給一個 agent 獨立完成。動手前先看 [CLAUDE.md](../CLAUDE.md) 和 [handoff.md](handoff.md)，現在的數字在 [levels.md](levels.md)。
+2026-12-26 專案主人提出。**六件都做完，2026-12-26 上線了。** 最後的數字以 levels.md 和程式為準，下面是當初的規格。 每一件都可以交給一個 agent 獨立完成。動手前先看 [CLAUDE.md](../CLAUDE.md) 和 [handoff.md](handoff.md)，現在的數字在 [levels.md](levels.md)。
 
 | 編號 | 要做的事 | 主要改的檔案 | 要重貼雲端規則 | Port |
 |---|---|---|---|---|
