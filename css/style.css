@@ -269,3 +269,9 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 門牌（js/house/plate.js）：門上面的字，和寫字的視窗 */
 #tags span.plate{z-index:-1;padding:0 6px;border:2px solid #6b452e;background:#f3dfb0;color:#3d2616;font-size:.8rem;line-height:16px}
 #nameBox{margin-top:max(12px,12vh)}#nameBox input{font-size:16px}@media(max-height:480px){#nameBox{margin-top:8px}}
+/* 閒晃（js/social/wander.js）：發呆時的按鈕、閒晃時的橫條。閒晃時先收起新手目標，左邊才不會太擠 */
+#wanderBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border-color:#8ff0df;background:#0f1a2bec;color:#c9f7ee;font-weight:700;line-height:1.25}
+#wanderBar{margin:0;max-width:100%;padding:6px 12px;background:#12443fec;border:2px solid #8ff0df;border-left-width:5px;line-height:1.35}#wanderBar b,#wanderBar small{display:block;text-wrap:balance}#wanderBar b{color:#c9f7ee}#wanderBar small{font-size:.85rem}
+#leftSide.strolling #tour{display:none}
+/* 橫拿手機放不下三排：加點、禮物、新手目標有兩個在時，閒晃的按鈕先不出現（回首頁選單和 L 還是能用） */
+@media(max-height:480px){#wanderBar small{display:none}#pointBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#giftBtn:not([hidden])~#tour:not([hidden])~#wanderBtn,#pointBtn:not([hidden])~#giftBtn:not([hidden])~#wanderBtn{display:none}}

@@ -28,7 +28,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     showModal() { this.open = true; } close() { this.open = false; } focus() {} blur() {} remove() {} scrollIntoView() {} setPointerCapture() {}
   }
   const document = { hidden: false, activeElement: null, documentElement: new El(), getElementById: id => ids[id] ??= new El(), createElement: t => new El(t),
-    querySelectorAll: () => [], querySelector: q => q === 'dialog[open]' ? Object.values(ids).find(e => e.open) || null : null, addEventListener() {} };
+    querySelectorAll: () => [], querySelector: q => { if (q === 'dialog[open]') for (const k in ids) if (ids[k].open) return ids[k]; return null; }, addEventListener() {} };
   const never = () => new Promise(() => {}), saved = phone, open = new Set(), timers = new Set();
   /* 真的連線：照規格讀伺服器送來的 event 和 data */
   class Stream {
@@ -40,7 +40,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   const ctx = vm.createContext({ document, console, crypto: plain ? undefined : crypto.webcrypto, TextEncoder, URLSearchParams, Image: live ? class extends El { set src(v) { queueMicrotask(() => this.onload && this.onload()); } } : class extends El {}, EventSource: live ? Stream : class { addEventListener() {} close() {} }, fetch: live ? (...a) => fetch(...a) : never,
     localStorage: { getItem: k => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; } }, location: { origin: live || 'http://test', hostname: host, search, reload() {} }, matchMedia: () => ({ matches: false }),
     innerWidth: width, innerHeight: height, performance: { now: () => 0 }, requestAnimationFrame() {}, setInterval() {}, setTimeout: live ? (f, ms) => { const t = setTimeout(f, ms); timers.add(t); return t; } : () => 0, clearTimeout: live ? clearTimeout : () => {},
-    addEventListener: (k, f) => (events[k] ??= []).push(f), record: (p, v) => writes.push([p, JSON.parse(JSON.stringify(v))]) });
+    addEventListener: (k, f, first) => { const a = events[k] ??= []; f.first = !!first; a.splice(first ? a.filter(q => q.first).length : a.length, 0, f); }, /* 第三個參數是 true 的先跑，和瀏覽器一樣 */ record: (p, v) => writes.push([p, JSON.parse(JSON.stringify(v))]) });
   ctx.window = ctx.top = ctx;
   if (!live) vm.runInContext('{let s=' + (20271231 + seed) + ';Math.random=()=>(s=s*16807%2147483647)/2147483647;let t=Date.UTC(2026,11,31,12)+' + seed * 36e5 + ';Date.now=()=>t;globalThis.pass=ms=>{t+=ms}}', ctx);
   for (const { f, code } of sources) vm.runInContext(cloud ? code.replace(/^const CLOUD=.*$/m, `const CLOUD={db:'${cloud}',key:'x'};`) : code, ctx, { filename: f });

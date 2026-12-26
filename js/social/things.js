@@ -7,7 +7,7 @@ const THING_ORDER=[4,0,5,1,6,2,7,3,8],thingTold={};
 const THING_HMM=[['odd','p:你好？','i:……你剛剛是在跟我說話嗎？']]; /* 新商品還沒寫台詞時先用這段 */
 const thingOwn=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 const thingBase=f=>thingOwn(f.made?GOODS_TALK:THING_TALK,f.made?f.t:f.id)||THING_HMM;
-const thingFan=(k,f,r=roleOf(k))=>f.made?(GOODS[f.t].own===r||f.t==='art'&&f.k===k)&&thingOwn(OWNER_TALK,f.t):thingOwn(FAN_TALK,r+' '+f.id);
+const thingFan=(k,f,r=roleOf(k))=>f.made?(GOODS[f.t].own===r||f.t==='art'&&f.k===k)&&thingOwn(OWNER_TALK,f.t)||thingOwn(GOODS_FAN,r+' '+f.t):thingOwn(FAN_TALK,r+' '+f.id);
 const thingData=f=>obj((f.made?W.made:W.items)[f.id]);
 const justDyed=o=>o.px===0&&o.py===0; /* 換顏色時民宿組會把 px、py 都寫成 0（屋裡沒有這一格） */
 /* 物品旁邊兩格半內，離得最近的離線的人 */

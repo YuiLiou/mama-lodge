@@ -11,6 +11,7 @@ function update(dt){
  for(const k in P){if(k===me)continue;const p=P[k],dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>.5){const v=Math.min(d,Math.max(p.v,20)*dt);p.x+=dx*v/d;p.y+=dy*v/d;p.walk+=dt*8}else p.walk=0}
  if(!playing)return;
  let mx=0,my=0;if(!C&&!S.z&&!open()){mx=(keys.has('r')?1:0)-(keys.has('l')?1:0)+joy.x;my=(keys.has('d')?1:0)-(keys.has('u')?1:0)+joy.y}
+ const auto=wanderTick(dt);if(auto)[mx,my]=auto; /* 閒晃（social/wander.js）：角色自己走 */
  const m=Math.hypot(mx,my);
  if(boatTick(dt,mx,my))s.walk=0;
  else if(m>.15){if(m>1){mx/=m;my/=m}const v=92*dt,nx=s.x+mx*v,stuck=block(s.x,s.y);let ny=s.y;

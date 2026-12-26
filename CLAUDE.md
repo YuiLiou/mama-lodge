@@ -124,6 +124,8 @@
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
 | `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
 | `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`buy`、`point`、`boat`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
+| `wandering(k)`、`wanderStart()`、`wanderStop(原因)` | social/wander.js | 某個人是不是在閒晃、開始、停止。任何操作、開視窗、受傷、換角色、斷線都會自動停，新功能通常不用管（[docs/wander.md](docs/wander.md)） |
+| `GOODS_FAN` | social/thing-lines.js | 某個角色遇到櫃檯買的家具時的專屬對白，鍵是「角色 商品代號」。原有家具用 `FAN_TALK` |
 | `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
 
 ## 不能破壞的事
@@ -134,7 +136,7 @@
 - **人和角色**：用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
 - **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。房間密碼和密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
 - **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。背包用 `BAG_CODE`（house/pack.js）把代號存成字，順序也不能改。
-- **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
+- **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。`people` 的 `x` 平常是整數，多 0.5 代表在閒晃，不要拿去做別的用途。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。上線時**先請專案主人重貼規則，再放新網頁**。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。
 - **畫面**：先看 375 寬的手機。鏡頭跟著人，不要顯示整棟全景。按鈕至少 44px。角色名字不要推測性別。
@@ -151,4 +153,4 @@
 
 坐船和多人同步的檢查在 `tests/boat.test.js`，上岸、空地、地名和小地圖在 `tests/map.test.js`。兩個檔案共用 `tests/net.js` 的 `Net`，可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
-寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。
+寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。閒晃的檢查在 `tests/wander.test.js`。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`，拆整棟、背包、門牌在 `tests/house.test.js`（後半會連到自己開的本機伺服器）。

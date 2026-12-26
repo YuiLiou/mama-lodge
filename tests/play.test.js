@@ -31,6 +31,9 @@ try {
   t('家具至少 2 段', h.run('furn.every(f=>THING_TALK[f.id].length>=2&&THING_TALK[f.id].length<=4)')); t('商品有台詞', h.run('ware.every(f=>GOODS_TALK[f.t].length>=1&&GOODS_TALK[f.t].length<=4)'));
   t('專屬家具遇到主人', h.run('Object.keys(GOODS).filter(t=>GOODS[t].own).every(t=>OWNER_TALK[t]&&thingFan(WHO[GOODS[t].own],ware.find(f=>f.t===t),GOODS[t].own))'));
   t('合得來的組合都存在', h.run("Object.keys(FAN_TALK).every(q=>CAST[q.split(' ')[0]]&&furn.some(f=>f.id===q.split(' ')[1]))"));
+  t('遇到商品的專屬段落都存在', h.run("Object.keys(GOODS_FAN).every(q=>{const[r,t]=q.split(' ');return CAST[r]&&GOODS[t]&&!GOODS[t].own&&thingFan(WHO[r],ware.find(f=>f.t===t),r)===GOODS_FAN[q]})"));
+  t('電玩和相機', h.run("['switch','psfive','camera'].map(t=>[GOODS[t].n,GOODS[t].p>=320&&GOODS[t].p<=480,GOODS[t].w<=2&&GOODS[t].d===1,/^[a-z]{1,12}$/.test(t),GOODS_TALK[t].length>=2,KEYS.some(r=>GOODS_FAN[r+' '+t])].join('/')).join()"), ['Switch', 'PS5', 'Sony 相機'].map(n => n + '/true'.repeat(5)).join());
+  t('同名的原有家具不會說到商品的話', h.run("KEYS.every(r=>furn.every(f=>!thingFan(WHO[r],f,r)||FAN_TALK[r+' '+f.id]))"));
   t('每個角色有四種反應', h.run("KEYS.every(k=>['sad','brag','ask','odd'].every(m=>THING_REPLY[k][m].length))"));
   /* 走一輪：第一次是第一段，之後換段，輪完從頭；中途再按就跳下一句 */
   h.run("S.x=16*16;S.y=20*16;W.items={};W.made={};layout();for(const k in P)if(k!==WHO.kucha)P[k].on=true;globalThis.seen=[];for(let i=0;i<4;i++){talkTo(F.fridge);seen.push(talked.split('.')[1][0]);cues=[]}");
@@ -549,7 +552,7 @@ async function homes() {
   const walkIn = "read=async()=>null;listen=()=>{online=true;first&&first()};";
 
   { const { g, r, go, page } = await start('guagua');
-    t('平常看得到按鈕', r("$('homeBtn').hidden"), false); r("$('homeBtn').onclick()"); t('先跳出確認', r("$('goHome').open") && page(), '回到首頁？,回首頁,繼續玩'); t('說進度會保留', r("$('homeText').textContent"), '你的進度都會保留。'); t('預設停在繼續玩', r("$('homeActs').children[1].autofocus")); t('開視窗時按鈕收起來', r("$('homeBtn').hidden"));
+    t('平常看得到按鈕', r("$('homeBtn').hidden"), false); r("$('homeBtn').onclick()"); t('先跳出確認', r("$('goHome').open") && page(), '回到首頁？,回首頁,繼續玩,讓角色自己閒晃'); t('說進度會保留', r("$('homeText').textContent"), '你的進度都會保留。'); t('預設停在繼續玩', r("$('homeActs').children[1].autofocus")); t('開視窗時按鈕收起來', r("$('homeBtn').hidden"));
     r('press(1);ui()'); t('繼續玩就關掉，什麼都沒寫', r("!$('goHome').open&&playing&&reloads===0") && g.writes.length, 0);
     key(g, 'Digit0'); t('按 0 也是先確認', r("$('goHome').open&&playing")); key(g, 'Digit0'); t('再按 0 關掉', r("$('goHome').open"), false); t('說明有 0', r("GUIDE.some(([k,t])=>k[0]==='0'&&t==='回首頁')"));
     r("S.y=400;S.x=344;tryOut('chair',2)"); t('搬家具時隱藏', r("!!C&&$('homeBtn').hidden")); r('showHome()'); t('搬家具時打不開', r("$('goHome').open"), false); key(g, 'Digit0'); t('快捷鍵也打不開', r("$('goHome').open"), false); r("put_down(false);$('shop').close();ui()"); t('放下就回來', r("$('homeBtn').hidden"), false);

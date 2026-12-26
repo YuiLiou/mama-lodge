@@ -19,9 +19,15 @@ const DAY = 360e6;
 /* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻 */
 const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * (2 * REPLY + n * purse)); };
 const boats = (n, caps = Math.min(2, n)) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return caps * per * one(sail) + (n - caps) * 6 * one(ride); };
+/* 閒晃：真的讓一個角色在民宿裡閒晃半小時（旁邊有 10 個人），量平均每分鐘走幾秒、走幾趟。
+   每趟停下來多傳一次（最後的位置和聊天一起），其他時間和站著不動一樣 */
+const w = load(); w.run("join('lulu','@閒晃');for(let i=0;i<10;i++){const x=(5+i*3+(i>7?3:0))*T+8,y=(i%2?8:21)*T+11;P['@'+i]={r:KEYS[i],x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:9e15,v:20}}S.y-=48;online=true;wanderStart();globalThis.walked=0;globalThis.trips=0;globalThis.was=false;for(let i=0;i<54000;i++){step(1,false);const go=!!wanderNow.path;if(go){walked+=1/30;if(!was)trips++}was=go}");
+const walk = w.run("walked/30"), trips = w.run('trips/30'), stroll = n => n * (walk / (g.run(`gapFor(${n})`) / 1000) + 6 * (1 - walk / 60) + trips) * (REPLY + n * (move + 2)); /* x 多了 .5，兩個字 */
+const still = n => n * 6 * (REPLY + n * move);
 const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
-console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n空船停在對岸或叫船：那個人每次多 ${noted} bytes，最多 ${g.run('BOAT_STAY/6e4')} 分鐘\n\n線上人數\t一般玩\t一直打怪\t坐船`);
-for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}`);
+console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n空船停在對岸或叫船：那個人每次多 ${noted} bytes，最多 ${g.run('BOAT_STAY/6e4')} 分鐘\n閒晃：平均每分鐘走 ${walk.toFixed(1)} 秒、${trips.toFixed(1)} 趟\n\n線上人數\t一般玩\t一直打怪\t坐船\t全員閒晃`);
+for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}\t${time(DAY / stroll(n))}`);
+const mb = b => (b * 60 / 1e6).toFixed(1) + ' MB'; console.log(`\n11 個人一小時：一般玩 ${mb(rate(11, .3, 3))}、一直打怪 ${mb(rate(11, .85, 14))}、全員閒晃 ${mb(stroll(11))}、全員站著不動 ${mb(still(11))}`);
 
 /* 每次登入或重新整理，都要把整間民宿下載一次。帳號只會增加，所以估算有多少帳號時會變多大 */
 const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
