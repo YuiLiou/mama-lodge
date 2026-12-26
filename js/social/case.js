@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 小案件 ─────────
-   一個人就能解的推理：角色變成 NPC 站在民宿各處，去問話、檢查現場，劃掉不可能的人，說出是誰、幾點、什麼腳印。設計見 docs/case.md，台詞在 case-lines.js。
+   一個人就能解的推理：角色變成 NPC 站在民宿各處，去問話、檢查現場，劃掉不可能的人，說出是誰、幾點、什麼腳印。設計見 docs/case.md，台詞在 case-lines.js，說話的框框在 npc-talk.js。
    ・題目由台灣日期算出來，每天一題、大家同一題，解題過程不傳任何資料；進度只留在這支裝置（store 的 case，每個帳號分開）
    ・四個人用兩種方式各分成兩組（那時候在不在露台、穿什麼），兩種分法不一樣，所以剛好剩一個人
    ・NPC 是角色，不是玩家：只畫在自己的畫面上，不擋路、不傳到雲端，代號是 ~ 加角色（~lulu）。
@@ -48,24 +48,29 @@ const caseMan=id=>caseMen().find(m=>m.id===id)||null;
 const caseManName=r=>CAST[r].n+(roleOf(me)===r?'的分身':''); /* 自己也在扮演這個角色 */
 const caseWhere=id=>{const m=caseIsMan(id)&&casePlace()[id],f=F[id];return ROOMS[m?look[at(m.x/T|0,m.y/T|0)]:look[at(f.x,f.y)]]?.[0]||'民宿裡'};
 /* 這個人現在能做什麼：{word 按鈕上的字, mark 要不要畫放大鏡, run}。LuLu 負責接案、線索本、看結局，還有轉述不見了的東西 */
-function caseManTask(r){const o=caseNow(),id='~'+r;if(talking(id))return{word:'下一句',run:()=>skipLine(id)};
+function caseManTask(r){const o=caseNow();
  if(r!=='lulu')return o.got.includes(r)?{word:'聊聊',run:()=>caseChat(r)}:{word:'詢問',mark:true,run:()=>caseFind(r)};
- if(!o)return{word:'接案',mark:true,run:caseTake};if(o.done)return{word:'看結局',run:caseOpen};
+ if(!o)return{word:'接案',mark:true,run:caseTake};if(o.done)return{word:'看結局',run:caseEnding};
  const lost=caseLost(o);return lost?{word:'問線索',mark:true,run:()=>caseFind(lost)}:{word:'線索本',mark:o.got.length===CASE_IDS.length,run:caseOpen}}
 const caseLost=o=>CASE_IDS.find(id=>!o.got.includes(id)&&!caseIsMan(id)&&!caseHome(F[id]));
 /* core/update.js 找最近的東西時會問；(px,py) 是面前的那一點。減 12 是讓人比旁邊的家具優先 */
 function caseNear(px,py){let best=null;for(const m of caseMen()){if(Math.hypot(m.x-S.x,m.y-S.y)>=30)continue;const d=Math.hypot(m.x-px,m.y-py)-12;if(!best||d<best.d)best={npc:m.r,x:m.x,y:m.y-32,d}}
  if(best){const q=caseManTask(best.npc);best.word=q.word;best.use=()=>{if(playing&&!S.z){caseTurn(best);q.run()}}}return best}
 function caseTurn(m){const x=m.x-S.x,y=m.y+32-S.y;S.dir=Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0)}
-/* 問完之後的閒聊，只有自己看得到：先說自己的，再演和我現在角色的那一段（lines.js 的 DUET） */
+/* 說話：某個 NPC、我自己 */
+const caseSpeak=(r,text)=>[r,caseManName(r),text],caseMe=text=>[roleOf(me),nick(me),text];
+/* 問完之後的閒聊：先說自己的，再演和我現在角色的那一段（lines.js 的 DUET） */
 const caseTold={};
-function caseChat(r){const id='~'+r,mine=roleOf(me),n=caseTold[r]=((caseTold[r]??-1)+1)%2;if(!n)return perform(me,id,[[id,(CASE_FOLK[r]||CASE_SEEN[r]).say]]);
- if(mine===r)return perform(me,id,CASE_TWIN.map(l=>[l[0]==='p'?me:id,selfWord(r,l.slice(2))]));
- const flip=KEYS.indexOf(mine)>KEYS.indexOf(r),d=DUET[flip?r+' '+mine:mine+' '+r]||[];perform(me,id,d.map(l=>[(l[0]==='a')!==flip?me:id,l.slice(2)]))}
+function caseChat(r){const mine=roleOf(me),n=caseTold[r]=((caseTold[r]??-1)+1)%2;if(!n)return npcSay([caseSpeak(r,(CASE_FOLK[r]||CASE_SEEN[r]).say)]);
+ if(mine===r)return npcSay(CASE_TWIN.map(l=>(l[0]==='p'?caseMe:s=>caseSpeak(r,s))(selfWord(r,l.slice(2)))));
+ const flip=KEYS.indexOf(mine)>KEYS.indexOf(r),d=DUET[flip?r+' '+mine:mine+' '+r]||[];npcSay(d.map(l=>(l[0]==='a')!==flip?caseMe(l.slice(2)):caseSpeak(r,l.slice(2))))}
 
 /* ───────── 找線索 ───────── */
-function caseTake(){if(!caseFree()||caseNow()||!clockAt)return;caseStart();caseGo('open')}
-function caseFind(id){const o=caseNow();if(!caseFree()||!o||o.done||o.got.includes(id))return;o.got.push(id);caseSave();caseSaid=id;caseGo('clue')}
+function caseTake(){if(!caseFree()||caseNow()||!clockAt)return;caseStart();npcSay(CASE_LULU.open.map(s=>caseSpeak('lulu',s)))}
+/* 聽完最後一句才會記進線索本，中途離開就要再問一次 */
+function caseFind(id){const o=caseNow();if(!caseFree()||!o||o.done||o.got.includes(id))return;const text=caseClue(id,caseMake(o.n));
+ npcSay(caseIsMan(id)?[caseSpeak(id,text)]:caseHome(F[id])?[[null,F[id].n,text]]:[caseSpeak('lulu',caseFill(CASE_LULU.told,{f:F[id].n})),caseSpeak('lulu',text)],()=>{if(caseNow()!==o||o.got.includes(id))return;
+  o.got.push(id);caseSave();const n=CASE_IDS.length-o.got.length;toast(n?`記在線索本了，還有 ${n} 條線索`:'線索到齊了！打開線索本說出答案')})}
 /* 物品選單：派對餐桌也能接案，現場的東西可以檢查 */
 function caseItem(f){const o=caseNow();if(f.id==='buffet')return!clockAt?null:!o?['調查甜甜圈失竊案',caseTake]:o.done?['看今天的案件',caseOpen]:['打開線索本',caseOpen];
  return o&&!o.done&&Object.hasOwn(CASE_TRACE,f.id)&&!o.got.includes(f.id)&&caseHome(f)?['檢查',()=>caseFind(f.id)]:null}
@@ -79,14 +84,11 @@ let caseHints=0;
 function caseHint(o){const id=CASE_IDS.find(id=>!o.got.includes(id));if(!id)return CASE_LULU[caseHints++%2?'mark':'hour'];const man=caseIsMan(id);
  return caseFill(CASE_LULU[man?'ask':caseHome(F[id])?'look':'left'],{f:man?caseManName(id):F[id].n,r:caseWhere(id)})}
 
-/* ───────── 視窗 ───────── 五頁：open 開場、clue 剛找到的線索、book 線索本、ask 說出答案、end 結局 */
+/* ───────── 視窗 ───────── 三頁：book 線索本、ask 說出答案、end 結局 */
 MENUS.push('case');
-let casePage='book',caseSaid='',casePick={};
+let casePage='book',casePick={};
 const caseFree=()=>playing&&!S.z&&!S.b&&!C&&!landPlan&&!open();
 const caseFace=r=>{const i=new Image;i.src=FACE[r].src;i.alt='';i.className='px';return i};
-/* 某個角色說的話 */
-const caseTalk=(r,name,cls,...a)=>el('div',{className:'caseSay '+cls},caseFace(r),el('div',{},el('b',{textContent:name}),...a.map(textContent=>el('p',{textContent}))));
-const caseLulu=(...a)=>caseTalk('lulu',caseManName('lulu'),'',...a);
 function caseOpen(){if(!caseFree()||!caseNow())return;casePage=caseNow().done?'end':'book';caseShow()}
 function caseGo(page){casePage=page;caseShow()}
 function caseShow(){$('caseNote').textContent='';casePaint();if(!$('case').open)show('case');$('case').scrollTop=0;const b=$('caseActs').querySelectorAll('button:not([disabled])')[0];if(b)b.focus()}
@@ -99,10 +101,6 @@ const caseClueRow=(id,q)=>el('li',{},el('b',{textContent:caseIsMan(id)?caseManNa
 /* 一排只能選一個的按鈕 */
 const caseChoose=(key,text,list,cls='')=>el('section',{className:cls},el('h3',{textContent:text}),el('div',{className:'casePick'},...list.map(([v,...kids])=>{const b=el('button',{type:'button',onclick(){casePick[key]=v;$('caseNote').textContent='';casePaint()}},...kids);b.setAttribute('aria-pressed',String(casePick[key]===v));return b})));
 const CASE_PAGE={
- open:()=>[CASE_NAME,[caseLulu(...CASE_LULU.open),el('p',{className:'hint',textContent:CASE_LULU.how})],[caseShut('開始調查'),itemBtn('看線索本',()=>caseGo('book'))]],
- clue(o,q){const id=caseSaid,all=o.got.length===CASE_IDS.length,text=caseClue(id,q),lost=!caseIsMan(id)&&!caseHome(F[id]);
-  return[lost?'LuLu 先看過了':caseIsMan(id)?`詢問${caseManName(id)}`:`檢查${F[id].n}`,[...(lost?[caseLulu(caseFill(CASE_LULU.told,{f:F[id].n}))]:[]),caseIsMan(id)?caseTalk(id,caseManName(id),'own',`「${text}」`):el('p',{className:'caseQuote',textContent:text}),el('p',{className:'hint',textContent:all?CASE_LULU.all:`記在線索本了，還有 ${CASE_IDS.length-o.got.length} 條線索。`})],
-   all?[itemBtn('打開線索本',()=>caseGo('book'),'go'),caseShut('先關起來','alt')]:[caseShut(),itemBtn('打開線索本',()=>caseGo('book'))]]},
  book(o,q){const all=o.got.length===CASE_IDS.length,rest=CASE_IDS.filter(id=>!o.got.includes(id)&&!CASE_WHO.includes(id)),tell=o.got.filter(id=>!CASE_WHO.includes(id));return[CASE_NAME,[
    el('h3',{textContent:`線索 ${o.got.length}／${CASE_IDS.length}`}),el('ul',{className:'caseClues'},...tell.map(id=>caseClueRow(id,q)),...(rest.length?[el('li',{className:'none',textContent:'還沒找：'+rest.map(id=>caseIsMan(id)?`${caseManName(id)}（${caseWhere(id)}）`:caseHome(F[id])?`${F[id].n}（${caseWhere(id)}）`:`${F[id].n}（問 LuLu）`).join('、')})]:[])),
    el('h3',{textContent:'嫌疑人'}),el('ul',{className:'caseFolk'},...CASE_WHO.map((r,i)=>{const off=o.off.includes(i),c=caseTea(i,q),b=itemBtn(off?'放回來':'劃掉',()=>{o.off=off?o.off.filter(j=>j!==i):[...o.off,i];caseSave();casePaint()});b.setAttribute('aria-label',`${b.textContent}${caseName(i)}`);
@@ -113,12 +111,15 @@ const CASE_PAGE={
    caseChoose('hour','幾點動手的？',CASE_HOUR.map((s,i)=>[i,el('span',{textContent:s})])),caseChoose('mark','留下什麼腳印？',CASE_MARK.map((s,i)=>[i,el('span',{textContent:s})])))],
    [Object.assign(itemBtn(left?`還有 ${left} 題沒選`:'就是這樣！',()=>caseAnswer(who,hour,mark),'go'),{disabled:!!left}),itemBtn('回線索本',()=>caseGo('book'))]]},
  end(o,q){const r=CASE_WHO[q.who];return['破案了！',[
-   caseLulu(CASE_LULU.win),el('div',{className:'caseSay own'},caseFace(r),el('div',{},el('b',{textContent:`犯人是${caseName(q.who)}`}),el('p',{textContent:`「${CASE_FOLK[r].own}」`}),...(roleOf(me)===r?[el('p',{textContent:selfWord(r,CASE_LULU.self)})]:[]))),
-   el('p',{className:'caseRank'},'你的稱號：',el('b',{textContent:caseRank(o)})),el('p',{textContent:`紫柔說的那件事，後來也弄清楚了：${CASE_FOLK[CASE_WHO[q.odd]].why}`}),caseLulu(CASE_LULU.end),el('p',{className:'hint',textContent:'明天會有新的線索，犯人也不一定是同一個。'})],
+   el('div',{className:'caseSay own'},caseFace(r),el('div',{},el('b',{textContent:`犯人是${caseName(q.who)}`}),el('p',{textContent:`${CASE_HOUR[q.hour]}動手，留下${CASE_MARK[q.mark]}的印子。`}))),
+   el('p',{className:'caseRank'},'你的稱號：',el('b',{textContent:caseRank(o)})),el('p',{className:'hint',textContent:'明天會有新的線索，犯人也不一定是同一個。'})],
    [Object.assign(itemBtn(caseTelling?'送出中……':o.told?'已經告訴大家了':'告訴大家',caseTell,'alt'),{disabled:o.told||caseTelling}),caseShut('關閉')]]}
 };
+/* 結局：LuLu、犯人自白、紫柔說明八卦，都說完才看稱號 */
+function caseEnding(){const o=caseNow();if(!o||!o.done)return;const q=caseMake(o.n),r=CASE_WHO[q.who];
+ npcSay([caseSpeak('lulu',CASE_LULU.win),caseSpeak(r,CASE_FOLK[r].own),...(roleOf(me)===r?[caseMe(selfWord(r,CASE_LULU.self))]:[]),caseSpeak('zirou',CASE_SEEN.zirou.why+CASE_FOLK[CASE_WHO[q.odd]].why),caseSpeak('lulu',CASE_LULU.end)],()=>caseGo('end'))}
 function caseAnswer(who,hour,mark){const o=caseNow();if(!o||o.done||o.got.length<CASE_IDS.length)return'';const q=caseMake(o.n),r=caseJudge(q,who,hour,mark);
- if(r==='win'){o.done=true;caseSave();caseGo('end');return r}
+ if(r==='win'){o.done=true;caseSave();$('case').close();caseEnding();return r}
  o.miss++;caseSave();$('caseNote').textContent='LuLu：'+caseFill(CASE_LULU[r],{x:caseName(who),m:CASE_MARK[q.mark],o:CASE_MARK[1-q.mark]});return r}
 /* 在頻道說一句，不會說出犯人 */
 let caseTelling=false;
