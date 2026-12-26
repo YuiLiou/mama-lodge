@@ -28,9 +28,9 @@ const MOVE={
   {r:100,need:true,every:.5,first:0,tick(p,u,mine){const o=around(100,p)[0];if(!o)return;mark(u,o);if(mine)smite(u,o,4+STR())}},
   {r:100,need:true,go(p,u){for(const o of around(100,p))freeze(o,4.3)},end(p,u,mine){if(mine)hitAll(u,around(100,u),16+STR()*3)}}],
  mama:[
-  {r:95,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(95,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)smite(u,q,8+STR())}))}}},
-  {r:90,need:true,aim:true,go(p,u,mine){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2});later(.45+i*.12,()=>ifStill(o,q=>{if(mine)smite(u,q,16+STR()*3)}))})}},
-  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,13+STR())}}}],
+  {r:95,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(95,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)smite(u,q,12+STR()*2)}))}}},
+  {r:90,need:true,aim:true,go(p,u,mine){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2});later(.45+i*.12,()=>ifStill(o,q=>{if(mine)smite(u,q,22+STR()*4)}))})}},
+  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,24+STR()*3)}}}],
  gage:[
   {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120).slice(0,3)){for(let i=0;i<5;i++)fx.push({c:'#fff',big:true,x:o.x+(i-2)*5,y:o.y-46-i*5,vx:0,vy:110,life:.4});smite(u,o,15+INT()*4)}}},
   {r:90,need:true,go(p,u){for(const o of around(90,p))freeze(o,4,o.x,o.y,'z')}},
