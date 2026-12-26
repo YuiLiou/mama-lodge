@@ -13,10 +13,10 @@ function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||ope
 /* ───────── 快捷鍵 ─────────
    PRESS：按一下做一件事。WINDOWS：開視窗，開著同一個視窗時再按一次就關掉 */
 const tapOn=id=>{const b=$(id);if(!b.disabled&&b.onclick)b.onclick()};
-const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>cast(2),Numpad1:()=>cast(0),Numpad2:()=>cast(1),Numpad3:()=>cast(2),Digit4:()=>drink('h'),Digit5:()=>drink('p'),Numpad4:()=>drink('h'),Numpad5:()=>drink('p'),KeyM:()=>toggleMusic()};
+const PRESS={KeyQ:()=>cast(0),Digit1:()=>cast(0),Digit2:()=>cast(1),Digit3:()=>cast(2),Numpad1:()=>cast(0),Numpad2:()=>cast(1),Numpad3:()=>cast(2),Digit4:()=>drink('h'),Digit5:()=>drink('p'),Numpad4:()=>drink('h'),Numpad5:()=>drink('p'),KeyP:()=>toggleMusic()};
 const WINDOWS={KeyB:['shop',()=>tapOn('shopBtn')],KeyN:['write',()=>tapOn('noteBtn')],KeyV:['news',()=>tapOn('feedBtn')],KeyC:['team',()=>tapOn('here')],KeyR:['roles',()=>showRoles()],KeyT:['chat',()=>showChat()],KeyH:['help',()=>showKeys()]};
 /* 畫面上的說明：[按鍵, 做什麼]。名稱會變的（招式）用函式 */
-const GUIDE=[[['W','A','S','D'],'走路和選選項，方向鍵也可以'],[['空白','E','Enter'],()=>`攻擊（${jobOf(roleOf(me)).hit}），或是跟旁邊的人和東西互動`],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[roleOf(me)][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),...['h','p'].map(k=>[[POTION[k].key],()=>`喝${POTION[k].n}（${POTION[k].kind}），剩 ${flask[k]} 瓶`]),[['B'],'商店'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['R'],'換角色'],[['T'],'公共頻道'],[['M'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
+const GUIDE=[[['W','A','S','D'],'走路和選選項，方向鍵也可以'],[['空白','E','Enter'],()=>`攻擊（${jobOf(roleOf(me)).hit}），或是跟旁邊的人和東西互動`],...[0,1,2].map(i=>[i?[i+1]:[1,'Q'],()=>`招式「${SKILL[roleOf(me)][i][0]}」${levelOf(me)<UNLOCK[i]?`，${UNLOCK[i]} 級學會`:''}`]),...['h','p'].map(k=>[[POTION[k].key],()=>`喝${POTION[k].n}（${POTION[k].kind}），剩 ${flask[k]} 瓶`]),[['B'],'蓋房子'],[['N'],'寫字條和留言'],[['V'],'最近動態'],[['C'],'大家的能力'],[['R'],'換角色'],[['T'],'公共頻道'],[['P'],'音樂開關'],[['H','?'],'這個說明'],[['Esc'],'關掉視窗']];
 function showKeys(){if(!playing||C||open())return;$('helpTour').hidden=!tourHidden();$('helpList').replaceChildren(...GUIDE.flatMap(([k,t])=>[el('dt',{},...k.map(c=>el('kbd',{textContent:c}))),el('dd',{textContent:typeof t==='string'?t:t()})]));show('help')}
 const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].includes(e.target&&e.target.tagName)||!!(e.target&&e.target.isContentEditable);
 const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
@@ -33,9 +33,9 @@ function menuKey(e,d){const m=MENUS.map($).find(m=>m.open);if(!m)return false;co
  return false}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();held=false;return}if(!playing||typing(e))return;
  const d=MAP[e.code],code=e.key==='?'||e.key==='？'?'KeyH':e.code,w=WINDOWS[code],button=e.target&&e.target.tagName==='BUTTON';
- if(open()){if(menuKey(e,d))e.preventDefault();else if(w&&!e.repeat&&$(w[0]).open){e.preventDefault();$(w[0]).close()}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
+ if(open()){if(menuKey(e,d))e.preventDefault();else if(w&&!e.repeat&&$(w[0]).open){e.preventDefault();$(w[0]).close()}else if(code==='KeyP'&&!e.repeat)PRESS.KeyP();return}
  if(landPlan)return landKey(e,d);
- if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(isUse(e)&&!button){e.preventDefault();if(!e.repeat)put_down(true)}else if(code==='KeyM'&&!e.repeat)PRESS.KeyM();return}
+ if(C){if(d){e.preventDefault();aim(C.x+STEP[d][0],C.y+STEP[d][1])}else if(e.code==='Escape')put_down(false);else if(isUse(e)&&!button){e.preventDefault();if(!e.repeat)put_down(true)}else if(code==='KeyP'&&!e.repeat)PRESS.KeyP();return}
  if(d){keys.add(d);e.preventDefault()}
  else if(w||PRESS[code]){e.preventDefault();if(!e.repeat)(w?w[1]:PRESS[code])()}
  else if(isUse(e)&&(!button||e.target===$('act'))){e.preventDefault();if(!e.repeat){if(armed()){held=true;swing()}else interact()}}});

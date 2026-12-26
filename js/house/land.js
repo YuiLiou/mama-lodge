@@ -7,7 +7,7 @@
      20–27 門  ：和牆同樣的順序（28、29 保留）
      30–37 窗戶：和牆同樣的順序
      38 圍籬   39 小路
-   這個檔案管資料、畫圖和商店分頁；蓋房子的操作在 land-plan.js */
+   這個檔案管資料、畫圖和選單；蓋房子的操作在 land-plan.js */
 const LAND_FLOORS=[...FLOORS.slice(1,10),'石板'];
 /* [名稱, 牆面, 上緣, 牆腳, 牆腳線, 直紋]，前六種和民宿的牆一樣 */
 const LAND_LOOKS=[...WALLS.slice(0,6),['磚牆','#b0563f','#d68a6c','#7e3a2c','#5c271e','#93452f'],['石牆','#8d95a3','#b9c0cc','#626a79','#474e5c','#7b8392']];
@@ -109,13 +109,13 @@ function landSnow(g,cx,cy,t){const Y=LAND*T-cy;if(Y>VH)return;const W0=LODGE*T,H
 const LAND_HOUSES=[['小木屋',5,5,[[1,1],[3,1]]],['兩人房',7,6,[[1,1],[5,1],[2,0],[4,0]]],['大房子',9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];
 /* 外框、門和地板，回傳 [橫, 直, 代號] */
 function landHouse(i,look,ground){const[,w,h,wins]=LAND_HOUSES[i],a=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)a.push([x,y,x&&y&&x<w-1&&y<h-1?ground:y===h-1&&x===w>>1?20+look:wins.some(([c,front])=>c===x&&y===(front?h-1:0))?30+look:10+look]);return a}
-/* 商店裡的縮圖 */
+/* 選單裡的縮圖 */
 const landShots={};
 function landShot(cells,w,h){return landShots[cells.join()]??=(()=>{const[e,g]=mk(w*T+4,h*T+14),r=rect(g),see=(x,y)=>(cells.find(c=>c[0]===x-1&&c[1]===y-LAND)||[0,0,-1])[2];
  g.save();g.translate(2-T,12-LAND*T);for(const[x,y,t]of cells){if(LAND_OF[t]==='floor'||LAND_OF[t]==='path')landFlat(r,t,x+1,y+LAND);if(y&&landHigh(see(x+1,y+LAND-1))&&!landHigh(t))r((x+1)*T,(y+LAND)*T,T,3,'rgba(16,12,28,.32)')}
  for(const[x,y,t]of[...cells].sort((a,b)=>a[1]-b[1]||(LAND_OF[a[2]]==='door')-(LAND_OF[b[2]]==='door')))if(landTall(t))landStand(g,t,x+1,y+LAND,(x+1)*T,(y+LAND)*T,see);g.restore();return e})()}
 
-/* ───────── 商店的「蓋房子」分頁 ───────── redo 是選了樣式之後重畫這一頁的方法 */
+/* ───────── 「蓋房子」選單 ───────── 和櫃檯共用同一個視窗，但是到處都能開。 redo 是選了樣式之後重畫這一頁的方法 */
 const landPick=(()=>{const o=obj(store.get().land),n=(v,m)=>Number.isInteger(v)&&v>=0&&v<m?v:0;return{look:n(o.look,LAND_LOOKS.length),floor:n(o.floor,LAND_FLOORS.length)}})(); /* 上次選的樣式，留在這支手機 */
 const landKeep=()=>store.set({land:{look:landPick.look,floor:landPick.floor}});
 const landTile=k=>k==='floor'?landPick.floor:LAND_KINDS[k].from+(LAND_KINDS[k].most>1?landPick.look:0);
@@ -128,5 +128,5 @@ function landShelf(e,redo){const group=(...c)=>el('div',{className:'goods'},...c
  e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...houses,
   el('h3',{textContent:'自己畫，每格的價錢'}),group(...Object.keys(LAND_KINDS).map(k=>tile(landShot(row(k,k==='door'?1:3),k==='door'?1:3,1),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),...looks,
   el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'拆掉自己蓋的，拿回一半的錢',onclick:()=>go('drop')}))}
-/* 站在空地上按按鈕，直接打開這個分頁 */
-function landShop(){if(C||landPlan||open())return;tab='land';showShop();$('shelf').scrollTop=0}
+/* 右上角的「蓋房子」、按 B，或站在空地上按按鈕 */
+function landShop(){if(C||landPlan||open())return;if(tab!=='land')counterTab=tab;tab='land';showShop();$('shelf').scrollTop=0}

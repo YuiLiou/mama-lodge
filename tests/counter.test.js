@@ -1,0 +1,87 @@
+/* 民宿櫃檯：找櫃檯人員買東西、櫃檯被搬走或圍住時的後備位置、擺在自己的房子、選房間、對白。
+   用法和 play.test.js 一樣，看 tests/game.js */
+'use strict';
+const load = require('./game'); let n = 0, bad = 0;
+const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
+const MORE = `for(const k of KEYS)IMG[k]=FACE[k]=new Image;
+  globalThis.go=(x,y,d=3)=>{S.b=null;S.x=x*T;S.y=y*T;S.dir=d;step(1)};globalThis.act=()=>$('act').textContent;globalThis.say0=()=>$('toast').textContent;
+  globalThis.buttons=()=>$('itemActs').children.map(b=>b.textContent).join();globalThis.tap=w=>{const b=$('itemActs').children.find(b=>b.textContent.startsWith(w));if(!b)throw Error('沒有按鈕 '+w+'：'+buttons());b.onclick()};
+  globalThis.man=()=>{const m=counterMan();return[Math.floor(m.x/T),Math.floor(m.y/T)].join()};
+  globalThis.good=()=>{const m=counterMan(),x=m.x/T|0,y=m.y/T|0;return walk(x,y)&&!solid[at(x,y)]};
+  globalThis.put1=(id,o)=>{W.items[id]={px:0,py:0,by:WHO.afu,at:srv(),...o};layout()};
+  globalThis.wallIn=a=>{a.forEach(([x,y],i)=>{W.made['mw'+i]={t:'wall',c:0,k:WHO.afu,x,y,px:x,py:y,by:WHO.afu,at:1}});layout()};
+  globalThis.house=(x0,y0,i=0,k=me)=>{for(const[a,b,q]of landHouse(i,0,0)){const x=x0+a,y=y0+b;W.land[landId(x,y)]={x,y,t:q,by:k,at:1}}landSync()};
+  globalThis.press=code=>({code,key:'',target:{tagName:'BODY'},preventDefault(){}});`;
+const start = (role = 'lulu', who = '@阿明') => { const g = load(), r = c => g.run(c); r(`${MORE}join('${role}','${who}');money=5000;step(2)`); return { g, r, key: code => { r(`globalThis.keyNow=press('${code}')`); for (const f of g.events.keydown) f(r('keyNow')); }, wait: async code => { await r(`(async()=>{${code}})()`); await r('line'); } }; };
+const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /* 櫃檯旁邊的八格 */
+
+(async () => {
+  /* ── 走過去買 ── */
+  { const { g, r, key } = start();
+    t('櫃檯人員站在櫃檯後面', r('man()'), '17,22'); t('位置給地圖用', r('JSON.stringify(counterSpot())'), JSON.stringify({ x: 17.5 * 16, y: 23.5 * 16 }));
+    r('go(21.5,24.6,0)'); t('太遠按不到', r('near'), null);
+    for (const [name, x, y, d] of [['櫃檯前面', 17.5, 24.6, 3], ['櫃檯左邊', 15.5, 23.8, 2], ['櫃檯人員旁邊', 16.2, 22.6, 2], ['櫃檯後面', 18.4, 22.9, 0]]) { r(`go(${x},${y},${d})`); t(name + '的按鈕', r('act()'), '買東西'); r('interact()'); t(name + '打開選單', r("$('item').open&&buttons()"), '買東西,聊聊,搬動,換顏色'); r("$('item').close()"); }
+    /* 用鍵盤：空白鍵打開，再選第一個 */
+    r('go(17.5,24.6)'); g.writes.length = 0; key('Space'); t('空白鍵打開選單', r("$('item').open")); t('選單能用方向鍵', r("MENUS.includes('item')")); t('第一個是買東西', r("$('itemActs').children[0].textContent+$('itemActs').children[0].className"), '買東西go');
+    r("tap('買東西')"); t('打開櫃檯', r("!$('item').open&&$('shop').open&&$('shopTitle').textContent+tab"), '櫃檯goods'); t('賣六種', r('Object.values(TABS).join()'), '家具,專屬,房間,畫畫,倉庫,藥水'); t('分頁看得到', r("$('tabs').hidden"), false);
+    t('走過去、打開都不寫雲端', g.writes.filter(([p]) => !p.startsWith('world/people/')).length, 0);
+    r("$('shop').close()"); t('別的地方的商品不賣', r("GOODS.zzz={...GOODS.chair,n:'測試商品',only:'ita'};tab='goods';$('shelf').children=[];stock();JSON.stringify($('shelf').children.map(function f(e){return e.children?e.children.map(f):e})).includes('測試商品')"), false); t('原本的都還在', r("$('shelf').children[1].children.length"), r("Object.values(GOODS).filter(q=>!q.own&&!q.only).length-1")); r('delete GOODS.zzz'); }
+
+  /* ── 蓋房子不用找櫃檯 ── */
+  { const { r, key } = start(); r('go(30,34)'); t('按鈕寫蓋房子', r("$('shopBtn').textContent"), '蓋房子'); t('H 說明', r("GUIDE.find(([k])=>k[0]==='B')[1]"), '蓋房子');
+    key('KeyB'); t('在院子按 B 就能蓋', r("$('shop').open&&tab+$('shopTitle').textContent"), 'land蓋房子'); t('看不到櫃檯的分頁', r("$('tabs').hidden")); key('KeyB'); t('再按一次關掉', r("$('shop').open"), false);
+    r("tab='potion';$('shopBtn').onclick()"); t('右上角按鈕', r("$('shop').open&&tab"), 'land'); r("$('shop').close();go(17.5,24.6);interact();tap('買東西')"); t('回櫃檯時停在上次那頁', r('tab'), 'potion'); }
+
+  /* ── 櫃檯被搬動、收起來、圍住 ── */
+  { const { r, wait } = start();
+    await wait('await stash(F.reception)'); t('不能收進倉庫', r('F.reception.gone'), false); t('選單沒有收起來', r("ITEM.map(q=>q.label(F.reception)).includes('收進倉庫')"), false); t('別的還是可以收', r("ITEM.map(q=>q.label(F.tv)).includes('收進倉庫')"));
+    for (const [name, x, y, want] of [['客廳中間', 18, 9, '19,8'], ['靠著牆', 22, 3, ''], ['走廊', 26, 15, '27,14']]) { r(`put1('reception',{x:${x},y:${y}})`); t(name + '：跟著走', r('counterMan().desk&&good()&&Math.hypot(counterMan().x-counterSpot().x,counterMan().y-counterSpot().y)<40')); if (want) t(name + '：站後面', r('man()'), want); t(name + '：同一個房間', r('look[at(counterMan().x/T|0,counterMan().y/T|0)]===look[at(F.reception.x,F.reception.y)]')); }
+    /* 民宿裡每一個放得下的位置，櫃檯人員都不能站在牆上或家具上，而且走得到、按得到 */
+    t('放在哪裡都買得到', r("(()=>{const bad=[],f=F.reception;for(let y=0;y<30;y++)for(let x=0;x<42;x++){put1('reception',{x:18,y:9});if(problem(f,x,y))continue;put1('reception',{x,y});const m=counterMan();if(!m.desk||!good())bad.push(x+'_'+y)}return bad.join()})()"), '');
+    t('搬不出民宿', r("house(10,50);problem(F.reception,11,51)"), '櫃檯要留在民宿裡'); t('一般家具還是可以', r('problem(F.umb,12,52)'), ''); r("put1('reception',{x:16,y:23})"); }
+  for (const [name, code] of [['收在倉庫', "put1('reception',{x:16,y:23,gone:true})"], ['放在空地上', "house(10,50,0,WHO.afu);put1('reception',{x:11,y:51})"], ['被家具圍住', `wallIn(${ringed})`]]) {
+    const { r, wait } = start(), tag = name + '：'; r(code); t(tag + '櫃檯不能用', r('counterMan().desk'), false); t(tag + '站在玄關走得到的地方', r('good()&&canReach(counterMan().x/T|0,counterMan().y/T|0)&&look[at(counterMan().x/T|0,counterMan().y/T|0)]'), 5);
+    t(tag + '地圖指向櫃檯人員', r('Math.abs(counterSpot().x-counterMan().x)<1&&Math.abs(counterSpot().y-counterMan().y)<16'));
+    r('go(counterMan().x/T+.9,counterMan().y/T,1)'); t(tag + '按鈕', r('act()'), '買東西'); r('interact()'); t(tag + '選單', r('buttons()'), '買東西,聊聊'); r("layout()"); t(tag + '別人搬東西時選單不會關掉', r("$('item').open"));
+    r("tap('買東西');tryOut('chair',1)"); t(tag + '拿在手上', r('!!C&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '買到了', r("Object.values(W.made).filter(o=>o.k===me&&o.t==='chair').length+' '+money"), `1 ${5000 - r('GOODS.chair.p')}`);
+    if (name === '收在倉庫') { r('go(21.5,24.6);takeOut(F.reception)'); t(tag + '拿得出來', r('C&&C.f===F.reception&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '又回到櫃檯', r('counterMan().desk')); }
+    if (name === '放在空地上') { r('go(12.5,52.9)'); t(tag + '那張只是家具', r('act()+buttons()').includes('買東西') && r("near.id==='reception'&&!!near.word"), false); } }
+  { const { r } = start(); r("{let i=0;for(let y=19;y<=26;y++)for(let x=14;x<=27;x++)if(!(x===21&&y>=24||x===20&&y>=24)){W.made['mf'+i++]={t:'wall',c:0,k:WHO.afu,x,y,px:x,py:y,by:WHO.afu,at:1}}layout()}"); t('玄關幾乎塞滿也站得下', r("good()&&canReach(counterMan().x/T|0,counterMan().y/T|0)")); }
+  { const { r } = start(); t('不擋路也不佔格子', r("solid[at(17,22)]+problem(F.umb,17,22)"), '0'); r("put1('umb',{x:17,y:22})"); t('原地擺了家具就換位置', r("man()!=='17,22'&&good()&&F.umb.x===17&&counterMan().desk")); }
+
+  /* ── 擺在自己的房子 ── */
+  { const { g, r, wait } = start(); r('go(17.5,24.6);counterShop()');
+    r("tryOut('chair',1)"); t('沒有房子就直接擺', r("!!C&&C.y<YARD&&!$('item').open")); r('put_down(false)'); t('不買了就回到櫃檯', r("!C&&$('shop').open&&tab"), 'goods');
+    r("house(10,50,0,WHO.afu)"); r("tryOut('chair',1)"); t('別人的房子不算', r('!!C&&C.y<YARD')); r('put_down(false)');
+    r('house(20,50);house(115,30,1);house(5,85,1)'); r("tryOut('chair',1)"); t('有房子先問', r("!C&&$('item').open&&buttons()"), '擺在民宿,擺在我的房子（一區）,擺在我的房子（二區）,擺在我的房子（伊達邵）');
+    r('layout()'); t('問到一半不會被關掉', r("$('item').open")); r("$('item').close()"); t('先不要：還在櫃檯', r("!C&&$('shop').open"));
+    r("tryOut('chair',1);tap('擺在民宿')"); t('擺在民宿', r("C.why===''&&C.y<YARD&&C.x<LODGE&&!$('shop').open")); r('put_down(false)');
+    for (const [z, name] of [[0, '一區'], [1, '二區'], [2, '伊達邵']]) {
+      const at = r('[S.x,S.y].join()'); r(`$('shop').open||showShop();tryOut('table',2);tap('擺在我的房子（${name}）')`); t(name + '從房子裡開始擺', r(`!!C&&C.why===''&&plotAt(C.x,C.y)===${z}&&obj(W.land[landId(C.x,C.y)]).by===me`)); g.writes.length = 0; r('put_down(true)'); await wait(''); t(name + '擺好了', r(`FURN.some(f=>f.t==='table'&&f.k===me&&plotAt(f.x,f.y)===${z})`)); t(name + '人沒有動', r('[S.x,S.y].join()'), at);
+      t(name + '存檔欄位沒變', Object.keys(g.writes.find(([p]) => p.startsWith('world/made/'))[1]).join(), 't,c,k,x,y,px,py,by,at'); }
+    r("tryOut('art',3,drawing);tap('擺在我的房子（伊達邵）')"); t('畫畫也可以', r("C.f.t+plotAt(C.x,C.y)+C.why"), 'art2'); r('put_down(false)'); r("$('shop').close()");
+    await wait('await stash(F.umb)'); r("takeOut(F.umb);tap('擺在我的房子（二區）')"); t('倉庫的也可以', r('C.out&&C.why+plotAt(C.x,C.y)'), '1'); r('put_down(true)'); await wait(''); t('倉庫的擺好了', r('!F.umb.gone&&plotAt(F.umb.x,F.umb.y)'), 1);
+    await wait('await stash(F.umb)'); r("takeOut(F.umb);delete W.items.umb;layout();tap('擺在民宿')"); t('問的時候被別人拿走', r('!C&&say0()'), '雨傘桶已經被拿出來了');
+    r("S.x=22.5*T;S.y=52.6*T;step();tryOut('chair',1)"); t('人就在房子裡，不用問', r("!!C&&C.why===''&&plotAt(C.x,C.y)")  , 0); r('put_down(false)');
+    r("for(let y=51;y<=53;y++)for(let x=21;x<=23;x++)W.made['mz'+x+y]={t:'fence',c:0,k:me,x,y,px:x,py:y,by:me,at:1};layout();go(17.5,24.6);$('shop').open||showShop();tryOut('chair',1);tap('擺在我的房子（一區）')"); t('房子塞滿時停在那裡，讓人自己移', r("!!C&&plotAt(C.x,C.y)===0&&C.why!==''")); r('put_down(false)'); }
+  /* 付錢失敗還是還錢 */
+  { const { r, wait } = start(); r("house(115,30,1);go(17.5,24.6);commit=async()=>{throw 0};tryOut('chair',1);tap('擺在我的房子（伊達邵）');put_down(true)"); await wait(''); await new Promise(ok => setImmediate(ok)); t('沒成功就還錢', r("money+' '+Object.values(W.made).length"), '5000 0'); }
+
+  /* ── 選房間 ── */
+  { const { g, r, wait } = start(); r("go(17.5,24.6);tab='room';counterShop()"); const pick = "$('shelf').children[1].children", again = "$('shelf').children=[];";
+    t('先選玄關', r(`${pick}.map(b=>b.attrs['aria-pressed']?b.textContent:'').join('')`), '玄關'); t('每一間都能選', r(`${pick}.map(b=>b.textContent).join()`), r('ROOMS.map(q=>q[0]).join()'));
+    r(`{const b=${pick}[1];${again}b.onclick()}`); t('換成客廳', r("$('shelf').children[2].textContent"), '客廳的地板'); g.writes.length = 0; await wait('await restyle(roomNow(),3,0,FLOOR_P)'); t('改的是客廳', g.writes.some(([p, v]) => p === 'world/styles/r1' && v.f === 3) && r('W.styles.r1.f===3&&!W.styles.r5')); r("counterShop()"); t('下次又從玄關開始', r('roomNow()'), 5); }
+
+  /* ── 聊聊 ── */
+  { const { g, r, key } = start('mama'), l = JSON.parse(r('JSON.stringify([COUNTER_HI.map(s=>"i:"+s),...Object.values(COUNTER_TALK),...COUNTER_SMALL])')).flat();
+    t('每個角色都有專屬的話', r("KEYS.filter(k=>!(COUNTER_TALK[k]&&COUNTER_TALK[k].length>=2)).join()+Object.keys(COUNTER_TALK).filter(k=>!isRole(k)).join()"), ''); t('對白的格式', l.filter(s => !/^[ip]:./.test(s) || s.length > 42 || /(?<!其)他|她|undefined|商店/.test(s)).join(), '');
+    t('LuLu 和嘎哥不說我', r("['lulu','gage'].flatMap(k=>COUNTER_TALK[k]).filter(s=>s[0]==='p'&&s.includes('我')).join()"), '');
+    r("go(17.5,24.6);interact()"); g.writes.length = 0; const was = r('talked'); r("tap('聊聊')"); t('先打招呼', r('cues[0].k===STAFF&&COUNTER_HI.includes(cues[0].text)')); t('再說專屬的', r('cues[1].text===COUNTER_TALK.mama[0].slice(2)')); r('step(2)'); t('說話時按鈕是下一句', r('act()'), '下一句'); t('泡泡是醒著的', r('BUB[STAFF].e.textContent').includes('夢話'), false);
+    const left = r('cues.length'); key('Space'); r('step(2)'); t('再按就跳到下一句', r('cues.length'), left - 1); r('for(let i=0;i<30;i++)step(30)'); t('說完就可以再買', r('act()'), '買東西'); t('不用傳到雲端', r('talked') === was && g.writes.filter(([p, v]) => p !== 'world/people/' + r('me') || v.e).length === 0);
+    for (const k of r('KEYS.join()').split(',')) { r(`S.r='${k}'`); const n = r(`counterDeck('${k}').length`); t(k + ' 每一段都說得出來', r(`counterDeck('${k}').every(f=>{const l=f();return l.length>=2&&l.every(([w,s])=>(w==='i'||w==='p')&&typeof s==='string'&&s&&!/[{}]/.test(s))})`)); r(`for(let i=0;i<${n + 1};i++){counterChat();step(1);stopTalk(me)}`); }
+    t('只看得到自己的對話', r('Object.keys(BUB).filter(k=>k!==me&&k!==STAFF).join()'), ''); }
+  /* 帳號和角色分開：說的是現在的角色，換角色就換一段 */
+  { const { r } = start('gage', '@constructor'); r('go(17.5,24.6);counterChat()'); t('照角色說話', r('cues[1].text===COUNTER_TALK.gage[0].slice(2)&&cues[1].k===me')); r("stopTalk(me);S.r='afu';counterChat()"); t('換了角色', r('cues[1].text===COUNTER_TALK.afu[0].slice(2)')); r('stopTalk(me);S.z=true;counterChat()'); t('倒下時不聊天', r('cues.length'), 0); }
+
+  console.log(`櫃檯 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
+})().catch(e => { console.log('✗', e.stack.split('\n').slice(0, 6).join('\n')); process.exitCode = 1; });

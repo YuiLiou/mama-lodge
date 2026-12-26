@@ -24,6 +24,7 @@ function update(dt){
   for(const f of FURN){const x=clamp(s.x,f.x*T,(f.x+f.w)*T),y=clamp(s.y-3,f.y*T,(f.y+f.d)*T);if(Math.hypot(x-s.x,y-s.y+3)<18)test(f,x,y,f.flat?-9:0)}
   for(const id in W.notes){const n=W.notes[id];if(isWho(n.k))test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7);
+  const q=counterNear(s.x+fx,s.y+fy);if(q&&q.d<best){best=q.d;near=q}
   const b=boatNear();if(b&&b.d<best)near=b}
  const a=$('act'),hitName=jobOf(roleOf(me)).hit,w=S.b?boatWord():armed()?hitName:near?near.word?near.word:near.k?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:onLand()?'蓋房子':s.x>=LODGE*T||onPier()?'到處看看':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',S.b?boatReady():!!near||outdoors()||onLand());
  /* 拖到畫面邊緣時，鏡頭跟著移動 */

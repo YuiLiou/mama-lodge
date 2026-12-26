@@ -1,4 +1,4 @@
-/* 每個角色實際玩一輪：聊天、跟物品聊天、打怪、放技能、被打死、買家具、退貨、開每個商店分頁 */
+/* 每個角色實際玩一輪：聊天、跟物品聊天、打怪、放技能、被打死、買家具、退貨、開櫃檯的每一頁 */
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
@@ -102,7 +102,7 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou
     go(); press('Digit1'); t(code + ' 開著時不放招', used(), '000'); press(code); t(code + ' 再按一次關掉', isOpen(), false);
   }
   press('Slash', { key: '?' }); t('? 打開說明', g.run("$('help').open")); press('Slash', { key: '?' }); t('? 關掉說明', g.run("$('help').open"), false);
-  press('KeyM', { target: { tagName: 'INPUT' } }); press('KeyM'); t('M 開關音樂', g.run('songs'), 1);
+  press('KeyP', { target: { tagName: 'INPUT' } }); press('KeyP'); t('P 開關音樂', g.run('songs'), 1);
   g.run("$('shopBtn').disabled=true"); press('KeyB'); t('按鈕不能按時快捷鍵也不行', g.run("$('shop').open"), false);
   go(); g.run('SLOTS[1].b.on.pointerdown[0]({preventDefault(){}})'); t('按圓鈕放第二招', used(), '010');
 }
@@ -196,8 +196,8 @@ async function items() {
   g.run('takeOut(F.sofa)'); t('拿在手上', g.run('C&&C.f===F.sofa&&!C.why&&self(true).c'), 'sofa'); g.run('put_down(false)'); t('放回倉庫', g.run('!C&&F.sofa.gone'));
   g.run('takeOut(F.sofa);put_down(true)'); await go('await line'); t('擺出來了', g.run('!F.sofa.gone&&FURN.includes(F.sofa)&&F.sofa.c===2')); t('拿出來免費', g.run('money'), 90); t('存檔記得拿出來', last().gone, false); t('動態寫拿出', feed().includes('馬馬從倉庫拿出沙發'));
   await go('put=async()=>{throw 0};await stash(F.sofa);put=realPut'); t('沒存到就還原', g.run('F.sofa.gone'), false);
-  await go('for(const f of BASICS)if(!f.gone)await stash(f)'); t('全部收光', g.run('FURN.length'), 0);
-  g.run("step(30);for(const q in TABS){tab=q;stock()}S.y=24*T;step(30);tryOut('chair',1)"); t('收光後還能買東西', g.run('C&&C.why'), ''); g.run('put_down(false);takeOut(F.router)'); t('收光後還能拿出來', g.run('C&&C.why'), ''); g.run('put_down(true)'); await go('await line'); t('只剩一件', g.run('FURN.map(f=>f.id).join()'), 'router');
+  await go('for(const f of BASICS)if(!f.gone)await stash(f)'); t('除了櫃檯，全部收光', g.run('FURN.map(f=>f.id).join()'), 'reception');
+  g.run("step(30);for(const q in TABS){tab=q;stock()}S.y=24*T;step(30);tryOut('chair',1)"); t('收光後還能買東西', g.run('C&&C.why'), ''); g.run('put_down(false);takeOut(F.router)'); t('收光後還能拿出來', g.run('C&&C.why'), ''); g.run('put_down(true)'); await go('await line'); t('只剩兩件', g.run('FURN.map(f=>f.id).join()'), 'router,reception');
 }
 /* 28 件原有家具換 8 種顏色，畫出來都要不一樣 */
 {
@@ -264,7 +264,7 @@ async function land() {
 
   /* 屋裡：沒有史萊姆、不能打、按鈕是互動 */
   r('S.x=12.5*T;S.y=52.8*T;near=null;step(2)'); t('屋裡不算戶外', r('outdoors()'), false); t('屋裡不攻擊', r('armed()'), false); t('屋裡沒人時按鈕是蓋房子', r("$('act').textContent"), '蓋房子'); t('按下去開蓋房子分頁', r("interact();$('shop').open&&tab==='land'")); r("$('shop').close();$('shelf').children=[];tab='room';stock()");
-  t('換地板分頁有說明', r("$('shelf').children[0].textContent").includes('自己蓋的房子')); r("tab='goods'");
+  t('換地板分頁有說明', r("$('shelf').children.some(e=>e.textContent.includes('自己蓋的房子'))")); r("tab='goods'");
   r('S.y=55.9*T;step()'); t('空地的草地上也沒有史萊姆', r('outdoors()+","+prey()'), 'false,false'); r('S.x=31*T;S.y=45.2*T;safe=0;step()'); t('缺口還是院子', r('outdoors()'));
   t('史萊姆不進空地', r('{let far=0;S.y=47*T;S.x=31*T;hp=full();for(let i=0;i<900;i++){step(1,false);for(const o of herd())far=Math.max(far,o.y)}far<=44.6*T&&hp===full()}'));
   t('缺口站不出咬不到的地方', r('(LAND-.6)*T-44.6*T<14'));
@@ -326,7 +326,7 @@ async function land() {
   r("W.land={};for(let i=0;i<40;i++)W.land[landId(2+i%30,60+(i/30|0))]={x:2+i%30,y:60+(i/30|0),t:0,by:WHO.mama,at:srv()-i*6e4};W.land['3_70']={x:3,y:70,t:0,by:WHO.mama,at:srv()-9e7};W.land['4_70']={x:4,y:70,t:0,by:WHO.afu,at:srv()};landSync()"); t('同一陣子的合成一則', r('landDeeds().map(d=>d.t).join()'), '馬馬在空地蓋了東西（40 格）,阿甫在空地蓋了東西（1 格）,馬馬在空地蓋了東西（1 格）');
   r("$('feed').children=[];$('feedBtn').onclick();$('news').close()"); t('動態看得到', r("$('feed').children.some(l=>l.children[1].textContent==='馬馬在空地蓋了東西（40 格）')"));
 
-  /* 操作：滑鼠拖曳、不走斜的、鍵盤、Esc、商店分頁 */
+  /* 操作：滑鼠拖曳、不走斜的、鍵盤、Esc、蓋房子選單 */
   const k = fresh(), q = c => k.run(c), ev = (type, id, x, y, more = '') => q(`for(const f of view.on.${type})f({pointerId:${id},pointerType:'mouse',button:0,clientX:(${x}*T-VX)*scale,clientY:(${y}*T-VY)*scale${more}})`), key = (code, d = 'keydown') => q(`globalThis.sentKey=press('${code}')`) && k.events[d].forEach(f => f(q('sentKey')));
   q("landStart('wall');step(90)"); ev('pointerdown', 1, 28.5, 50.5); ev('pointermove', 1, 31.5, 53.5); ev('pointerup', 1, 31.5, 53.5); t('拖曳畫出連著的牆', q('landPlan.n'), 7); ev('pointermove', 1, 25.5, 50.5); t('放開就不畫', q('landPlan.n'), 7);
   q("landUse('erase')"); ev('pointerdown', 1, 28.5, 50.5); ev('pointerup', 1, 28.5, 50.5); t('擦掉一格', q('landPlan.n'), 6);
@@ -334,7 +334,7 @@ async function land() {
   q("landStop();landStart('path');landPlan.x=20;landPlan.y=55"); key('Space'); key('ArrowRight'); key('KeyD'); key('Space', 'keyup'); key('ArrowRight'); t('鍵盤邊走邊畫', q('[...landPlan.cells.keys()].join()'), '20_55,21_55,22_55'); t('人沒有跟著走', q('keys.size'), 0); key('Digit1'); key('KeyB'); t('蓋房子時不開別的', q("$('shop').open"), false);
   key('Enter'); await k.run('Promise.resolve().then(()=>line)'); t('Enter 蓋好', q('landAt(21,55)'), 39); key('Escape'); t('Esc 離開', q('landPlan'), null);
   q("landStart('house',1)"); const hx = q('landPlan.house.x'); key('ArrowLeft'); t('方向鍵移動小屋', q('landPlan.house.x'), hx - 1); q("landUse('window')"); t('小屋可以變成草稿再改', q('landPlan.house===null&&landPlan.cells.size'), 42); q('landStop()');
-  q("tab='land';stock()"); t('商店有蓋房子分頁', q("TABS.land==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
+  q("tab='land';stock()"); t('蓋房子的內容', q("!TABS.land&&$('tabs').hidden&&$('shopTitle').textContent==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
   q("S.z=true;landStart('wall')"); t('倒下時不能蓋', q('landPlan'), null); q("S.z=false;landStart('wall');leave()"); t('被踢下線會收掉', q('landPlan'), null);
   /* 一次最多畫很多格也不能卡：600 格的空地，算一次草稿要在一格畫面的時間內 */
   const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:WHO[KEYS[2+hx]],at:1};c++}}landSync();landStart('house',2)}");
@@ -348,7 +348,7 @@ async function potions() {
   const day = r('today'), H = r('POTION.h.p'), A = r('POTION.p.p');
   /* 買 */
   r("showShop();tab='potion';stock()"); t('藥水分頁有兩張卡', r('potionCards.length'), 2); t('寫出價錢', r("potionCards.map(c=>c.b.textContent).join()"), `買 1 瓶，${H} 枚,買 1 瓶，${A} 枚`);
-  const first = go("potionCards[0].b.onclick();globalThis.mid=[money,flask.h].join(' ');await line"); await first; await r('0'); t('存好才算買到', r('mid'), `${100 - H} 0`); t('買到補藥', state(), `${100 - H} 1 0 0 0`); t('買完停在商店', r("$('shop').open&&tab"), 'potion'); t('錢和藥一起存', wallet(), JSON.stringify({ c: 100 - H, d: day, h: 1, p: 0 })); t('頁面上說買到了', note().includes('現在有 1 瓶'));
+  const first = go("potionCards[0].b.onclick();globalThis.mid=[money,flask.h].join(' ');await line"); await first; await r('0'); t('存好才算買到', r('mid'), `${100 - H} 0`); t('買到補藥', state(), `${100 - H} 1 0 0 0`); t('買完停在櫃檯', r("$('shop').open&&tab"), 'potion'); t('錢和藥一起存', wallet(), JSON.stringify({ c: 100 - H, d: day, h: 1, p: 0 })); t('頁面上說買到了', note().includes('現在有 1 瓶'));
   await go("await buyPotion('p')"); t('買到攻擊藥', state(), `${100 - H - A} 1 1 0 0`);
   g.writes.length = 0; r(`money=${H - 1}`); t('買不起', await go("return buyPotion('h')"), false); t('買不起不扣錢', state(), `${H - 1} 1 1 0 0`); t('說還差多少', note().includes('還差 1 枚')); t('買不起不寫雲端', g.writes.length, 0);
   r('money=1000;flask.h=0'); await go("await Promise.all(Array.from({length:30},()=>buyPotion('h')))"); t('連點最多 9 瓶', state(), `${1000 - H * 9} 9 1 0 0`); t('滿了按鈕不能按', r('potionCards[0].b.disabled&&potionCards[0].b.textContent'), '帶滿了');
@@ -364,7 +364,7 @@ async function potions() {
   r('hp=5'); press('Digit4'); t('冷卻中不能喝', r("hp+' '+flask.h"), '5 2'); r('step(60)'); t('圓鈕倒數', r('SIPS[0].t.textContent'), 13);
   r('step(30*13+2);hp=5'); press('Numpad4'); t('15 秒後可以再喝', r('flask.h'), 1);
   r('sipAt=0;hp=full()'); press('Digit4'); t('滿血不浪費', r('flask.h+" "+(sipAt>clock)'), '1 false'); t('說血是滿的', say(), '血量是滿的'); r('hp=full()-1'); press('Digit4'); t('最多補到滿', r('hp===full()&&flask.h===0'));
-  r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去商店', say().includes('商店')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
+  r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去櫃檯', say().includes('櫃檯')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
   /* 喝攻擊藥 */
   const hit = () => r(`${clear}stir();{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336;S.y=560;step()'); t('平常的傷害', hit(), 100);
   press('Digit5'); t('按 5 喝攻擊藥', r('flask.p'), 2); t('傷害 1.5 倍', hit(), 150); press('Digit5'); t('連點兩下只算一瓶', r('flask.p'), 2);

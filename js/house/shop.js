@@ -1,31 +1,35 @@
 'use strict';
-/* ───────── 商店 ───────── */
+/* ───────── 櫃檯賣的東西 ───────── 找櫃檯人員打開（counter.js）。蓋房子也用這個視窗，內容在 land.js */
 const mineCount=()=>Object.values(W.made).filter(o=>o.k===me).length;
 /* 先拿在手上擺擺看，放下時才付錢 */
 function tryOut(t,c,art=''){if(boatBusy())return;const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
- $('shop').close();const f=goods(t,c,art,'new');f.k=me;const[x,y]=roomFor(f);C={f,x,y,why:'',fresh:true};hold()}
+ const f=goods(t,c,art,'new');f.k=me;placeAsk(f,z=>{$('shop').close();const[x,y]=roomFor(f,z);C={f,x,y,why:'',fresh:true};hold()})}
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}})){toast(`${f.n}擺好了`);tourDid('buy')}else if(W.made[id]===v){delete W.made[id];layout()}}
 $('sell').onclick=()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f;C=null;ui();scrap(f,'退掉')};
-const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫',potion:'藥水',land:'蓋房子'};
-let tab='goods',hue=0,mineHue=-1,pickF=-1,pickW=-1,ink=0,drawing=isArt(store.get().art)?store.get().art:'1'.repeat(256);
+const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫',potion:'藥水'};
+/* counterTab 是蓋房子之前看的那一頁，roomPick 是「房間」選了哪一間（-1 是人在的那間，不在房間裡就是玄關） */
+let tab='goods',counterTab='goods',roomPick=-1,hue=0,mineHue=-1,pickF=-1,pickW=-1,ink=0,drawing=isArt(store.get().art)?store.get().art:'1'.repeat(256);
 for(const k in TABS){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=TABS[k];b.onclick=()=>{tab=k;pickF=pickW=-1;stock();$('shelf').scrollTop=0};$('tabs').append(b)}
 const pressed=(b,v)=>(b.setAttribute('aria-pressed',v),b);
-function showShop(){if(C||landPlan)return;stock();show('shop')}$('shopBtn').onclick=showShop;
+function showShop(){if(C||landPlan)return;stock();show('shop')}
+$('shopBtn').textContent='蓋房子';$('shopBtn').onclick=()=>landShop();
 function tile(img,name,p,fn,on){const c=el('canvas',{width:img.width,height:img.height,className:'px'}),z=Math.min(2,92/img.width);c.getContext('2d').drawImage(img,0,0);c.style.width=img.width*z+'px';const b=el('button',{type:'button',onclick:fn},c,name);if(typeof p==='string')b.append(el('span',{className:'hint',style:'margin:0'},p));else if(p!==null)b.append(price(p));if(p>money)b.classList.add('poor');if(on!==undefined)pressed(b,on);return b}
 const hues=(now=hue,pick=i=>{hue=i},then=stock)=>el('div',{className:'sw'},...COLORS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){pick(i);then()}}),i===now);b.setAttribute('aria-label',c[0]);b.style.background=c[1];return b}));
-const roomNow=()=>S?look[at(S.x/T|0,S.y/T|0)]:-1;
+const roomNow=()=>{const i=roomPick>=0||!S?roomPick:look[at(S.x/T|0,S.y/T|0)];return i<0?5:i};
 /* 地板和牆壁的小樣本：直接從畫好的民宿規則畫一塊 */
 function sample(kind,i){const[c,g]=mk(48,32),r=rect(g);if(kind==='w'){const a=WALLS[i];r(0,0,48,32,a[1]);r(0,0,48,3,a[2]);r(0,22,48,10,a[3]);r(0,22,48,1,a[4]);for(let x=8;x<48;x+=16)r(x,3,1,19,a[5]);return c}
- const p=[null,['#94663f','#8a5d39'],['#c9cfd3','#a9b8bd'],['#7f323d','#762d38'],['#4f6a86','#567290'],['#7d6a55','#74614d'],['#c3bd7f','#b4ae70'],['#e6e8ee','#33364a'],['#5d9a55','#569050'],['#d98fa5','#dc97ac']][i||ROOMS[Math.max(0,roomNow())][5]];for(let y=0;y<2;y++)for(let x=0;x<3;x++)r(x*16,y*16,16,16,p[(x+y)%2]);return c}
-function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',Object.keys(TABS)[i]===tab));cash();const e=$('shelf');e.textContent='';
+ const p=[null,['#94663f','#8a5d39'],['#c9cfd3','#a9b8bd'],['#7f323d','#762d38'],['#4f6a86','#567290'],['#7d6a55','#74614d'],['#c3bd7f','#b4ae70'],['#e6e8ee','#33364a'],['#5d9a55','#569050'],['#d98fa5','#dc97ac']][i||ROOMS[roomNow()][5]];for(let y=0;y<2;y++)for(let x=0;x<3;x++)r(x*16,y*16,16,16,p[(x+y)%2]);return c}
+function stock(){[...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-selected',Object.keys(TABS)[i]===tab));cash();$('tabs').hidden=tab==='land';$('shopTitle').textContent=tab==='land'?'蓋房子':'櫃檯';const e=$('shelf');e.textContent='';
  if(tab==='goods'){e.append(hues(),el('div',{className:'goods'},...Object.keys(GOODS).filter(t=>!GOODS[t].own&&!GOODS[t].only&&t!=='art').map(t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue)))))}
  else if(tab==='own'){const now=roleOf(me),t=Object.keys(GOODS).find(k=>GOODS[k].own===now),rest=Object.keys(GOODS).filter(k=>GOODS[k].own&&k!==t),h=mineHue<0?GOODS[t].hue:mineHue;
   e.append(el('h3',{textContent:`扮成${CAST[now].n}才買得到`}),hues(h,i=>{mineHue=i}),el('div',{className:'goods'},tile(goodsPic(t,h),GOODS[t].n,GOODS[t].p,()=>tryOut(t,h))),el('h3',{textContent:'換成別的角色，就能買這些'}),el('div',{className:'goods'},...rest.map(k=>tile(goodsPic(k,GOODS[k].hue),`${CAST[GOODS[k].own].n}的${GOODS[k].n}`,null,()=>toast(`先換成${CAST[GOODS[k].own].n}，才能買這件`)))))}
- else if(tab==='room'){const i=roomNow();if(i<0)return e.append(...(landInside()?[el('p',{textContent:'這是大家自己蓋的房子。想換地板或牆壁，就選新的樣式畫在舊的上面，只能換自己蓋的。'}),el('button',{type:'button',className:'go',textContent:'去「蓋房子」選樣式',onclick(){tab='land';stock();$('shelf').scrollTop=0}})]:[el('p',{textContent:'先走進一個房間，再來換地板和牆壁。'})]));
+ else if(tab==='room'){const i=roomNow();
+  e.append(el('h3',{textContent:'要換哪一間'}),el('div',{className:'roomPick'},...ROOMS.map(([n],j)=>pressed(el('button',{type:'button',textContent:n,onclick(){roomPick=j;pickF=pickW=-1;stock()}}),j===i))));
   const now=obj(W.styles['r'+i]),f=pickF<0?now.f|0:pickF,w=pickW<0?now.w|0:pickW,p=(f!==(now.f|0)?FLOOR_P:0)+(w!==(now.w|0)?WALL_P:0);
   const go=el('button',{type:'button',className:'go',disabled:!p,onclick:()=>restyle(i,f,w,p)},p?`換上，${p} 枚`:'選一個新樣式');
   e.append(el('h3',{textContent:`${ROOMS[i][0]}的地板`}),el('div',{className:'goods'},...FLOORS.map((n,j)=>tile(sample('f',j),n,j===(now.f|0)?'目前':FLOOR_P,()=>{pickF=j;stock()},j===f))),el('h3',{textContent:`${ROOMS[i][0]}的牆壁`}),el('div',{className:'goods'},...WALLS.map((a,j)=>tile(sample('w',j),a[0],j===(now.w|0)?'目前':WALL_P,()=>{pickW=j;stock()},j===w))));
+  if(landMine())e.append(el('p',{style:'margin:18px 0 0',textContent:'自己蓋的房子要用右上角的「蓋房子」換：選新的樣式，畫在舊的上面。'}));
   go.style.width='100%';e.append(el('div',{className:'foot'},go))}
  else if(tab==='land')landShelf(e,stock);
  else if(tab==='depot'){const a=[...BASICS,...Object.values(F).filter(f=>f.made)].filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
@@ -44,5 +48,5 @@ function studio(e){const pad=el('canvas',{id:'pad',width:16,height:16,className:
  pad.onpointerup=pad.onpointercancel=v=>{if(v.pointerId===on){on=null;keep()}};
  const inks=el('div',{className:'inks'},...INKS.map((c,i)=>{const b=pressed(el('button',{type:'button',onclick(){ink=i;[...inks.children].forEach((q,j)=>pressed(q,j===i))}}),i===ink);b.style.background=c;b.setAttribute('aria-label',`顏色 ${i+1}`);return b}));
  const fillB=pressed(el('button',{type:'button',className:'alt',onclick(){bucket=!bucket;fillB.textContent=bucket?'改用畫筆':'改用填滿'}},bucket?'改用畫筆':'改用填滿'),false);fillB.removeAttribute('aria-pressed');
- e.append(pad,inks,el('div',{className:'row',style:'margin:0 0 16px'},fillB,el('button',{type:'button',className:'alt',onclick(){drawing=ink.toString(16).repeat(256);draw();keep()}},'整張塗滿')),el('h3',{textContent:'畫框顏色'}),hues(),el('button',{type:'button',className:'go',style:'width:100%',onclick:()=>{keep();tryOut('art',hue,drawing)}},`擺進民宿，${GOODS.art.p} 枚`))}
+ e.append(pad,inks,el('div',{className:'row',style:'margin:0 0 16px'},fillB,el('button',{type:'button',className:'alt',onclick(){drawing=ink.toString(16).repeat(256);draw();keep()}},'整張塗滿')),el('h3',{textContent:'畫框顏色'}),hues(),el('button',{type:'button',className:'go',style:'width:100%',onclick:()=>{keep();tryOut('art',hue,drawing)}},`拿去擺，${GOODS.art.p} 枚`))}
 $('drop').onclick=()=>put_down(true);$('undo').onclick=()=>put_down(false);
