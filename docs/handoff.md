@@ -13,6 +13,7 @@
 | 整張地圖、空地、地區提示、小地圖 | [map.md](map.md) |
 | 閒晃：怎麼走、不打擾人、用量 | [wander.md](wander.md) |
 | 線上派對：怎麼算同一場、食物代號、流量 | [party.md](party.md) |
+| 種田：第一階段的企劃（還沒做） | [farm.md](farm.md) |
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
@@ -59,6 +60,8 @@ for t in files guide play newbie counter house boat map stalls wander rules acco
 | 帳號和角色分開 | 房間密碼＋自己取的帳號密碼，不用信箱、不用申請。一個帳號玩全部角色，每個角色分開練，角色可以重複 |
 | 選單要能用方向鍵 | 新視窗也一樣，見 `MENUS` |
 | 往創造和休閒的方向做 | 改造民宿是主軸，打怪是賺錢的方法 |
+| 種田當主軸，打怪當配角 | 2027-01-01 決定。見 [farm.md](farm.md) |
+| 種田和打怪的位置互換 | 2027-01-01 決定，還沒做。院子和一區改成農村，史萊姆搬到伊達邵小街南邊 |
 
 角色的個性和口頭禪看 `js/social/lines.js`，新台詞要保持一致。
 
