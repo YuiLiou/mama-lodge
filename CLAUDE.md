@@ -12,7 +12,7 @@
 |---|---|---|
 | PM | `js/core/`、`tools/`、`tests/`、`index.html` 的 script 清單 | 地圖、連線、錢包、操作、鏡頭、畫面主迴圈、存取規則 |
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
-| 民宿組 | `js/house/` | 商品、商店、搬家具、房間與家具的圖 |
+| 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖 |
 | 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天 |
 | 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
@@ -109,6 +109,10 @@
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
+| `counterSpot()`、`counterMan()` | house/counter.js | 要走到哪裡才能買東西 `{x,y}`（點座標）；櫃檯人員現在站在哪裡。櫃檯會被搬動，每次都要重新問。櫃檯被收起來或整個圍住時，櫃檯人員會改站在玄關走得到的地方 |
+| `counterShop()`、`landShop()` | house/counter.js、land.js | 打開櫃檯的視窗、打開蓋房子的內容（不用走到櫃檯）。兩個共用 `#shop` |
+| `placeAsk(f,go)` | house/counter.js | 新東西或倉庫的東西要擺在民宿還是自己的房子。沒有房子就直接擺，不會多問 |
+| `STAFF` | house/counter.js | 櫃檯人員在 `BUB`、`cues` 裡的代號。不是人也不是角色，不會傳到雲端 |
 | `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆。船上和發呆時都沒有作用 |
 | `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
 | `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（院子裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
@@ -120,6 +124,7 @@
 ## 不能破壞的事
 
 - **錢**：買賣要用 `pay()`，錢和東西才會一起成功或一起失敗。賺錢只能靠打史萊姆，家具要有點貴。
+- **櫃檯**：`reception` 是大家買東西的地方，不能收進倉庫，也不能搬出民宿。商品加上 `only` 就不會出現在櫃檯。
 - **存檔代號**：商品、角色、房間的代號會寫進存檔，上線後不要改名。
 - **人和角色**：用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
 - **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。房間密碼和密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
@@ -141,4 +146,4 @@
 
 坐船和多人同步的檢查在 `tests/boat.test.js`，上岸、空地、地名和小地圖在 `tests/map.test.js`。兩個檔案共用 `tests/net.js` 的 `Net`，可以讓好幾支假手機透過有延遲、會斷線的假雲端一起玩。
 
-寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`。
+寫自動測試時，`tests/game.js` 可以不開瀏覽器就把整個遊戲跑起來，用法寫在檔案開頭。`join` 會當成已經看過加點畫面；要測第一次自動打開，先寫 `newcomer=true`。新手目標、發呆、加點提示的檢查在 `tests/newbie.test.js`，櫃檯和「擺在哪裡」在 `tests/counter.test.js`。

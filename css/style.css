@@ -234,3 +234,10 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 橫拿手機：整框縮到和關閉鈕一樣高，也不要伸到畫面中間蓋住自己 */
 @media(max-height:480px){#tour>div{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:1px 0;line-height:1.3}#tourPips i{display:none}#tourPips{margin:0}#tour small{grid-column:1/3;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){#pointBtn,#tour.yes{animation:none}#leftSide{transition:none}}
+/* 民宿櫃檯：選房間的按鈕、櫃檯人員頭上的名字 */
+.roomPick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.roomPick button{min-height:44px;padding:0 12px;border:2px solid var(--line);background:#0f1a2b;font-weight:700}.roomPick button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+#tags span.staff{color:#8ff0df}
+#tabs{grid-template-columns:repeat(6,1fr)}@media(max-width:480px){#tabs{grid-template-columns:repeat(3,1fr)}}
+#says .under::after{top:-9px;bottom:auto;border-width:3px 0 0 3px}
+/* 橫拿手機很矮，還沒選樣式時「換上」不用浮在下面擋路 */
+@media(max-height:480px){#shelf .foot:has(.go:disabled){position:static}}

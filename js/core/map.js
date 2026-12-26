@@ -34,7 +34,7 @@ const FURN=[
  ['luggage','行李箱',8,25,1,1,8,'只住一晚，帶了七套衣服。'],
  ['shoes','鞋櫃',14,19,3,1,12,'鞋子全部朝外，隨時可以跑。'],
  ['router','路由器',25,19,2,1,10,''],
- ['reception','登記櫃台',16,23,3,1,10,'住宿登記表：三間四人房。'],
+ ['reception','登記櫃檯',16,23,3,1,10,'住宿登記表：三間四人房。'],
  ['gacha','扭蛋機',18,19,1,1,16,''],
  ['umb','雨傘桶',23,19,1,1,6,'說好不會下雨，結果下雪了。呱呱說不關他的事。'],
  ['deck','露台桌',30,20,1,1,6,'一壺紅茶，已經涼了。'],
@@ -70,7 +70,7 @@ function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
 function problem(f,x,y){
- const own=tiles(f,x,y);if(own.some(([a,b])=>floor[at(a,b)]===10))return'碼頭要留空';if(own.some(([a,b])=>(b>=YARD-2||a>=LODGE)&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':own.some(([a,b])=>landIn(a,b))?'要放在蓋好的地板上':'家具要放在屋裡';
+ const own=tiles(f,x,y);if(isCounter(f)&&!own.every(([a,b])=>counterIn(a,b)))return'櫃檯要留在民宿裡';if(own.some(([a,b])=>floor[at(a,b)]===10))return'碼頭要留空';if(own.some(([a,b])=>(b>=YARD-2||a>=LODGE)&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':own.some(([a,b])=>landIn(a,b))?'要放在蓋好的地板上':'家具要放在屋裡';
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
  const m=fill(new Uint8Array(MW*MH),f);if(own.some(([a,b])=>m[at(a,b)]))return'和其他家具重疊了';

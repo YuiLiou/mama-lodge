@@ -5,11 +5,11 @@
    坐船沒有記在雲端，只能看這支裝置逛過的景點。按掉之後，可以從「線上」名單或 H 說明再打開 */
 const TOUR_KILLS=3,TOUR_OLD=4;
 const yardSpot=()=>({x:21*T,y:35*T+8}),pierMid=()=>({x:(PIER.x+PIER.w/2)*T,y:(PIER.y+PIER.h/2)*T});
-const cheapest=()=>Math.min(...Object.values(GOODS).filter(q=>!q.own).map(q=>q.p));
+const cheapest=()=>Math.min(...Object.values(GOODS).filter(q=>!q.own&&!q.only).map(q=>q.p));
 /* t 目標、spot 要去哪裡（不用走路就是 null）、how 一句怎麼做 */
 const TOUR=[
  {id:'slime',t:`打倒 ${TOUR_KILLS} 隻史萊姆`,spot:yardSpot,how:()=>outdoors()?`靠近牠，按住${touch?'圓鈕':'空白鍵'}`:onLand()?'跟著箭頭回院子':touch?'拖曳畫面，往南出大門':'方向鍵走路，往南出大門'},
- {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?yardSpot():null,how:()=>money<cheapest()?'錢不夠，先打史萊姆':touch?'按「商店」，挑一件買':'按 B 開商店，挑一件買'},
+ {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?yardSpot():counterSpot(),how:()=>money<cheapest()?'錢不夠，先打史萊姆':near&&near.word==='買東西'?`按${touch?'「買東西」':'空白鍵'}，挑一件`:'跟著箭頭，找玄關的櫃檯'},
  {id:'point',t:'用掉第一個加點',spot:()=>spare(me)?null:yardSpot(),how(){if(spare(me))return touch?'按上面的黃色按鈕':'按 C，或上面的黃色按鈕';const{got,need}=xpStep();return`打史萊姆，還差 ${need-got} 經驗`}},
  {id:'boat',t:'坐一次船',spot:pierMid,how:()=>onPier()?`走到船邊，按${touch?'「坐船」':'空白鍵'}`:'跟著箭頭，到露台碼頭'}
 ];
@@ -55,7 +55,7 @@ function tourTick(dt){if(S.b)tourDid('boat');if(used(me))tourDid('point');
  const b=tourMine(),q=tourGoal(),busy=open()||!!C||!!landPlan||!!S.z,shy=!busy&&sideShy();if(shy!==sideSeen){sideSeen=shy;$('leftSide').classList.toggle('shy',shy)}
  if(tourCheer&&!busy&&!shy&&(tourCheer.left-=dt)<=0)tourCheer=null;
  const on=!b.off&&!S.z&&(!!tourCheer||!!q&&!S.b);$('tour').hidden=!on;if(!on||busy)return;
- const c=tourCheer,turn=c||(q.id==='boat'?onPier():outdoors())?null:tourTurn(q.spot()),text=c?c.end?'四個目標都完成了！':`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':q.how(),key=[text,count,how,turn].join();
+ const c=tourCheer,to=c?null:q.spot(),turn=!to||(q.id==='boat'?onPier():outdoors()&&to.y>YARD*T)?null:tourTurn(to),text=c?c.end?'四個目標都完成了！':`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':q.how(),key=[text,count,how,turn].join();
  if(key===tourSeen)return;tourSeen=key;$('tourText').textContent=text;$('tourHow').textContent=how;$('tour').classList.toggle('yes',!!c);$('tourOff').hidden=!!c;
  const a=$('tourArrow');a.hidden=turn===null;if(turn!==null)a.style.transform=`rotate(${turn}deg)`;
  $('tourPips').replaceChildren(...TOUR.map(g=>el('i',{className:b.did[g.id]?'on':g===q?'now':''})),count)}

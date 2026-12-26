@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 藥水 ─────────
-   商店買、戰鬥中喝。瓶數在錢包裡（core/purse.js 的 flask），h 是補藥、p 是攻擊藥，代號會寫進存檔，不要改。
+   民宿櫃檯買、戰鬥中喝。瓶數在錢包裡（core/purse.js 的 flask），h 是補藥、p 是攻擊藥，代號會寫進存檔，不要改。
    效果只有自己看得到：補藥直接回血，攻擊藥記在 perk.brew，傷害在 skills.js 的 might() 一起算。
    改了價錢或效果要跑 npm run balance -- potions，一直喝藥不能比不喝還賺 */
 const POTION={
@@ -14,7 +14,7 @@ const flaskPic=(k,z)=>{const{img}=POTION[k],c=el('canvas',{width:img.width,heigh
 /* 喝：sipAt 是補藥幾時能再喝，gulpAt 是上次喝攻擊藥的時間（手機連點兩下只算一瓶） */
 let sipAt=0,gulpAt=-9;
 function drink(k){if(!playing||S.z||C||open())return false;const q=POTION[k];
- if(!flask[k]){toast(`沒有${q.n}，到商店的「藥水」買`);return false}
+ if(!flask[k]){toast(`沒有${q.n}，到民宿的櫃檯買`);return false}
  if(k==='h'){if(clock<sipAt)return false;if(Math.ceil(hp)>=full()){toast('血量是滿的');return false}sipAt=clock+q.wait;heal(q.part)}
  else{if(clock-gulpAt<.6)return false;gulpAt=clock;perk.brew=clock+q.last;fx.push({text:'傷害 1.5 倍',color:'#ffb09a',x:S.x,y:S.y-54,vy:-10,life:1.2})}
  flask[k]--;save();
@@ -34,7 +34,7 @@ function brewMark(g,r,cx,cy){const left=perk.brew-clock;if(left<=0)return;const 
  if(last)word(g,String(Math.ceil(left)),x+5,y+23,10,'#ffe98a');if(last&&!REDUCED&&(clock*5|0)%2)return;
  r(x+3,y,5,4,INK);r(x+4,y+1,3,3,'#dfe9ff');r(x+1,y+3,9,10,INK);r(x,y+5,11,7,INK);r(x+1,y+5,9,7,'#4a4456');r(x+1,y+12-h,9,h,last?'#f0c96d':'#ff6b4f');r(x+2,y+5,1,5,'#ffffff66')}
 
-/* ───────── 商店的「藥水」 ───────── 買完停在這一頁。只更新文字、不重畫按鈕，連續按才不會漏掉。
+/* ───────── 櫃檯的「藥水」 ───────── 買完停在這一頁。只更新文字、不重畫按鈕，連續按才不會漏掉。
    視窗會蓋住 toast，所以結果寫在這一頁上面 */
 let potionCards=[],potionNote=null;
 const potionSay=m=>{if(potionNote)potionNote.textContent=m};

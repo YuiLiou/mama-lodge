@@ -32,10 +32,10 @@ npm start
 npm test
 ```
 
-全部通過才開始改。九組測試互不相干，趕時間可以同時跑（約 20 秒）：
+全部通過才開始改。十組測試互不相干，趕時間可以同時跑（約 20 秒）：
 
 ```bash
-for t in files guide play newbie boat map rules account music; do node tests/$t.test.js & done; wait
+for t in files guide play newbie counter boat map rules account music; do node tests/$t.test.js & done; wait
 ```
 
 然後照這個順序讀程式：`index.html`（檔案清單和順序）→ `js/core/base.js` → `map.js` → `people.js` → `update.js` → `render.js` → 你要改的那一組。
@@ -96,7 +96,7 @@ PORT=8781 LODGE_DB=/tmp/我的功能/world.json npm start
 
 | 位置 | 給誰用 |
 |---|---|
-| 最上面一排 | 線上名單、錢、商店、字條、動態 |
+| 最上面一排 | 線上名單、錢、蓋房子、字條、動態 |
 | 第二排左邊 | 經驗條 |
 | 第二排右邊 | 首頁、音樂 |
 | 經驗條下面（最寬到畫面寬減 130px） | 目標、加點按鈕 |
