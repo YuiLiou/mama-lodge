@@ -86,6 +86,14 @@ function roofs() {
   r('skyFix()');
 }
 
+/* 玩家的房子：牆、窗戶、門上面也沒有雨雪，圍起來沒鋪地板的也算屋裡；圍籬不算，牆拆了一格就變回戶外 */
+{ const { run: r } = load(); r("join('lulu','@阿明');step(2);globalThis.build=(X,Y,i,bare)=>{for(const[a,b,q]of landHouse(i,0,0)){if(bare&&LAND_OF[q]==='floor')continue;W.land[landId(X+a,Y+b)]={x:X+a,y:Y+b,t:q,by:me,at:1}}landSync()}");
+  for (const [X, Y, place] of [[10, 52, '一區'], [10, 90, '二區'], [115, 28, '伊達邵']]) for (const bare of [false, true]) { const n = m => `${place}${bare ? '沒鋪地板的' : ''}房子 ${m}`;
+    r(`W.land={};landSync();build(${X},${Y},0,${bare})`); t(n('整棟都不下'), r(`{let n=0;for(let y=${Y}-1;y<${Y}+5;y++)for(let x=${X};x<${X}+5;x++)n+=skyWet(x,y);n}`), 0); t(n('屋裡不算戶外'), r(`skyOpen(${X}+2,${Y}+2)`), false); t(n('旁邊照樣下'), r(`[[${X}-1,${Y}],[${X}+5,${Y}+2],[${X}+2,${Y}+5],[${X}+2,${Y}-2]].every(q=>skyWet(...q))`)); 
+    for (const w of ['day,snow', 'night,rain']) t(n('真的沒有畫 ' + w), r(`(()=>{skyFix('${w}');let bad=0,all=0;const cx=${X}*T-VW/2,cy=${Y}*T-VH/2,G=new Proxy({},{get:(o,k)=>k==='fillRect'?(a,b)=>{const x=Math.floor((a+cx)/T),y=Math.floor((b+cy)/T);all++;if(x>=${X}&&x<${X}+5&&y>=${Y}&&y<${Y}+4)bad++}:o[k],set:()=>true});for(let i=0;i<120;i++)skyFall(G,rect(G),cx,cy,i*.7);skyFix();return bad+','+(all>500)})()`), '0,true');
+    if (bare) { r(`delete W.land[landId(${X},${Y}+2)];landSync(landId(${X},${Y}+2))`); t(n('拆掉一格牆就變戶外'), r(`skyOpen(${X}+2,${Y}+2)&&skyWet(${X}+2,${Y}+2)`)); r(`W.land[landId(${X},${Y}+2)]={x:${X},y:${Y}+2,t:10,by:me,at:1};landSync(landId(${X},${Y}+2))`); t(n('補回去又是屋裡'), r(`skyOpen(${X}+2,${Y}+2)`), false); } }
+  r("W.land={};landSync();{const f=LAND_OF.indexOf('fence');for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(!a||!b||a>3||b>3)W.land[landId(10+a,52+b)]={x:10+a,y:52+b,t:f,by:me,at:1}}landSync()"); t('圍籬圍起來的還是戶外', r('skyOpen(12,54)&&skyWet(12,54)')); r('W.land={};landSync()'); t('全部拆掉就沒有屋裡了', r('landShell.some(v=>v)'), false); }
+
 /* ── 亮度 ── 夜晚不能太暗、白天比晚上亮、屋裡不跟著外面變 */
 function bright() {
   for (const w of ['snow', 'rain', 'clear', 'cloudy']) { const [day, dusk, night, dawn] = J(`['day','dusk','night','dawn'].map(p=>skyAt(0,[p,'${w}']).light)`), sum = a => a[0] + a[1] + a[2];

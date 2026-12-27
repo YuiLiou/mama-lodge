@@ -4,7 +4,7 @@
    但是不能收進倉庫，也不能搬出民宿。櫃檯人員跟著櫃檯走，只是畫出來的：不擋路、不佔格子、不寫到雲端，
    說的話也只有自己看得到（台詞在 counter-lines.js）。
    舊的存檔裡，櫃檯可能已經收進倉庫、放在空地上，或被家具整個圍住；這時候櫃檯人員改站在玄關走得到的地方，一樣買得到東西。
-   蓋房子不用找櫃檯，右上角的按鈕和 B 直接打開（land.js 的 landShop） */
+   蓋房子不用找櫃檯，右上角的按鈕和 B 直接打開（land.js 的 landShop），那裡也能買家具 */
 const STAFF='~staff',isCounter=f=>f.id==='reception',counterIn=(x,y)=>x<LODGE&&y<YARD-2; /* counterIn：這一格在不在民宿的屋子裡 */
 
 /* 現在的狀況：desk 櫃檯能不能用、x y 櫃檯人員的腳、spot 給地圖和箭頭用的位置（都是點）。
@@ -30,16 +30,16 @@ function counterMenu(){const desk=counterMan().desk,f=desk?F.reception:{n:'櫃�
  itemPage(f,'家具、房間、畫畫、倉庫、藥水，都在這裡買。'+(desk?'搬動和換顏色，動的是這張櫃檯。':''),[],[itemBtn('買東西',shut(counterShop),'go'),itemBtn('聊聊',shut(counterChat)),...(desk?itemActs(f,talkTo):[])]);
  if(!desk)itemNow=null;$('itemName').textContent='櫃檯人員';$('itemClose').className='alt';$('itemActs').children[0].focus()}
 /* 打開櫃檯，停在上次看的那一頁 */
-function counterShop(){if(C||landPlan||open())return;if(tab==='land')tab=counterTab;roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
+function counterShop(){if(C||landPlan||open())return;if(shopLand)tab=counterTab;shopLand=false;roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
 
 /* ───────── 要擺在哪裡 ─────────
    人在玄關，所以在空地上有房子的人，拿到家具時先問要從哪裡開始擺；沒有房子就直接擺，不多一步。
    go(z)：z 是第幾塊空地，-1 是民宿 */
 const landHomes=()=>PLOTS.map((_,z)=>z).filter(z=>homeCells(z).length);
 const homeCells=z=>Object.keys(W.land).filter(id=>obj(W.land[id]).by===me&&LAND_OF[landRead(id)]==='floor'&&plotAt(W.land[id].x,W.land[id].y)===z).map(id=>[W.land[id].x,W.land[id].y]);
-let placeLast=-1; /* 上次選哪裡，下次先選好 */
+let placeLast=null; /* 上次選哪裡，下次先選好。還沒選過時，從「蓋房子」買的先選自己的房子 */
 function placeAsk(f,go){const homes=landInside()||isCounter(f)?[]:landHomes();if(!homes.length)return go(-1);
- const a=[-1,...homes],now=Math.max(0,a.indexOf(placeLast)),acts=a.map((z,i)=>itemBtn(z<0?'擺在民宿':`擺在我的房子（${PLOTS[z].n}）`,()=>{$('item').close();placeLast=z;go(z)},i===now?'go':'alt'));
+ const a=[-1,...homes],now=placeLast===null&&shopLand?1:Math.max(0,a.indexOf(placeLast)),acts=a.map((z,i)=>itemBtn(z<0?'擺在民宿':`擺在我的房子（${PLOTS[z].n}）`,()=>{$('item').close();placeLast=z;go(z)},i===now?'go':'alt'));
  itemPage(f,'選好就從那裡開始擺，人不用過去。',[],acts,'先不要');itemNow=null;$('itemClose').className='alt';acts[now].focus()}
 /* 自己的房子裡放得下的位置，從房子中間往外找；都放不下就停在中間，讓玩家自己移 */
 function homeRoom(f,z){const a=homeCells(z),mx=a.reduce((n,q)=>n+q[0],0)/a.length,my=a.reduce((n,q)=>n+q[1],0)/a.length,far=([x,y])=>Math.hypot(x+(f.w-1)/2-mx,y+(f.d-1)/2-my);

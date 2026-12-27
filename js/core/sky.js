@@ -64,7 +64,9 @@ skyFix(/[?&]sky=([\w,.]+)/.exec(location.search)?.[1]);
 
 /* ───────── 哪裡是戶外 ───────── 民宿屋裡（露台不算）和玩家蓋的屋內不下雨雪，也不跟著外面變亮變暗 */
 const skyDeck=(x,y)=>look[at(x,y)]===6||floor[at(x,y)]===6||floor[at(x,y)]===10||x===LODGE-2&&y>18;
-const skyOpen=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(x>=LODGE-1||y>=YARD?!LAND_ROOF[built[at(x,y)]]:skyDeck(x,y));
+const skyOpen=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(x>=LODGE-1||y>=YARD?!LAND_ROOF[built[at(x,y)]]&&!landShell[at(x,y)]:skyDeck(x,y));
+/* 這一格看得到雨雪。玩家的牆比較高，圖會蓋到上面那一格，所以牆和牆的上面都不畫，不然看起來像下在屋裡 */
+const skyWet=(x,y)=>skyOpen(x,y)&&!LAND_COVER[built[at(x,y)]]&&!(y+1<MH&&LAND_COVER[built[at(x,y+1)]]);
 
 /* ───────── 光線 ─────────
    一格一點的小圖，只包括畫面附近的格子，放大疊上去：戶外是現在的光（陰天和雨天的湖水更灰一點）、屋裡是溫暖的光、燈的附近比較亮。
@@ -110,12 +112,12 @@ function skyGlass(g,X,Y){const s=skyNow();if(g!==cv||s.lamp>=1)return; /* 選單
 /* 下雨時出現在路上和草地的水窪，雨停後一分半鐘慢慢乾掉。位置固定 */
 const skyDice=(x,y,n=0)=>chance(x*97+n*13+5,y*61+n);
 function skyPuddles(g,r,cx,cy,t,s){if(s.wet<.03)return;const c=mixHue('#4a6a92',s.air,.12+.5*s.day),hi=mixHue('#93b2d3','#eef7ff',s.day);
- for(let y=Math.max(YARD,Math.floor(cy/T));y<=Math.min(MH-1,(cy+VH)/T);y++)for(let x=Math.max(0,Math.floor(cx/T));x<=Math.min(MW-1,(cx+VW)/T);x++){const f=floor[at(x,y)];if(f<7||f===10||f===11||f===13||built[at(x,y)])continue; /* 木板會漏水，不積 */const q=skyDice(x,y);if(q>(f===8?.05:.15))continue;
+ for(let y=Math.max(YARD,Math.floor(cy/T));y<=Math.min(MH-1,(cy+VH)/T);y++)for(let x=Math.max(0,Math.floor(cx/T));x<=Math.min(MW-1,(cx+VW)/T);x++){const f=floor[at(x,y)];if(f<7||f===10||f===11||f===13||built[at(x,y)]||landShell[at(x,y)])continue; /* 木板會漏水，不積 */const q=skyDice(x,y);if(q>(f===8?.05:.15))continue;
   const w=14+(q*997%6|0),X=x*T+(skyDice(x,y,1)*6|0)-3-cx,Y=y*T+2+(skyDice(x,y,2)*5|0)-cy;g.globalAlpha=s.wet*.72;r(X+3,Y,w-7,1,c);r(X+1,Y+1,w-3,2,c);r(X,Y+3,w,3,c);r(X+4,Y+6,w-6,1,c);g.globalAlpha=s.wet*.6;r(X+3,Y+2,w>>1,1,hi);r(X+w-6,Y+4,4,1,hi)}
  g.globalAlpha=1}
 
 /* ───────── 雨和雪 ───────── 只畫在戶外的格子上，跟著地圖不跟著鏡頭。減少動態效果時不動，也少很多 */
-function skyFall(g,r,cx,cy,t){const s=skyNow(),area=VW*VH*(REDUCED?.35:1),open=(X,Y)=>skyOpen((X+cx)/T|0,(Y+cy)/T|0),wrap=(v,m)=>((v%m)+m)%m;
+function skyFall(g,r,cx,cy,t){const s=skyNow(),area=VW*VH*(REDUCED?.35:1),open=(X,Y)=>skyWet((X+cx)/T|0,(Y+cy)/T|0),wrap=(v,m)=>((v%m)+m)%m;
  if(s.snow>.02){g.fillStyle='#eef4ff';const n=Math.min(260,area/620)*s.snow;for(let i=0;i<n;i++){const z=i%3,k=z===2?2:1,X=wrap(i*47.3+Math.sin(t*.9+i)*5+t*3-cx,VW)|0,Y=wrap(i*31.7+t*(9+z*7)-cy,VH)|0;if(!open(X,Y)||k>1&&!open(X+1,Y+1))continue;g.globalAlpha=.75*(.55+z*.2);g.fillRect(X,Y,k,k)}}
  if(s.rain>.02){const n=Math.min(230,area/560)*s.rain;g.fillStyle=s.day>.5?'#eaf3ff':'#a9c3e6';
   for(const z of[0,1]){g.globalAlpha=z?.66:.42;for(let i=z;i<n;i+=2){const v=(z?300:230)+i%5*12,Y=wrap(i*83.7+t*v-cy,VH)|0,X=wrap(i*47.3-t*v*.3-cx,VW)|0;if(!open(X,Y)||!open(X+1,Y)||!open(X,Y-8)||!open(X+1,Y-8))continue;g.fillRect(X,Y-3,1,4);g.fillRect(X+1,Y-(z?8:6),1,z?5:3)}} /* 用小方塊畫：貼小圖在沒有顯示卡加速的手機上會慢幾十倍 */

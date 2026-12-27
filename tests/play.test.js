@@ -398,7 +398,7 @@ async function land() {
   q("landStop();landStart('path');landPlan.x=20;landPlan.y=55"); key('Space'); key('ArrowRight'); key('KeyD'); key('Space', 'keyup'); key('ArrowRight'); t('鍵盤邊走邊畫', q('[...landPlan.cells.keys()].join()'), '20_55,21_55,22_55'); t('人沒有跟著走', q('keys.size'), 0); key('Digit1'); key('KeyB'); t('蓋房子時不開別的', q("$('shop').open"), false);
   key('Enter'); await k.run('Promise.resolve().then(()=>line)'); t('Enter 蓋好', q('landAt(21,55)'), 39); key('Escape'); t('Esc 離開', q('landPlan'), null);
   q("landStart('house',1)"); const hx = q('landPlan.house.x'); key('ArrowLeft'); t('方向鍵移動小屋', q('landPlan.house.x'), hx - 1); q("landUse('window')"); t('小屋可以變成草稿再改', q('landPlan.house===null&&landPlan.cells.size'), 42); q('landStop()');
-  q("tab='land';stock()"); t('蓋房子的內容', q("!TABS.land&&$('tabs').hidden&&$('shopTitle').textContent==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
+  q("shopLand=true;tab='land';stock()"); t('蓋房子的內容', q("!TABS.land&&!$('tabs').hidden&&$('shopTitle').textContent==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
   q("S.z=true;landStart('wall')"); t('倒下時不能蓋', q('landPlan'), null); q("S.z=false;landStart('wall');leave()"); t('被踢下線會收掉', q('landPlan'), null);
   /* 一次最多畫很多格也不能卡：600 格的空地，算一次草稿要在一格畫面的時間內 */
   const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=48+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:WHO[KEYS[2+hx]],at:1};c++}}landSync();landStart('house',2)}");

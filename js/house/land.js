@@ -24,6 +24,15 @@ const landAt=(x,y)=>landIn(x,y)?built[at(x,y)]-1:-1; /* 這格蓋了什麼，-1 
 const landFloor=(x,y)=>LAND_OF[landAt(x,y)]==='floor',landDoor=(x,y)=>LAND_OF[landAt(x,y)]==='door';
 /* 自己站在空地上；在屋裡是站在玩家蓋的地板或門上 */
 const onLand=()=>!!S&&!S.b&&plotUnder(S.x,S.y)>=0,landInside=()=>!!S&&!!LAND_ROOF[landAt(S.x/T|0,S.y/T|0)+1];
+/* 牆圍起來的裡面，沒鋪地板也算屋裡，不會下雨下雪。從每塊空地的最外圈往內走，走不到的就是圍起來的；圍籬不算牆 */
+const LAND_COVER=new Uint8Array(256),landShell=new Uint8Array(MW*MH);LAND_OF.forEach((k,t)=>{LAND_COVER[t+1]=+['wall','window','door'].includes(k)});
+/* 重算一次，回傳哪些格子變了 */
+function landShellSync(){const out=new Uint8Array(MW*MH),turned=[];
+ for(const p of PLOTS){const todo=[],go=(x,y)=>{if(x<p.x0||x>p.x1||y<p.y0||y>p.y1)return;const i=at(x,y);if(out[i]||LAND_COVER[built[i]])return;out[i]=1;todo.push([x,y])};
+  for(let x=p.x0;x<=p.x1;x++){go(x,p.y0);go(x,p.y1)}for(let y=p.y0;y<=p.y1;y++){go(p.x0,y);go(p.x1,y)}
+  for(let q;q=todo.pop();){const[x,y]=q;go(x+1,y);go(x-1,y);go(x,y+1);go(x,y-1)}
+  for(let y=p.y0;y<=p.y1;y++)for(let x=p.x0;x<=p.x1;x++){const i=at(x,y),v=+(!out[i]&&!LAND_COVER[built[i]]);if(landShell[i]!==v){landShell[i]=v;turned.push(i)}}}
+ return turned}
 let landPlan=null; /* 正在蓋房子時的草稿，見 land-plan.js */
 
 /* ───────── 資料 ───────── 壞掉、代號不認得、位置不對的格子一律跳過 */
@@ -32,8 +41,9 @@ function landRead(id){const o=Object.hasOwn(W.land,id)&&W.land[id];return o&&typ
 function landSync(...ids){const next=new Map();
  if(ids[0]===undefined){for(let i=0;i<built.length;i++)if(built[i])next.set(i,0);for(const id in W.land){const t=landRead(id);if(t>=0)next.set(at(W.land[id].x,W.land[id].y),t+1)}}
  else for(const id of ids){const m=/^(\d+)_(\d+)$/.exec(id);if(m&&landIn(+m[1],+m[2]))next.set(at(+m[1],+m[2]),landRead(id)+1)}
- const dirty=new Set();let shut=false;
- for(const[i,v]of next)if(built[i]!==v){shut||=LAND_SHUT[built[i]]!==LAND_SHUT[v];built[i]=v;dirty.add(i);if(i+MW<built.length)dirty.add(i+MW)} /* 下面那格有牆的影子和窗戶的光 */
+ const dirty=new Set();let shut=false,cover=false;
+ for(const[i,v]of next)if(built[i]!==v){shut||=LAND_SHUT[built[i]]!==LAND_SHUT[v];cover||=LAND_COVER[built[i]]!==LAND_COVER[v];built[i]=v;dirty.add(i);if(i+MW<built.length)dirty.add(i+MW)} /* 下面那格有牆的影子和窗戶的光 */
+ if(cover)for(const i of landShellSync())dirty.add(i);
  for(const i of dirty)landGround(i%MW,i/MW|0);
  if(dirty.size)mapStale=true;if(shut)fill(solid);plateStale=true;if(landPlan)landPlan.next=0}
 const landMine=zone=>{let n=0;for(const id in W.land){const o=obj(W.land[id]);if(o.by===me&&(zone===undefined||plotAt(o.x,o.y)===zone))n++}return n}; /* zone 是第幾塊空地，不寫就全部 */
@@ -56,11 +66,13 @@ function landFlat(r,t,x,y){const k=LAND_OF[t],X=x*T,Y=y*T,q=landDice(x,y);
  if(k==='path'){for(const[a,b,w,h]of[[1,1,8,6],[10,2,5,5],[2,9,5,5],[8,9,7,6]]){r(X+a,Y+b,w,h,'#4b4f5e');r(X+a,Y+b,w,h-1,'#8b91a0');r(X+a+1,Y+b,w-3,1,'#b3b9c6')}}
  else if(k==='door'){r(X,Y,T,T,'#5a3a29');for(let i=0;i<4;i++)r(X,Y+i*4,T,3,i%2?'#8a5d39':'#94663f');r(X+3,Y+4,10,8,'#6b7a4a');r(X+4,Y+5,8,6,'#7f9058')}}
 /* 民宿這一邊畫在 bg，伊達邵那塊畫在湖的底圖上（那一塊還沒看過就先不用畫） */
-function landGround(x,y,r=x<LODGE?bgPen:lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);if(landHigh(t))return;
+function landGround(x,y,r=x<LODGE?bgPen:lakePen(x,y)){if(!r)return;const t=landAt(x,y),up=landAt(x,y-1);landFlat(r,t,x,y);
+ if(landShell[at(x,y)]){const c=x<LODGE?bgC.snow:lakeSnows[(x*T/PLOT|0)+'_'+(y*T/PLOT|0)];if(c)c.getContext('2d').clearRect(x*T,y*T,T,T)} /* 屋裡的地上沒有積雪 */
+ if(landHigh(t))return;
  if(landHigh(up))r(x*T,y*T,T,3,'rgba(16,12,28,.32)')} /* 窗戶照在地上的光看天色，在 core/sky.js 的 skyPatches */
 function landPaint(){for(let y=LAND;y<MH;y++)for(let x=0;x<LODGE;x++)landGround(x,y)}
 /* 立起來的東西：牆、窗戶、門、圍籬。圖寬 20、高 34，格子的左上角在 (2,16)。
-   s 是四邊有沒有接著牆：1 左 2 右 4 上 8 下；mode 1 是門開著，2 是直的門 */
+   s 是四邊有沒有接著牆：1 左 2 右 4 上 8 下；mode 1 是門開著，2 是直的門；snowy 是牆頂哪一種雪，加 4 是這一面朝屋裡，窗台和門簷沒有雪 */
 const landPics={};
 function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{const[e,g]=mk(20,34),r=snowArt(e,g),k=LAND_OF[t],L=s&1,R=s&2,U=s&4,D=s&8,c=LAND_LOOKS[t%10]||LAND_LOOKS[0],cap=mixHue(c[3],c[2],.25),hi=mixHue(c[3],c[2],.7);
  const snowOn=(x,y,w,h)=>{r(x,y+1,w,h-1,'#c9d8e8');r(x,y,w,h-1,'#f2f7fc')};
@@ -72,20 +84,20 @@ function landPic(t,s,mode=0,snowy=0){return landPics[[t,s,mode,snowy]]??=(()=>{c
  if(k==='door'){
   if(mode&1){for(const x of[2,15]){r(x,6,3,26,INK);r(x+1,7,1,24,c[2])}r(5,10,4,22,INK);r(5,11,3,20,'#8a5d39');r(5,11,1,20,'#b98452');r(6,22,1,2,'#f0c96d');return e}
   r(2,6,16,26,INK);r(3,17,14,14,c[1]);r(5,15,10,17,INK);r(6,16,8,15,'#8a5d39');r(6,16,8,1,'#b98452');r(6,16,1,15,'#b98452');r(8,18,4,4,INK);r(8,18,4,3,'#ffe28a');r(12,24,1,2,'#f0c96d');r(6,28,8,1,'#6b452e');
-  /* 門上的小屋簷 */r(0,8,20,8,INK);r(1,12,18,3,c[3]);r(1,9,18,4,hi);snowOn(1,7,18,4);r(4,14,2,1,'#e6eff7');r(13,14,3,1,'#e6eff7');return e}
+  /* 門上的小屋簷 */r(0,8,20,8,INK);r(1,12,18,3,c[3]);r(1,9,18,4,hi);if(!(snowy&4)){snowOn(1,7,18,4);r(4,14,2,1,'#e6eff7');r(13,14,3,1,'#e6eff7')}return e}
  /* 牆頂 */
  const h=D?18:13;r(2,5,16,h,cap);r(2,5,16,1,U?cap:INK);if(!U)r(2,6,16,1,hi);if(!L){r(2,5,1,h,INK);r(3,U?5:6,1,h,hi)}if(!R)r(17,5,1,h,INK);
- if(snowy){const x=L?2:4,w=(R?18:16)-x;if(snowy===1)snowOn(x,7,w,5);else if(snowy===2)snowOn(x+2,8,Math.max(4,w-6),4);else{snowOn(x,8,5,3);snowOn(x+7,7,4,3)}}
+ if(snowy&3){const x=L?2:4,w=(R?18:16)-x;if((snowy&3)===1)snowOn(x,7,w,5);else if((snowy&3)===2)snowOn(x+2,8,Math.max(4,w-6),4);else{snowOn(x,8,5,3);snowOn(x+7,7,4,3)}}
  if(D){if(k==='window')for(const[on,x]of[[L,2],[R,16]])if(!on){r(x,8,2,11,INK);r(x,9,2,9,'#ffe28a')}return e}
  /* 牆面 */
  r(2,18,16,14,c[1]);r(2,17,16,1,INK);r(2,18,16,1,c[2]);if(t%10===6){for(let j=0;j<3;j++){r(2,21+j*3,16,1,c[5]);for(let i=0;i<2;i++)r(4+i*8+(j%2)*4,19+j*3,1,2,c[5])}}else if(t%10===7){for(const[a,b,w]of[[3,20,6],[11,19,5],[5,24,7],[14,23,3]]){r(a,b,w,3,c[5]);r(a,b,w,1,c[2])}}else for(const x of[6,13])r(x,19,1,8,c[5]);
  r(2,27,16,5,c[3]);r(2,27,16,1,c[4]);r(2,31,16,1,INK);if(!L)r(2,17,1,15,INK);if(!R)r(17,17,1,15,INK);
- if(k==='window'){r(4,18,12,11,INK);r(5,19,10,8,'#ffd978');r(5,19,10,3,'#fff0b4');r(9,19,2,8,c[4]);r(5,22,10,1,c[4]);r(4,28,12,1,c[2]);snowOn(4,27,12,2)}
+ if(k==='window'){r(4,18,12,11,INK);r(5,19,10,8,'#ffd978');r(5,19,10,3,'#fff0b4');r(9,19,2,8,c[4]);r(5,22,10,1,c[4]);r(4,28,12,1,c[2]);if(!(snowy&4))snowOn(4,27,12,2)}
  return e})()}
 const landSides=(x,y,t,see)=>{const f=LAND_OF[t]==='fence'?o=>LAND_OF[o]==='fence'||landWall(o):landWall,down=LAND_OF[t]==='fence'?f:landHigh;return(f(see(x-1,y))?1:0)|(f(see(x+1,y))?2:0)|(f(see(x,y-1))?4:0)|(down(see(x,y+1))?8:0)};
 /* 門前後有人就打開 */
 const landAjar=(x,y)=>crew().some(k=>here(k)&&Math.abs(P[k].x-(x+.5)*T)<15&&Math.abs(P[k].y-(y+.7)*T)<19);
-function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5;drawSnowy(g,landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,LAND_OF[t]==='fence'||door?0:v>3?0:v),X-2,Y-16);if(LAND_OF[t]==='window'&&!landHigh(see(x,y+1)))skyGlass(g,X-2,Y-16)}
+function landStand(g,t,x,y,X,Y,see,ajar=false){const door=LAND_OF[t]==='door',v=(x*13+y*7+(x*y)%5)%5,inner=LAND_ROOF[see(x,y+1)+1]||see===landLook&&landShell[at(x,y+1)]?4:0;drawSnowy(g,landPic(t,landSides(x,y,t,see),door?(landAcross(x,y,see)?0:2)|(ajar?1:0):0,(LAND_OF[t]==='fence'||door||v>3?0:v)+inner),X-2,Y-16);if(LAND_OF[t]==='window'&&!landHigh(see(x,y+1)))skyGlass(g,X-2,Y-16)}
 const landTall=t=>LAND_SHUT[t+1]||LAND_OF[t]==='door';
 
 /* ── 給 core/render.js 用的 ── 只處理畫面上看得到的格子 */
@@ -121,8 +133,8 @@ function landShelf(e,redo){const group=(...c)=>el('div',{className:'goods'},...c
  const looks=[...styles('牆的樣式，門和窗戶會跟著換',LAND_LOOKS.map(c=>c[0]),'look',landPick.look,i=>landShot([[0,0,10+i],[1,0,30+i],[2,0,10+i]],3,1)),...styles('地板的樣式',LAND_FLOORS,'floor',landPick.floor,i=>landShot([0,1,2].flatMap(x=>[[x,0,i],[x,1,i]]),3,2))];
  const houses=[el('h3',{textContent:'一鍵小屋'}),group(...LAND_HOUSES.map(([n,w,h],i)=>{const a=landHouse(i,landPick.look,landPick.floor);return tile(landShot(a,w,h),`${n} ${w}×${h}`,a.reduce((s,c)=>s+landPrice(c[2]),0),()=>go('house',i))}))];
  if(landPlan)return e.append(...looks,...houses,...bagShelf(go)); /* 蓋到一半只要換樣式，或再放一間 */
- e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...packMenu(go),...bagShelf(go),...houses,
+ e.append(el('p',{textContent:`一區在院子南邊，二區再往南，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。家具按上面的分頁就能買。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...packMenu(go),...bagShelf(go),...houses,
   el('h3',{textContent:'自己畫，每格的價錢'}),group(...Object.keys(LAND_KINDS).map(k=>tile(landShot(row(k,k==='door'?1:3),k==='door'?1:3,1),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),...looks,
   el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'一格一格拆，拿回一半的錢',onclick:()=>go('drop')}))}
-/* 右上角的「蓋房子」、按 B，或站在空地上按按鈕 */
-function landShop(){if(C||landPlan||open())return;if(tab!=='land')counterTab=tab;tab='land';showShop();$('shelf').scrollTop=0}
+/* 右上角的「蓋房子」、按 B，或站在空地上按按鈕。上面的分頁可以直接買家具（shop.js 的 LAND_TABS） */
+function landShop(){if(C||landPlan||open())return;if(!shopLand)counterTab=tab;shopLand=true;tab='land';showShop();$('shelf').scrollTop=0}
