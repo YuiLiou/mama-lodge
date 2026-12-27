@@ -5,7 +5,7 @@ const LIFE={base:50,each:6};
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a'],['靈巧','#c79bf0']];
 /* 能力條：top 是滿格代表多少，超過就停在滿格；升級自動加的和自己加的那一段是金色。BAR_TOP 是練到滿級也放得下的長度。more(i) 可以在每一項後面多放一些東西，r 是角色 */
 const BAR_TOP=50,bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
-const smart=()=>1+ABILITY[roleOf(me)][0]*.05,myJob=()=>jobOf(roleOf(me)),power=()=>(5+stat(me,myJob().use))*myJob().dmg*(glow('zirou')?1.5+trainUp('zirou',0,'might',trained(me,0)):1),full=()=>LIFE.base+stat(me,2)*LIFE.each;
+const smart=()=>1+ABILITY[roleOf(me)][0]*.05,myJob=()=>jobOf(roleOf(me)),power=()=>(5+stat(me,myJob().use))*myJob().dmg*(glow('zirou')?1.4+trainUp('zirou',0,'might',trained(me,0)):1),full=()=>LIFE.base+stat(me,2)*LIFE.each;
 /* 被咬一口實際扣多少：guardOf（jobs.js，近戰比較耐打）再乘上新手保護。NOVICE 是 1、2、3 級的倍率，4 級起照原本的算。
    扣血有小數，血量照實扣，畫面上四捨五入 */
 const NOVICE=[.7,.8,.9],biteCut=()=>guardOf(roleOf(me))*(NOVICE[levelOf(me)-1]??1);
