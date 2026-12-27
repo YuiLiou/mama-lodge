@@ -25,23 +25,25 @@ const yard = (o = {}) => { const g = load(), r = c => g.run(c);
 
 /* ── 打倒時寫進雲端 ── */
 { const { g, r } = yard(), kill = () => { r('{const o=herd()[0];globalThis.hitI=o.i;strike(o,9999)}'); return g.writes.filter(([p]) => p.startsWith('world/slimes/')).at(-1); };
-  let [p, v] = kill(); t('第 0 階和以前一樣，不寫 t', JSON.stringify(Object.keys(v)), '["n","by","at"]'); t('本機那份也沒有 t', r("'t' in W.slimes['s'+hitI]"), false); t('時間請伺服器填', JSON.stringify(v.at), '{".sv":"timestamp"}');
+  let [p, v] = kill(); t('第 0 階和以前一樣，不寫 t', JSON.stringify(Object.keys(v)), '["n","by","w","at"]'); t('本機那份也沒有 t', r("'t' in W.slimes['s'+hitI]"), false); t('時間請伺服器填', JSON.stringify(v.at), '{".sv":"timestamp"}');
   r("lv('@朋友','afu',5);pal(300,600)"); [p, v] = kill(); t('有 5 級的人寫 1', v.t, 1); t('本機那份也有', r("W.slimes['s'+hitI].t"), 1);
   r("lv('@朋友','afu',10)"); [p, v] = kill(); t('有 10 級的人寫 2', v.t, 2); t('本機那份也是 2', r("W.slimes['s'+hitI].t"), 2); t('寫的人是帳號', v.by, '@阿明');
   r("delete P['@朋友']"); [p, v] = kill(); t('人走了就不寫', 't' in v, false); }
 
 /* ── 幾秒重生 ── 表格照 docs/levels.md 再寫一次 */
-{ const { g, r } = yard(), WANT = { 1: [40, 34, 28, 28, 24, 24, 24, 22, 22, 22, 19, 19], 2: [38, 32, 26, 26, 23, 23, 23, 21, 21, 21, 18, 18], 5: [31, 27, 22, 22, 19, 19, 19, 17, 17, 17, 15, 15], 10: [20, 17, 14, 14, 12, 12, 12, 11, 11, 11, 10, 10], 15: [9, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6], 20: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6] };
+{ const { g, r } = yard(), WANT = { 1: [30, 26, 22, 22, 18, 18, 18, 16, 16, 16, 14, 14], 2: [26.5, 23, 19.5, 19.5, 16.1, 16.1, 16.1, 14.3, 14.3, 14.3, 12.6, 12.6], 5: [18.5, 16.2, 13.9, 13.9, 11.6, 11.6, 11.6, 10.4, 10.4, 10.4, 9.3, 9.3], 10: [10.7, 9.6, 8.4, 8.4, 7.3, 7.3, 7.3, 6.7, 6.7, 6.7, 6.1, 6.1], 15: [6.8, 6.3, 5.7, 5.7, 5.1, 5.1, 5.1, 4.9, 4.9, 4.9, 4.6, 4.6], 20: [4.9, 4.6, 4.3, 4.3, 4.1, 4.1, 4.1, 3.9, 3.9, 3.9, 3.8, 3.8] };
   r("globalThis.folk=(n,at='300,600',more='')=>{for(const k in P)if(k!==me)delete P[k];const[x,y]=at.split(',').map(q=>eval(q));for(let i=1;i<n;i++)P['@第'+i]={r:'afu',x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:9e15,v:20,...more}}");
-  for (const lv in WANT) for (let n = 1; n <= 12; n++) { r(`lv('@阿明','lulu',${lv});folk(${n})`); t(`院子 ${n} 個人、最高 ${lv} 級`, r('yardRest()'), WANT[lv][n - 1]); }
-  t('等級越高、人越多，只會更快，而且規則都收', r("(()=>{for(let n=1;n<=12;n++)for(let l=1;l<=20;l++){const v=restFor(n,l);if(!Number.isInteger(v)||v<6||v>40||l>1&&v>restFor(n,l-1)||n>1&&v>restFor(n-1,l))return n+' '+l}return ''})()"), '');
-  r("folk(2);lv('@阿明','lulu',1);lv('@第1','afu',10)"); t('看院子裡最高的，不是自己的', r('yardRest()'), 17);
-  r("lv('@阿明','lulu',1)"); for (const at of ['300,300', '300,52*T', '43*T,60*T']) { r(`folk(8,'${at}')`); t(`在 ${at} 的人不算人數`, r('yardRest()'), 40); }
-  r("folk(8,'300,600',{on:false})"); t('離線的人不算人數', r('yardRest()'), 40); r("folk(8);BOATS[0].crew=['@第1','@第2'];BOATS[1].crew=['@第3','@第4','@第5']"); t('船上的 5 個人不算人數', r('yardRest()'), 28); r('BOATS[0].crew=[];BOATS[1].crew=[]');
+  for (const lv in WANT) for (let n = 1; n <= 12; n++) { r(`lv('@阿明','lulu',${lv});folk(${n})`); t(`院子 ${n} 個人、一個 ${lv} 級其他 1 級`, r('yardRest()'), WANT[lv][n - 1]); }
+  t('升的級數越多、人越多，只會更快，而且規則都收', r("(()=>{for(let n=1;n<=12;n++)for(let u=0;u<=n*19;u++){const v=restFor(n,u);if(v!==Math.round(v*10)/10||v<3||v>39||u&&v>restFor(n,u-1)||n>1&&v>restFor(n-1,u))return n+' '+u}return ''})()"), '');
+  t('一個人玩，每升一級都看得出變快', r("Array.from({length:19},(_,u)=>restFor(1,u)-restFor(1,u+1)).every(d=>d>.2)"));
+  { r("lv('@阿明','lulu',10);folk(3);lv('@第1','afu',2);lv('@第2','afu',1)"); const was = r('yardRest()'); r("lv('@第2','afu',2)"); t('等級低的朋友升級也會變快', r('yardRest()') < was); r("lv('@第1','afu',1);lv('@第2','afu',1)"); }
+  r("folk(2);lv('@阿明','lulu',1);lv('@第1','afu',10)"); t('朋友升的級也算', r('yardRest()'), 9.6);
+  r("lv('@阿明','lulu',1)"); for (const at of ['300,300', '300,52*T', '43*T,60*T']) { r(`folk(8,'${at}')`); t(`在 ${at} 的人不算人數`, r('yardRest()'), 30); }
+  r("folk(8,'300,600',{on:false})"); t('離線的人不算人數', r('yardRest()'), 30); r("folk(8);BOATS[0].crew=['@第1','@第2'];BOATS[1].crew=['@第3','@第4','@第5']"); t('船上的 5 個人不算人數', r('yardRest()'), 22); r('BOATS[0].crew=[];BOATS[1].crew=[]');
   const kill = () => { r('stir();{const o=herd()[0];globalThis.hitI=o.i;strike(o,9999)}'); return g.writes.filter(([p]) => p.startsWith('world/slimes/')).at(-1)[1]; };
-  r('folk(1);lv("@阿明","lulu",15)'); let v = kill(); t('一個人、15 級寫 9', v.w, 9); r('lv("@阿明","lulu",1)'); v = kill(); t('一個人、1 級不寫 w', 'w' in v, false); r('folk(4);lv("@阿明","lulu",10)'); v = kill(); t('四個人、有 10 級的寫 14', v.w, 14); t('本機那份也有', r("W.slimes['s'+hitI].w"), 14);
+  r('folk(1);lv("@阿明","lulu",15)'); let v = kill(); t('一個人、15 級寫 6.8', v.w, 6.8); r('lv("@阿明","lulu",1)'); v = kill(); t('一個人、1 級寫 30', v.w, 30); r('folk(4);lv("@第1","afu",1);lv("@阿明","lulu",10)'); v = kill(); t('四個人、有 10 級的寫 8.4', v.w, 8.4); t('本機那份也有', r("W.slimes['s'+hitI].w"), 8.4);
   const back = w => { r(`fell2(undefined,0);for(const i in W.slimes)Object.assign(W.slimes[i],${w});globalThis.took=0;while(!slime(3)&&took<1300){step(1,false);took++}`); return Math.round(r('took') / 30); };
-  for (const [w, sec] of [['{}', 40], ['{w:6}', 6], ['{w:12}', 12], ['{w:39}', 39], ['{w:5}', 40], ['{w:40}', 40], ['{w:12.5}', 40], ["{w:'12'}", 40], ['{w:null}', 40], ['{w:-5}', 40]]) t(`${w} 是 ${sec} 秒重生`, back(w), sec);
+  for (const [w, sec] of [['{}', 40], ['{w:2}', 2], ['{w:6}', 6], ['{w:12}', 12], ['{w:39}', 39], ['{w:1.9}', 40], ['{w:40}', 40], ['{w:12.6}', 13], ['{w:NaN}', 40], ["{w:'12'}", 40], ['{w:null}', 40], ['{w:-5}', 40]]) t(`${w} 是 ${sec} 秒重生`, back(w), sec);
   r("fell2(2,12000+LINGER-2000);for(const i in W.slimes)W.slimes[i].w=12"); t('w 是 12 時，5 分鐘從重生開始算：還沒到', /horn|lava/.test(r('kinds()'))); r('step(90,false)'); t('到了就變回來', /horn|lava/.test(r('kinds()')), false); }
 
 /* ── 是哪一種 ── */
@@ -138,9 +140,9 @@ class Yard extends Net {
   for (let round = 0; round < 6; round++) { for (let i = 0; i < 12; i++) await kill((i + round) % 2 ? 'lulu' : 'afu', i); await w.tick(41); const s = w.same(`第 ${round + 1} 輪兩邊看到的一樣`, 'kinds()'); for (const q of s.split(',')) { seen.add(q); if (q === 'horn' || q === 'lava') strong++; } }
   t('真的出現過長角和岩漿', seen.has('horn') && seen.has('lava')); t('強的不超過一半', strong <= 36);
   /* 重生的時間：兩支手機差不到 0.2 秒（傳送要 0.12 秒），重生後馬上打倒，雲端也收得下 */
-  { const lost = w.lost; await kill('lulu', 4); const sec = w.on('lulu', 'W.slimes.s4.w'), seen = {}; t('兩個人在院子、有 11 級的是 15 秒', w.on('lulu', 'yardTop()') + ' ' + sec, '11 15'); w.same('重生秒數兩邊一樣', 'W.slimes.s4.w');
+  { const lost = w.lost; await kill('lulu', 4); const sec = w.on('lulu', 'W.slimes.s4.w'), seen = {}; t('兩個人在院子、共升了 13 級的是 6.8 秒', w.on('lulu', 'yardUps()') + ' ' + sec, '13 6.8'); w.same('重生秒數兩邊一樣', 'W.slimes.s4.w');
     for (let i = 0; i < 35 * 30; i++) { await w.tick(1 / 30); for (const k of ['lulu', 'afu']) if (!seen[k] && w.on(k, '!!slime(4)')) seen[k] = i / 30 + .5; }
-    t(`兩邊同時重生（${seen.lulu.toFixed(2)}、${seen.afu.toFixed(2)} 秒）`, Math.abs(seen.lulu - seen.afu) <= .2 && Math.abs(seen.lulu - 15.2) < .3); await kill('afu', 4); t('重生後可以再打倒，雲端收得下', w.lost + '_' + w.on('lulu', 'W.slimes.s4.by'), lost + '_' + WHO.afu); await w.tick(41); }
+    t(`兩邊同時重生（${seen.lulu.toFixed(2)}、${seen.afu.toFixed(2)} 秒）`, Math.abs(seen.lulu - seen.afu) <= .2 && Math.abs(seen.lulu - 7) < .3); await kill('afu', 4); t('重生後可以再打倒，雲端收得下', w.lost + '_' + w.on('lulu', 'W.slimes.s4.by'), lost + '_' + WHO.afu); await w.tick(41); }
   /* 晚一點才進來的人（1 級） */
   w.late('mama'); await w.tick(2); t('晚來的人看到的也一樣', w.on('mama', 'kinds()'), w.on('lulu', 'kinds()'));
   /* 走掉之後放著不管 5 分鐘，三支手機同時變回來 */

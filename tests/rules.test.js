@@ -61,8 +61,8 @@ for(const[n,v]of[['0',0],['3',3],['1.5',1.5],['負的',-1],['文字','1'],['對�
 t('史萊姆第 1 階',await st('s5',1),204);t('史萊姆第 2 階',await st('s6',2),204);t('階級有存進去',(await get(c,'world/slimes/s6'))[1].t,2);
 /* 幾秒重生：可有可無，6–39 的整數。寫 12 的要等 7 秒才能再打倒（留 5 秒給時鐘不準的人），所以先開始，最後再看結果 */
 const sw=(id,n,w,by='@阿甫',a=c)=>put(a,'world/slimes/'+id,{n,by,at:N,w}),nap=ms=>new Promise(ok=>setTimeout(ok,ms));
-for(const[n,v]of[['5',5],['40',40],['小數',12.5],['文字','12'],['0',0],['負的',-12],['對錯',true]])t('重生秒數不能是 '+n,await sw('s7',1,v),401);
-t('重生 39 秒',await sw('s8',1,39),204);t('重生 12 秒',await sw('s7',1,12),204);t('重生 6 秒',await sw('s10',1,6),204);t('6 秒的馬上再打倒',await sw('s10',2,6,'@馬馬',a),401);t('和階級一起寫',await put(c,'world/slimes/s9',{n:1,by:'@阿甫',at:N,t:2,w:18}),204);
+for(const[n,v]of[['1.9',1.9],['40',40],['39.5',39.5],['文字','12'],['0',0],['負的',-12],['對錯',true]])t('重生秒數不能是 '+n,await sw('s7',1,v),401);
+t('重生 39 秒',await sw('s8',1,39),204);t('重生 12 秒',await sw('s7',1,12),204);t('重生 5.3 秒',await sw('s10',1,5.3),204);t('6 秒的馬上再打倒',await sw('s10',2,6,'@馬馬',a),401);t('和階級一起寫',await put(c,'world/slimes/s9',{n:1,by:'@阿甫',at:N,t:2,w:18}),204);
 const quick=(async()=>{t('12 秒的太早打倒',await sw('s7',2,12,'@馬馬',a),401);await nap(6000);t('寫 6 秒的這時可以了',await sw('s10',2,6,'@馬馬',a),204);t('6 秒還是太早',await sw('s7',2,12,'@馬馬',a),401);await nap(1300);
  t('7 秒後可以，不寫 w 也可以（舊網頁）',await sl(a,'s7',2,'@馬馬'),204);t('上一筆沒寫 w 就要等 35 秒',await sw('s7',3,12),401);t('39 秒的還沒到',await sw('s8',2,12),401)})();
 t('在戶外',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',w:3,at:N}),204);t('倒下',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:true,at:N}),204);t('用技能',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',q:3,at:N}),204);t('倒下亂填',await put(c,'world/people/@阿甫',{x:300,y:700,d:0,on:true,s:1,r:'afu',z:'x',at:N}),401);t('太遠',await put(c,'world/people/@阿甫',{x:300,y:1900,d:0,on:true,s:1,r:'afu',at:N}),401);
@@ -79,7 +79,7 @@ for(const q of'abcd'){t(q+' 加到 19',await nd(c,'@阿甫_gage',{x:3800,a:0,b:0
  t('強化第一招',await sk(20,1,0,0),204);t('讀回強化',(await get(a,'world/levels/@阿甫_alu'))[1].e,1);t('技能點和能力點分開算',await nd(c,'@阿甫_alu',{x:20,a:0,b:1,c:0,e:1,f:0,g:0}),204);t('技能點不夠',await sk(59,2,0,0),401);t('技能點剛好',await sk(60,1,1,0),204);
  t('第二招還沒學會',await nd(c,'@阿甫_ange',{x:59,a:0,b:0,c:0,e:0,f:1,g:0}),401);t('第三招還沒學會',await sk(299,1,1,1),401);t('第三招學會了',await sk(300,1,1,1),204);t('兩招練滿',await sk(3800,9,1,9),204);t('一招超過 9',await sk(9999,10,0,0),401);t('總共超過 19',await sk(9999,9,9,2),401);t('總共 19 但經驗不夠',await nd(c,'@阿甫_ange',{x:3799,a:0,b:0,c:0,e:9,f:9,g:1}),401);
  t('加上靈巧',await sk(3800,9,1,9,{d:19}),204);t('少寫一招',await nd(c,'@阿甫_alu',{x:9999,a:0,b:0,c:0,e:1}),401);t('只寫第二招',await nd(c,'@阿甫_alu',{x:9999,a:0,b:0,c:0,f:1}),401);t('強化小數',await sk(9999,1.5,0,0),401);t('強化負的',await sk(9999,7,7,-1),401);t('強化文字',await sk(9999,'1',0,0),401);t('別人的強化',await nd(a,'@阿甫_alu',{x:9999,a:0,b:0,c:0,e:1,f:0,g:0}),401);t('收回技能點',await nd(c,'@阿甫_alu',{x:3800,a:0,b:0,c:0}),204);}
-t('技能點的記號',(await get(null,'rules6')).join(),'200,');t('20 級的記號',(await get(null,'rules7')).join(),'200,');
+t('技能點的記號',(await get(null,'rules6')).join(),'200,');t('20 級的記號',(await get(null,'rules7')).join(),'200,');t('重生更快的記號',(await get(null,'rules8')).join(),'200,');
 /* 換角色：r 一定要有；等級分開存在 帳號_角色，只有自己能寫。這裡 a 是馬馬、c 是阿甫、e 還沒加入 */
 const ro=(a,k,r)=>put(a,'world/people/'+k,{...pe,r});
 t('扮成別人',await ro(a,'@馬馬','lulu'),204);t('讀回角色',(await get(c,'world/people/@馬馬'))[1].r,'lulu');t('一定要寫角色',await put(a,'world/people/@馬馬',{...pe,r:null}),401);t('角色沒有被清掉',(await get(c,'world/people/@馬馬'))[1].r,'lulu');
