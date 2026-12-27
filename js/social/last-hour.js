@@ -1,0 +1,227 @@
+'use strict';
+/* ───────── 故事模式「最後一小時」 ─────────
+   專案主人的第二季劇本，改成一個人玩：玩家暫時變成茶哥，其他人是 NPC，LuLu 是主持人。設計見 docs/last-hour.md，線索和台詞在 last-hour-lines.js。
+   ・三輪，每一輪都是 23:00 到 23:59。時間只在問話和檢查時前進，走路不花時間；時間一到，NPC 會自己走到下一個地方
+   ・人在民宿裡走不出去，也看不到其他玩家（eveHides）；別人看到的是一個在屋裡走動的茶哥。離開時換回原本的角色
+   ・解謎過程不傳任何資料，進度只留在這支裝置（store 的 eve，每個帳號分開），關掉網頁再回來會接著玩
+   ・NPC 的走近、問話、放大鏡和名字都沿用小案件（case.js 的 caseMen、caseNear、caseItems），故事進行時 caseMen 會改成這裡的人
+   ・流程寫在 step：故事段落（EVE_STEP）在沒有視窗開著時自動往下跑，free 是自由調查 */
+const EVE_ASK_MIN=2,EVE_LOOK_MIN=1,EVE_LATE=35,EVE_LAST=59; /* 問一次、檢查一次過幾分；第三輪幾分開始排除輪；幾分結束 */
+const EVE_BELL={20:'23:20，阿甫的無人機起飛了',30:'23:30，宵夜送到了！',40:'23:40，花醬開始直播洗碗',50:'23:50，呱呱睡著了，大家往客廳走'};
+const EVE_IDS=[...Object.keys(EVE_CLUE),...EVE_WHO.flatMap(r=>EVE_ASK[r].map(q=>q.id))],EVE_RANKS=['told','near','again','star'];
+
+/* ───────── 進度 ───────── {on 正在玩, was 原本的角色, round 第幾輪, lap 今晚第幾次, min 23 點幾分, step 演到哪裡, late 排除輪開始了沒, got 有哪些線索和證詞,
+   off 劃掉誰, act 第二輪做了什麼 [提案, 結果], miss 第一題答錯幾次, says 第二題選誰, fear 紫柔替我問了誰, vote [錨點, 共犯], tries 指認失敗幾次, end 這次的結局, best 最好的結局} */
+let eveBook=null;
+function eveLoad(){if(eveBook&&eveBook.k===me)return eveBook;const o=obj(obj(store.get().eve)[me]),int=(v,a,b)=>Number.isInteger(v)?clamp(v,a,b):a,who=v=>EVE_WHO.includes(v)?v:'',list=(v,ok)=>Array.isArray(v)?ok.filter(id=>v.includes(id)):[],vote=Array.isArray(o.vote)?o.vote:[];
+ return eveBook={k:me,o:typeof o.step==='string'&&(o.step==='free'||o.step==='done'||Object.hasOwn(EVE_STEP,o.step))?{on:o.on===true&&o.step!=='done',was:isRole(o.was)?o.was:'kucha',round:int(o.round,1,3),lap:int(o.lap,8,999),min:int(o.min,0,EVE_LAST),step:o.step,late:o.late===true,got:list(o.got,EVE_IDS),off:list(o.off,EVE_WHO),
+  act:Array.isArray(o.act)&&o.act.length===2&&o.act.every(s=>typeof s==='string')?o.act:null,miss:int(o.miss,0,9),says:who(o.says),fear:who(o.fear),vote:[who(vote[0]),who(vote[1])],tries:int(o.tries,0,999),end:Object.hasOwn(EVE_END,o.end)?o.end:'',best:Object.hasOwn(EVE_END,o.best)?o.best:''}:null}}
+const eveNow=()=>playing?eveLoad().o:null;
+function eveOn(){const o=eveNow();return!!o&&o.on}
+const eveFree=()=>eveOn()&&eveNow().step==='free';
+const eveHides=k=>k!==me&&eveOn(); /* 故事裡看不到其他玩家 */
+function eveSave(){store.set({eve:{...obj(store.get().eve),[me]:eveBook.o}})}
+function eveGo(step){eveNow().step=step;eveSave()}
+function eveGet(...ids){const o=eveNow();for(const id of ids)if(!o.got.includes(id))o.got.push(id)}
+const eveHas=id=>eveNow().got.includes(id),eveClock=m=>['wish','fin'].includes(eveNow().step)?'00:00':`23:${String(m).padStart(2,'0')}`,eveRound=o=>`第${'一二三'[o.round-1]}輪`;
+
+/* ───────── 開始和離開 ───────── */
+function eveBegin(fresh){if(eveOn()||caseOn()||roleBlock()||!playing)return;const was=roleOf(me),old=eveLoad().o;
+ if(was!=='kucha'&&!changeRole('kucha'))return;
+ eveBook.o=fresh||!old||old.step==='done'?{on:true,was,round:1,lap:8,min:0,step:'open',late:false,got:[],off:[],act:null,miss:0,says:'',fear:'',vote:['',''],tries:0,end:'',best:old?old.best:''}:{...old,on:true,was};
+ eveMenAt='';eveShown='';eveAfter=null;eveSave()}
+function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;if($('eve').open)$('eve').close();if(o.was!=='kucha')changeRole(o.was)}
+
+/* ───────── NPC 和東西的位置 ───────── */
+const evePosing=['photo','back','last','fear','sigh','vote','hit','why','miss','numb','lost','end','truth'];
+/* 現在大家應該站在哪裡：[代號, 位置]。代號變了，大家就走過去 */
+function evePlan(o){if(['wish','fin'].includes(o.step))return['final',EVE_FINAL];if(evePosing.includes(o.step)&&!(o.step==='back'&&clock>=eveHold))return['photo',EVE_POSE];
+ const[m,stand]=EVE_STAND.filter(([m])=>m===0||m<=o.min).at(-1);return[o.step==='back'?'0':String(m),o.step==='back'?EVE_STAND[0][1]:stand]}
+let eveCast={},eveMenAt='',eveMenMap=null,eveSpots=null;
+function eveProps(){reached??=reachOf(solid);if(eveSpots&&eveSpots.from===reached)return eveSpots.at;const c=counterMan(),stand={camera:[20,11]};for(const id in EVE_CLUE)if(EVE_CLUE[id].at&&!Object.values(stand).some(p=>p.join()===EVE_CLUE[id].at.join()))stand[id]=EVE_CLUE[id].at;
+ const all=npcSpots({lulu:EVE_LULU,...stand},[[c.x/T-.5,c.y/T-.9]],1.5);eveSpots={from:reached,at:all};return all}
+/* 大家現在在哪裡。snap 是直接就定位（剛進來、時間重來），不然就用走的 */
+function eveMen(snap){const o=eveNow(),[at0,stand]=evePlan(o),pose=at0==='photo'||at0==='final',spots=eveProps(),key=at0+o.lap;if(!snap&&eveMenAt===key&&eveMenMap===reached)return Object.values(eveCast);
+ const props=Object.values(spots),to=npcSpots(stand,pose?[EVE_ME,spots.lulu]:props,pose?1:1.4);snap=snap||!eveMenAt||REDUCED;eveMenAt=key;eveMenMap=reached;
+ const seat=(r,[x,y])=>{const m=eveCast[r]??={r,id:'~'+r,x:0,y:0,dir:0,walk:0,path:[],fresh:true},px=(x+.5)*T,py=y*T+14;m.still=pose;m.path=snap||m.fresh?[]:evePath([m.x/T|0,m.y/T|0],[x,y]);if(!m.path.length){m.x=px;m.y=py}m.fresh=false};
+ seat('lulu',spots.lulu);for(const r in to)seat(r,to[r]);return Object.values(eveCast)}
+/* 在民宿裡走得到的最短路，每一步是一格；走不到就是空的 */
+function evePath([ax,ay],[bx,by]){const from=new Map([[at(bx,by),-1]]),q=[[bx,by]];for(let n=0;n<q.length&&!from.has(at(ax,ay));n++)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=q[n][0]+a,y=q[n][1]+b;if(counterIn(x,y)&&walk(x,y)&&!solid[at(x,y)]&&!from.has(at(x,y))){from.set(at(x,y),at(...q[n]));q.push([x,y])}}
+ const out=[];for(let i=from.get(at(ax,ay));i!==undefined&&i>=0;i=from.get(i))out.push([i%MW,i/MW|0]);return out}
+function eveWalk(dt){for(const m of eveMen()){let left=78*dt;while(m.path.length&&left>0){const[x,y]=m.path[0],dx=(x+.5)*T-m.x,dy=y*T+14-m.y,d=Math.hypot(dx,dy);if(d<=left){m.x+=dx;m.y+=dy;left-=d;m.path.shift();continue}
+  m.x+=dx/d*left;m.y+=dy/d*left;left=0;m.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}m.walk=m.path.length?m.walk+dt*8:0}}
+/* 呱呱 23:50 之後睡著，合照時也在睡 */
+const eveAsleep=r=>{const o=eveNow();return r==='guagua'&&(o.step==='photo'||o.step==='back'&&clock<eveHold||o.step==='free'&&o.min>=50)};
+const eveWhere=r=>{const m=eveMen().find(m=>m.r===r),p=m.path.at(-1)||[m.x/T|0,m.y/T|0];return ROOMS[look[at(...p)]]?.[0]||'民宿裡'};
+
+/* ───────── 走過去、按按鈕 ───────── */
+/* 這個人現在問得到的問題 */
+const eveTopics=r=>{const o=eveNow();return EVE_ASK[r].filter(q=>!eveHas(q.id)&&q.r<=o.round&&(!q.late||o.late)&&(o.round>1||!q.at||o.min>=q.at)&&(q.need||[]).every(eveHas))};
+/* 這一輪能問的、能看的都做完了，就提醒玩家去找 LuLu */
+const eveNoMore=()=>!eveThings().some(q=>q.mark)&&!EVE_WHO.some(r=>!eveAsleep(r)&&eveTopics(r).length);
+/* 小案件問某個 NPC 能做什麼時，故事裡由這裡回答 */
+function eveTask(r){const o=eveNow();if(r==='lulu')return{word:'找 LuLu',mark:eveFree()&&(o.round===2&&!o.act||eveNoMore()),run:()=>evePage('lulu')};
+ return{word:eveAsleep(r)?'叫醒':'問話',mark:eveFree()&&!eveAsleep(r)&&eveTopics(r).length>0,run:()=>{eveWith=r;evePage('npc')}}}
+/* 現在看得到的東西：同一個位置只留最新的那一件（字條每一輪多一行） */
+function eveThings(){const o=eveNow(),spots=eveProps(),all={};for(const id in EVE_CLUE){const q=EVE_CLUE[id];if(!q.at||q.r>o.round)continue;const p=spots[id]||spots[Object.keys(EVE_CLUE).find(j=>spots[j]&&EVE_CLUE[j].at.join()===q.at.join())];all[p.join()]={id,p,art:q.art,n:q.n,mark:!eveHas(id)}}
+ return[...Object.values(all),{id:'camera',p:spots.camera,art:'camera',n:'茶哥的相機',mark:false}].map(q=>({...q,x:(q.p[0]+.5)*T,y:q.p[1]*T+14}))}
+function eveNear(px,py){if(!eveFree())return null;let best=caseNear(px,py);for(const q of eveThings()){if(Math.hypot(q.x-S.x,q.y-S.y)>=26)continue;const d=Math.hypot(q.x-px,q.y-py)-6;if(!best||d<best.d)best={eve:q.id,x:q.x,y:q.y-14,d,word:q.id==='camera'?'看相機':q.mark?'檢查':'再看一次',use:()=>eveLook(q.id)}}return best}
+
+/* ───────── 問話和檢查 ───────── */
+const eveLines=(list,r)=>list.map(s=>s.startsWith('p:')?eveSpeak('kucha',s.slice(2)):s[0]==='-'?eveSpeak(null,s.slice(1)):eveSpeak(r,s)),eveSpeak=(r,s)=>[r,r?CAST[r].n:'　',s];
+/* 聽完最後一句才算問過，也才花時間 */
+function eveAsk(r,q){if(!eveFree()||!eveTopics(r).includes(q))return;if($('eve').open)$('eve').close();
+ npcSay([eveSpeak('kucha',q.q),...eveLines(q.a,r)],()=>{if(!eveFree()||eveHas(q.id))return;eveGet(q.id);const was=eveNow().min;eveSpend(q.free?0:EVE_ASK_MIN);if(eveFree()&&!eveBell(was)){toast('記在線索本了');if(eveTopics(r).length&&!eveAsleep(r))evePage('npc')}})}
+function eveLook(id){if(!eveFree()||!caseFree())return;if(id==='camera')return evePage(eveNow().round<3?'shoot':'lens');
+ const was=eveNow().min;eveClueAt=id;if(!eveHas(id)){eveGet(id);eveSpend(EVE_LOOK_MIN);eveBell(was)}evePage('clue')}
+/* 時間往前走。到了就換下一段：第三輪先進排除輪，其他的收尾 */
+function eveSpend(n){const o=eveNow();o.min=Math.min(EVE_LAST,o.min+n);if(o.round===3&&!o.late&&o.min>=EVE_LATE)o.step='late';else if(o.min>=EVE_LAST)eveClose();eveSave()}
+function eveBell(was){const o=eveNow(),m=Object.keys(EVE_BELL).find(m=>was<m&&o.min>=m);if(m)toast(EVE_BELL[m]);return!!m}
+function eveClose(){const o=eveNow();o.min=EVE_LAST;eveGo(o.round===3?o.late?'last':'late':o.round===2&&!o.act?'act':'table')}
+/* 這一輪還沒看的東西，LuLu 會先收進線索本，所以重要的線索不會錯過 */
+const eveSweep=()=>eveGet(...Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r<=eveNow().round));
+
+/* ───────── 流程 ───────── 沒有視窗開著時，eveTick 會照 step 往下演。演到一半按 Esc 就跳過這一段；重新整理會從這一段的開頭再來 */
+let eveAfter=null,eveHold=0,eveFlash=-9,eveShown='';
+function eveRun(list,next){eveAfter=next;npcSay(list.map(([r,s])=>eveSpeak(r,s)),()=>{const f=eveAfter;eveAfter=null;if(f)f()})}
+/* 只要看過就往下走的頁面，關掉就是看完了 */
+function eveRead(page,next){const id=page+eveNow().lap;if(eveShown===id)return eveGo(next);eveShown=id;evePage(page)}
+function eveSnap(hold){eveFlash=clock;eveHold=clock+hold;eveMen(true);S.x=(EVE_ME[0]+.5)*T;S.y=EVE_ME[1]*T+14;S.dir=0;if(block(S.x,S.y))[S.x,S.y]=[DOOR[0]*T+8,DOOR[1]*T+10]}
+const EVE_STEP={
+ open:()=>eveRun(EVE_SCENE.open,()=>eveGo('card')),card:()=>eveRead('card','env'),env:()=>eveRead('env','dream'),
+ dream:o=>eveRun(EVE_SCENE.dream[o.round-1],()=>{if(o.round===1)eveGet('flow');o.min=5;eveGo('free')}),
+ act:()=>evePage('act'),
+ table(o){if(o.round===2&&!eveHas('legend'))return eveRun(EVE_SCENE.legend,()=>{eveGet('legend');eveSave()});evePage('table')},
+ photo:()=>eveRun(EVE_SCENE.photo,()=>{eveSnap(1.8);eveGo('back')}),
+ back:o=>{eveMen(true);eveRun(EVE_SCENE.back,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('env');eveMen(true)})},
+ late:o=>eveRun(EVE_SCENE.late,()=>{eveSweep();eveGet('video','unlock','album','invite');o.late=true;o.min=Math.max(o.min,EVE_LATE);eveGo('free')}),
+ last:()=>eveRun(EVE_SCENE.last,()=>eveGo('fear')),fear:()=>evePage('fear'),
+ sigh:o=>eveRun([['zirou','你最怕明年發生什麼事？'],[o.fear||'mama',EVE_FEAR[o.fear||'mama'][0]],['zirou',EVE_FEAR[o.fear||'mama'][1]],...EVE_SCENE.sigh],()=>eveGo('vote')),
+ vote:()=>evePage('vote'),
+ hit:()=>eveRun([['lulu',`……沒錯。錨點是${CAST[EVE_ANCHOR].n}。`],['lulu','那麼，是為什麼？汝只能說一次。']],()=>eveGo('why')),why:()=>evePage('why'),
+ miss:()=>eveRun(EVE_SCENE.miss,()=>{eveSnap(1.2);eveGo('lost')}),numb:()=>eveRun(EVE_SCENE.numb,()=>{eveSnap(1.2);eveGo('lost')}),lost:()=>evePage('lost'),
+ end(o){const ok=o.end==='star'||o.end==='again',me1=CAST[EVE_ANCHOR].n,aid=CAST[EVE_AID].n;eveRun([['lulu',o.end==='told'?`吾來告訴汝。錨點是${me1}，共犯是${aid}。`:ok?`完美結局。共犯，是${aid}。`:`迴圈打破了。不過，共犯不是${CAST[o.vote[1]]?.n||'那個人'}，是${aid}。`],EVE_SCENE.self,EVE_SCENE.aid],()=>eveGo('truth'))},
+ truth:()=>eveRun(EVE_TRUTH.map(s=>['lulu',s]),()=>eveGo('wish')),
+ wish:()=>eveRun([['lulu','最後，每個人說一件最想帶進 2027 的事。'],...EVE_WISH,...EVE_SCENE.bye],()=>{eveSnap(2);if(EVE_RANKS.indexOf(eveNow().end)>EVE_RANKS.indexOf(eveNow().best))eveNow().best=eveNow().end;eveGo('fin')}),
+ fin(o){if(eveShown==='fin'+o.lap){o.step='done';return eveLeave()}eveShown='fin'+o.lap;evePage('fin')}
+};
+function eveVote(who,aid){const o=eveNow();if(!eveOn()||o.step!=='vote'||!EVE_WHO.includes(who)||!EVE_WHO.includes(aid)||who===aid)return;o.vote=[who,aid];if(who!==EVE_ANCHOR)o.tries++;eveGo(who===EVE_ANCHOR?'hit':'miss')}
+function eveReason(a,b){const o=eveNow();if(!eveOn()||o.step!=='why')return;const ok=a===EVE_WHY[0].yes&&b===EVE_WHY[1].yes;if(ok)o.end=o.vote[1]!==EVE_AID?'near':o.tries?'again':'star';else o.tries++;eveGo(ok?'end':'numb')}
+/* 猜錯了：回到第三輪，線索都還在 */
+function eveAgain(){const o=eveNow();if(!eveOn()||o.step!=='lost')return;o.lap++;o.min=5;o.vote=['',''];eveGo('free');eveMen(true)}
+
+/* 每一格由 update 呼叫 */
+let eveWas=false,eveBtnText='';
+function eveTick(dt){const on=eveOn(),o=eveNow(),b=$('eveBtn');
+ if(on!==eveWas){eveWas=on;$('view').classList.toggle('story',on);$('leftSide').classList.toggle('story',on);skyStage=on?['night','clear']:null;skyMemo=null;if(!on){eveCast={};eveMenAt='';eveAfter=null}else if(wanderNow)wanderStop();ui()}
+ b.hidden=!on;if(!on)return;const m=`${eveRound(o)}　${eveClock(o.min)}　線索本`;if(m!==eveBtnText){eveBtnText=m;b.textContent=m}
+ if(roleOf(me)!=='kucha')S.r='kucha';if(!S.b&&!counterIn(S.x/T|0,S.y/T|0)){S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10} /* 在別的裝置換了角色或走到外面 */
+ eveWalk(dt);if(eveAfter&&!npcTalk){const f=eveAfter;eveAfter=null;f()}
+ if(eveAfter||clock<eveHold||o!==eveNow()||!o.on||!caseFree())return;const f=EVE_STEP[o.step];if(f)f(o)}
+$('eveBtn').onclick=()=>{if(eveOn()&&caseFree()&&!eveAfter)evePage('book')};
+
+/* ───────── 視窗 ───────── */
+MENUS.push('eve');
+let eveView='',eveWith='',eveClueAt='',eveTab='clue',evePick={},eveBack='',eveOpenAt=-9;
+/* 剛跳出來的 0.25 秒內不算，免得連點對話時不小心選到。重畫時記得焦點在第幾顆 */
+function evePage(view,keep){if(!keep&&(eveView!==view||!$('eve').open))evePick={};eveView=view;eveOpenAt=clock;$('eveNote').textContent='';evePaint();if(!$('eve').open)show('eve');$('eve').scrollTop=0;const b=$('eve').querySelectorAll('button:not([disabled])')[0];if(b)b.focus()}
+const eveBtn=(text,fn,cls='alt')=>itemBtn(text,()=>{if(clock-eveOpenAt>=.25)fn()},cls),eveShut=(text='關閉',cls='go')=>eveBtn(text,()=>$('eve').close(),cls);
+function evePaint(){const o=eveNow(),spots=()=>[...$('eve').querySelectorAll('button')],was=spots().indexOf(document.activeElement),[title,body,acts]=EVE_PAGE[eveView](o);
+ $('eveTitle').textContent=title;const t=$('eveTime');t.hidden=!eveOn();t.textContent=eveOn()?eveClock(o.min):'';$('eveBody').replaceChildren(...body);$('eveActs').replaceChildren(...acts);
+ if($('eve').open&&was>=0){const b=spots()[was];if(b&&!b.disabled)b.focus()}}
+const eveP=(text,className='')=>el('p',{textContent:text,className}),eveH=text=>el('h3',{textContent:text}),evePaper=(title,text)=>el('div',{className:'evePaper'},...(title?[el('b',{textContent:title})]:[]),el('p',{textContent:text}));
+const eveList=rows=>el('dl',{className:'eveList'},...rows.flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]));
+const eveStack=(...b)=>el('div',{className:'eveStack'},...b);
+/* 選一個人；not 是不能選的 */
+const eveFaces=(key,title,not='')=>eveChoose(key,title,EVE_WHO.filter(r=>r!==not).map(r=>[r,caseFace(r),el('span',{textContent:CAST[r].n}),...(eveNow().off.includes(r)?[el('small',{textContent:'劃掉了'})]:[])]),'who');
+const eveChoose=(key,title,list,cls='')=>el('section',{className:cls},eveH(title),el('div',{className:'casePick'},...list.map(([v,...kids])=>{const b=el('button',{type:'button',onclick(){evePick[key]=v;evePaint()}},...kids);b.setAttribute('aria-pressed',String(evePick[key]===v));return b})));
+const eveToBook=()=>eveBtn('翻線索本',()=>{eveBack=eveView;evePage('book',true)});
+const eveSend=(text,ok,fn)=>Object.assign(eveBtn(text,fn,'go'),{disabled:!ok});
+const eveDone=fn=>()=>{$('eve').close();fn()}; /* 先關視窗再做事 */
+
+const EVE_BOOK={
+ clue:o=>[1,2,3,4].flatMap(r=>{const all=Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r===r&&o.got.includes(id));return all.length?[eveH(['第一輪','第二輪','第三輪','排除輪'][r-1]),...all.map(id=>evePaper(EVE_CLUE[id].n,EVE_CLUE[id].t))]:[]}),
+ who:o=>[el('ul',{className:'caseFolk eveFolk'},...EVE_WHO.map(r=>{const off=o.off.includes(r),b=eveBtn(off?'放回來':'劃掉',()=>{o.off=off?o.off.filter(j=>j!==r):[...o.off,r];eveSave();evePaint()}),notes=EVE_ASK[r].filter(q=>o.got.includes(q.id));b.setAttribute('aria-label',b.textContent+CAST[r].n);
+  return el('li',{className:off?'off':''},caseFace(r),el('div',{},el('b',{textContent:CAST[r].n}),el('span',{textContent:`${EVE_ALIAS[r]}${o.step==='free'?`，現在在${eveWhere(r)}`:''}`})),b,el('ul',{},...notes.map(q=>el('li',{textContent:q.n})),...(notes.length?[]:[el('li',{className:'none',textContent:'還沒有證詞'})])))}))],
+ mine:o=>[...EVE_ENVELOPE.slice(0,o.step==='open'||o.step==='card'?0:o.round).map((s,i)=>evePaper(`信封${'一二三'[i]}`,s)),...(o.act?[evePaper(`一起行動：${o.act[0]}`,o.act[1])]:[]),...EVE_DREAM.slice(0,o.round).map((a,i)=>evePaper(`呱呱的夢話（第${'一二三'[i]}輪，有一句是胡話）`,a.map((s,j)=>`${j+1}. ${s}`).join('\n')))],
+ rule:()=>[eveList(EVE_CARD),eveH('怎麼玩'),eveList(EVE_RULES)]
+};
+/* 每一頁回傳 [標題, 內容, 按鈕] */
+const EVE_PAGE={
+ /* ── 還沒開始 ── */
+ pick:()=>{const o=eveNow(),go=o&&o.step!=='done';return['要調查哪一件事？',[eveStack(eveBtn(`${CASE_NAME}（三分鐘）`,eveDone(caseTake),'go'),eveBtn(go?`${EVE_NAME}（${eveRound(o)}，繼續）`:`${EVE_NAME}（三輪的長篇故事）`,()=>evePage('intro'),'go'))],[eveShut('先不要','alt')]]},
+ intro:()=>{const o=eveNow(),go=o&&o.step!=='done';return[EVE_NAME,[eveP('跨年夜的 23:00，一直重來。是誰讓時間停住？'),eveP('這是第二季劇本，會看到全部的真相。還沒玩過真人場的人，先不要打開！','eveWarn'),eveList([['扮演','暫時變成茶哥，離開後換回原本的角色。'],['玩法','一個人玩，分成三輪。去問話、檢查東西，最後指認錨點、共犯和動機。'],['進度','隨時可以離開，回來接著玩。進度只存在這支裝置。']]),...(o&&o.best?[eveP(`最好的結局：${EVE_END[o.best].name}（${EVE_END[o.best].rank}）`,'hint')]:[])],
+  [eveBtn(go?'繼續調查':'開始',eveDone(()=>eveBegin(false)),'go'),...(go?[eveBtn('從頭開始',()=>evePage('renew'))]:[]),...(o&&o.best?[eveBtn('看真相',()=>evePage('truth'))]:[]),eveShut('先不要','alt')]]},
+ renew:()=>['從頭開始？',[eveP('線索和進度會全部清掉，不能復原。')],[eveBtn('清掉，從頭開始',eveDone(()=>eveBegin(true)),'alt danger'),eveBtn('回上一頁',()=>evePage('intro'),'go')]],
+ truth:()=>['真相',EVE_TRUTH.map(s=>eveP(s)),[eveBtn('回上一頁',()=>evePage('intro'),'go')]],
+ /* ── 進行中 ── */
+ card:()=>['你的角色',[eveList(EVE_CARD),eveH('怎麼玩'),eveList(EVE_RULES)],[eveShut('拆信封一')]],
+ env:o=>[`信封${'一二三'[o.round-1]}`,[evePaper(`茶哥｜第 ${o.lap} 次，23:00`,EVE_ENVELOPE[o.round-1]),eveP('只有你知道這件事。隨時可以在線索本裡再看。','hint')],[eveShut('收好了')]],
+ npc:o=>{const r=eveWith,sleep=eveAsleep(r),all=sleep?[]:eveTopics(r);return[CAST[r].n,[el('div',{className:'caseSay own'},caseFace(r),el('div',{},el('b',{textContent:EVE_ALIAS[r]}),eveP(sleep?EVE_SLEEP:EVE_HI[r][o.round-1]))),
+   all.length?eveStack(...all.map(q=>{const b=eveBtn(q.q,()=>eveAsk(r,q));if(q.need&&q.need[0]!=='flow')b.className='alt proof';return b})):eveP(sleep?'下一輪再來問吧。':'現在沒有新的問題可以問。找到別的線索，或晚一點再來。','hint'),
+   ...(all.length?[eveP(`問一個問題過 ${EVE_ASK_MIN} 分鐘。金色邊框是根據線索追問。`,'hint')]:[])],[eveShut('先走了','alt')]]},
+ clue:()=>{const q=EVE_CLUE[eveClueAt];return[q.n,[evePaper('',q.t)],[eveShut('記下來')]]},
+ lens:()=>['茶哥的相機',[evePaper('信封三',EVE_ENVELOPE[2])],[eveShut()]],
+ shoot:o=>['大合照',[eveP(o.round===2&&!o.act?'還沒決定要改變哪一件事。拍完合照，這一輪就結束了。':`現在是 ${eveClock(o.min)}。喊大家過來拍合照，這一輪就結束了。`),eveP('還沒看的東西，LuLu 會收進線索本。還沒問的話，下一輪還可以問。','hint')],[eveBtn('喊大家合照',eveDone(eveClose),'go'),eveShut('再調查一下','alt')]],
+ lulu:o=>['LuLu',[eveP(o.round<3?`${eveRound(o)}，今晚第 ${o.lap} 次。23:59 之前，去問清楚。`:o.late?'排除輪開始了。準備好，就來投票。':`第三輪，今晚第 ${o.lap} 次。23:35 開始排除輪。`),eveStack(...(o.round===2?[Object.assign(eveBtn(o.act?`一起行動：${o.act[0]}`:'一起行動：改變今晚的一件事',()=>evePage('act'),'go'),{disabled:!!o.act})]:[]),
+   ...(o.round<3?[eveBtn('結束這一輪，拍合照',()=>evePage('shoot'))]:o.late?[eveBtn('我想好了，開始投票',eveDone(eveClose),'go')]:[eveBtn('不等了，開始排除輪',eveDone(()=>eveGo('late')),'go')]),
+   eveBtn('給我一點提示',eveHint),eveBtn('我有問題',()=>evePage('faq')))],[eveShut('回去調查'),eveBtn('先離開故事',()=>evePage('quit'))]],
+ faq:()=>['問 LuLu',[el('dl',{className:'eveList wide'},...EVE_FAQ.flatMap(([q,a])=>[el('dt',{textContent:q}),el('dd',{textContent:a})]))],[eveBtn('回上一頁',()=>evePage('lulu'),'go')]],
+ quit:()=>['先離開故事？',[eveP('會換回原本的角色。進度會留著，之後找 LuLu 就能接著玩。')],[eveBtn('離開',eveLeave,'go'),eveShut('繼續調查','alt')]],
+ book:o=>['線索本',[el('div',{className:'eveTabs'},...[['clue','證物'],['who','人物'],['mine','信封'],['rule','規則']].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){eveTab=k;evePaint();$('eve').scrollTop=0}});b.setAttribute('aria-pressed',String(eveTab===k));return b})),...EVE_BOOK[eveTab](o)],
+  [eveBack?eveBtn('回上一頁',()=>{const v=eveBack;eveBack='';evePage(v,true)},'go'):eveShut(),...(eveBack?[]:[eveBtn('先離開故事',()=>evePage('quit'))])]],
+ act(o){const k=evePick.kind,back=eveBtn('換一種',()=>{evePick={};evePaint()}),pick=(label,result,follow)=>eveDone(()=>eveActs(label,result,follow));
+  if(k==='other')return['改變今晚的一件事',[eveStack(...EVE_OTHER.map(([a,b])=>eveBtn(a,pick(a,b,false))))],[back]];
+  if(k)return[k==='follow'?'要跟蹤誰？':'要看誰的手機？',[el('div',{className:'who'},el('div',{className:'casePick'},...EVE_WHO.map(r=>{const b=eveBtn('',pick(k==='follow'?`跟蹤${CAST[r].n}`:`看${CAST[r].n}的手機`,(k==='follow'?EVE_FOLLOW:EVE_PHONE)[r],k==='follow'));b.className='';b.textContent='';b.append(caseFace(r),el('span',{textContent:CAST[r].n}));return b})))],[back]];
+  return['一起行動',[eveP('這一輪，可以改變今晚的一件事。只有一次，結果馬上就知道。'),eveStack(eveBtn('跟蹤某個人',()=>{evePick={kind:'follow'};evePaint()},'go'),eveBtn('看某個人的手機',()=>{evePick={kind:'phone'};evePaint()},'go'),eveBtn('別的辦法',()=>{evePick={kind:'other'};evePaint()},'go'))],[o.step==='act'?eveBtn('什麼都不改變',eveDone(()=>{o.act=['什麼都沒做','今晚跟上一輪一模一樣。'];eveGo('table')})):eveShut('再想想','alt')]]},
+ table(o){const q=EVE_TABLE[o.round-1],p=evePick.a;if(o.round===1)return['圓桌討論',[eveP(q.q,'eveQ'),eveChoose('a','',q.pick.map((s,i)=>[i,el('span',{textContent:s})]),'one')],[eveSend('就是這樣',Number.isInteger(p),()=>eveTable(p)),eveToBook()]];
+  return['圓桌討論',[eveP(q.q,'eveQ'),eveFaces('a','','guagua')],[eveSend('我覺得是這個人',!!p,()=>eveTable(p)),eveToBook()]]},
+ fear:()=>['你最懷疑誰？',[eveP('紫柔會問那個人：「你最怕明年發生什麼事？」'),eveFaces('a','')],[eveSend('請紫柔問',!!evePick.a,eveDone(()=>{eveNow().fear=evePick.a;eveGo('sigh')})),eveToBook()]],
+ vote(){const{who,aid}=evePick,same=who&&who===aid;return['投票',[eveFaces('who','誰是錨點？讓時間停住的人'),eveFaces('aid','誰是共犯？在幫忙隱瞞的人'),...(same?[eveP('錨點和共犯不能是同一個人。','eveWarn')]:[])],[eveSend('就是這兩個人',who&&aid&&!same,eveDone(()=>eveVote(evePick.who,evePick.aid))),eveToBook()]]},
+ why(){const{a,b}=evePick;return[`${CAST[EVE_ANCHOR].n}為什麼這樣做？`,[...EVE_WHY.map((q,i)=>eveChoose('ab'[i],q.q,q.pick.map((s,j)=>[j,el('span',{textContent:s})]),'one'))],[eveSend('這就是原因',Number.isInteger(a)&&Number.isInteger(b),eveDone(()=>eveReason(evePick.a,evePick.b))),eveToBook()]]},
+ lost:o=>['時鐘又回到 23:00',[eveP(o.vote[0]===EVE_ANCHOR?`你說中了${CAST[EVE_ANCHOR].n}，但是原因不對。`:`你指認了${CAST[o.vote[0]]?.n||'一個人'}，今晚還是重來了。`),eveP('線索都還留著，可以回到第三輪再想想。','hint')],[eveBtn('回到第三輪',eveDone(eveAgain),'go'),eveBtn('公布真相',eveDone(()=>{o.end='told';eveGo('end')})),eveToBook()]],
+ fin:o=>['2027，00:00:01',[eveCard(o),eveP(`${touch?'長按':'在圖片上按右鍵，'}可以存成圖片。`,'hint')],[eveShut('回到民宿')]]
+};
+function eveActs(label,result,follow){const o=eveNow();if(!eveOn()||o.act)return;const text=result+(follow?EVE_LOST:'');o.act=[label,text];if(o.step==='act')o.step='table';eveSave();npcSay([eveSpeak('lulu',text)])}
+/* 第一題答對才會往下走，錯兩次 LuLu 就直接說。第二題不說對不對 */
+function eveTable(p){const o=eveNow(),q=EVE_TABLE[o.round-1];if(!eveOn()||o.step!=='table')return;
+ if(o.round===1&&p!==q.yes){o.miss++;eveSave();if(o.miss<2){evePick={};evePaint();$('eveNote').textContent='LuLu：'+q.hint;return}}
+ $('eve').close();if(o.round===2)o.says=p;eveSave();eveRun([['lulu',o.round===1?p===q.yes?q.right:q.told:p===EVE_AID?q.right:q.hint]],()=>eveGo('photo'))}
+let eveHints=0;
+function eveHint(){const o=eveNow(),a=EVE_HINT[o.round===3?o.late?'late':'r3':'r'+o.round].filter(s=>!(eveHas('legend')&&s.includes('傳說')));$('eveNote').textContent='LuLu：'+a[eveHints++%a.length]}
+
+/* 最後那張全員到齊的合照：日月潭的跨年煙火，茶哥在最右邊 */
+function eveCard(o){const W=640,H=560,[c,g]=mk(W,H),r=rect(g),end=EVE_END[o.end]||EVE_END.told;
+ for(let i=0;i<14;i++)r(0,i*24,W,24,['#0b1230','#0d1536','#10193c','#121d43','#152149','#18264f','#1b2a55','#1f2f5b','#233461','#283a67','#2d406d','#334673','#394d79','#40547f'][i]);
+ for(let i=0;i<60;i++)r(i*97%W,i*53%200,2,2,i%3?'#8fa6cf':'#fff');
+ for(const[x,y,s,a,b]of[[120,96,66,'#ffd76e','#fff3c4'],[330,70,78,'#ff8fa8','#ffe0e6'],[530,104,62,'#8fe0ff','#e4f8ff'],[230,170,40,'#b6f29a','#f0ffe4'],[440,176,44,'#d6a8ff','#f4e6ff']])for(let i=0;i<16;i++)for(let d=.25;d<=1;d+=.15){const t=i*Math.PI/8;r(Math.round(x+Math.cos(t)*s*d)-2,Math.round(y+Math.sin(t)*s*d+d*d*8)-2,4,4,d>.8?a:b)}
+ for(let x=0;x<W;x+=8){const h=26+Math.round(Math.abs(Math.sin(x*.011)*34+Math.sin(x*.027)*14)/8)*8;r(x,262-h,8,h+2,'#16233a')}
+ r(0,262,W,74,'#1c3558');for(let i=0;i<46;i++)r(i*83%W,268+i*29%64,18+i%3*10,2,['#ffd76e55','#ff8fa855','#8fe0ff55'][i%3]);
+ for(let x=0;x<W;x+=32){r(x,336,31,H-336,'#6d4a30');r(x,336,31,3,'#8a6242')}
+ const put=(k,x,y)=>{g.fillStyle='#00000055';g.fillRect(x+26,y+84,44,8);g.drawImage(IMG[k],0,0,32,32,x,y,96,96)},back=['gage','zirou','lulu','jincheng','afu'],front=['huajiang','guagua','alu','mama','ange','kucha'];
+ back.forEach((k,i)=>put(k,64+i*100,318));front.forEach((k,i)=>put(k,14+i*100+(k==='kucha'?6:0),366));
+ r(0,470,W,90,'#0f1a2b');r(0,470,W,4,'#f0c96d');const txt=(t,x,y,z,col,al='left')=>{g.font=`700 ${z}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y)};
+ txt('2027 全員到齊',24,512,30,'#fff');txt(EVE_NAME,24,544,18,'#9fb2c8');txt(end.name,W-24,508,24,'#f0c96d','right');txt(`茶哥・${end.rank}`,W-24,542,18,'#fff','right');
+ let e=c;try{const i=new Image;i.src=c.toDataURL('image/png');e=i}catch{}
+ e.className='caseCard eveCard';e[e===c?'ariaLabel':'alt']=`2027 的全員大合照。${end.name}，稱號是${end.rank}。`;return e}
+
+/* ───────── 畫面 ───────── 要檢查的東西，x、y 是腳邊的中間 */
+const eveLegs=(r,x,y)=>{r(x-1,y-14,2,13,INK);r(x-5,y-2,2,2,INK);r(x-4,y-5,2,3,INK);r(x+3,y-2,2,2,INK);r(x+2,y-5,2,3,INK)};
+const EVE_ART={
+ camera(r,x,y){eveLegs(r,x,y);r(x-7,y-23,14,10,INK);r(x-6,y-22,12,8,'#4a5568');r(x-3,y-21,6,6,'#0f1a2b');r(x-2,y-20,4,4,'#8fd0ff');r(x-4,y-25,5,2,INK);r(x+3,y-22,2,2,'#f0c96d')},
+ tablet(r,x,y){eveLegs(r,x,y);r(x-8,y-25,16,12,INK);r(x-7,y-24,14,10,'#5aa8d8');r(x-5,y-22,6,2,'#fff');r(x-5,y-19,9,1,'#d9f2ff')},
+ easel(r,x,y){r(x-7,y-3,2,3,'#6d4a30');r(x+5,y-3,2,3,'#6d4a30');r(x-1,y-28,2,26,'#6d4a30');r(x-10,y-25,20,17,INK);r(x-9,y-24,18,15,'#23406b');r(x-9,y-15,18,6,'#3a6fa0');r(x+3,y-22,3,3,'#ffe9a8');for(let i=0;i<6;i++)r(x-7+i*2,y-14+i%2,2,3,['#d9566b','#f0c96d','#6fcf6a','#fff','#b58ae0','#ff9d5c'][i])},
+ memo(r,x,y){r(x-6,y-9,12,9,'#00000055');r(x-6,y-11,12,10,INK);r(x-5,y-10,10,8,'#fbf0d2');for(const i of[0,2,4])r(x-4,y-9+i,i===4?4:8,1,'#7a6a55');r(x+2,y-5,2,2,INK)},
+ phone(r,x,y){r(x-4,y-13,8,13,INK);r(x-3,y-12,6,10,'#6fcf9a');r(x-2,y-8,2,1,'#fff');r(x,y-9,1,3,'#fff');r(x+1,y-7,2,1,'#fff')},
+ remote(r,x,y){r(x-4,y-13,1,5,INK);r(x+3,y-13,1,5,INK);r(x-8,y-9,16,9,INK);r(x-7,y-8,14,7,'#6b7684');r(x-5,y-6,3,3,'#1c2430');r(x+2,y-6,3,3,'#1c2430');r(x-1,y-7,2,2,'#ff6a6a')},
+ bag(r,x,y){r(x-7,y-13,14,13,INK);r(x-6,y-12,12,11,'#d9a05f');r(x-6,y-12,12,2,'#b97f41');r(x-3,y-16,6,4,INK);r(x-2,y-15,4,3,'#1d2a3d');r(x-4,y-8,8,5,'#fff');r(x-3,y-6,6,1,'#e0555f')},
+ poster(r,x,y){r(x-8,y-24,16,22,INK);r(x-7,y-23,14,20,'#f6e7c1');r(x-5,y-20,10,3,'#8e98a3');r(x-6,y-19,12,1,'#e0555f');for(let i=0;i<5;i++)r(x-5+i*2,y-12+i%2,2,4,['#d9566b','#5aa8d8','#6fcf6a','#f0c96d','#b58ae0'][i]);r(x-3,y-15,6,2,'#e0555f')},
+ ticket(r,x,y){r(x-8,y-9,16,8,INK);r(x-7,y-8,14,6,'#eaf6ff');r(x-7,y-8,14,2,'#3a7bc0');r(x+3,y-8,1,6,'#9fb2c8');r(x-5,y-5,6,1,'#5b6b7d')},
+ ledger(r,x,y){r(x-8,y-11,16,11,INK);r(x-7,y-10,7,8,'#fff');r(x,y-10,7,8,'#f0ead8');for(const i of[0,2,4]){r(x-6,y-9+i,4,1,'#7a6a55');r(x+1,y-9+i,4,1,'#7a6a55');r(x+5,y-9+i,1,1,INK)}},
+ makeup(r,x,y){r(x-7,y-9,14,9,INK);r(x-6,y-8,12,7,'#d98ab0');r(x-6,y-5,12,1,'#f0c96d');r(x-1,y-14,4,6,INK);r(x,y-13,2,5,'#f0c96d');r(x+5,y-12,1,1,'#fff6d0');r(x-5,y-12,1,1,'#fff6d0')}
+};
+function eveItems(g,r,cx,cy){if(!eveOn())return[];return eveThings().map(q=>({y:q.y,d(){const x=Math.round(q.x-cx),y=Math.round(q.y-cy);r(x-7,y-1,14,2,'#00000044');EVE_ART[q.art](r,x,y)}}))}
+/* 睡著的呱呱：躺下來，頭上有 Z */
+function eveNap(g,r,x,y,t){g.save();g.translate(x,y-7);g.rotate(-Math.PI/2);g.drawImage(IMG.guagua,0,0,32,32,-12,-16,32,32);g.restore();const n=(t*.8|0)%3;for(let i=0;i<=n;i++){const a=x-14-i*5,b=y-18-i*6;r(a,b,4,1,'#fff');r(a+2,b+1,1,1,'#fff');r(a+1,b+2,1,1,'#fff');r(a,b+3,4,1,'#fff')}}
+/* 快門的閃光 */
+function eveOver(g){const d=clock-eveFlash;if(!eveOn()||d<0||d>.7)return;g.fillStyle=`rgba(255,255,255,${(REDUCED?.35:1)*(1-d/.7)})`;g.fillRect(0,0,VW,VH)}

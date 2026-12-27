@@ -7,8 +7,8 @@ const MORE = `for(const k of KEYS)IMG[k]=FACE[k]=new Image;var btns=e=>e.childre
   var label=id=>isRole(id)?(caseMan('~'+id)?caseManTask(id).word:''):caseItem(F[id])?.[0]||'';
   /* 對話框：said 記下這一段每一句；hear 一直按到說完，中間每一句都要跑完才換 */
   var said=[],talkNow=()=>npcTalk?$('npcName').textContent+'：'+$('npcText').textContent+$('npcRest').textContent:'',hear=()=>{said=[];while(npcTalk){said.push(talkNow());npcNext();npcNext()}return said.join('')},heard1=s=>said.map(l=>l.slice(l.indexOf('：')+1)).join('').includes(s);
-  /* 真的走到旁邊再按：NPC 站在正下方，家具打開物品選單 */
-  var use=id=>{hear();$('case').close();$('item').close();if(isRole(id)){const m=caseMan('~'+id),x=S.x,y=S.y;S.x=m.x;S.y=m.y+12;S.dir=3;step(1);const q=near;S.x=x;S.y=y;if(q?.npc!==id)throw Error('按不到 '+id);q.use()}else{openItem(F[id]);btns($('itemActs')).find(b=>txt(b)===label(id)).onclick()}};
+  /* 真的走到旁邊再按：NPC 站在正下方，家具打開物品選單。LuLu 接案時會先問要調查哪一件（last-hour.js），選甜甜圈 */
+  var use=id=>{hear();$('case').close();$('item').close();if(isRole(id)){const m=caseMan('~'+id),x=S.x,y=S.y;S.x=m.x;S.y=m.y+12;S.dir=3;step(1);const q=near;S.x=x;S.y=y;if(q?.npc!==id)throw Error('按不到 '+id);q.use();if($('eve').open){step(10);btns($('eveBody')).find(b=>txt(b).includes(CASE_NAME)).onclick()}}else{openItem(F[id]);btns($('itemActs')).find(b=>txt(b)===label(id)).onclick()}};
   var ask=id=>{use(id);return hear()};
   var truth=()=>caseMake(caseNow().n),right=()=>{const q=truth();return caseAnswer(q.who,q.hour,q.mark)};`;
 /* 一支手機，phone 傳同一個就是重新整理 */

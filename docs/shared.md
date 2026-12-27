@@ -81,6 +81,9 @@ grep -n "partyNow" docs/shared.md
 | `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](party.md) |
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
 | `caseNow()`、`caseOn()`、`caseMen()`、`caseMan(id)`、`caseOpen()` | social/case.js | 正在解的或上次結束的小案件（從來沒接過就是 `null`）、只有正在倒數時才有的那一案、現在站在民宿裡的 NPC、某個 NPC（代號是 `~` 加角色，例如 `~lulu`）、打開線索本。NPC 不是人，不在 `P` 和 `crew()` 裡，也不會傳到雲端。每個人的題目不同；解案時說話要用 `caseSay()` 才會扣 3 秒；`CASE_WHO` 的順序和 `caseMake` 上線後不能改（[docs/case.md](case.md)） |
+| `eveOn()`、`eveNow()`、`eveFree()`、`eveHides(k)` | social/last-hour.js | 是不是正在故事模式裡、故事的進度（沒玩過就是 `null`）、是不是自由調查的時候、這個人在故事裡要不要藏起來。新功能如果會打斷故事，開頭先檢查 `eveOn()`，見 [docs/last-hour.md](last-hour.md) |
+| `npcSpots(想站的格子,已經用掉的,間隔)` | social/case.js | 每個 NPC 想站的格子換成真的站得下的，被家具擋住就找同一個房間最近的空位 |
+| `skyStage` | core/sky.js | 只把自己畫面的天空固定成某個時段和天氣，`null` 是照平常的時間 |
 | `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
