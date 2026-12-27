@@ -110,8 +110,8 @@ function eveIntroTick(){const q=eveIntro,box=$('eveOpen');if(!q)return;if(q.at<c
  box.style.opacity=String(q.out?Math.max(0,1-(clock-q.out)/EVE_WAKE):Math.min(1,d/EVE_FADE));if(q.out&&clock-q.out>=EVE_WAKE){eveIntro=null;box.close()}}
 $('eveOpen').onclick=()=>{const q=eveIntro;if(!q||q.out||clock-q.at<EVE_FADE)return;if(!eveIntroAll(q))q.all=true;else if(q.after){eveIntro=null;q.after();if(!eveIntro)$('eveOpen').close();return}else q.out=clock;eveIntroTick()};
 const evePrologue=()=>eveCurtain({name:'故事開頭',time:'23:00',rows:EVE_PROLOGUE.map(s=>el('p',{textContent:s})),gap:1.3,go:'今晚有誰？',page:true,after:eveWhoIsWho});
-/* 開頭第二頁：簡單的人物介紹。身分直接用 EVE_ALIAS，不寫誰可疑 */
-const eveWhoIsWho=()=>eveCurtain({name:'人物介紹',time:'',rows:[el('h2',{textContent:'今晚在民宿的人'}),...EVE_WHO.map(r=>el('div',{className:'eveHello'},caseFace(r),el('b',{textContent:CAST[r].n}),...EVE_ALIAS[r].split('・').map(s=>el('span',{textContent:s})))),el('p',{className:'hint',textContent:'LuLu 是主持人，卡住了就去問 LuLu。'})],gap:.3,go:'點一下開始',cls:'eveMeet',dark:true});
+/* 開頭第二頁：簡單的人物介紹。稱號用 EVE_ALIAS，一個人一個，不寫誰可疑 */
+const eveWhoIsWho=()=>eveCurtain({name:'人物介紹',time:'',rows:[el('h2',{textContent:'今晚在民宿的人'}),...EVE_WHO.map(r=>el('div',{className:'eveHello'},caseFace(r),el('b',{textContent:CAST[r].n}),el('span',{textContent:EVE_ALIAS[r]}))),el('p',{className:'hint',textContent:'LuLu 是主持人，卡住了就去問 LuLu。'})],gap:.3,go:'點一下開始',cls:'eveMeet',dark:true});
 /* 回顧：第一輪是得到的線索，第二輪是有嫌疑的人。在 LuLu 把沒看的東西收進線索本之前做，所以列的都是玩家自己查到的 */
 function eveRecap(o,after){const row=(...kids)=>el('div',{className:'eveSeen'},...kids),line=(a,b)=>el('div',{},el('b',{textContent:a}),el('span',{textContent:b})),rows=[];
  if(o.round===1){const all=Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r===1&&id!=='flow'),got=all.filter(eveHas),said=EVE_WHO.flatMap(r=>EVE_ASK[r]).filter(q=>eveHas(q.id)).length,left=all.length-got.length;

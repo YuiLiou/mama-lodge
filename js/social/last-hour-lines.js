@@ -7,7 +7,7 @@
 const EVE_NAME='最後一小時';
 /* 九個 NPC，投票和人物頁都照這個順序 */
 const EVE_WHO=['mama','gage','alu','zirou','ange','huajiang','guagua','jincheng','afu'];
-const EVE_ALIAS={mama:'福委會主席',gage:'公務員・資深 Coser',alu:'旅居藝術家',zirou:'十年 C 圈大佬',ange:'護理師・辦桌型 Coser',huajiang:'北部藝人・花生醬達人',guagua:'職業經紀人・衰運目擊者',jincheng:'東部藝人・海報設計師',afu:'無人機機師・科技宅'};
+const EVE_ALIAS={mama:'福委會主席',gage:'執法人員',alu:'旅居藝術家',zirou:'易容大師',ange:'護理師',huajiang:'花生醬達人',guagua:'A流感染者',jincheng:'海報設計師',afu:'科技宅'};
 
 /* ───────── 茶哥的角色卡和信封 ───────── */
 const EVE_CARD=[['你是','茶哥，傳說級攝影師。黃金底片記憶卡是你的。'],['你的 2026','一整年沒有新作品，想靠今晚的大合照翻身。'],['你的秘密','偷偷拿今晚的大合照報名了比賽，截止時間是 23:59。']],
