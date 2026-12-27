@@ -7,7 +7,7 @@ function tryOut(t,c,art=''){if(boatBusy())return;const p=GOODS[t].p;if(money<p)r
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}})){toast(`${f.n}擺好了`);tourDid('buy')}else if(W.made[id]===v){delete W.made[id];layout()}}
 $('sell').onclick=()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f;C=null;ui();scrap(f,'退掉')};
-const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫',potion:'藥水'};
+const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',pet:'寵物',depot:'倉庫',potion:'藥水'};
 /* 「家具」這一頁的分類，wareNow 是現在看哪一類（空白是全部） */
 const WARES=[['客廳','chair,bean,table,long,couch,shelf,lamp,telly,hearth,kotatsu,piano,tank,switch,psfive'],['臥室','bed,double,closet,bedside,study'],['廚房和浴室','icebox,cooker,sinkset,toilet,bathtub,washer'],['擺飾','console,vase,photo,teddy,globe,candle,trophy,cactus,luckycat,radio,hourglass,guitar,gramo,bigclock,camera,cattree'],['植物和過節','tree,flower,xmas,snowman,lantern,disco,fire,grill,tent,swing'],['地墊和隔間','rug,round,seat,wall,fence']].map(([n,s])=>[n,s.split(',')]);
 let wareNow='';
@@ -43,6 +43,7 @@ function stock(){[...$('tabs').children].forEach((b,i)=>{const k=TAB_IDS[i];b.se
  else if(tab==='land')landShelf(e,stock);
  else if(tab==='depot'){const a=[...BASICS,...Object.values(F).filter(f=>f.made)].filter(f=>f.gone);e.append(el('p',{textContent:a.length?'大家收起來的家具，點一下就能拿出來。':'倉庫是空的。走到民宿原有的家具旁邊，可以把它收進來。'}),el('div',{className:'goods'},...a.map(f=>tile(f.img,f.n,'免費',()=>takeOut(f)))))}
  else if(tab==='potion')potionShelf(e);
+ else if(tab==='pet')petShelf(e);
  else studio(e)}
 async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
  if(await pay(p,{['styles/'+id]:{...v,at:NOW}}))toast(`${ROOMS[i][0]}換新樣子了`);else if(W.styles[id]===v){if(old)W.styles[id]=old;else delete W.styles[id];paint()}}

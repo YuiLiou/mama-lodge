@@ -12,7 +12,7 @@
 |---|---|---|
 | PM | `js/core/`、`tools/`、`tests/`、`index.html` 的 script 清單 | 地圖、連線、錢包、操作、鏡頭、畫面主迴圈、存取規則 |
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
-| 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖 |
+| 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖、寵物（[docs/pets.md](docs/pets.md)） |
 | 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天、小案件、故事模式（[docs/last-hour.md](docs/last-hour.md)） |
 | 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
@@ -96,6 +96,7 @@
 - **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。房間密碼和密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
 - **派對的食物代號**：`PARTY_CODE`（social/party.js）一種食物一個字，會寫進頻道訊息的代號，上線後不能改也不能重排。新增食物要配一個還沒用過的字。
 - **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。背包用 `BAG_CODE`（house/pack.js）把代號存成字，順序也不能改。
+- **寵物的代號**：`PETS`、`TREATS`（house/pet.js）的鍵會寫進存檔，上線後不能改。寵物不影響打怪和賺錢。
 - **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。`people` 的 `x` 平常是整數，多 0.5 代表在閒晃，不要拿去做別的用途。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。上線時**先請專案主人重貼規則，再放新網頁**。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。
@@ -134,7 +135,8 @@
 | 站著被圍住會不會打不死 | `tough.test.js` |
 | 更強的史萊姆、重生、旁邊的人分經驗 | `slimes.test.js` |
 | 新手目標、發呆、加點提示 | `newbie.test.js` |
-| 櫃檯、「擺在哪裡」 | `counter.test.js` |
+| 櫃檯、「擺在哪裡」、家具分類、東西放在桌上 | `counter.test.js` |
+| 寵物 | `pet.test.js` |
 | 拆整棟、背包、門牌（後半會連到自己開的本機伺服器） | `house.test.js` |
 | 坐船、多人同步 | `boat.test.js` |
 | 上岸、空地、地名、小地圖 | `map.test.js` |

@@ -32,6 +32,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules7')).s === 200, '規則有 20 級', '後台的規則還是舊的，高等級的人會存不了等級。' + fix);
   /* rules8 是重生秒數收 2 秒起、可以有小數的這一版才開放的。沒貼的話，打倒的史萊姆幾乎都存不進去 */
   say((await get('rules8')).s === 200, '規則有更快的重生', '後台的規則還是舊的，打倒的史萊姆會存不進去，馬上又出現。' + fix);
+  /* rules9 是有寵物的這一版才開放的。沒貼的話，買寵物會失敗並退錢，其他都照常 */
+  say((await get('rules9')).s === 200, '規則有寵物', '後台的規則還不能買寵物。' + fix);
   say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
   say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);

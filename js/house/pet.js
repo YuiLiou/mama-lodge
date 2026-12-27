@@ -1,0 +1,104 @@
+'use strict';
+/* ───────── 寵物 ─────────
+   在櫃檯的「寵物」買，買了就跟著主人走。升級只能靠吃零食，零食也在櫃檯買，買好帶著，走到寵物旁邊就能餵。
+   寵物不會打怪，也不會讓主人變強或變有錢，升級換到的是配件和表演。
+
+   雲端的 W.pets[人]，每次整筆重寫：
+     o 現在跟著的是哪一種（none 是都在休息）；p 每一種的成長值；n 每一種的名字（沒取就沒有）；s 還沒餵的零食各幾份
+   位置不傳：每支手機自己讓寵物沿著主人走過的路跟在後面，所以不會多花流量，也不會穿牆 */
+/* n 名稱、p 價錢、like 最喜歡的零食（多長一半）、say 摸摸時的叫聲。代號會寫進存檔，上線後不要改名 */
+const PETS={
+ duck:{n:'小鴨',p:180,like:'a',say:['呱！','呱呱呱']},
+ bunny:{n:'兔子',p:220,like:'a',say:['嗅嗅','（抖耳朵）']},
+ cat:{n:'橘貓',p:280,like:'b',say:['喵～','呼嚕呼嚕']},
+ shiba:{n:'柴犬',p:300,like:'c',say:['汪！','嘿嘿嘿']},
+ penguin:{n:'小企鵝',p:380,like:'b',say:['嘎？','（拍翅膀）']},
+ leopard:{n:'石虎',p:480,like:'c',say:['喵嗚','（瞇眼睛）']}
+};
+const TREATS={a:{n:'小餅乾',p:20,x:10},b:{n:'小魚乾',p:50,x:28},c:{n:'豪華罐頭',p:120,x:75}};
+const PET_TOP=10,TREAT_MOST=99,petNeed=l=>15*l*(l-1),PET_FULL=petNeed(PET_TOP); /* 升到第 l 級要累積多少成長值 */
+const petLevel=x=>{let l=1;while(l<PET_TOP&&x>=petNeed(l+1))l++;return l};
+const PET_GIFT={3:'戴上圍巾',5:'學會表演',7:'背起小背包',10:'戴上皇冠'};
+/* 雲端的資料整理過才用：不認得的種類、亂寫的數字一律當作沒有 */
+const petClean=new WeakMap();
+function petsOf(k){const raw=obj(W.pets[k]);let c=petClean.get(raw);if(c)return c;c={o:'none',p:{},n:{},s:{}};const p=obj(raw.p),n=obj(raw.n),s=obj(raw.s);
+ for(const t in PETS)if(Object.hasOwn(p,t)&&Number.isInteger(p[t])&&p[t]>=0){c.p[t]=Math.min(p[t],PET_FULL);const w=Object.hasOwn(n,t)&&typeof n[t]==='string'?plateCut(n[t]):'';if(w)c.n[t]=w}
+ for(const t in TREATS)c.s[t]=Number.isInteger(s[t])?clamp(s[t],0,TREAT_MOST):0;
+ if(typeof raw.o==='string'&&Object.hasOwn(c.p,raw.o))c.o=raw.o;petClean.set(raw,c);return c}
+const petOut=k=>{const o=petsOf(k).o;return o==='none'?'':o},petName=(k,t)=>petsOf(k).n[t]||PETS[t].n,petLv=(k,t)=>petLevel(petsOf(k).p[t]);
+
+/* ───────── 存檔 ───────── 一次只做一件事，等存好才能做下一件，錢、零食和成長值才不會對不起來 */
+let petBusy=false;
+async function petSave(change,cost=0){if(petBusy||!playing)return false;const now=petsOf(me),v={o:now.o,p:{...now.p},n:{...now.n},s:{...now.s}};change(v);
+ petBusy=true;const path='pets/'+me,ok=cost?await pay(cost,{[path]:v}):await queue(()=>put('world/'+path,v)).then(()=>true,()=>false);petBusy=false;
+ if(ok){W.pets[me]=v;petsIn(me)}return ok}
+/* 雲端的寵物變了（net.js 叫的）：同一隻升級了就放煙火。剛連上時只記下來 */
+const petSeen={};
+function petsIn(k){for(const j of k===undefined?Object.keys(W.pets):[k]){if(!isAccount(j))continue;const o=petsOf(j),t=petOut(j),was=petSeen[j],lv=t&&petLevel(o.p[t]);
+  if(k!==undefined&&t&&was&&was.t===t&&lv>was.lv)petUp(j,t,lv);petSeen[j]={t,lv}}
+ if(k===undefined||k===me){if(petPageOpen())petMenu();if($('shop').open&&tab==='pet'){const e=$('shelf'),y=e.scrollTop;stock();e.scrollTop=y}}}
+function petUp(k,t,lv){const q=petAt[k];if(q){q.trick=clock;fx.push({text:`${petName(k,t)} Lv.${lv}！`,color:'#ffdf80',x:q.x,y:q.y-26,vy:-12,life:1.6});if(!REDUCED)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#ff9fc0',x:q.x+Math.cos(a)*6,y:q.y-10+Math.sin(a)*5,vx:Math.cos(a)*45,vy:Math.sin(a)*36,life:.6})}}
+ if(k===me)toast(`${petName(k,t)}升到 ${lv} 級！`+(PET_GIFT[lv]||''))}
+
+/* ───────── 跟著主人走 ───────── petAt[人]：x、y 位置，left 臉朝左，walk 走路的格數，still 停了幾秒，trail 主人走過的路，
+   rest 主人停下來時坐的位置（主人旁邊，不然會被主人擋住看不到），px、py、calm 用來看主人停了多久 */
+const petAt={},PET_GAP=19;
+/* 左右兩邊先選近的，都不行才坐前面，最後才是後面。中間隔著牆或家具的不算，不然會坐到牆的另一邊 */
+const petRest=(p,q)=>[[-18,2],[18,2],[-13,12],[13,12],[0,15],[0,-9]].map(([a,b],i)=>({x:p.x+a,y:p.y+b,far:(i>>1)*200+Math.hypot(p.x+a-q.x,p.y+b-q.y),a,b})).filter(o=>[.5,.75,1].every(f=>{const x=(p.x+o.a*f)/T|0,y=(p.y+o.b*f)/T|0;return walk(x,y)&&!solid[at(x,y)]})).sort((a,b)=>a.far-b.far)[0]||{x:q.x,y:q.y};
+const petHides=k=>!P[k]||eveOn()||!!boatSeat(k); /* 故事裡和船上看不到寵物 */
+function petTick(dt){for(const k in petAt)if(!P[k]||!petOut(k))delete petAt[k];
+ for(const k of crew()){const t=petOut(k);if(!t)continue;const p=P[k],q=petAt[k]??={x:p.x,y:p.y,left:false,walk:0,still:9,trail:[],trick:-9,rest:null,px:p.x,py:p.y,calm:0};
+  if(!here(k)){q.x=p.x-17;q.y=p.y+3;q.trail.length=0;q.walk=0;q.still=99;continue} /* 主人睡著了，就睡在旁邊 */
+  if(Math.hypot(p.x-q.px,p.y-q.py)>.5){q.px=p.x;q.py=p.y;q.calm=0;q.rest=null}else q.calm+=dt;
+  const last=q.trail.at(-1)||q;if(Math.hypot(p.x-last.x,p.y-last.y)>4)q.trail.push({x:p.x,y:p.y});
+  const far=Math.hypot(p.x-q.x,p.y-q.y);if(far>110||petHides(k)){q.x=p.x;q.y=p.y;q.trail.length=0;q.walk=0;q.rest=null;continue}
+  if(q.rest||far<=PET_GAP){q.trail.length=0;if(!q.rest&&q.calm>.3)q.rest=petRest(p,q);
+   const o=q.rest,dx=o?o.x-q.x:0,dy=o?o.y-q.y:0,d=Math.hypot(dx,dy);if(d>1){const v=Math.min(d,60*dt);q.x+=dx*v/d;q.y+=dy*v/d;q.walk+=dt*9;q.still=0;if(Math.abs(dx)>1)q.left=dx<0}else{if(q.walk)q.left=p.x<q.x;q.walk=0;q.still+=dt}continue}
+  let go=Math.min(150,60+(far-PET_GAP)*5)*dt;q.still=0;q.walk+=dt*9;
+  while(go>0){const a=q.trail[0]||p,dx=a.x-q.x,dy=a.y-q.y,d=Math.hypot(dx,dy);if(Math.abs(dx)>.5)q.left=dx<0;if(d<=go){q.x=a.x;q.y=a.y;go-=d;if(!q.trail.length)break;q.trail.shift()}else{q.x+=dx*go/d;q.y+=dy*go/d;go=0}}}}
+const petPose=(k,q)=>!here(k)||q.still>40?4:q.walk?REDUCED?0:1+(q.walk|0)%2:q.still>1.5?3:0;
+function petItems(g,r,cx,cy,t){const list=[];for(const k in petAt){const q=petAt[k],kind=petOut(k);if(!kind||petHides(k))continue;const x=Math.round(q.x-cx),y=Math.round(q.y-cy);if(x<-20||y<-10||x>VW+20||y>VH+30)continue;
+  list.push({y:q.y-.5,d(){const lv=petLv(k,kind),a=clock-q.trick,show=a<1.2&&!REDUCED,hop=show?Math.abs(Math.sin(a*8))*(lv>=5?9:4)|0:0,left=show&&lv>=5?(a*8|0)%2===1:q.left; /* 5 級以上會轉圈 */
+   g.fillStyle='#00000044';g.fillRect(x-7,y-1,14,3);g.drawImage(petPic(kind,show?0:petPose(k,q),left,lv),x-PET_W/2,y-PET_W+1-hop);
+   if(lv>=PET_TOP&&!REDUCED){const n=t*1.4+whoNo(k)%7,i=n|0;g.globalAlpha=1-n%1;r(x-10+i*7%20,y-6-i*11%18,1,3,'#fff1b0');r(x-11+i*7%20,y-5-i*11%18,3,1,'#fff1b0');g.globalAlpha=1}}})}
+ return list}
+/* 名字只在自己的寵物按得到、或站在主人旁邊時出現 */
+const petTagEl=el('span',{className:'pet'});petTagEl.hidden=true;$('tags').append(petTagEl);
+function petTag(cx,cy){const k=near&&near.pet?me:nearWho(),q=k&&petAt[k],t=q&&!petHides(k)?petOut(k):'';petTagEl.hidden=!t;if(!t)return;const s=`${petName(k,t)} Lv.${petLv(k,t)}`;if(petTagEl.textContent!==s){petTagEl.textContent=s;petTagEl.w=0}tagged.push({e:petTagEl,x:(q.x-cx)*scale,y:(q.y-cy-25)*scale,first:1})}
+
+/* ───────── 摸摸、餵零食 ───────── 旁邊沒有別的東西時，按鈕才是寵物。院子裡要打史萊姆，不算 */
+function petNear(){const q=petAt[me];return q&&petOut(me)&&!petHides(me)&&!outdoors()&&(!onLand()||landInside())&&Math.hypot(q.x-S.x,q.y-S.y)<34?{pet:true,word:'寵物',x:q.x,y:q.y-8,use:()=>petMenu('')}:null}
+let petCard=null;const petPageOpen=()=>$('item').open&&!!petCard&&$('itemMore').children[0]===petCard;
+const petBar=x=>{const l=petLevel(x),top=l>=PET_TOP,a=petNeed(l),b=top?1:petNeed(l+1)-a;return el('div',{className:'petBar'},(()=>{const i=el('i');i.style.width=(top?100:Math.floor((x-a)/b*100))+'%';return i})(),el('span',{textContent:top?'已經是最高級':`再吃 ${petNeed(l+1)-x} 點升級`}))};
+function petShot(t,lv,pose=0){const[c,g]=mk(PET_W,PET_W);g.drawImage(petPic(t,pose,false,lv),0,0);return c}
+let petTold=''; /* 剛剛餵了什麼；雲端回來重畫時要留著 */
+function petMenu(note=petTold){petTold=note;const t=petOut(me);if(!t){if(petPageOpen())$('item').close();return}const o=petsOf(me),lv=petLevel(o.p[t]),full=o.p[t]>=PET_FULL,next=Object.keys(PET_GIFT).find(l=>l>lv),pic=petShot(t,lv,3);
+ pic.className='px';pic.setAttribute('aria-hidden','true');petCard=el('div',{className:'petCard'},pic,el('div',{},el('b',{textContent:`${PETS[t].n} Lv.${lv}`}),petBar(o.p[t]),el('small',{textContent:next?`${next} 級會${PET_GIFT[next]}`:'配件都拿到了'})));
+ const feed=Object.entries(TREATS).filter(([k])=>o.s[k]).map(([k,q])=>itemBtn(`餵${q.n}，剩 ${o.s[k]} 份`+(PETS[t].like===k?'（最喜歡）':''),()=>petFeed(k),'go')),others=Object.keys(o.p).filter(k=>k!==t);
+ itemPage({n:petName(me,t),c:null},note||(full?'已經長到最大了，還是很喜歡你。':feed.length?'想吃點什麼嗎？':'零食吃完了，櫃檯的「寵物」有賣。'),[petCard],[itemBtn('摸摸',()=>{$('item').close();petPat()}),...(full?[]:feed),itemBtn('取名字',()=>{$('item').close();petCall(t)}),...others.map(k=>itemBtn(`換${petName(me,k)}出門`,()=>{$('item').close();petSwap(k)})),itemBtn('讓寵物休息',()=>{$('item').close();petSwap('none')})]);itemNow=null}
+function petPat(){const q=petAt[me],t=petOut(me);if(!q||!t)return;q.trick=clock;q.still=0;fx.push({text:PETS[t].say[Math.random()*2|0],size:10,color:'#fff',x:q.x,y:q.y-28,vy:-8,life:1.2});for(let i=0;i<3;i++)fx.push({text:'♥',size:9,color:'#ff9fc0',x:q.x-8+i*8,y:q.y-18,vy:-16-i*5,life:.9})}
+const petGain=(t,k)=>Math.round(TREATS[k].x*(PETS[t].like===k?1.5:1));
+async function petFeed(k){const t=petOut(me),o=petsOf(me);if(petBusy||!t||!o.s[k]||o.p[t]>=PET_FULL)return false;const n=petGain(t,k),was=petLevel(o.p[t]);
+ const ok=await petSave(v=>{v.s[k]--;v.p[t]=Math.min(PET_FULL,v.p[t]+n)}),lv=petLv(me,t);
+ if(petPageOpen())petMenu(ok?(lv>was?`升到 ${lv} 級！${PET_GIFT[lv]||''}`:`好吃！成長值 +${n}`+(PETS[t].like===k?'，最喜歡這個了':'')):'沒有存到，請再試一次');return ok}
+function petCall(t){nameAsk({title:'取名字',text:`大家站在你旁邊時看得到，最多 ${PLATE_LONG} 個字，免費。`,label:'名字',value:petsOf(me).n[t]||'',hold:PETS[t].n,acts:[['就叫這個',v=>petRename(t,v),'go']]})}
+async function petRename(t,s){if(!Object.hasOwn(petsOf(me).p,t))return;const ok=await petSave(v=>{if(s)v.n[t]=s;else delete v.n[t]});toast(ok?`以後就叫${petName(me,t)}`:'名字沒有存到，請再試一次')}
+async function petSwap(t){const ok=await petSave(v=>{v.o=t});if(ok)delete petAt[me];const s=!ok?'沒有存到，請再試一次':t==='none'?'寵物去休息了，到櫃檯的「寵物」可以再帶出來':`${petName(me,t)}跟著你了`;if($('shop').open&&tab==='pet')petSay(s);else toast(s);return ok}
+
+/* ───────── 櫃檯的「寵物」 ───────── petSay 的字寫在這一頁上面，因為提示會被視窗蓋住 */
+let petWord='',petNote=null,treatLot=1;
+function petSay(s){petWord=s;if(petNote)petNote.textContent=s}
+async function buyPet(t){const p=PETS[t].p;if(petBusy||Object.hasOwn(petsOf(me).p,t))return false;if(money<p){petSay(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);return false}
+ const ok=await petSave(v=>{v.p[t]=0;v.o=t},p);if(ok)delete petAt[me];petSay(ok?`${PETS[t].n}跟你回家了！走到旁邊可以摸摸、取名字`:'沒有成功，錢已經還給你，請再試一次');return ok}
+async function buyTreat(k,n=treatLot){const q=TREATS[k],o=petsOf(me),p=q.p*n;if(petBusy)return false;if(!Object.keys(o.p).length){petSay('先帶一隻寵物回家，再買零食');return false}
+ if(o.s[k]+n>TREAT_MOST){petSay(`${q.n}最多帶 ${TREAT_MOST} 份`);return false}if(money<p){petSay(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);return false}
+ const ok=await petSave(v=>{v.s[k]+=n},p);petSay(ok?`買了 ${n} 份${q.n}，現在有 ${petsOf(me).s[k]} 份`:'沒有成功，錢已經還給你，請再試一次');return ok}
+function treatPic(k){const[c,g]=mk(20,18),r=rect(g);if(k==='a'){r(3,3,14,12,INK);r(4,4,12,10,'#d99a55');r(4,4,12,2,'#f0c080');for(const[x,y]of[[6,7],[11,6],[8,11],[13,10]])r(x,y,2,2,'#7a4522')}
+ else if(k==='b'){r(2,6,13,7,INK);r(3,7,11,5,'#9fb4c8');r(3,7,11,2,'#dfe9f2');r(14,4,4,4,INK);r(14,11,4,4,INK);r(14,7,3,5,INK);r(15,5,2,2,'#9fb4c8');r(15,12,2,2,'#9fb4c8');r(4,8,2,2,INK)}
+ else{r(2,3,16,13,INK);r(3,4,14,3,'#dfe3ea');r(3,8,14,7,'#c9484f');r(3,8,14,1,'#ef8f8a');r(7,9,6,5,'#fbf0d2');r(8,10,4,2,'#8a5d39');r(8,4,4,1,'#8e98a3')}return c}
+function petShelf(e){const o=petsOf(me),mine=Object.keys(o.p),left=Object.keys(PETS).filter(t=>!mine.includes(t)),group=(...c)=>el('div',{className:'goods'},...c);
+ petNote=el('p',{className:'potionNote',textContent:petWord||'寵物會跟著你走，吃零食就會長大。升級會拿到配件，還會學會表演。'});petNote.setAttribute('role','status');e.append(petNote);
+ if(mine.length)e.append(el('h3',{textContent:'我的寵物，點一下換誰出門'}),group(...mine.map(t=>tile(petShot(t,petLevel(o.p[t]),t===o.o?0:4),`${petName(me,t)} Lv.${petLevel(o.p[t])}`,t===o.o?'跟著你':'休息中',()=>petSwap(t===o.o?'none':t),t===o.o))),
+  el('h3',{textContent:'零食，走到寵物旁邊就能餵'}),el('div',{className:'roomPick'},...[1,5].map(n=>pressed(el('button',{type:'button',textContent:`一次買 ${n} 份`,onclick(){treatLot=n;const y=e.scrollTop;stock();e.scrollTop=y}}),treatLot===n))),
+  group(...Object.entries(TREATS).map(([k,q])=>{const like=mine.filter(t=>PETS[t].like===k).map(t=>petName(me,t));const b=tile(treatPic(k),`${q.n}，有 ${o.s[k]} 份`,q.p*treatLot,()=>buyTreat(k));b.append(el('span',{className:'hint',style:'margin:0',textContent:like.length?`${like.join('、')}最喜歡`:`成長值 ${q.x}`}));return b})));
+ if(left.length)e.append(el('h3',{textContent:mine.length?'再帶一隻回家':'帶一隻回家'}),group(...left.map(t=>tile(petShot(t,1),PETS[t].n,PETS[t].p,()=>buyPet(t)))))}
