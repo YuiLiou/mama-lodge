@@ -41,7 +41,7 @@ grep -n "partyNow" docs/shared.md
 | `bolt()`、`showHit(r,p)`、`slash()`、`trail()`、`pop(b)` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器、揮出去的光、打中炸開的光 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `trained(k,第幾招)`、`trainSpare(k)`、`skillCool(k,第幾招)`、`levelNote(k,r)` | fight/levels.js | 某一招強化幾級、還有幾點技能點、強化後的冷卻秒數、等級存到雲端的那一筆 |
-| `TRAIN`、`trainUp(r,第幾招,種類,幾級)`、`trainText()` | fight/abilities.js | 技能點的強度、強化加了多少、給人看的寫法。招式扣血用 `smite(u,o,n)`（fight/moves.js）才會算進去 |
+| `TRAIN`、`trainUp(r,第幾招,種類,幾級)`、`trainText()`、`trainRule()` | fight/abilities.js | 技能點的強度、強化加了多少、給人看的寫法。招式扣血用 `smite(u,o,n)`（fight/moves.js）才會算進去 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
 | `afloat()`、`wild()` | fight/slimes.js | 我在船上（打不到、咬不到）、我在戶外或船上（回血比較慢） |

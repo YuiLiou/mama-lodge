@@ -14,9 +14,9 @@ const sail = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.
 /* 對岸停船、叫船：最後下船（或叫船）的那個人，三分鐘內每次多帶一張短字條 */
 g.run("boatNote={n:0,d:2,at:srv()}"); const noted = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at }) - sail; g.run('boatNote=null');
 g.run("BOATS[0].crew=['@甲',me]"); const ride = event('/people/@一二三四五六七八九十', { ...JSON.parse(g.run('JSON.stringify(self(true))')), at });
-const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at, t: 2, w: 12 }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }), level = event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3 });
-const DAY = 360e6;
-/* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻。一直打怪用 14 隻是高估：史萊姆只有 12 隻，模擬裡大家都 15 級時，4 人各 11 隻、11 人各 5 隻；2 人各 18 隻，但是兩個人本來就用不完。
+const kill = event('/slimes/s11', { n: 123, by: '@一二三四五六七八九十', at, t: 2, w: 6 }), purse = event('/wallet/@一二三四五六七八九十', { c: 1234, d: '2026-12-31', h: 9, p: 9 }), level = event('/levels/@一二三四五六七八九十_jincheng', { x: 1234, a: 3, b: 3, c: 3, d: 3, e: 9, f: 1, g: 9 });
+const DAY = 360e6, FULL = n => Math.min(28, 110 / n);
+/* 每人每分鐘：walk 是走動的時間比例，kills 是打倒幾隻。一直打怪的隻數用 FULL：大家都 20 級、6 秒重生時，模擬裡 2 人各 28 隻、4 人各 19 隻、11 人各 9 隻，等級低的時候更少。
    旁邊的人也分到經驗，所以別人打倒時自己也會存等級；存檔會合併，模擬裡每分鐘最多 8.8 次（node tests/balance-duo.js crowd） */
 const rate = (n, walk, kills) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return n * (per * walk * one(move) + 6 * (1 - walk) * one(move) + kills * one(kill) + Math.min(kills, 7.5) * one(purse) + Math.min(kills * n, 9) * one(level)); };
 const boats = (n, caps = Math.min(2, n)) => { const one = b => REPLY + n * b, per = 60 / (g.run(`gapFor(${n})`) / 1000); return caps * per * one(sail) + (n - caps) * 6 * one(ride); };
@@ -27,8 +27,8 @@ const walk = w.run("walked/30"), trips = w.run('trips/30'), stroll = n => n * (w
 const still = n => n * 6 * (REPLY + n * move);
 const time = m => m >= 1440 ? '整天' : m >= 60 ? `${(m / 60).toFixed(1)} 小時` : `${m.toFixed(0)} 分`;
 console.log(`傳一次位置：每個收到的人 ${move} bytes，加上寫入的回應 ${REPLY} bytes\n坐船：船長一次 ${sail} bytes，乘客一次 ${ride} bytes（兩艘船都一直在開，其他人坐著）\n空船停在對岸或叫船：那個人每次多 ${noted} bytes，最多 ${g.run('BOAT_STAY/6e4')} 分鐘\n閒晃：平均每分鐘走 ${walk.toFixed(1)} 秒、${trips.toFixed(1)} 趟\n\n線上人數\t一般玩\t一直打怪\t坐船\t全員閒晃`);
-for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, 14))}\t${time(DAY / boats(n))}\t${time(DAY / stroll(n))}`);
-const mb = b => (b * 60 / 1e6).toFixed(1) + ' MB'; console.log(`\n11 個人一小時：一般玩 ${mb(rate(11, .3, 3))}、一直打怪 ${mb(rate(11, .85, 14))}、全員閒晃 ${mb(stroll(11))}、全員站著不動 ${mb(still(11))}`);
+for (const n of [2, 4, 6, 8, 11, 16, 20]) console.log(`${n} 人\t${time(DAY / rate(n, .3, 3))}\t${time(DAY / rate(n, .85, FULL(n)))}\t${time(DAY / boats(n))}\t${time(DAY / stroll(n))}`);
+const mb = b => (b * 60 / 1e6).toFixed(1) + ' MB'; console.log(`\n11 個人一小時：一般玩 ${mb(rate(11, .3, 3))}、一直打怪 ${mb(rate(11, .85, FULL(11)))}、全員閒晃 ${mb(stroll(11))}、全員站著不動 ${mb(still(11))}`);
 
 /* 線上派對（js/social/party.js）：11 個人都在、每個人都端 8 份（一則訊息加 8 筆刪除，一次寫入）、每個人都過去一次、吃 3 次。
    過去和吃各多傳一次位置。倒數、菜單、彩帶都是自己算的，不用傳 */
