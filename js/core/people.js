@@ -2,6 +2,8 @@
 /* ───────── 狀態 ───────── */
 const IMG={},FACE={},P={}; /* P：畫面上的每個人 */
 let me='',playing=false,S=null,C=null,near=null,clock=0,skew=0,session=0;
+/* 旁邊最近的是哪個人，不是人就是空字串。買來的家具也有 k（主人是誰），所以不能只看 near.k，不然會變成跟家具的主人聊天 */
+const nearWho=()=>near&&near.k&&!near.id?near.k:'';
 const srv=()=>Date.now()+skew,LIVE=25000; /* 超過 25 秒沒消息就當作離線 */
 /* 人和角色是兩回事。人（me、P 的鍵、存檔的 k 和 by）是登入的帳號（core/account.js），錢、家具、字條、頻道都跟著人。
    角色是現在扮演誰，決定長相、能力、招式、等級和講話的口氣，一律用 roleOf(k) 問，不能拿 k 去查角色的資料。

@@ -43,6 +43,7 @@ grep -n "partyNow" docs/shared.md
 | `trained(k,第幾招)`、`trainSpare(k)`、`skillCool(k,第幾招)`、`levelNote(k,r)` | fight/levels.js | 某一招強化幾級、還有幾點技能點、強化後的冷卻秒數、等級存到雲端的那一筆 |
 | `TRAIN`、`trainUp(r,第幾招,種類,幾級)`、`trainText()`、`trainRule()` | fight/abilities.js | 技能點的強度、強化加了多少、給人看的寫法。招式扣血用 `smite(u,o,n)`（fight/moves.js）才會算進去 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
+| `near`、`nearWho()` | core/people.js | 旁邊最近的東西；`nearWho()` 是旁邊的人，不是人就是空字串。買來的家具也有 `k`（主人），**不要用 `near.k` 判斷是不是人** |
 | `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
 | `afloat()`、`wild()` | fight/slimes.js | 我在船上（打不到、咬不到）、我在戶外或船上（回血比較慢） |
 | `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆。船上和發呆時都沒有作用 |

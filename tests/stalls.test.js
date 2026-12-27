@@ -88,6 +88,22 @@ async function snacks() {
   t('最近動態', r("giftDeeds().map(d=>d.t).join()"), '阿甫送了一份小米烤麻糬給馬馬'); r("playing=false;patch('/',{...W});playing=true"); t('方向鍵可以選', r("MENUS.includes('giftBox')")); t('壞掉的禮物資料不會壞', r("patch('/gifts',{'@x':5,[me]:'abc',constructor:{g0:null}});giftDeeds().length+giftsTo(me).length"), 0);
 }
 
+/* 像真的在玩一樣：小吃寄回民宿，走過去按圓鈕，搬到別的地方，再走過去吃掉。
+   買來的東西有 k（主人是誰），以前會被當成人，按下去變成跟主人聊天，選單打不開 */
+async function walkUp() {
+  for (const as of ['', '@阿明']) {
+    const g = start('lulu'), r = g.run, tag = as ? as + ' ' : '', acts = () => r("$('item').open+btns($('itemActs')).map(b=>b.textContent).join()"), tap = w => r(`btns($('itemActs')).find(b=>b.textContent==='${w}').onclick()`);
+    r(`${as ? `delete P[me];me='${as}';P[me]=S;` : ''}`+"W.made={};layout();rich(50);globalThis.by=f=>{go(f.x+f.w/2,f.y+f.d+.7);S.dir=3;step(1)};globalThis.say=()=>$('act').textContent;shopAt('snacks');stallTurn('mochi')");
+    r("actBtn('帶回民宿').onclick()"); await rest(); r("$('stall').close();globalThis.dish=()=>FURN.find(f=>f.t==='mochi')"); t(tag + '寄到民宿', r('!!dish()&&dish().k===me&&dish().y<29'));
+    r("W.made[dish().id]={...W.made[dish().id],x:20,y:22};layout();by(dish())"); t(tag + '按鈕寫小吃的名字，不是聊聊', r('say()'), '小米烤麻糬'); r('interact()'); t(tag + '按下去有吃掉和搬動', acts(), 'true聊聊,辦派對,吃掉,搬動,換顏色,銷毀，不會退錢');
+    tap('搬動'); t(tag + '開始搬', r('!!C&&C.f===dish()')); r('aim(22,21);put_down(true)'); await rest(); t(tag + '搬好了', r("[dish().x,dish().y,money,!!C].join()"), '22,21,35,false');
+    r('by(dish());interact()'); r('hp=5;ateAt=-9'); tap('吃掉'); await rest(); t(tag + '走過去吃掉', r("!dish()&&hp===full()&&money===35&&talked.startsWith('~mochi.')"));
+    /* 一般家具也一樣：自己的、別人的（不在畫面上）、改版前的人的 */
+    for (const [who, by] of [['自己', 'me'], ['不在的人', "'@沒來的人'"], ['改版前的人', "'mama'"]]) { r(`talked='';W.made={mz1:{t:'chair',c:1,k:${by},x:20,y:22,px:20,py:22,by:${by},at:1}};layout();by(F.mz1)`); t(`${tag}${who}的椅子按鈕`, r('say()'), '椅子'); r('interact()'); t(`${tag}${who}的椅子打得開，不會變成聊天`, r("$('item').open&&itemNow.f===F.mz1&&talked===''")); t(`${tag}${who}的椅子能搬`, acts().includes('搬動')); r("$('item').close()"); }
+    r("W.made={};layout();P[WHO.afu]={r:'afu',x:20*T,y:22*T,tx:20*T,ty:22*T,dir:0,walk:0,on:true,at:srv(),v:20,e:''};go(20,23);S.dir=3;step(1)"); t(tag + '旁邊是人還是聊聊', r('say()+(nearWho()===WHO.afu)'), '聊聊true');
+  }
+}
+
 /* 吃掉帶回民宿的食物、船上買蛋 */
 async function dishes() {
   const g = start(), r = g.run, B = WHO.afu, menu = id => r(`(()=>{openItem(F.${id});const w=btns($('itemActs')).map(b=>b.textContent).join();$('item').close();return w})()`);
@@ -126,4 +142,4 @@ async function more(a, b, { t, wait, file, open }) {
   /* 不在線上 */
   b.r('beat(false)'); await wait(100); const later = {}; for (const k in b.g.phone) later[k] = b.g.phone[k]; b.g.close(); await a.until("!here('@乙乙')"); t('不在線上也能送', await a.run("sendGift('mochi','@乙乙')")); const b2 = open(later); t('下次登入', await b2.until('playing')); t('一進來就看到', b2.r("$('giftBtn').hidden+$('giftBtn').textContent"), 'false收到 1 份禮物'); b2.r('ateAt=-9'); t('吃掉', await b2.run('eatGift(giftsTo(me)[0])')); await wait(300); t('雲端也沒有了', file().world.gifts === undefined); t('送的人看到清空', await a.until("giftSlots('@乙乙').length===20"));
 }
-(async () => { for (const [name, f] of [['地方', places], ['吃東西', eating], ['紀念品', gifts], ['食物和送禮', snacks], ['吃掉和船上', dishes], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`攤子 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
+(async () => { for (const [name, f] of [['地方', places], ['吃東西', eating], ['紀念品', gifts], ['食物和送禮', snacks], ['走過去搬和吃', walkUp], ['吃掉和船上', dishes], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`攤子 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
