@@ -100,18 +100,18 @@ function eveNightTick(){const q=eveNight,box=$('eveDark'),d=q?clock-q.at:-1;if(b
  const back=clamp((d-EVE_FADE)/(EVE_BLACK*.6),0,1),m=REDUCED?back<1?EVE_LAST:0:Math.round(EVE_LAST*(1-back)**2),now=`23:${String(m).padStart(2,'0')}`,lap=m?'':`第 ${q.lap} 次`;
  if($('eveDarkTime').textContent!==now)$('eveDarkTime').textContent=now;if($('eveDarkLap').textContent!==lap)$('eveDarkLap').textContent=lap;
  if(q.reset&&d>=EVE_FADE){const f=q.reset;q.reset=null;f()}}
-/* 有字的黑畫面（故事開頭、每一輪結束的回顧）：變黑之後，rows 一列一列浮出來。點一下先全部顯示，再點一下才往下走，按 Esc 直接跳過。
+/* 有字的黑畫面（故事開頭、每一輪結束的回顧）：變黑之後，rows 一列一列浮出來，全部跑完才出現往下走的按鈕（go），中途點畫面不會跳過，也不放提示（專案主人決定的）。電腦按 Esc 可以直接跳過。
    gap 是隔幾秒出來一列；after 是看完後馬上要做的事，畫面會留著黑的；沒有 after 就慢慢亮起來。skip 是按 Esc 時做的事，平常跟 after 一樣，有下一頁時要另外給，才會連下一頁一起跳過；dark 是接著上一頁，一開始就是黑的 */
 let eveIntro=null;
-function eveCurtain({name,time,rows,gap,go,cls='',after=null,skip=after,dark=false}){const box=$('eveOpen');eveIntro={at:clock-(dark?EVE_FADE:0),all:false,out:0,gap,go,after,skip};box.className=cls;box.setAttribute('aria-label',name);$('eveOpenTime').textContent=time;for(const e of rows)e.base=e.className;$('eveOpenText').replaceChildren(...rows);$('eveOpenNext').textContent='點一下繼續';eveIntroTick();if(!box.open)show('eveOpen');box.scrollTop=0;$('eveOpenNext').focus({preventScroll:true})}
-const eveIntroAll=q=>q.all||clock-q.at>=EVE_FADE+.6+q.gap*$('eveOpenText').children.length;
+function eveCurtain({name,time,rows,gap,go,cls='',after=null,skip=after,dark=false}){const box=$('eveOpen');eveIntro={at:clock-(dark?EVE_FADE:0),out:0,gap,after,skip};box.className=cls;box.setAttribute('aria-label',name);$('eveOpenTime').textContent=time;for(const e of rows)e.base=e.className;$('eveOpenText').replaceChildren(...rows);$('eveOpenNext').textContent=go;$('eveOpenNext').disabled=true;eveIntroTick();if(!box.open)show('eveOpen');box.scrollTop=0}
+const eveIntroAll=q=>clock-q.at>=EVE_FADE+.6+q.gap*$('eveOpenText').children.length;
 function eveIntroTick(){const q=eveIntro,box=$('eveOpen');if(!q)return;if(q.at<clock&&!box.open){eveIntro=null;if(q.skip)q.skip();return}
- const d=clock-q.at,all=eveIntroAll(q);[...$('eveOpenText').children].forEach((e,i)=>{const on=(e.base+(all||d>=EVE_FADE+.6+q.gap*i?' on':'')).trim();if(e.className!==on)e.className=on});if(all&&!q.out)$('eveOpenNext').textContent=q.go;
+ const d=clock-q.at,all=eveIntroAll(q);[...$('eveOpenText').children].forEach((e,i)=>{const on=(e.base+(all||d>=EVE_FADE+.6+q.gap*i?' on':'')).trim();if(e.className!==on)e.className=on});const b=$('eveOpenNext');if(all&&b.disabled&&!q.out){b.disabled=false;b.focus({preventScroll:true})}
  box.style.opacity=String(q.out?Math.max(0,1-(clock-q.out)/EVE_WAKE):Math.min(1,d/EVE_FADE));if(q.out&&clock-q.out>=EVE_WAKE){eveIntro=null;box.close()}}
-$('eveOpen').onclick=()=>{const q=eveIntro;if(!q||q.out||clock-q.at<EVE_FADE)return;if(!eveIntroAll(q))q.all=true;else if(q.after){eveIntro=null;q.after();if(!eveIntro)$('eveOpen').close();return}else q.out=clock;eveIntroTick()};
+$('eveOpenNext').onclick=()=>{const q=eveIntro;if(!q||q.out||!eveIntroAll(q))return;if(q.after){eveIntro=null;q.after();if(!eveIntro)$('eveOpen').close();return}else q.out=clock;eveIntroTick()};
 const evePrologue=()=>eveCurtain({name:'故事開頭',time:'23:00',rows:EVE_PROLOGUE.map(s=>el('p',{textContent:s})),gap:1.3,go:'今晚有誰？',skip:null,after:eveWhoIsWho});
 /* 開頭第二頁：簡單的人物介紹。稱號用 EVE_ALIAS，一個人一個，不寫誰可疑 */
-const eveWhoIsWho=()=>eveCurtain({name:'人物介紹',time:'',rows:[el('h2',{textContent:'今晚在民宿的人'}),...EVE_WHO.map(r=>el('div',{className:'eveHello'},caseFace(r),el('b',{textContent:CAST[r].n}),el('span',{textContent:EVE_ALIAS[r]}))),el('p',{className:'hint',textContent:'LuLu 是主持人，卡住了就去問 LuLu。'})],gap:.3,go:'點一下開始',cls:'eveMeet',dark:true});
+const eveWhoIsWho=()=>eveCurtain({name:'人物介紹',time:'',rows:[el('h2',{textContent:'今晚在民宿的人'}),...EVE_WHO.map(r=>el('div',{className:'eveHello'},caseFace(r),el('b',{textContent:CAST[r].n}),el('span',{textContent:EVE_ALIAS[r]}))),el('p',{className:'hint',textContent:'LuLu 是主持人，卡住了就去問 LuLu。'})],gap:.3,go:'開始',cls:'eveMeet',dark:true});
 /* 一輪結束的黑畫面。第一輪有兩頁：先說關鍵線索，再列玩家查到的 */
 function eveRoundEnd(o,after){if(o.round!==1)return eveRecap(o,after);
  eveCurtain({name:'關鍵線索',time:'23:59',rows:EVE_KEY.map((s,i)=>el('p',{textContent:s,className:i===EVE_KEY.length-1?'eveKey':''})),gap:1.3,go:'看查到的線索',after:()=>eveRecap(o,after,true),skip:after})}
@@ -162,7 +162,7 @@ $('eveBtn').onclick=()=>{if(eveOn()&&caseFree()&&!eveAfter&&!eveNight)evePage('b
 
 /* ───────── 視窗 ───────── */
 MENUS.push('eve');
-let eveView='',eveWith='',eveClueAt='',eveTab='clue',evePick={},eveBack='',eveOpenAt=-9;
+let eveView='',eveWith='',eveClueAt='',eveFaqAt=0,eveTab='clue',evePick={},eveBack='',eveOpenAt=-9;
 /* 剛跳出來的 0.25 秒內不算，免得連點對話時不小心選到。重畫時記得焦點在第幾顆 */
 function evePage(view,keep){if(!keep&&(eveView!==view||!$('eve').open))evePick={};eveView=view;eveOpenAt=clock;$('eveNote').textContent='';evePaint();if(!$('eve').open)show('eve');$('eve').scrollTop=0;const b=$('eve').querySelectorAll('button:not([disabled])')[0];if(b)b.focus()}
 const eveBtn=(text,fn,cls='alt')=>itemBtn(text,()=>{if(clock-eveOpenAt>=.25)fn()},cls),eveShut=(text='關閉',cls='go')=>eveBtn(text,()=>$('eve').close(),cls);
@@ -211,7 +211,8 @@ const EVE_PAGE={
  lulu:o=>['LuLu',[eveP(o.round<3?`${eveRound(o)}，今晚第 ${o.lap} 次。23:59 之前，去問清楚。`:o.late?'排除輪開始了。準備好，就來投票。':`第三輪，今晚第 ${o.lap} 次。23:35 開始排除輪。`),eveStack(...(o.round===2?[Object.assign(eveBtn(o.act?`一起行動：${o.act[0]}`:'一起行動：改變今晚的一件事',()=>evePage('act'),'go'),{disabled:!!o.act})]:[]),
    ...(o.round<3?[eveBtn('結束這一輪，拍合照',()=>evePage('shoot'))]:o.late?[eveBtn('我想好了，開始投票',eveDone(eveClose),'go')]:[eveBtn('不等了，開始排除輪',eveDone(()=>eveGo('late')),'go')]),
    eveBtn('給我一點提示',eveHint),eveBtn('我有問題',()=>evePage('faq')))],[eveShut('回去調查'),eveBtn('先離開故事',()=>evePage('quit'))]],
- faq:()=>['問 LuLu',[el('dl',{className:'eveList wide'},...EVE_FAQ.flatMap(([q,a])=>[el('dt',{textContent:q}),el('dd',{textContent:a})]))],[eveBtn('回上一頁',()=>evePage('lulu'),'go')]],
+ faq:()=>['問 LuLu',[eveStack(...EVE_FAQ.map(([q],i)=>eveBtn(q,()=>{eveFaqAt=i;evePage('answer')})))],[eveBtn('回上一頁',()=>evePage('lulu'),'go')]],
+ answer:()=>{const[q,a]=EVE_FAQ[eveFaqAt];return[q,[el('div',{className:'caseSay own'},caseFace('lulu'),el('div',{},el('b',{textContent:'LuLu'}),eveP(a)))],[eveBtn('問別的',()=>evePage('faq'),'go'),eveShut('回去調查','alt')]]},
  quit:()=>['先離開故事？',[eveP('會換回原本的角色。進度會留著，之後找 LuLu 就能接著玩。')],[eveBtn('離開',eveLeave,'go'),eveShut('繼續調查','alt')]],
  book:o=>['線索本',[el('div',{className:'eveTabs'},...[['clue','證物'],['who','人物'],['mine','信封'],['rule','規則']].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){eveTab=k;evePaint();$('eve').scrollTop=0}});b.setAttribute('aria-pressed',String(eveTab===k));return b})),...EVE_BOOK[eveTab](o)],
   [eveBack?eveBtn('回上一頁',()=>{const v=eveBack;eveBack='';evePage(v,true)},'go'):eveShut(),...(eveBack?[]:[eveBtn('先離開故事',()=>evePage('quit'))])]],
