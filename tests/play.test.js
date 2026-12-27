@@ -99,20 +99,10 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
     g.run(`${clear}W.levels={[levelKey('@阿明','${k}')]:{x:9999}};join('${k}','@阿明');hp=full();safe=clock+99`); shot(g, i); t(`${name} 冷卻的秒數`, g.run(`Math.round((ready[${i}]-clock)*100)/100`), cool);
     g.run('step(1)'); t(`${name} 圓鈕倒數`, g.run(`SLOTS[${i}].t.textContent`), String(cool)); g.run(`ready[${i}]=clock+.01;step(1)`); t(`${name} 數完就能再放`, g.run(`SLOTS[${i}].t.textContent`), name);
   });
-  /* 6 隻打不死的史萊姆圍著一個 6 級的人，站著不動。上一招的保護結束才放下一招，是最會拖的放法。
-     算的是「不會受傷，或附近的史萊姆全部被定住」占多少時間 */
-  const surround = (k, min, more = 'x:xpFor(6),a:0,b:0,c:0') => { const g = load({ seed: 1 }); return JSON.parse(g.run(`(()=>{HOMES.forEach((h,i)=>{[h[0],h[1]]=i<6?[20+i%3,38+(i/3|0)*2]:[-50,-50]});for(const q in SORT)SORT[q].hp=1e12;
-    W.levels[LVL.${k}]={${more}};join('${k}');const x=S.x=21.5*T,y=S.y=39.5*T;let n=0,held=0,dead=0,turn=0;
-    for(let f=0;f<${min}*1800;f++){stir();S.x=x;S.y=y;step(1,false);if(S.z){dead++;wake();S.x=x;S.y=y;safe=0}
-     const by=herd().filter(o=>Math.hypot(o.x-x,o.y-y)<SIGHT),safeNow=glow('jincheng')||glow('zirou')||by.length>0&&by.every(o=>o.p.stuck&&clock<o.p.till);n++;held+=safeNow;if(safeNow)continue;
-     const i=[0,1,2].map(q=>(turn+q)%3).find(q=>clock>=ready[q]);if(i!==undefined){cast(i);turn=i+1}}
-    return JSON.stringify({held:held/n,dead})})()`)); };
-  for (const k of ['jincheng', 'zirou', 'alu', 'huajiang', 'afu']) { const { held } = surround(k, 2); t(`${k} 三招輪流放，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
-  t('安哥一直補血，被圍住站著不動還是會倒', surround('ange', 4).dead > 0);
-  /* 技能點練滿也一樣：冷卻變短的那幾招不能變成一直定住 */
-  for (const [k, f, g] of [['jincheng', 7, 0], ['alu', 7, 0], ['huajiang', 0, 7], ['afu', 7, 0]]) { const { held } = surround(k, 2, `x:2100,a:0,b:0,c:0,e:7,f:${f},g:${g}`); t(`${k} 強化之後，還是有四分之一的時間會被咬（${Math.round(held * 100)}%）`, held > 0 && held < .75); }
-  t('安哥強化宵夜之後，被圍住站著不動還是會倒', surround('ange', 6, 'x:xpFor(7),a:0,b:0,c:0,e:7,f:0,g:0').dead > 0);
-  t('練滿之後冷卻至少是效果的 1.5 倍', g.run("levelKey;me='@阿明';KEYS.flatMap(k=>SKILL[k].filter((q,i)=>q[1]*(1-trainUp(k,i,'cool',TRAIN.most))<1.5*Math.max(q[2],...[...q[3].matchAll(/(\\d+) 秒/g)].map(m=>+m[1])))).map(q=>q[0]).join()"), '');
+  /* 站著被圍會不會打不死在 tough.test.js */
+  const left = "const left=(k,i)=>SKILL[k][i][1]*(1-trainUp(k,i,'cool',TRAIN.most))/Math.max(SKILL[k][i][2],...[...SKILL[k][i][3].matchAll(/(\\d+) 秒/g)].map(m=>+m[1]));", FREE = "const FREE=['戰鬥妝','烏雲打雷','無人機出動'];";
+  t('練滿之後，能保護自己或定住史萊姆的招，冷卻至少是效果的 1.5 倍', g.run(`(()=>{${left}${FREE}return KEYS.flatMap(k=>SKILL[k].filter((q,i)=>!FREE.includes(q[0])&&left(k,i)<1.5)).map(q=>q[0]).join()})()`), '');
+  t('只有攻擊的三招，練滿之後也不會一直開著', g.run(`(()=>{${left}${FREE}return KEYS.flatMap(k=>SKILL[k].filter((q,i)=>FREE.includes(q[0])&&left(k,i)>=1.2)).length})()`), 3);
 }
 /* 網路延遲：架好之後到結束前，身邊的史萊姆一刻都不能放開；結束後要放開 */
 { const g = load(), r = c => g.run(c);
@@ -176,7 +166,7 @@ async function dodges() {
   t('目前能力有迴避率', r("JSON.stringify(growth().map(function f(e){return e.children?[e.textContent,e.children.map(f)]:e})).includes('迴避率 12%')"));
 
   /* 閃開：不扣血、有 0.8 秒無敵、不重新計算離開戰鬥的時間。剛好在迴避率的邊界上算閃不開 */
-  const bite = "{const o=herd()[0];hurt(o)}", ready = 'S.z=false;safe=0;hurtAt=-9;dodgedAt=-9;hp=full();fx.length=0;delete aura[auraId(WHO.jincheng,0)];';
+  const bite = "{const o=herd()[0];hurt(o)}", ready = 'S.z=false;safe=0;hurtAt=-9;dodgedAt=-9;hp=full();fx.length=0;';
   g.writes.length = 0; luck(0); r(ready + bite); t('閃開不扣血', r('hp===full()&&hurtAt===-9')); t('飄出閃開', r("fx.map(f=>f.text).join()"), '閃開！'); t('閃開後有無敵時間', r('Math.round((safe-clock)*10)'), 8); t('閃開不傳東西', g.writes.length, 0);
   luck(.999); r(bite); t('無敵時間內不再判定', r('hp===full()&&fx.length===1')); r('clock=safe+.01;' + bite); t('無敵過了照樣會受傷', r('hp<full()&&hurtAt===clock'));
   luck(.1199); r(ready + bite); t('剛好在機率內', r('hp===full()')); luck(.12); r(ready + bite); t('剛好在機率外', r('hp<full()'));
@@ -186,9 +176,10 @@ async function dodges() {
     luck(v); r(`${clear}${ready}S.x=336;S.y=560;globalThis.tries=0;globalThis.realHurt=hurt;hurt=o=>{tries++;realHurt(o)};{const[o,...rest]=herd();for(const q of rest)freeze(q,99);const p=path[o.i];p.a=p.b=[S.x,S.y];p.on=false;p.hit=true;globalThis.one=o.i;globalThis.hop=p.h}`);
     r('for(let i=0;i<120&&path[one].h<hop+2;i++)step(1,false);hurt=realHurt'); t(name + '時同一撲只判定一次', r('tries'), 1); t(name + '時扣血', r('hurtAt>0'), hit);
   }
-  luck(0); r(`${clear}join('jincheng');S.x=336;S.y=560;step(2);${ready}aura[auraId(WHO.jincheng,0)]={k:WHO.jincheng,role:'jincheng',slot:0,t:clock,until:clock+6,x:S.x,y:S.y,next:clock+9,n:0,shots:[],hit:{}};globalThis.foe=herd()[0];foe.sort=SORT.gold;hurt(foe)`); t('真的不是我優先', r('!!wounds[foe.i]&&dodgedAt===-9&&hp===full()'));
+  /* 晉丞沒有反擊了（專案主人要的）：放招的時候照樣會受傷，撲過來的史萊姆不會自己受傷 */
+  luck(.999); r(`${clear}join('jincheng');S.x=336;S.y=560;step(2);${ready}W.levels[LVL.jincheng]={x:9999,a:0,b:0,c:0}`); for (const i of [0, 2]) { r(`${ready}for(const q in wounds)delete wounds[q];shine(me,${i});globalThis.foe=herd()[0];foe.sort=SORT.gold;hurt(foe)`); t(`晉丞第 ${i + 1} 招不會反擊`, r('!wounds[foe.i]&&hp<full()')); } r('for(const q in aura)delete aura[q];soon.length=0;W.levels={}');
   /* 畫面：有殘影，過一下就沒有 */
-  r("delete aura[auraId(WHO.jincheng,0)];IMG.jincheng=new Image;globalThis.drawn=0;globalThis.realPerson=person;person=(...a)=>{drawn++;realPerson(...a)};dodgedAt=clock;ghosts(cv,0,0)"); t('有殘影', r('drawn'), 2); r('dodgedAt=clock-1;ghosts(cv,0,0)'); t('殘影會消失', r('drawn'), 2); r('person=realPerson');
+  r("IMG.jincheng=new Image;globalThis.drawn=0;globalThis.realPerson=person;person=(...a)=>{drawn++;realPerson(...a)};dodgedAt=clock;ghosts(cv,0,0)"); t('有殘影', r('drawn'), 2); r('dodgedAt=clock-1;ghosts(cv,0,0)'); t('殘影會消失', r('drawn'), 2); r('person=realPerson');
 
   /* 四項加點 */
   r("join('lulu');mine().fly=null;mine().more=0;mine().pick=null;W.levels={[LVL.lulu]:{x:2100,a:3,b:0,c:2}}"); t('舊存檔沒有靈巧', r("gained(me,3)+' '+used(me)+' '+spare(me)+' '+dodgeRate(me)"), '0 5 9 26');
@@ -259,19 +250,19 @@ async function levels() {
   r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
   const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('剩技能點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false技能點還有 1 點'); t('用技能點', r('trainSkill(0)')); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
   t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4};mine().pick=null;smart()===n}"));
-  t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '15 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 2100);
+  t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '20 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 3800);
   for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！體力、靈巧、技能點 +1，學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
-  r('mine().more=0;W.levels[LVL.kucha]={x:2100,a:10,b:0,c:4}');
+  r('mine().more=0;W.levels[LVL.kucha]={x:3800,a:10,b:0,c:9}');
   /* 加點說明要和 moves.js 真正用到的能力一致 */
-  t('招式看哪項能力', r("KEYS.filter(k=>k!=='jincheng'&&MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
-  t('晉丞的反擊看體力', r("BOOST.jincheng+hurt.toString().includes('stat(me,2)')+Object.values(MOVE.jincheng[2]).join().includes('VIT()')"), '2-2truetrue');
+  t('招式看哪項能力', r("KEYS.filter(k=>MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
+  t('晉丞只要點力量', r("BOOST.jincheng+jobOf('jincheng').use"), '1-11');
   for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.45，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.28，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.53，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.5，「老闆買單」「跟著旗子走」（3 級學會）「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
   oneStat(); grows(); broadHits();
   r("me=WHO.kucha");
   t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
-  r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '14 0'); t('最少留 1 滴血', r('hp'), 1);
-  r('for(let i=0;i<4;i++)addPoint(2)'); t('重新分配不能補血', r('hp'), 5);
-  r('for(let i=0;i<6;i++)addPoint(2)'); t('加到 10 點還可以再加', r('gained(me,2)+" "+addPoint(2)'), '10 true'); r('for(let i=0;i<9;i++)addPoint(1)'); t('總共最多 14 點', r('used(me)+" "+gained(me,1)'), '14 3'); r('takeBack();for(let i=0;i<20;i++)addPoint(1)'); t('可以全部加在同一項', r('gained(me,1)+" "+spare(me)+" "+addPoint(1)'), '14 0 false');
+  r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '19 0'); t('最少留 1 滴血', r('hp'), 1);
+  r('for(let i=0;i<9;i++)addPoint(2)'); t('重新分配不能補血', r('hp'), 5);
+  r('addPoint(2)'); t('加到 10 點還可以再加', r('gained(me,2)+" "+addPoint(2)'), '10 true'); r('for(let i=0;i<9;i++)addPoint(1)'); t('總共最多 19 點', r('used(me)+" "+gained(me,1)'), '19 8'); r('takeBack();for(let i=0;i<20;i++)addPoint(1)'); t('可以全部加在同一項', r('gained(me,1)+" "+spare(me)+" "+addPoint(1)'), '19 0 false');
   /* 存檔 */
   r("mine().fly=null;mine().more=0;mine().pick=null;W.levels={};join('kucha');S.x=336;S.y=560"); g.writes.length = 0;
   kill('gold'); kill('gold'); r('addPoint(0)'); t('先合併再存', saved().length, 0); r('step(150)'); await r('0'); t('幾秒後存一筆', JSON.stringify(saved()), '[{"x":30,"a":1,"b":0,"c":0}]'); t('存好後不重複算', r('xpOf(me)+" "+unsaved()'), '30 false');
@@ -281,7 +272,7 @@ async function levels() {
   kill('green'); g.writes.length = 0; r("auth.token='x';away()"); t('離開頁面前送出', saved()[0]?.x, 504);
   /* 送出途中先收到雲端的回音，經驗不能算兩次 */
   r("W.levels[LVL.kucha]={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
-  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.afu]={x:2100,a:0,b:14,c:0};bars('afu');bars('afu',BAR_TOP);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
+  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.jincheng]={x:3800,a:0,b:0,c:19};bars('jincheng');bars('jincheng',BAR_TOP);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
   const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(me,k)===1&&shown(me,0,k)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
 }
 /* 升級自動加體力和靈巧：不用存、不占點數、別人也看得到，換角色分開算 */
@@ -290,7 +281,7 @@ function grows() {
     const base = r('JSON.stringify([full(),dodgeRate(me),power(),stat(me,0)])'), [life, dodge, hit, wit] = JSON.parse(base); r('hp=full()-20');
     r('gainXp({sort:{xp:xpFor(1)},x:S.x,y:S.y})'); t(n('升一級'), r('levelOf(me)+" "+spare(me)+" "+used(me)'), '2 1 0'); t(n('血量上限變多'), r('full()'), life + 3); t(n('目前的血也補上差額'), r('full()-hp'), 20); t(n('迴避率變高'), r('dodgeRate(me)'), dodge + 1); t(n('攻擊不會自動變強'), r('power()===' + hit + '&&stat(me,0)===' + wit)); t(n('有提示'), r("$('toast').textContent"), '升到 2 級！體力、靈巧、技能點 +1');
     r('S.z=true;hp=0;mine().more=0;gainXp({sort:{xp:xpFor(4)},x:S.x,y:S.y})'); t(n('倒下時升級不會補血'), r('hp'), 0);
-    r('S.z=false;mine().more=0;W.levels[levelKey(me,"kucha")]={x:2100,a:0,b:14,c:0}'); t(n('滿級'), r("shown(me,2,'kucha')-ABILITY.kucha[2]+' '+(shown(me,3,'kucha')-ABILITY.kucha[3])+' '+(full()-LIFE.base-LIFE.each*ABILITY.kucha[2])+' '+gained(me,2)"), '14 14 42 0');
+    r('S.z=false;mine().more=0;W.levels[levelKey(me,"kucha")]={x:3800,a:0,b:19,c:0}'); t(n('滿級'), r("shown(me,2,'kucha')-ABILITY.kucha[2]+' '+(shown(me,3,'kucha')-ABILITY.kucha[3])+' '+(full()-LIFE.base-LIFE.each*ABILITY.kucha[2])+' '+gained(me,2)"), '19 19 57 0');
     t(n('重新分配收不走'), r("takeBack()+' '+shown(me,2,'kucha')+' '+spare(me)"), r("true+' '+(ABILITY.kucha[2]+14)+' 14'")); t(n('沒練過的角色沒有'), r("shown(me,2,'lulu')===ABILITY.lulu[2]")); writes.length = 0; r('step(60)'); t(n('不用多存欄位'), Object.keys((writes.find(w => w[0].startsWith('world/levels/')) || [, {}])[1]).join(), 'x,a,b,c');
     t(n('畫面有寫'), r("growth().some(e=>e.textContent==='每升 1 級，體力和靈巧會自動 +1（已經 +14）')")); }
 }
@@ -552,7 +543,7 @@ async function roles() {
     const alu = (role, more = '') => r(`W.people[WHO.alu]={x:S.x+10,y:S.y,d:0,on:true,s:1,w:0,q:10,at:srv(),r:'${role}'${more}};crowd(WHO.alu)`);
     r(yard + 'safe=clock+999'); alu('lulu'); r('cast(2)'); alu('lulu', ',q:22'); t('兩個黑洞同時在', r("[aura[auraId(WHO.mama,2)],aura[auraId(WHO.alu,2)]].every(u=>u&&u.role==='lulu')&&aura[auraId(WHO.mama,2)]!==aura[auraId(WHO.alu,2)]")); r('step(20)'); alu('lulu', ',q:22'); t('兩個都還在演', r('[aura[auraId(WHO.mama,2)],aura[auraId(WHO.alu,2)]].filter(u=>u.n>1).length'), 2);
     r(clear + "step(1,false);globalThis.pay0=money"); alu('lulu', ',q:32'); r('step(120)'); t('別人的黑洞不扣血、不給我錢', r("Object.keys(wounds).length+' '+(money-pay0)+' '+xpOf(me)"), '0 0 2100');
-    r(clear + indoors + "changeRole('jincheng');step(1,false)"); r(yard + 'safe=0'); alu('jincheng', ',q:40'); t('別人的「真的不是我」保護不到我', r("glow('jincheng')+' '+casting(WHO.alu,'jincheng')"), 'false true'); r(`hp=full();Math.random=()=>.999;hurt(${near})`); t('照樣會受傷', r('hp<full()'));
+    r(clear + indoors + "changeRole('jincheng');step(1,false)"); r(yard + 'safe=0'); alu('zirou', ',q:40'); t('別人的「換一張臉」不算我的', r("glow('zirou')+' '+casting(WHO.alu,'zirou')"), 'false true'); r(`hp=full();Math.random=()=>.999;hurt(${near})`); t('照樣會受傷', r('hp<full()'));
     r(clear + indoors + "changeRole('mama')"); alu('mama', ',q:50'); t('別人的老闆買單不算我的', r("glow('mama')"), false); r(yard + 'cast(0)'); t('我自己的算', r("glow('mama')")); t('老闆買單不會讓錢加倍', r("W.slimes={};wounds[3]={n:0,hp:5,t:0,dx:0,dy:0,sort:SORT.gold,x:0,y:0};globalThis.m0=money;W.slimes.s3={n:1,by:WHO.lulu,at:stime()};down(3);money-m0===Math.round(SORT.gold.pay*smart())")); r(clear);
     const h = load(), q = c => h.run(c); q(`${pics}join('afu');step(2);W.slimes={}`); q("wounds[3]={n:0,hp:5,t:0,dx:0,dy:0,sort:SORT.gold,x:0,y:0};globalThis.m0=money;W.slimes.s3={n:1,by:WHO.mama,at:stime()};down(3)"); t('有打到的人拿得到自己的錢', q('money-m0>0')); q('globalThis.m0=money;W.slimes.s4={n:1,by:WHO.mama,at:stime()};down(4)'); t('沒打的人沒有錢', q('money-m0'), 0);
   }
@@ -585,7 +576,7 @@ async function roles() {
     /* 正在放的招式：換了就沒有，最後那一下也不會打出來 */
     r(`${clear}changeRole('mama');W.levels={[LVL.jincheng_kucha]:{x:2100,a:0,b:0,c:0}};changeRole('kucha');${yard}step(1,false);cast(2)`); t('正在曝光', r("glow('kucha',2)")); r(indoors); can('lulu'); r('step(200)'); t('換了就沒有結尾', r('Object.keys(aura).length+" "+Object.keys(wounds).length'), '0 0');
     /* 按鈕：沒學會的招式不會因為換角色就跳出「學會」 */
-    r(`fx.length=0;ready=[0,0,0];W.levels={[LVL.jincheng]:{x:2100,a:0,b:0,c:0}};${yard}step(2);${indoors}`); can('jincheng'); r(`fx.length=0;${yard}step(2)`); t('不會亂跳學會', r("fx.some(f=>/學會/.test(f.text||''))"), false); t('按鈕換成新的招式', r('SLOTS.map(e=>e.t.textContent).join()'), '真的不是我,替身頂罪,忍無可忍');
+    r(`fx.length=0;ready=[0,0,0];W.levels={[LVL.jincheng]:{x:2100,a:0,b:0,c:0}};${yard}step(2);${indoors}`); can('jincheng'); r(`fx.length=0;${yard}step(2)`); t('不會亂跳學會', r("fx.some(f=>/學會/.test(f.text||''))"), false); t('按鈕換成新的招式', r('SLOTS.map(e=>e.t.textContent).join()'), '按讚訂閱,替身頂罪,百萬訂閱');
   }
 
   /* 錢、藥水、家具、專屬家具、字條、頻道都跟著人 */
@@ -720,7 +711,7 @@ function punches(setup, r, lost) {
 async function bars() {
   const g = load(), r = c => g.run(c), bar = () => r("$('xpBar').lastElementChild.textContent+' '+$('xpBar').firstElementChild.style.width"); r("join('guagua');step()");
   t('經驗條看得到', r("$('xpBar').hidden"), false); t('一開始是空的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=5;step()'); t('打到經驗就變長', bar(), 'Lv.1　經驗 5／20 25%'); r('mine().more=40;step()'); t('升級後重新算', bar(), 'Lv.2　經驗 25／40 62.5%');
-  r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.15　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
+  r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.20　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
   t('每個人都挨得住藍色史萊姆 6 下', r("KEYS.filter(k=>{me=WHO[k];S=P[me]={x:0,y:0,dir:0,walk:0,c:'',r:k};return full()<=SORT.blue.bite*6}).join()"), '');
 }
 /* 選單用方向鍵：第一排四顆，第二排一顆「關閉」在中間 */

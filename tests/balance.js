@@ -1,13 +1,13 @@
 /* 平衡模擬：每個角色打 6 分鐘、重複 4 次取平均，會躲一半的攻擊。
    金額是扣掉「被打死掉錢」之後真正留下來的。改了史萊姆、能力、技能或價錢之後看一下。
      npm run balance            1 級
-     npm run balance -- 14      和加了 14 點之後比較：先加攻擊用的能力（每項最多 14 點，所以是全部加攻擊），剩下的加體力，不加靈巧
-     npm run balance -- 14 ca   自己決定順序：a 智力、b 力量、c 體力、d 靈巧。沒寫完的照原本的順序接下去
-     npm run balance -- potions   喝藥和不喝比較：血量低於 40% 就喝補藥、攻擊藥沒了就喝，藥錢從淨賺扣掉。可以寫成 14 skills potions
+     npm run balance -- 19      和加了 19 點之後比較：先加攻擊用的能力（每項最多 19 點，所以是全部加攻擊），剩下的加體力，不加靈巧
+     npm run balance -- 19 ca   自己決定順序：a 智力、b 力量、c 體力、d 靈巧。沒寫完的照原本的順序接下去
+     npm run balance -- potions   喝藥和不喝比較：血量低於 40% 就喝補藥、攻擊藥沒了就喝，藥錢從淨賺扣掉。可以寫成 19 skills potions
      SIP=h npm run balance -- potions   只喝補藥；SIP=p 只喝攻擊藥
       ONLY=mama,lulu npm run balance   只算這幾位，調整時比較快
      DODGE=0 npm run balance      都不躲的新手（1 是每次都躲），看會不會太容易死
-     TRAIN=0 npm run balance -- 14 skills   不用技能點（平常照第一、三、二招的順序練滿）
+     TRAIN=0 npm run balance -- 19 skills   不用技能點（平常照第一、三、二招的順序練滿）
      TIMES=12 npm run balance   多打幾次，數字比較穩 */
 'use strict';
 const load = require('./game'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), MIN = 6, TIMES = +process.env.TIMES || 4, SKILLS = process.argv.includes('skills') || !!(workerData && workerData.skills), POTIONS = process.argv.includes('potions'), SIP = process.env.SIP || 'hp', DODGE = +(process.env.DODGE ?? .5);
@@ -28,7 +28,7 @@ function play({ k, points, order, sip }) {
 /* 一個角色一個執行緒，最多同時用掉一半的核心 */
 if (!isMainThread) { parentPort.postMessage(play(workerData)); return; }
 (async () => {
-  const points = Math.max(0, Math.min(14, +process.argv[2] || 0)), order = (process.argv[3] || '').replace(/[^abcd]/g, ''), rows = [];
+  const points = Math.max(0, Math.min(19, +process.argv[2] || 0)), order = (process.argv[3] || '').replace(/[^abcd]/g, ''), rows = [];
   const todo = (process.env.ONLY || load().run('KEYS.join()')).split(',').flatMap(k => POTIONS ? [false, true].map(sip => ({ k, points, order, skills: SKILLS, sip })) : (points ? [0, points] : [0]).map(points => ({ k, points, order, skills: SKILLS })));
   const lane = async () => { for (let job; job = todo.pop();) rows.push(await new Promise((ok, no) => new Worker(__filename, { workerData: job }).once('message', ok).once('error', no))); };
   await Promise.all(Array.from({ length: Math.max(1, require('os').cpus().length >> 1) }, lane));

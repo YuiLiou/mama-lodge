@@ -68,10 +68,12 @@ const MOVE={
   {r:120,need:true,aim:true,end(p,u,mine){const[a,b]=FACES[p.dir];u.dir=p.dir;u.x=p.x;u.y=p.y;say(u.k,'哈啾！！！',1.4);
    for(const o of around(125,p)){const x=o.x-p.x,y=o.y-p.y,d=Math.hypot(x,y)||1;if(d>20&&(x*a+y*b)/d<.55)continue;shove(o,{x:p.x-a*20,y:p.y-b*20},64,2.2);if(mine)smite(u,o,20+STR()*4)}
    if(mine)glide(-a,-b,36)}}],
+ /* 按讚訂閱：u.n 是 0 大拇指、1 訂閱鈕、2 小鈴鐺 */
  jincheng:[
-  {},
+  {r:90,need:true,every:.45,first:0,tick(p,u,mine){if(u.n>2)return;const big=u.n===2,what=u.n;for(const o of around(90,p)){mark(u,o,{what});later(.24,()=>ifStill(o,q=>{if(big)freeze(q,1);if(mine)smite(u,q,(big?24:12)+STR()*2)}))}}},
   {r:100,every:.25,first:.1,go(p,u){u.x+=u.dir===1?-24:24},tick(p,u){for(const o of around(100*u.wide,u))lure(o,u,.35,17,.5,'ask')}},
-  {r:95,end(p,u,mine){say(u.k,'不！是！我！',1.6);u.x=p.x;u.y=p.y;const a=around(95,p);for(const o of a)shove(o,p,30,1.8);if(mine)hitAll(u,a,20+VIT()*3+40*(1-hp/full()))}}],
+  {r:110,need:true,aim:true,go(p,u){const o=around(110,p)[0];u.tx=o?o.x:p.x+FACES[u.dir][0]*40;u.ty=o?o.y:p.y+FACES[u.dir][1]*40;for(const o of around(80,{x:u.tx,y:u.ty}))freeze(o,1.4,o.x,o.y,'ask')},
+   end(p,u,mine){say(u.k,'真的不是買的！',1.6);const a=around(80,{x:u.tx,y:u.ty});for(const o of a)freeze(o,2);if(mine)hitAll(u,a,44+STR()*5)}}],
  /* 網路延遲：定住的秒數要比 every 長一點，中間才不會放開。貼在身邊的史萊姆只要放開 0.3 秒就咬得到人 */
  afu:[
   {r:120,every:.6,tick(p,u,mine){const o=around(120,p)[0];if(o){zap(p.x+16,p.y-44,o,'#8fd0ff');if(mine)smite(u,o,13+STR())}}},

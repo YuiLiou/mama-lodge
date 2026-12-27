@@ -4,7 +4,7 @@
 const LIFE={base:50,each:6};
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a'],['靈巧','#c79bf0']];
 /* 能力條：top 是滿格代表多少，超過就停在滿格；升級自動加的和自己加的那一段是金色。BAR_TOP 是練到滿級也放得下的長度。more(i) 可以在每一項後面多放一些東西，r 是角色 */
-const BAR_TOP=40,bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
+const BAR_TOP=50,bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
 const smart=()=>1+ABILITY[roleOf(me)][0]*.05,myJob=()=>jobOf(roleOf(me)),power=()=>(5+stat(me,myJob().use))*myJob().dmg*(glow('zirou')?1.5+trainUp('zirou',0,'might',trained(me,0)):1),full=()=>LIFE.base+stat(me,2)*LIFE.each;
 /* 被咬一口實際扣多少：guardOf（jobs.js，近戰比較耐打）再乘上新手保護。NOVICE 是 1、2、3 級的倍率，4 級起照原本的算。
    扣血有小數，血量照實扣，畫面上四捨五入 */
@@ -26,7 +26,7 @@ function growth(){const left=spare(me),lost=wastedPoints(),{n,top,got,need,v}=xp
 /* 自己那一列的三招：強化幾級、下一級多什麼、+ 按鈕。還沒學會的不能加 */
 function training(r){const left=trainSpare(me),lv=levelOf(me);
  return[el('p',{className:'trainHead'+(left?' left':''),textContent:left?`技能點還有 ${left} 點，選一招強化`:lv>GROW.most?'技能點都用完了':'技能點：升級就會得到 1 點'}),
-  ...moveList(r).map((e,i)=>{const n=trained(me,i),lock=lv<UNLOCK[i],top=n>=TRAIN.most,name=SKILL[r][i][0],tip=lock?`${UNLOCK[i]} 級學會後才能強化`:top?`已經練滿：${trainText(r,i,n)}`:n?`現在${trainText(r,i,n)}，下一級 ${trainText(r,i,n+1).split(' ')[1]}`:`每級 ${trainText(r,i,1)}`;
+  ...moveList(r).map((e,i)=>{const n=trained(me,i),lock=lv<UNLOCK[i],top=n>=TRAIN.most,name=SKILL[r][i][0],tip=lock?`${UNLOCK[i]} 級學會後才能強化`:top?`已經練滿：${trainText(r,i,n)}`:n?`現在${trainText(r,i,n)}；下一級${trainText(r,i,n+1)}`:trainRule(r,i);
    const b=el('button',{type:'button',textContent:'+',disabled:!left||lock||top,onclick(){if(trainSkill(i))teamList(4+i)}});b.dataset.add=4+i;b.setAttribute('aria-label',`強化「${name}」：${tip}`);
    e.className='move train';return el('div',{className:'trainRow'},e,b,el('small',{className:'trainTip'},el('b',{textContent:`強化 ${n}／${TRAIN.most}`}),'　'+tip))}),
   el('button',{type:'button',className:'alt takeBack trainBack',textContent:'重新分配技能點',disabled:!trainUsed(me),onclick(){if(trainBack()){teamList(4);toast('技能點全部收回來了，可以重新選')}}})]}
@@ -39,7 +39,7 @@ let hp=1,safe=0,hurtAt=-9,deadAt=0,fell={by:'',lost:0};const WAKE=5; /* fell：�
 /* 閃開了：不扣血，和受傷一樣有 0.8 秒不會再被撲中。殘影畫在 art.js，只有自己看得到 */
 let dodgedAt=-9,dodgeSide=1;
 function sidestep(o){safe=clock+.8;dodgedAt=clock;dodgeSide=o.x<S.x?1:-1;fx.push({text:'閃開！',color:'#e3c9ff',x:S.x,y:S.y-45,vy:-18,life:.9})}
-function hurt(o){if(clock<safe||S.z||afloat()||dozing())return;if(glow('jincheng')){safe=clock+.3;return strike(o,(30+stat(me,2)*4)*(1+trainUp('jincheng',0,'hit',trained(me,0))))}if(Math.random()*100<dodgeRate(me))return sidestep(o);safe=clock+.8;hurtAt=clock;const bite=o.sort.bite*biteCut();hp-=bite;fx.push({text:'-'+Math.max(1,Math.round(bite)),color:'#ff8a84',x:S.x,y:S.y-26,vy:-18,life:.9});if(hp>0)return;
+function hurt(o){if(clock<safe||S.z||afloat()||dozing())return;if(Math.random()*100<dodgeRate(me))return sidestep(o);safe=clock+.8;hurtAt=clock;const bite=o.sort.bite*biteCut();hp-=bite;fx.push({text:'-'+Math.max(1,Math.round(bite)),color:'#ff8a84',x:S.x,y:S.y-26,vy:-18,life:.9});if(hp>0)return;
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */
  hp=0;S.z=true;S.walk=0;deadAt=clock;held=false;keys.clear();stickOff();cues=cues.filter(q=>q.k!==me&&q.o!==me);const lost=Math.min(50,Math.floor(money*.1));if(lost){money-=lost;cash();save()}
  fell={by:o.sort.n,lost};showDead();beat(true)}
