@@ -31,14 +31,14 @@ const eveHas=id=>eveNow().got.includes(id),eveClock=m=>['wish','fin'].includes(e
 function eveBegin(fresh){if(eveOn()||caseOn()||roleBlock()||!playing)return;const was=roleOf(me),old=eveLoad().o;
  if(was!=='kucha'&&!changeRole('kucha'))return;
  eveBook.o=fresh||!old||old.step==='done'?{on:true,was,round:1,lap:8,min:0,step:'open',late:false,got:[],off:[],act:null,miss:0,says:'',fear:'',vote:['',''],why:false,tries:0,end:'',best:old?old.best:''}:{...old,on:true,was};
- eveMenAt='';eveShown='';eveAfter=null;eveSave()}
-function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;if($('eve').open)$('eve').close();if(o.was!=='kucha')changeRole(o.was)}
+ eveMenAt='';eveShown='';eveAfter=null;eveNight=null;eveSave()}
+function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;eveNight=null;if($('eve').open)$('eve').close();if(o.was!=='kucha')changeRole(o.was)}
 
 /* ───────── NPC 和東西的位置 ───────── */
-const evePosing=['photo','back','last','fear','sigh','vote','hit','why','miss','numb','half','lost','end','truth'];
+const evePosing=['photo','back','last','fear','sigh','vote','hit','why','miss','numb','half','end','truth'];
 /* 現在大家應該站在哪裡：[代號, 位置]。代號變了，大家就走過去 */
-function evePlan(o){if(['wish','fin'].includes(o.step))return['final',EVE_FINAL];if(evePosing.includes(o.step)&&!(o.step==='back'&&clock>=eveHold))return['photo',EVE_POSE];
- const[m,stand]=EVE_STAND.filter(([m])=>m===0||m<=o.min).at(-1);return[o.step==='back'?'0':String(m),o.step==='back'?EVE_STAND[0][1]:stand]}
+function evePlan(o){if(['wish','fin'].includes(o.step))return['final',EVE_FINAL];if(evePosing.includes(o.step))return['photo',EVE_POSE];
+ const[m,stand]=EVE_STAND.filter(([m])=>m===0||m<=o.min).at(-1);return[String(m),stand]}
 let eveCast={},eveMenAt='',eveMenMap=null,eveSpots=null;
 function eveProps(){reached??=reachOf(solid);if(eveSpots&&eveSpots.from===reached)return eveSpots.at;const c=counterMan(),stand={camera:[20,11]};for(const id in EVE_CLUE)if(EVE_CLUE[id].at&&!Object.values(stand).some(p=>p.join()===EVE_CLUE[id].at.join()))stand[id]=EVE_CLUE[id].at;
  const all=npcSpots({lulu:EVE_LULU,...stand},[[c.x/T-.5,c.y/T-.9]],1.5);eveSpots={from:reached,at:all};return all}
@@ -53,7 +53,7 @@ function evePath([ax,ay],[bx,by]){const from=new Map([[at(bx,by),-1]]),q=[[bx,by
 function eveWalk(dt){for(const m of eveMen()){let left=78*dt;while(m.path.length&&left>0){const[x,y]=m.path[0],dx=(x+.5)*T-m.x,dy=y*T+14-m.y,d=Math.hypot(dx,dy);if(d<=left){m.x+=dx;m.y+=dy;left-=d;m.path.shift();continue}
   m.x+=dx/d*left;m.y+=dy/d*left;left=0;m.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}m.walk=m.path.length?m.walk+dt*8:0}}
 /* 呱呱 23:50 之後睡著，合照時也在睡 */
-const eveAsleep=r=>{const o=eveNow();return r==='guagua'&&(o.step==='photo'||o.step==='back'&&clock<eveHold||o.step==='free'&&o.min>=50)};
+const eveAsleep=r=>{const o=eveNow();return r==='guagua'&&(o.step==='photo'||o.step==='back'||o.step==='free'&&o.min>=50)};
 const eveWhere=r=>{const m=eveMen().find(m=>m.r===r),p=m.path.at(-1)||[m.x/T|0,m.y/T|0];return ROOMS[look[at(...p)]]?.[0]||'民宿裡'};
 
 /* ───────── 走過去、按按鈕 ───────── */
@@ -89,19 +89,32 @@ function eveRun(list,next){eveAfter=next;npcSay(list.map(([r,s])=>eveSpeak(r,s))
 /* 只要看過就往下走的頁面，關掉就是看完了 */
 function eveRead(page,next){const id=page+eveNow().lap;if(eveShown===id)return eveGo(next);eveShown=id;evePage(page)}
 function eveSnap(hold){eveFlash=clock;eveHold=clock+hold;eveMen(true);S.x=(EVE_ME[0]+.5)*T;S.y=EVE_ME[1]*T+14;S.dir=0;if(block(S.x,S.y))[S.x,S.y]=[DOOR[0]*T+8,DOOR[1]*T+10]}
+/* 時間重來的轉場：畫面變黑，時鐘從 23:59 倒轉到 23:00，再亮起來。reset 在全黑的時候執行，大家換位置就不會被看到。wait 是先等幾秒，讓快門的閃光演完。
+   還沒全黑就關掉網頁的話，進度還是重來之前，回來會再演一次 */
+const EVE_FADE=.5,EVE_BLACK=1.7,EVE_WAKE=.7;
+let eveNight=null;
+function eveRewind(wait,reset){eveNight={at:clock+wait,reset,lap:eveNow().lap+1}}
+function eveNightTick(){const q=eveNight,box=$('eveDark'),d=q?clock-q.at:-1;if(box.hidden!==d<0)box.hidden=d<0;if(d<0)return;
+ const end=EVE_FADE+EVE_BLACK;if(d>=end+EVE_WAKE){eveNight=null;box.hidden=true;return}
+ box.style.opacity=String(d<EVE_FADE?d/EVE_FADE:d<end?1:1-(d-end)/EVE_WAKE);
+ const back=clamp((d-EVE_FADE)/(EVE_BLACK*.6),0,1),m=REDUCED?back<1?EVE_LAST:0:Math.round(EVE_LAST*(1-back)**2),now=`23:${String(m).padStart(2,'0')}`,lap=m?'':`第 ${q.lap} 次`;
+ if($('eveDarkTime').textContent!==now)$('eveDarkTime').textContent=now;if($('eveDarkLap').textContent!==lap)$('eveDarkLap').textContent=lap;
+ if(q.reset&&d>=EVE_FADE){const f=q.reset;q.reset=null;f()}}
+/* 猜錯了：閃光、變黑，回到 23:00 */
+const eveWrong=()=>{eveSnap(1.2);eveRewind(1.2,()=>{const o=eveNow();o.lap++;o.min=0;eveGo('lost');eveMen(true)})};
 const EVE_STEP={
  open:()=>eveRun(EVE_SCENE.open,()=>eveGo('card')),card:()=>eveRead('card','env'),env:()=>eveRead('env','dream'),
  dream:o=>eveRun(EVE_SCENE.dream[o.round-1],()=>{if(o.round===1)eveGet('flow');o.min=5;eveGo('free')}),
  act:()=>evePage('act'),
  table(o){if(o.round===2&&!eveHas('legend'))return eveRun(EVE_SCENE.legend,()=>{eveGet('legend');eveSave()});evePage('table')},
  photo:()=>eveRun(EVE_SCENE.photo,()=>{eveSnap(1.8);eveGo('back')}),
- back:o=>{eveMen(true);eveRun(EVE_SCENE.back,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('env');eveMen(true)})},
+ back:o=>eveRewind(0,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('wake');eveMen(true)}),wake:()=>eveRun(EVE_SCENE.back,()=>eveGo('env')),
  late:o=>eveRun(EVE_SCENE.late,()=>{eveSweep();eveGet('video','unlock','album','invite');o.late=true;o.min=Math.max(o.min,EVE_LATE);eveGo('free')}),
  last:()=>eveRun(EVE_SCENE.last,()=>eveGo('fear')),fear:()=>evePage('fear'),
  sigh:o=>eveRun([['zirou','你最怕明年發生什麼事？'],[o.fear||'mama',EVE_FEAR[o.fear||'mama'][0]],['zirou',EVE_FEAR[o.fear||'mama'][1]],...EVE_SCENE.sigh],()=>eveGo('vote')),
  vote:()=>evePage('vote'),
  hit:()=>eveRun([['lulu',`……沒錯。錨點是${CAST[EVE_ANCHOR].n}。`],['lulu','那麼，是為什麼？汝只能說一次。']],()=>eveGo('why')),why:()=>evePage('why'),
- miss:()=>eveRun(EVE_SCENE.miss,()=>{eveSnap(1.2);eveGo('lost')}),numb:()=>eveRun(EVE_SCENE.numb,()=>{eveSnap(1.2);eveGo('lost')}),half:()=>eveRun(EVE_SCENE.half,()=>{eveSnap(1.2);eveGo('lost')}),lost:()=>evePage('lost'),
+ miss:()=>eveRun(EVE_SCENE.miss,eveWrong),numb:()=>eveRun(EVE_SCENE.numb,eveWrong),half:()=>eveRun(EVE_SCENE.half,eveWrong),lost:()=>evePage('lost'),
  end(){eveRun([['lulu',`完美結局。共犯，是${CAST[EVE_AID].n}。`],EVE_SCENE.self,EVE_SCENE.aid],()=>eveGo('truth'))},
  truth:()=>eveRun(EVE_TRUTH.map(s=>['lulu',s]),()=>eveGo('wish')),
  wish:()=>eveRun([['lulu','最後，每個人說一件最想帶進 2027 的事。'],...EVE_WISH,...EVE_SCENE.bye],()=>{eveSnap(2);if(EVE_RANKS.indexOf(eveNow().end)>EVE_RANKS.indexOf(eveNow().best))eveNow().best=eveNow().end;eveGo('fin')}),
@@ -110,17 +123,17 @@ const EVE_STEP={
 function eveVote(who,aid){const o=eveNow();if(!eveOn()||o.step!=='vote'||!EVE_WHO.includes(who)||!EVE_WHO.includes(aid)||who===aid)return;o.vote=[who,aid];if(who!==EVE_ANCHOR)o.tries++;eveGo(who===EVE_ANCHOR?'hit':'miss')}
 function eveReason(a,b){const o=eveNow();if(!eveOn()||o.step!=='why')return;const ok=a===EVE_WHY[0].yes&&b===EVE_WHY[1].yes,all=ok&&o.vote[1]===EVE_AID;o.why=ok;if(all)o.end=o.tries?'again':'star';else o.tries++;eveGo(all?'end':ok?'half':'numb')}
 /* 錨點、動機、共犯有一個不對就回到第三輪，線索都還在。要自己猜出來才看得到真相，不能直接公布答案（專案主人決定的） */
-function eveAgain(){const o=eveNow();if(!eveOn()||o.step!=='lost')return;o.lap++;o.min=5;o.vote=['',''];o.why=false;eveGo('free');eveMen(true)}
+function eveAgain(){const o=eveNow();if(!eveOn()||o.step!=='lost')return;o.min=5;o.vote=['',''];o.why=false;eveGo('free');eveMen(true)}
 
 /* 每一格由 update 呼叫 */
 let eveWas=false,eveBtnText='';
 function eveTick(dt){const on=eveOn(),o=eveNow(),b=$('eveBtn');
  if(on!==eveWas){eveWas=on;$('view').classList.toggle('story',on);$('leftSide').classList.toggle('story',on);skyStage=on?['night','clear']:null;skyMemo=null;if(!on){eveCast={};eveMenAt='';eveAfter=null}else if(wanderNow)wanderStop();ui()}
- b.hidden=!on;if(!on)return;const m=`${eveRound(o)}　${eveClock(o.min)}　線索本`;if(m!==eveBtnText){eveBtnText=m;b.textContent=m}
+ b.hidden=!on;eveNightTick();if(!on)return;const m=`${eveRound(o)}　${eveClock(o.min)}　線索本`;if(m!==eveBtnText){eveBtnText=m;b.textContent=m}
  if(roleOf(me)!=='kucha')S.r='kucha';if(!S.b&&!counterIn(S.x/T|0,S.y/T|0)){S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10} /* 在別的裝置換了角色或走到外面 */
  eveWalk(dt);if(eveAfter&&!npcTalk){const f=eveAfter;eveAfter=null;f()}
- if(eveAfter||clock<eveHold||o!==eveNow()||!o.on||!caseFree())return;const f=EVE_STEP[o.step];if(f)f(o)}
-$('eveBtn').onclick=()=>{if(eveOn()&&caseFree()&&!eveAfter)evePage('book')};
+ if(eveAfter||eveNight||clock<eveHold||o!==eveNow()||!o.on||!caseFree())return;const f=EVE_STEP[o.step];if(f)f(o)}
+$('eveBtn').onclick=()=>{if(eveOn()&&caseFree()&&!eveAfter&&!eveNight)evePage('book')};
 
 /* ───────── 視窗 ───────── */
 MENUS.push('eve');
