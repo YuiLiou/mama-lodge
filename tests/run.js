@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 /* 久的先跑，總時間才會短 */
-const SLOW = ['play', 'wander', 'slimes', 'map', 'boat', 'newbie', 'stalls', 'case', 'sky', 'train'], rank = n => (SLOW.indexOf(n) + 1 || 99);
+const SLOW = ['play', 'tough', 'wander', 'slimes', 'map', 'boat', 'newbie', 'stalls', 'case', 'sky', 'train'], rank = n => (SLOW.indexOf(n) + 1 || 99);
 const all = fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).map(f => f.slice(0, -8)).sort((a, b) => rank(a) - rank(b)), only = process.argv.slice(2), odd = only.filter(n => !all.includes(n));
 if (odd.length) { console.log(`沒有這份測試：${odd.join('、')}。有的是：${all.join('、')}`); process.exit(1); }
 const jobs = all.filter(n => !only.length || only.includes(n)).flatMap(n => n === 'play' ? [[n, 1], [n, 2], [n, 3]] : [[n, 0]]), lanes = Math.max(1, +process.env.LANES || Math.min(6, os.cpus().length)), began = Date.now(), failed = [];

@@ -7,6 +7,7 @@
     "rules4": { ".read": true },
     "rules5": { ".read": true },
     "rules6": { ".read": true },
+    "rules7": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
@@ -123,15 +124,15 @@
       "levels": {
         "$k": {
           ".write": "auth !== null && newData.exists() && $k.matches(/^@[^_]+_(kucha|mama|gage|alu|zirou|ange|huajiang|lulu|guagua|jincheng|afu)$/) && $k.beginsWith(root.child('members/' + auth.uid + '/k').val() + '_')",
-          ".validate": "newData.hasChildren(['x', 'a', 'b', 'c']) && (!data.exists() || newData.child('x').val() >= data.child('x').val()) && ((!newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + 1)) || (newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) <= 14 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val() + 1)))",
+          ".validate": "newData.hasChildren(['x', 'a', 'b', 'c']) && (!data.exists() || newData.child('x').val() >= data.child('x').val()) && ((!newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) <= 19 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + 1)) || (newData.child('d').exists() && (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) <= 19 && newData.child('x').val() >= 10 * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val()) * (newData.child('a').val() + newData.child('b').val() + newData.child('c').val() + newData.child('d').val() + 1)))",
           "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000 && newData.val() % 1 === 0" },
-          "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
-          "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
-          "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
-          "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 14 && newData.val() % 1 === 0" },
-          "e": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['f', 'g']) && (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) <= 14 && newData.parent().child('x').val() >= 10 * (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) * ((newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) + 1)" },
-          "f": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 60)" },
-          "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 300)" },
+          "a": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0" },
+          "b": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0" },
+          "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0" },
+          "d": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 19 && newData.val() % 1 === 0" },
+          "e": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0 && newData.parent().hasChildren(['f', 'g']) && (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) <= 19 && newData.parent().child('x').val() >= 10 * (newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) * ((newData.parent().child('e').val() + newData.parent().child('f').val() + newData.parent().child('g').val()) + 1)" },
+          "f": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 60)" },
+          "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 === 0 && newData.parent().hasChildren(['e']) && (newData.val() === 0 || newData.parent().child('x').val() >= 300)" },
           "$other": { ".validate": false }
         }
       },
@@ -185,7 +186,7 @@
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + (data.parent().child('w').exists() ? data.parent().child('w').val() * 1000 - 5000 : 35000))" },
           "t": { ".validate": "newData.val() === 1 || newData.val() === 2" },
-          "w": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 12 && newData.val() <= 39" },
+          "w": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 6 && newData.val() <= 39" },
           "$other": { ".validate": false }
         }
       },

@@ -12,7 +12,7 @@ const FIT={
  huajiang:'喜歡熱鬧的人。先黏住史萊姆再打，開演唱會時整隊的攻擊都會變快。',
  lulu:'想一次炸掉一大片的人。站遠一點最安全，血很少，被追上就瞬間移動。',
  guagua:'喜歡刺激的人。打得很痛，但是一碰就倒，偶爾還會劈到自己。',
- jincheng:'不想一直倒下的人。站到最前面讓史萊姆來撲，受傷的會是牠們。',
+ jincheng:'很耐打，又想當主角的人。站到史萊姆中間開播，按讚、訂閱、小鈴鐺，全部砸到牠們頭上。',
  afu:'喜歡讓機器幫忙打的人。無人機自己會射，專心走位就好，別站太近。'
 };
 
@@ -70,7 +70,7 @@ function filmOf(k,slot,name){const c=el('canvas',{className:'px'}),box=el('div',
 function vitals(k){const was=[me,S];me=k;S={x:0,y:0};const v=[['血量',full()],[`${jobOf(k).hit}一下`,+power().toFixed(1)],['迴避率',dodgeRate(k)+'%']];[me,S]=was;return v}
 let shownRole='',films=[];
 function moveCard(k,slot){const[name,cool,,info,shout]=SKILL[k][slot],film=filmOf(k,slot,name);films.push(film);
- return el('li',{className:'move'},film.box,el('div',{className:'about'},el('h4',{textContent:name}),el('p',{className:'facts'},kindTag(k,slot),el('span',{textContent:slot?`${UNLOCK[slot]} 級學會`:'一開始就會'}),el('span',{textContent:`冷卻 ${cool} 秒`}),el('span',{textContent:`技能點每級 ${trainText(k,slot,1)}`})),el('p',{textContent:info}),el('p',{className:'shout',textContent:shout})))}
+ return el('li',{className:'move'},film.box,el('div',{className:'about'},el('h4',{textContent:name}),el('p',{className:'facts'},kindTag(k,slot),el('span',{textContent:slot?`${UNLOCK[slot]} 級學會`:'一開始就會'}),el('span',{textContent:`冷卻 ${cool} 秒`}),el('span',{textContent:`技能點${trainRule(k,slot)}`})),el('p',{textContent:info}),el('p',{className:'shout',textContent:shout})))}
 function showRole(k){if(k===shownRole)return;stopLive();W.levels={}; /* 示範會把等級調到滿級，這裡要寫 1 級的數字 */const old=$('sheet').portrait;if(old)dropScene(old);shownRole=k;films=[];
  const j=bookOf(k),e=$('sheet'),c=el('canvas',{className:'px'}),name=el('h2',{id:'who',textContent:CAST[k].n}),list=rolesNow().length>2?rolesNow():KEYS,at=list.indexOf(k),step=n=>list[(at+n+list.length)%list.length];
  c.setAttribute('aria-hidden','true');e.portrait=c;e.style.setProperty('--hue',HUE[k]);

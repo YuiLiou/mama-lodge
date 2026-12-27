@@ -6,7 +6,7 @@
      ONLY=mama,lulu TIMES=12 GAME=/別的資料夾 node tests/balance-duo.js   只算這幾位、多打幾次、拿別的版本來比較
      node tests/balance-duo.js guard      1 級新手（完全不躲）和 4 個 10 級的人一起打
      node tests/balance-duo.js crowd      大家同一級、一起打（躲一半）：1、2、4、8、11 個人時，每人每分鐘賺多少、升多快。
-                                          預設跑 1 級和 15 級；LV=10 只跑 10 級，N=1,4 只跑這幾種人數
+                                          預設跑 1 級和 20 級；LV=10 只跑 10 級，N=1,4 只跑這幾種人數
      TUNE='SORT.horn.bite=8' node tests/balance-duo.js   先改幾個數字試算，不用動遊戲的檔案
    括號裡是「還不到 5 級時死的次數」：練到 5 級之後，就算沒有朋友也會自己引來長角的。
    兩支手機各跑一份完整的遊戲，被打倒的史萊姆晚 0.1 秒送到，太早重複打倒會被拒絕，和雲端規則一樣。
@@ -61,7 +61,7 @@ const mean = (a, key) => a.reduce((n, r) => n + r[key], 0) / a.length;
 (async () => {
   const what = process.argv[2], roles = load().run('KEYS.join()').split(',');
   if (what === 'crowd') { /* 每種人數都讓 11 個角色上場一樣多次，才能互相比較 */
-    for (const lv of process.env.LV ? [LV] : [1, 15]) { let one = null; console.log(`\n大家都是 ${lv} 級，一起打 ${MIN} 分鐘`);
+    for (const lv of process.env.LV ? [LV] : [1, 20]) { let one = null; console.log(`\n大家都是 ${lv} 級，一起打 ${MIN} 分鐘`);
       for (const n of (process.env.N || '1,2,4,8,11').split(',').map(Number)) { const runs = n === 11 ? +process.env.TIMES || 2 : 11, a = (await all(Array.from({ length: runs }, (_, r) => ({ seed: r + 1, team: Array.from({ length: n }, (_, i) => ({ k: roles[(r + i * (n === 2 ? 5 : 1)) % 11], lv, dodge: .5 })) })))).flat(), v = key => mean(a, key); one ??= { net: v('net'), xp: v('xp') };
         console.log(`${n} 人\t每人每分鐘淨賺 ${v('net').toFixed(1)} 枚（${(v('net') / one.net).toFixed(2)} 倍，最高 ${Math.max(...roles.map(k => mean(a.filter(r => r.k === k), 'net'))).toFixed(0)}），經驗 ${v('xp').toFixed(1)}（${one.xp ? (v('xp') / one.xp).toFixed(2) : '—'} 倍），死 ${v('dead').toFixed(2)} 次，打倒 ${v('kills').toFixed(1)} 隻，等級存檔 ${v('saves').toFixed(1)} 次`); } }
     return; }

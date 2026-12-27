@@ -15,7 +15,7 @@ const pine=(g,x,y)=>{g.globalAlpha=.3;g.fillStyle='#000';g.fillRect(x-9,y-3,18,3
 
 /* ───────── 招式示範 ─────────
    foes 史萊姆站在哪裡（離角色幾點），chase 會撲過來，swing 邊放招邊揮武器（一定也會撲過來），pal 旁邊有一個朋友，
-   hp 開始時剩幾成血，bite 放招後會被撲中，still 靜止畫面取放招後第幾秒。沒寫的用 PLAIN */
+   hp 開始時剩幾成血，still 靜止畫面取放招後第幾秒。沒寫的用 PLAIN */
 const PLAIN={foes:[[42,-16],[56,16],[-46,12],[-36,-26],[14,34]]},CLOSE=[[34,-8],[44,18],[-36,14],[-30,-22],[62,2]],AHEAD=[[40,-6],[60,14],[58,-22],[76,0],[34,26]];
 const SCENES={
  kucha:[{still:.2},{still:1.25},{still:2.2}],
@@ -27,7 +27,7 @@ const SCENES={
  huajiang:[{foes:CLOSE,swing:true,still:1},{foes:AHEAD,still:1.2},{foes:CLOSE,swing:true,pal:true,still:1.8}],
  lulu:[{still:.22},{foes:CLOSE,chase:true,still:.75},{foes:AHEAD,still:1.5}],
  guagua:[{still:2.36},{foes:[[34,0],[58,4],[80,-3],[-30,22]],still:.35},{foes:AHEAD,still:1.14}],
- jincheng:[{foes:CLOSE,chase:true,bite:true,still:1.15},{still:1.6},{hp:.4,still:1.1}],
+ jincheng:[{foes:CLOSE,still:.64},{still:1.6},{foes:AHEAD,still:1.5}],
  afu:[{still:1.55},{pal:true,still:2.2},{still:1.35}]
 };
 const LEAD=.7,REST_AFTER=1.1,SPOT=[14*T+8,37*T],DAWN=Date.UTC(2026,11,31,12); /* 每次都從同一個時間開始，史萊姆的動作才會一樣 */
@@ -45,7 +45,7 @@ function setStage(k,slot){const q=sceneOf(k,slot),[x,y]=SPOT;
 /* 史萊姆看伺服器時間跳，示範時改看舞台自己的時間 */
 function onTime(){skew=tick=DAWN+clock*1000-Date.now()}
 function stepStage(dt){clock+=dt;act.t+=dt;onTime();
- if(!act.q.bite||!act.cast)safe=clock+(act.q.chase||act.q.swing?.75:2);else hp=full(); /* safe 剩不到 .8 秒時史萊姆會撲過來，但是還咬不到 */
+ safe=clock+(act.q.chase||act.q.swing?.75:2); /* safe 剩不到 .8 秒時史萊姆會撲過來，但是還咬不到 */
  if(!act.cast&&act.t>=LEAD){act.cast=true;cast(act.slot)}held=!!act.q.swing&&act.cast&&act.t<act.last-REST_AFTER;
  fight(dt);magic(dt);cam.x+=(S.x-cam.x)*Math.min(1,dt*6);cam.y+=(S.y-cam.y)*Math.min(1,dt*6)}
 /* 和 core/render.js 的 render 同樣的前後順序，只畫院子裡有的東西 */
