@@ -52,7 +52,7 @@ grep -n "partyNow" docs/shared.md
 | `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 院子裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
 | `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |
-| `yardTop()`、`restFor(人數,等級)`、`yardRest()` | fight/slimes.js | 院子裡最高幾級、這樣的院子幾秒重生、現在打倒的幾秒重生 |
+| `yardTop()`、`yardUps()`、`restFor(人數,共升幾級)`、`yardRest()` | fight/slimes.js | 院子裡最高幾級、每個人升過的級數加起來、這樣的院子幾秒重生、現在打倒的幾秒重生 |
 | `wastedPoints()`、`blowOf(job,d)`、`TAP` | fight/health.js、jobs.js | 有幾點加在沒有效果的能力上、近戰打中的手感、平常的手感 |
 | `cutTop()` | core/update.js | 第三招的橫幅從哪裡開始畫（角色腳下）。介紹頁另外寫在 `stand-in.js` |
 

@@ -53,9 +53,9 @@ function build() {
 
 ${table(['史萊姆', '幾級以上才會主動撲', '血量', '咬一口', '經驗', '旁邊的人分到的經驗', '錢（再乘智力加成）'], SORTS.map(s => [O(s, 'n'), O(s, 'lv') || '—', O(s, 'hp'), O(s, 'bite'), O(s, 'xp'), Math.ceil(O(s, 'xp') * r('NEARBY.part')), O(s, 'pay')]))}
 
-倒下後幾秒重生，看打倒的那一刻院子裡有幾個人、最高幾級：
+倒下後幾秒重生，看打倒的那一刻院子裡有幾個人、每個人升過幾級（加起來算，只要有人升級就會再快一點）：
 
-${table(['院子裡的人數', ...LVS.map(l => `最高 ${l} 級`)], PACE.map((n, i) => { const next = PACE[i + 1]; return [`${n}${!next ? ' 人以上' : next - 1 > n ? `～${next - 1} 人` : ' 人'}`, ...LVS.map(l => r(`restFor(${n},${l})`) + ' 秒')]; }))}
+${table(['院子裡的人數', ...LVS.map(l => `都是 ${l} 級`)], PACE.map((n, i) => { const next = PACE[i + 1]; return [`${n}${!next ? ' 人以上' : next - 1 > n ? `～${next - 1} 人` : ' 人'}`, ...LVS.map(l => r(`restFor(${n},${n * (l - 1)})`) + ' 秒')]; }))}
 
 ## 等級
 

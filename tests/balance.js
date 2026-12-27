@@ -41,5 +41,5 @@ if (!isMainThread) { parentPort.postMessage(play(workerData)); return; }
     const up = rows.find(u => u.k === r.k && u.points);
     console.log(`${r.n}\t每分鐘 ${min(r.net)} 枚（${Math.round(r.low)}–${Math.round(r.high)}），死 ${(r.dead / MIN).toFixed(1)} 次，經驗 ${min(r.xp)}` + (up ? `　加 ${points} 點：${min(up.net)} 枚（${(up.net / r.net).toFixed(2)} 倍），死 ${(up.dead / MIN).toFixed(1)} 次` : ''));
   }
-  if (points) { const all = up => rows.filter(r => !!r.points === up).reduce((n, r) => n + r.net, 0); console.log(`平均 ${(all(true) / all(false)).toFixed(2)} 倍（20 級的目標 1.7～2.3 倍，等級越高越好賺）`); }
+  if (points) { const all = up => rows.filter(r => !!r.points === up).reduce((n, r) => n + r.net, 0); console.log(`平均 ${(all(true) / all(false)).toFixed(2)} 倍（20 級的目標 1.6～2.3 倍，等級越高越好賺）`); }
 })();
