@@ -37,8 +37,8 @@ const mb = b => (b * 60 / 1e6).toFixed(1) + ' MB'; console.log(`\n11 個人一�
   console.log(`\n線上派對：一則訊息加 8 份食物，每個收到的人 ${many(8)} bytes。11 個人的一場：一個人端 3 份、大家都過去吃 3 次，多 ${(plain / 1000).toFixed(0)} KB；11 個人都端 8 份，多 ${(most / 1000).toFixed(0)} KB（一天 360 MB 的 ${(most / DAY * 100).toFixed(2)}%）`); }
 
 /* 每次登入或重新整理，都要把整間民宿下載一次。帳號只會增加，所以估算有多少帳號時會變多大 */
-const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
-  for (let i = 0; i < people; i++) { const k = who(i); W.people[k] = { ...me, at }; W.wallet[k] = { c: 1234, d: '2026-12-31', h: 2, p: 2 }; W.names[k] = k.slice(1); W.msgs[k] = '字'.repeat(20); for (const r of ['mama', 'lulu', 'afu']) W.levels[k + '_' + r] = { x: 1234, a: 3, b: 3, c: 3, d: 3 }; }
+const snapshot = (people, made, cells) => { const W = { people: {}, wallet: {}, levels: {}, names: {}, pets: {}, msgs: {}, made: {}, land: {}, notes: {}, chat: {} }, who = i => '@' + String.fromCodePoint(0x4e00 + i) + '二三四五', me = JSON.parse(g.run('JSON.stringify(self(true))'));
+  for (let i = 0; i < people; i++) { const k = who(i); W.people[k] = { ...me, at }; W.wallet[k] = { c: 1234, d: '2026-12-31', h: 2, p: 2 }; W.names[k] = k.slice(1); W.pets[k] = { o: 'leopard', p: { leopard: 1350, cat: 300 }, n: { leopard: '字'.repeat(5) }, s: { a: 9, b: 9, c: 9 } }; W.msgs[k] = '字'.repeat(20); for (const r of ['mama', 'lulu', 'afu']) W.levels[k + '_' + r] = { x: 1234, a: 3, b: 3, c: 3, d: 3 }; }
   for (let i = 0; i < made; i++) W.made['m' + at.toString(36) + i] = { t: 'chair', c: 1, k: who(i % people), x: 20, y: 20, px: 20, py: 20, by: who(i % people), at };
   for (let i = 0; i < cells; i++) W.land[`${i % 40}_${50 + (i / 40 | 0)}`] = { x: i % 40, y: 50, t: 1, by: who(i % people), at };
   for (let i = 0; i < 60; i++) W.chat['c' + at.toString(36) + i] = { k: who(i % people), text: '字'.repeat(20), at };

@@ -9,6 +9,7 @@
     "rules6": { ".read": true },
     "rules7": { ".read": true },
     "rules8": { ".read": true },
+    "rules9": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
@@ -188,6 +189,17 @@
           "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + (data.parent().child('w').exists() ? data.parent().child('w').val() * 1000 - 5000 : 35000))" },
           "t": { ".validate": "newData.val() === 1 || newData.val() === 2" },
           "w": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 39" },
+          "$other": { ".validate": false }
+        }
+      },
+      "pets": {
+        "$k": {
+          ".write": "auth !== null && newData.exists() && root.child('members/' + auth.uid + '/k').val() === $k",
+          ".validate": "$k.beginsWith('@') && newData.hasChildren(['o', 'p'])",
+          "o": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length <= 12 && (newData.val() === 'none' || newData.parent().child('p/' + newData.val()).exists())" },
+          "p": { "$t": { ".validate": "$t.matches(/^[a-z]+$/) && $t.length <= 12 && newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= 9999 && (!data.exists() || newData.val() >= data.val())" } },
+          "n": { "$t": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10 && newData.parent().parent().child('p/' + $t).exists()" } },
+          "s": { "$i": { ".validate": "$i.matches(/^[a-z]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= 99" } },
           "$other": { ".validate": false }
         }
       },

@@ -41,7 +41,7 @@ const FURN=[
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
 /* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、bags 收進背包的房子、notes 字條、chat 公共頻道、gifts 還沒打開的禮物 */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{}};
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},pets:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});
@@ -60,12 +60,17 @@ const BASICS=FURN.slice(); /* 民宿原有的家具，收進倉庫的也算。FU
 /* 做出一件商品；同樣的款式和顏色共用一張圖 */
 const pics={};
 function goodsPic(t,c,art=''){return pics[t+c+art]??=(()=>{const q=GOODS[t],w=q.w*T,h=q.d*T+q.e,[e,g]=mk(w,h),r=rect(g);q.v(r,w,h,COLORS[c].slice(1));if(art)for(let i=0;i<256;i++)r(8+i%16,5+(i/16|0),1,1,INKS[parseInt(art[i],16)]||'#fff');return e})()}
-function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
+function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,tiny:q.tiny,top:q.top,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
 const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
+/* 小東西（tiny）可以放在桌上：deskAt 是這一格的桌子，deskUp 是放在這裡時圖要往上畫幾點。
+   只存在哪一格，不存放在誰上面，所以桌子搬走時上面的東西會留在原地的地上；f.on 是現在墊在下面的桌子 */
+const deskAt=(x,y,f)=>FURN.find(o=>o.top&&o!==f&&y===o.y&&x>=o.x&&x<o.x+o.w)||null;
+const deskUp=(f,x=f.x,y=f.y)=>{const o=f.tiny?deskAt(x,y,f):null;return o?o.top:0};
 /* 依照雲端資料重排家具。同一件一直用同一個物件，搬到一半或選單打開時才不會認錯 */
 function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy;f.gone=!!ok&&o.gone===true;f.c=ok&&COLORS[o.c]?o.c:null;f.img=basicPic(f,f.c);if(!f.gone)FURN.push(f)}
  for(const id in F)if(F[id].made&&!W.made[id])delete F[id];
  for(const id in W.made){const o=W.made[id];if(!o||!Object.hasOwn(GOODS,o.t)||!COLORS[o.c]||!Number.isInteger(o.x)||!Number.isInteger(o.y)||Object.hasOwn(F,id)&&!F[id].made)continue;const f=F[id]??=goods(o.t,o.c,isArt(o.art)?o.art:'',id);if(f.c!==o.c){f.c=o.c;f.img=goodsPic(f.t,f.c,f.art)}f.x=o.x;f.y=o.y;f.k=o.k;f.gone=o.gone===true&&isOldWho(o.k);if(!f.gone)FURN.push(f)}
+ for(const f of FURN)f.on=f.tiny?deskAt(f.x,f.y,f):null;
  if(C&&!C.fresh){const f=C.f,why=!F[f.id]?'剛剛被銷毀了':!!f.gone===!!C.out?'':f.gone?'剛剛被收進倉庫了':'剛剛被別人拿出來了';if(why){C=null;ui();toast(f.n+why)}}
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
@@ -73,7 +78,9 @@ function problem(f,x,y){
  const own=tiles(f,x,y);if(isCounter(f)&&!own.every(([a,b])=>counterIn(a,b)))return'櫃檯要留在民宿裡';if(own.some(([a,b])=>floor[at(a,b)]===10))return'碼頭要留空';if(own.some(([a,b])=>(b>=YARD-2||a>=LODGE)&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':own.some(([a,b])=>landIn(a,b))?'要放在蓋好的地板上':'家具要放在屋裡';
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
- const m=fill(new Uint8Array(MW*MH),f);if(own.some(([a,b])=>m[at(a,b)]))return'和其他家具重疊了';
+ const m=fill(new Uint8Array(MW*MH),f),desk=f.tiny&&deskAt(x,y,f);
+ if(desk){if(FURN.some(o=>o!==f&&o!==desk&&!o.flat&&tiles(o).some(([a,b])=>a===x&&b===y)))return'桌上這一格已經有東西了'}
+ else if(own.some(([a,b])=>m[at(a,b)]))return f.top&&FURN.some(o=>o.on===f&&own.some(([a,b])=>a===o.x&&b===o.y))?'先把上面的東西拿下來':'和其他家具重疊了';
  const people=crew().map(k=>[k,P[k].x/T|0,P[k].y/T|0]);
  const hit=people.find(([,a,b])=>own.some(([i,j])=>i===a&&j===b));if(hit)return hit[0]===me?'你站在這裡':nick(hit[0])+'在這裡';
  if(own.some(([a,b])=>a===DOOR[0]&&b===DOOR[1]))return'大門口要留空';
