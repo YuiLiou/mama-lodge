@@ -23,7 +23,7 @@ function update(dt){
   s.dir=Math.abs(mx)>=Math.abs(my)?(mx<0?1:2):(my<0?3:0);s.walk+=dt*8}else s.walk=0;
  /* 最近可互動的對象：人和字條優先，再來是面前的家具 */
  near=null;if(eveOn()){const[fx,fy]=[[0,8],[-8,0],[8,0],[0,-8]][s.dir];near=eveNear(s.x+fx,s.y+fy)}else if(!C&&!S.z&&!S.b){const[fx,fy]=[[0,8],[-8,0],[8,0],[0,-8]][s.dir];let best=26;const test=(o,x,y,extra)=>{const d=Math.hypot(x-s.x-fx,y-s.y-fy)-extra;if(d<best){best=d;near=o}};
-  for(const f of FURN){const x=clamp(s.x,f.x*T,(f.x+f.w)*T),y=clamp(s.y-3,f.y*T,(f.y+f.d)*T);if(Math.hypot(x-s.x,y-s.y+3)<18)test(f,x,y,f.flat?-9:0)}
+  for(const f of FURN){const x=clamp(s.x,f.x*T,(f.x+f.w)*T),y=clamp(s.y-3,f.y*T,(f.y+f.d)*T);if(Math.hypot(x-s.x,y-s.y+3)<18)test(f,x,y,f.flat?-9:f.on?1:0)}
   for(const id in W.notes){const n=W.notes[id];if(isWho(n.k))test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7);
   const q=counterNear(s.x+fx,s.y+fy);if(q&&q.d<best){best=q.d;near=q}

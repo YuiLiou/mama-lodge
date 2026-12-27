@@ -9,7 +9,7 @@
 const GIFT_MOST=20;
 /* 擺在民宿的樣子：一個小架子端著，c 是盤子的顏色 */
 function dishArt(r,c,id){r(5,18,6,3,INK);r(6,18,4,2,c[1]);r(2,20,12,2,INK);r(3,20,10,1,c[1]);r(0,15,16,4,INK);r(1,16,14,2,c[0]);r(1,16,14,1,c[2]);FOODS[id].v((x,y,w,h,k)=>r(x,y,w,h,k))}
-for(const id in FOODS)GOODS[id]={n:FOODS[id].n,only:'food',dish:true,hue:FOODS[id].hue,w:1,d:1,e:6,p:FOODS[id].p,v(r,W,H,c){dishArt(r,c,id)}};
+for(const id in FOODS)GOODS[id]={n:FOODS[id].n,only:'food',dish:true,tiny:true,hue:FOODS[id].hue,w:1,d:1,e:6,p:FOODS[id].p,v(r,W,H,c){dishArt(r,c,id)}};
 
 /* ───────── 禮物的資料 ───────── 格式不對、不認得的一律跳過 */
 const giftsTo=k=>Object.entries(obj(W.gifts[k])).filter(([id,o])=>/^g1?\d$/.test(id)&&o&&Object.hasOwn(FOODS,o.t)&&isWho(o.k)&&Number.isFinite(o.at)).map(([id,o])=>({id,...o})).sort((a,b)=>b.at-a.at);

@@ -8,6 +8,13 @@ async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toS
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}})){toast(`${f.n}擺好了`);tourDid('buy')}else if(W.made[id]===v){delete W.made[id];layout()}}
 $('sell').onclick=()=>{if(!C||C.fresh||C.f.k!==me)return;const f=C.f;C=null;ui();scrap(f,'退掉')};
 const TABS={goods:'家具',own:'專屬',room:'房間',draw:'畫畫',depot:'倉庫',potion:'藥水'};
+/* 「家具」這一頁的分類，wareNow 是現在看哪一類（空白是全部） */
+const WARES=[['客廳','chair,bean,table,long,couch,shelf,lamp,telly,hearth,kotatsu,piano,tank,switch,psfive'],['臥室','bed,double,closet,bedside,study'],['廚房和浴室','icebox,cooker,sinkset,toilet,bathtub,washer'],['擺飾','console,vase,photo,teddy,globe,candle,trophy,cactus,luckycat,radio,hourglass,guitar,gramo,bigclock,camera,cattree'],['植物和過節','tree,flower,xmas,snowman,lantern,disco,fire,grill,tent,swing'],['地墊和隔間','rug,round,seat,wall,fence']].map(([n,s])=>[n,s.split(',')]);
+let wareNow='';
+const wareTile=t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue));
+function wareShelf(e){const pick=(n,k)=>pressed(el('button',{type:'button',textContent:n,onclick(){wareNow=k;stock();$('shelf').scrollTop=0}}),wareNow===k);
+ e.append(el('div',{className:'roomPick'},pick('全部',''),...WARES.map(([n])=>pick(n,n))),hues());
+ for(const[n,a]of WARES)if(!wareNow||wareNow===n){e.append(el('h3',{textContent:n}));if(n==='擺飾')e.append(el('p',{textContent:'小擺飾可以放在買來的小圓桌、長桌和邊櫃上。'}));e.append(el('div',{className:'goods'},...a.map(wareTile)))}}
 /* 從「蓋房子」打開時（shopLand）看得到的分頁：蓋的時候會用到的都能買，房間樣式、倉庫、藥水還是要找櫃檯 */
 const LAND_TABS=['land','goods','own','draw'],TAB_IDS=['land',...Object.keys(TABS)];let shopLand=false;
 /* counterTab 是蓋房子之前看的那一頁，roomPick 是「房間」選了哪一間（-1 是人在的那間，不在房間裡就是玄關） */
@@ -23,7 +30,7 @@ const roomNow=()=>{const i=roomPick>=0||!S?roomPick:look[at(S.x/T|0,S.y/T|0)];re
 function sample(kind,i){const[c,g]=mk(48,32),r=rect(g);if(kind==='w'){const a=WALLS[i];r(0,0,48,32,a[1]);r(0,0,48,3,a[2]);r(0,22,48,10,a[3]);r(0,22,48,1,a[4]);for(let x=8;x<48;x+=16)r(x,3,1,19,a[5]);return c}
  const p=[null,['#94663f','#8a5d39'],['#c9cfd3','#a9b8bd'],['#7f323d','#762d38'],['#4f6a86','#567290'],['#7d6a55','#74614d'],['#c3bd7f','#b4ae70'],['#e6e8ee','#33364a'],['#5d9a55','#569050'],['#d98fa5','#dc97ac']][i||ROOMS[roomNow()][5]];for(let y=0;y<2;y++)for(let x=0;x<3;x++)r(x*16,y*16,16,16,p[(x+y)%2]);return c}
 function stock(){[...$('tabs').children].forEach((b,i)=>{const k=TAB_IDS[i];b.setAttribute('aria-selected',k===tab);b.hidden=shopLand?!LAND_TABS.includes(k):k==='land'});cash();$('tabs').className=shopLand?'land':'';$('shopTitle').textContent=shopLand?'蓋房子':'櫃檯';const e=$('shelf');e.textContent='';
- if(tab==='goods'){e.append(hues(),el('div',{className:'goods'},...Object.keys(GOODS).filter(t=>!GOODS[t].own&&!GOODS[t].only&&t!=='art').map(t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue)))))}
+ if(tab==='goods')wareShelf(e);
  else if(tab==='own'){const now=roleOf(me),t=Object.keys(GOODS).find(k=>GOODS[k].own===now),rest=Object.keys(GOODS).filter(k=>GOODS[k].own&&k!==t),h=mineHue<0?GOODS[t].hue:mineHue;
   e.append(el('h3',{textContent:`扮成${CAST[now].n}才買得到`}),hues(h,i=>{mineHue=i}),el('div',{className:'goods'},tile(goodsPic(t,h),GOODS[t].n,GOODS[t].p,()=>tryOut(t,h))),el('h3',{textContent:'換成別的角色，就能買這些'}),el('div',{className:'goods'},...rest.map(k=>tile(goodsPic(k,GOODS[k].hue),`${CAST[GOODS[k].own].n}的${GOODS[k].n}`,null,()=>toast(`先換成${CAST[GOODS[k].own].n}，才能買這件`)))))}
  else if(tab==='room'){const i=roomNow();

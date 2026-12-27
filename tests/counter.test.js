@@ -25,7 +25,7 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
     r('go(17.5,24.6)'); g.writes.length = 0; key('Space'); t('空白鍵打開選單', r("$('item').open")); t('選單能用方向鍵', r("MENUS.includes('item')")); t('第一個是買東西', r("$('itemActs').children[0].textContent+$('itemActs').children[0].className"), '買東西go');
     r("tap('買東西')"); t('打開櫃檯', r("!$('item').open&&$('shop').open&&$('shopTitle').textContent+tab"), '櫃檯goods'); t('賣六種', r('Object.values(TABS).join()'), '家具,專屬,房間,畫畫,倉庫,藥水'); t('分頁看得到', r("$('tabs').hidden"), false);
     t('走過去、打開都不寫雲端', g.writes.filter(([p]) => !p.startsWith('world/people/')).length, 0);
-    r("$('shop').close()"); t('別的地方的商品不賣', r("GOODS.zzz={...GOODS.chair,n:'測試商品',only:'ita'};tab='goods';$('shelf').children=[];stock();JSON.stringify($('shelf').children.map(function f(e){return e.children?e.children.map(f):e})).includes('測試商品')"), false); t('原本的都還在', r("$('shelf').children[1].children.length"), r("Object.values(GOODS).filter(q=>!q.own&&!q.only).length-1")); r('delete GOODS.zzz'); }
+    r("$('shop').close()"); t('別的地方的商品不賣', r("GOODS.zzz={...GOODS.chair,n:'測試商品',only:'ita'};tab='goods';$('shelf').children=[];stock();JSON.stringify($('shelf').children.map(function f(e){return e.children?e.children.map(f):e})).includes('測試商品')"), false); t('原本的都還在', r("$('shelf').children.filter(e=>e.className==='goods').reduce((n,e)=>n+e.children.length,0)"), r("Object.values(GOODS).filter(q=>!q.own&&!q.only).length-1")); r('delete GOODS.zzz'); }
 
   /* ── 蓋房子不用找櫃檯 ── */
   { const { r, key } = start(); r('go(30,34)'); t('按鈕寫蓋房子', r("$('shopBtn').textContent"), '蓋房子'); t('H 說明', r("GUIDE.find(([k])=>k[0]==='B')[1]"), '蓋房子');
@@ -33,7 +33,7 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
     r("$('shopBtn').onclick()"); t('換過分頁，再打開還是先看蓋房子', r("$('tabs').children[1].onclick();$('shop').close();$('shopBtn').onclick();tab"), 'land'); r("$('shop').close();shopLand=false;tab='potion';$('shopBtn').onclick()"); t('右上角按鈕', r("$('shop').open&&tab"), 'land'); r("$('shop').close();go(17.5,24.6);interact();tap('買東西')"); t('回櫃檯時停在上次那頁', r('tab'), 'potion'); t('櫃檯看不到蓋房子的分頁', r("$('shopTitle').textContent+$('tabs').children.filter(b=>!b.hidden).map(b=>b.textContent).join()"), '櫃檯家具,專屬,房間,畫畫,倉庫,藥水'); }
   /* ── 從「蓋房子」買家具 ── 人在哪裡都可以，有自己的房子就先選那裡 */
   for (const [where, x, y] of [['院子', 21, 38], ['空地', 5, 52], ['伊達邵', 104, 62]]) for (const home of [false, true]) { const { g, r } = start(), n = m => `${where}${home ? '、有房子' : ''} ${m}`;
-    r(`go(${x},${y});${home ? 'house(12,52,1);' : ''}$('shopBtn').onclick();$('shelf').children=[];$('tabs').children[TAB_IDS.indexOf('goods')].onclick()`); t(n('切到家具'), r("$('shop').open&&tab+$('shopTitle').textContent+$('shelf').children.length"), 'goods蓋房子2');
+    r(`go(${x},${y});${home ? 'house(12,52,1);' : ''}$('shopBtn').onclick();$('shelf').children=[];$('tabs').children[TAB_IDS.indexOf('goods')].onclick()`); t(n('切到家具'), r("$('shop').open&&$('shelf').children.length>8&&tab+$('shopTitle').textContent"), 'goods蓋房子');
     r("tryOut('chair',1)"); if (home) { t(n('先選自己的房子'), r("$('itemActs').children.map(b=>b.textContent+b.className).join()"), '擺在民宿alt,擺在我的房子（一區）go'); r("tap('擺在我的房子')"); } t(n('拿在手上'), r("!!C&&C.fresh&&!C.why&&!$('shop').open")); g.writes.length = 0;
     r('put_down(true)'); for (let i = 0; i < 12; i++) await null; t(n('買好了，錢有扣'), r("Object.values(W.made).map(o=>o.t+(landFloor(o.x,o.y)?'房子':counterIn(o.x,o.y)?'民宿':'外面')).join()+(5000-money-GOODS.chair.p)"), `chair${home ? '房子' : '民宿'}0`);
     r("$('shopBtn').onclick();$('tabs').children[1].onclick();tryOut('chair',1);if($('item').open)tap('擺在民宿');put_down(false)"); t(n('不買了就回到同一頁'), r("$('shop').open&&tab+$('shopTitle').textContent+Object.keys(W.made).length"), 'goods蓋房子1'); }
@@ -70,6 +70,17 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
     await wait('await stash(F.umb)'); r("takeOut(F.umb);delete W.items.umb;layout();tap('擺在民宿')"); t('問的時候被別人拿走', r('!C&&say0()'), '雨傘桶已經被拿出來了');
     r("S.x=22.5*T;S.y=52.6*T;step();tryOut('chair',1)"); t('人就在房子裡，不用問', r("!!C&&C.why===''&&plotAt(C.x,C.y)")  , 0); r('put_down(false)');
     r("for(let y=51;y<=53;y++)for(let x=21;x<=23;x++)W.made['mz'+x+y]={t:'fence',c:0,k:me,x,y,px:x,py:y,by:me,at:1};layout();go(17.5,24.6);$('shop').open||showShop();tryOut('chair',1);tap('擺在我的房子（一區）')"); t('房子塞滿時停在那裡，讓人自己移', r("!!C&&plotAt(C.x,C.y)===0&&C.why!==''")); r('put_down(false)'); }
+  /* ── 家具分類、小擺飾放在桌上 ── */
+  for (const [who, name] of [['kucha', undefined], ['lulu', '@阿明']]) { const { g, r, wait } = start(who, name), n = m => (name || who) + ' ' + m;
+    t(n('每一種都剛好在一個分類裡'), r("{const a=WARES.flatMap(q=>q[1]),b=Object.keys(GOODS).filter(t=>!GOODS[t].own&&!GOODS[t].only&&t!=='art');a.length===new Set(a).size&&a.length===b.length&&b.every(t=>a.includes(t))}"), true);
+    r("go(17.5,24.6);counterShop();$('shelf').children=[];stock()"); const names = "$('shelf').children.map(function f(e){return typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(f).join('|')}).join()"; t(n('全部都看得到'), r(`{const s=${names};WARES.every(([k,a])=>s.includes(k)&&a.every(t=>s.includes(GOODS[t].n)))}`), true);
+    r("{const b=$('shelf').children[0].children.find(b=>b.textContent==='擺飾');$('shelf').children=[];b.onclick()}"); t(n('只看擺飾'), r(`{const s=${names};s.includes('花瓶')&&!s.includes('瓦斯爐')&&!s.includes('懶骨頭')}`), true); r("wareNow='';$('shop').close();$('shelf').children=[]");
+    t(n('桌子只有一格深、小東西只有一格'), r("Object.values(GOODS).every(q=>(!q.top||q.d===1&&!q.tiny)&&(!q.tiny||q.w===1&&q.d===1&&!q.flat))"), true);
+    const add = (id, type, x, y) => r(`W.made.${id}={t:'${type}',c:0,k:me,x:${x},y:${y},px:${x},py:${y},by:me,at:srv()};layout()`), why = (type, x, y) => r(`problem(goods('${type}',0,'','new'),${x},${y})`);
+    add('mt', 'long', 20, 21); t(n('花瓶可以放桌上'), why('vase', 21, 21), ''); t(n('小吃可以放桌上'), why('egg', 21, 21), ''); t(n('椅子不能放桌上'), why('chair', 21, 21), '和其他家具重疊了');
+    r("tryOut('vase',1);aim(21,21)"); t(n('拿在手上時畫在桌面'), r('C.why+deskUp(C.f,C.x,C.y)'), '13'); r('put_down(true)'); await wait(''); t(n('買好了，在桌上'), r("FURN.find(f=>f.t==='vase').on===F.mt"), true); t(n('同一格不能再放'), why('teddy', 21, 21), '桌上這一格已經有東西了'); t(n('旁邊那一格可以'), why('teddy', 22, 21), '');
+    r('S.x=21.5*T;S.y=22.6*T;S.dir=3;step(2)'); t(n('走過去選到花瓶'), r('near&&near.t'), 'vase'); r("interact();tap('看下面的長桌')"); t(n('也選得到桌子'), r("$('item').open&&$('itemName').textContent"), '長桌'); r("$('item').close()");
+    t(n('搬桌子只差一格時說原因'), r('problem(F.mt,21,21)'), '先把上面的東西拿下來'); r('F.mt.x'); await wait('await place(F.mt,20,20)'); t(n('桌子搬走，花瓶留在地上'), r("{const v=FURN.find(f=>f.t==='vase');v.on===null&&v.x===21&&v.y===21&&!!solid[at(21,21)]}"), true); }
   /* 付錢失敗還是還錢 */
   { const { r, wait } = start(); r("house(115,30,1);go(17.5,24.6);commit=async()=>{throw 0};tryOut('chair',1);tap('擺在我的房子（伊達邵）');put_down(true)"); await wait(''); await new Promise(ok => setImmediate(ok)); t('沒成功就還錢', r("money+' '+Object.values(W.made).length"), '5000 0'); }
 

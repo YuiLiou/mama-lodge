@@ -3,6 +3,7 @@
    各組用 ITEM.push 加動作：order 小的排前面；label(f) 回傳按鈕文字，空字串代表這件物品不能這樣做；run(f) 是按下去做的事 */
 const DYE_P=20; /* 換一次顏色的價錢 */
 const ITEM=[{order:20,label:()=>'搬動',run:f=>lift(f)},
+ {order:25,label:f=>f.on?`看下面的${f.on.n}`:'',run:f=>f.on&&openItem(f.on)}, /* 小圓桌只有一格，上面放了東西就選不到桌子 */
  {order:30,label:f=>mayDye(f)?'換顏色':'',run:f=>dyePage(f)},
  {order:40,label:f=>isCounter(f)?'':shared(f)?'收進倉庫':f.k===me?`銷毀，${backWord(f)}`:'',run:f=>shared(f)?stash(f):scrapPage(f)}];
 /* 大家都能收起來的：民宿原有的，還有改版前的人買的（那些帳號不能再登入，沒有人能銷毀） */
