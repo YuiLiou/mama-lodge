@@ -1,6 +1,6 @@
 # 小案件
 
-共用的流程在 `js/social/case.js`，三個故事各有一個檔案（`case-donut.js`、`case-router.js`、`case-slime.js`），共用台詞在 `js/social/case-lines.js`，對話框在 `js/social/npc-talk.js`，檢查在 `tests/case.test.js`。**2026-12-26 上線（只有甜甜圈）。三個故事、十一個人都在的版本做好了，還沒上線。**
+共用的流程在 `js/social/case.js`，三個故事各有一個檔案（`case-donut.js`、`case-router.js`、`case-slime.js`），共用台詞在 `js/social/case-lines.js`，對話框在 `js/social/npc-talk.js`，檢查在 `tests/case.test.js`。**2026-12-26 上線，2026-12-27 加到三個故事、十一個人都在。**
 
 一個人登入就能玩的推理小案件，接案後三分鐘內要解完。有三個故事，解法都不一樣，每次隨機抽一個；每個人的題目也不一樣，解完可以分享成就。角色變成 NPC 站在民宿各處，去問話、檢查現場，自己推出是誰。
 
