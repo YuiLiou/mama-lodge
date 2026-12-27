@@ -31,8 +31,8 @@ const eveHas=id=>eveNow().got.includes(id),eveClock=m=>['wish','fin'].includes(e
 function eveBegin(fresh){if(eveOn()||caseOn()||roleBlock()||!playing)return;const was=roleOf(me),old=eveLoad().o;
  if(was!=='kucha'&&!changeRole('kucha'))return;
  eveBook.o=fresh||!old||old.step==='done'?{on:true,was,round:1,lap:8,min:0,step:'open',late:false,got:[],off:[],act:null,miss:0,says:'',fear:'',vote:['',''],why:false,tries:0,end:'',best:old?old.best:''}:{...old,on:true,was};
- eveMenAt='';eveShown='';eveAfter=null;eveNight=null;eveSave()}
-function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;eveNight=null;if($('eve').open)$('eve').close();if(o.was!=='kucha')changeRole(o.was)}
+ eveMenAt='';eveShown='';eveAfter=null;eveNight=eveIntro=null;eveSave()}
+function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;eveNight=eveIntro=null;for(const id of ['eve','eveOpen'])if($(id).open)$(id).close();if(o.was!=='kucha')changeRole(o.was)}
 
 /* ───────── NPC 和東西的位置 ───────── */
 const evePosing=['photo','back','last','fear','sigh','vote','hit','why','miss','numb','half','end','truth'];
@@ -93,22 +93,33 @@ function eveSnap(hold){eveFlash=clock;eveHold=clock+hold;eveMen(true);S.x=(EVE_M
    還沒全黑就關掉網頁的話，進度還是重來之前，回來會再演一次 */
 const EVE_FADE=.5,EVE_BLACK=1.7,EVE_WAKE=.7;
 let eveNight=null;
-function eveRewind(wait,reset){eveNight={at:clock+wait,reset,lap:eveNow().lap+1}}
+function eveRewind(wait,reset){eveNight={at:clock+wait,reset,lap:eveNow().lap+1};eveNightTick()}
 function eveNightTick(){const q=eveNight,box=$('eveDark'),d=q?clock-q.at:-1;if(box.hidden!==d<0)box.hidden=d<0;if(d<0)return;
  const end=EVE_FADE+EVE_BLACK;if(d>=end+EVE_WAKE){eveNight=null;box.hidden=true;return}
  box.style.opacity=String(d<EVE_FADE?d/EVE_FADE:d<end?1:1-(d-end)/EVE_WAKE);
  const back=clamp((d-EVE_FADE)/(EVE_BLACK*.6),0,1),m=REDUCED?back<1?EVE_LAST:0:Math.round(EVE_LAST*(1-back)**2),now=`23:${String(m).padStart(2,'0')}`,lap=m?'':`第 ${q.lap} 次`;
  if($('eveDarkTime').textContent!==now)$('eveDarkTime').textContent=now;if($('eveDarkLap').textContent!==lap)$('eveDarkLap').textContent=lap;
  if(q.reset&&d>=EVE_FADE){const f=q.reset;q.reset=null;f()}}
-/* 故事開頭的黑畫面：變黑之後，情境一句一句浮出來。點一下先全部顯示，再點一下就亮起來。按 Esc 直接跳過 */
-const EVE_LINE=1.3;
+/* 有字的黑畫面（故事開頭、每一輪結束的回顧）：變黑之後，rows 一列一列浮出來。點一下先全部顯示，再點一下才往下走，按 Esc 直接跳過。
+   gap 是隔幾秒出來一列；after 是看完後馬上要做的事，畫面會留著黑的；沒有 after 就慢慢亮起來。page 是還有下一頁，按 Esc 會連下一頁一起跳過；dark 是接著上一頁，一開始就是黑的 */
 let eveIntro=null;
-function evePrologue(){eveIntro={at:clock,all:false,out:0};$('eveOpenText').replaceChildren(...EVE_PROLOGUE.map(s=>el('p',{textContent:s})));$('eveOpenNext').textContent='點一下繼續';eveIntroTick();show('eveOpen');$('eveOpenNext').focus()}
-const eveIntroAll=q=>q.all||clock-q.at>=EVE_FADE+.6+EVE_LINE*EVE_PROLOGUE.length;
-function eveIntroTick(){const q=eveIntro,box=$('eveOpen');if(!q)return;if(q.at<clock&&!box.open){eveIntro=null;return}
- const d=clock-q.at,all=eveIntroAll(q);[...$('eveOpenText').children].forEach((e,i)=>{const on=all||d>=EVE_FADE+.6+EVE_LINE*i?'on':'';if(e.className!==on)e.className=on});if(all&&!q.out)$('eveOpenNext').textContent='點一下開始';
+function eveCurtain({name,time,rows,gap,go,cls='',after=null,page=false,dark=false}){const box=$('eveOpen');eveIntro={at:clock-(dark?EVE_FADE:0),all:false,out:0,gap,go,after,page};box.className=cls;box.setAttribute('aria-label',name);$('eveOpenTime').textContent=time;for(const e of rows)e.base=e.className;$('eveOpenText').replaceChildren(...rows);$('eveOpenNext').textContent='點一下繼續';eveIntroTick();if(!box.open)show('eveOpen');box.scrollTop=0;$('eveOpenNext').focus({preventScroll:true})}
+const eveIntroAll=q=>q.all||clock-q.at>=EVE_FADE+.6+q.gap*$('eveOpenText').children.length;
+function eveIntroTick(){const q=eveIntro,box=$('eveOpen');if(!q)return;if(q.at<clock&&!box.open){eveIntro=null;if(q.after&&!q.page)q.after();return}
+ const d=clock-q.at,all=eveIntroAll(q);[...$('eveOpenText').children].forEach((e,i)=>{const on=(e.base+(all||d>=EVE_FADE+.6+q.gap*i?' on':'')).trim();if(e.className!==on)e.className=on});if(all&&!q.out)$('eveOpenNext').textContent=q.go;
  box.style.opacity=String(q.out?Math.max(0,1-(clock-q.out)/EVE_WAKE):Math.min(1,d/EVE_FADE));if(q.out&&clock-q.out>=EVE_WAKE){eveIntro=null;box.close()}}
-$('eveOpen').onclick=()=>{const q=eveIntro;if(!q||q.out||clock-q.at<EVE_FADE)return;if(eveIntroAll(q))q.out=clock;else q.all=true;eveIntroTick()};
+$('eveOpen').onclick=()=>{const q=eveIntro;if(!q||q.out||clock-q.at<EVE_FADE)return;if(!eveIntroAll(q))q.all=true;else if(q.after){eveIntro=null;q.after();if(!eveIntro)$('eveOpen').close();return}else q.out=clock;eveIntroTick()};
+const evePrologue=()=>eveCurtain({name:'故事開頭',time:'23:00',rows:EVE_PROLOGUE.map(s=>el('p',{textContent:s})),gap:1.3,go:'今晚有誰？',page:true,after:eveWhoIsWho});
+/* 開頭第二頁：簡單的人物介紹。身分直接用 EVE_ALIAS，不寫誰可疑 */
+const eveWhoIsWho=()=>eveCurtain({name:'人物介紹',time:'',rows:[el('h2',{textContent:'今晚在民宿的人'}),...EVE_WHO.map(r=>el('div',{className:'eveHello'},caseFace(r),el('b',{textContent:CAST[r].n}),...EVE_ALIAS[r].split('・').map(s=>el('span',{textContent:s})))),el('p',{className:'hint',textContent:'LuLu 是主持人，卡住了就去問 LuLu。'})],gap:.3,go:'點一下開始',cls:'eveMeet',dark:true});
+/* 回顧：第一輪是得到的線索，第二輪是有嫌疑的人。在 LuLu 把沒看的東西收進線索本之前做，所以列的都是玩家自己查到的 */
+function eveRecap(o,after){const row=(...kids)=>el('div',{className:'eveSeen'},...kids),line=(a,b)=>el('div',{},el('b',{textContent:a}),el('span',{textContent:b})),rows=[];
+ if(o.round===1){const all=Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r===1&&id!=='flow'),got=all.filter(eveHas),said=EVE_WHO.flatMap(r=>EVE_ASK[r]).filter(q=>eveHas(q.id)).length,left=all.length-got.length;
+  rows.push(...got.map(id=>row(line(EVE_CLUE[id].n,EVE_CLUE[id].k))),el('p',{textContent:said?`還問到 ${said} 則證詞。`:'還沒有問到證詞。'}));if(left)rows.push(el('p',{className:'hint',textContent:`沒看到的 ${left} 件，LuLu 會收進線索本。`}))}
+ else{for(const r of eveSuspects(o))rows.push(row(caseFace(r[0]),line(CAST[r[0]].n,r[1])));rows.push(el('p',{className:'hint',textContent:rows.length?'可疑，不代表就是。每個人都有秘密。':'還沒有查到誰可疑。多問幾個人看看。'}))}
+ eveCurtain({name:o.round===1?'第一輪回顧':'第二輪回顧',time:'23:59',rows:[el('h2',{textContent:o.round===1?'第一輪，得到的線索':'第二輪，有嫌疑的人'}),...rows],gap:.45,go:'回到 23:00',cls:'recap',after})}
+/* 有疑點、還沒被玩家劃掉的人。圓桌討論時說的那個人一定會列 */
+const eveSuspects=o=>EVE_WHO.map(r=>[r,o.says===r?'你覺得這個人早就記得':o.off.includes(r)?'':(EVE_DOUBT[r].find(([id])=>eveHas(id))||['',''])[1]]).filter(([,s])=>s);
 /* 猜錯了：閃光、變黑，回到 23:00 */
 const eveWrong=()=>{eveSnap(1.2);eveRewind(1.2,()=>{const o=eveNow();o.lap++;o.min=0;eveGo('lost');eveMen(true)})};
 const EVE_STEP={
@@ -118,7 +129,8 @@ const EVE_STEP={
  act:()=>evePage('act'),
  table(o){if(o.round===2&&!eveHas('legend'))return eveRun(EVE_SCENE.legend,()=>{eveGet('legend');eveSave()});evePage('table')},
  photo:()=>eveRun(EVE_SCENE.photo,()=>{eveSnap(1.8);eveGo('back')}),
- back:o=>eveRewind(0,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('wake');eveMen(true)}),wake:()=>eveRun(EVE_SCENE.back,()=>eveGo('env')),
+ back(o){const turn=dark=>eveRewind(dark?-EVE_FADE:0,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('wake');eveMen(true)});if(o.round<3)eveRecap(o,()=>turn(true));else turn(false)},
+ wake:()=>eveRun(EVE_SCENE.back,()=>eveGo('env')),
  late:o=>eveRun(EVE_SCENE.late,()=>{eveSweep();eveGet('video','unlock','album','invite');o.late=true;o.min=Math.max(o.min,EVE_LATE);eveGo('free')}),
  last:()=>eveRun(EVE_SCENE.last,()=>eveGo('fear')),fear:()=>evePage('fear'),
  sigh:o=>eveRun([['zirou','你最怕明年發生什麼事？'],[o.fear||'mama',EVE_FEAR[o.fear||'mama'][0]],['zirou',EVE_FEAR[o.fear||'mama'][1]],...EVE_SCENE.sigh],()=>eveGo('vote')),
