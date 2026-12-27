@@ -149,7 +149,7 @@ const EVE_BOOK={
 /* 每一頁回傳 [標題, 內容, 按鈕] */
 const EVE_PAGE={
  /* ── 還沒開始 ── */
- pick:()=>{const o=eveNow(),go=o&&o.step!=='done';return['要調查哪一件事？',[eveStack(eveBtn(`${CASE_NAME}（三分鐘）`,eveDone(caseTake),'go'),eveBtn(go?`${EVE_NAME}（${eveRound(o)}，繼續）`:`${EVE_NAME}（三輪的長篇故事）`,()=>evePage('intro'),'go'))],[eveShut('先不要','alt')]]},
+ pick:()=>{const o=eveNow(),go=o&&o.step!=='done';return['要調查哪一件事？',[eveStack(eveBtn('三分鐘小案件（隨機一個故事）',eveDone(caseTake),'go'),eveBtn(go?`${EVE_NAME}（${eveRound(o)}，繼續）`:`${EVE_NAME}（三輪的長篇故事）`,()=>evePage('intro'),'go'))],[eveShut('先不要','alt')]]},
  intro:()=>{const o=eveNow(),go=o&&o.step!=='done';return[EVE_NAME,[eveP('跨年夜的 23:00，一直重來。是誰讓時間停住？'),eveP('這是第二季劇本，會看到全部的真相。還沒玩過真人場的人，先不要打開！','eveWarn'),eveList([['扮演','暫時變成茶哥，離開後換回原本的角色。'],['玩法','一個人玩，分成三輪。去問話、檢查東西，最後指認錨點、共犯和動機。'],['進度','隨時可以離開，回來接著玩。進度只存在這支裝置。']]),...(o&&o.best?[eveP(`最好的結局：${EVE_END[o.best].name}（${EVE_END[o.best].rank}）`,'hint')]:[])],
   [eveBtn(go?'繼續調查':'開始',eveDone(()=>eveBegin(false)),'go'),...(go?[eveBtn('從頭開始',()=>evePage('renew'))]:[]),...(o&&o.best?[eveBtn('看真相',()=>evePage('truth'))]:[]),eveShut('先不要','alt')]]},
  renew:()=>['從頭開始？',[eveP('線索和進度會全部清掉，不能復原。')],[eveBtn('清掉，從頭開始',eveDone(()=>eveBegin(true)),'alt danger'),eveBtn('回上一頁',()=>evePage('intro'),'go')]],

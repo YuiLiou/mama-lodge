@@ -74,7 +74,7 @@ const votes = (r, who, aid) => r(`flow();press('${who}');press('請紫柔問');f
 
   /* ── 單人模式 ── */
   { const { r } = fresh('mama'); r("P['@路人']={x:S.x+8,y:S.y,tx:S.x+8,ty:S.y,v:0,walk:0,r:'afu',on:true,at:srv(),dir:0};step(1);var before=TAG['@路人'].hidden;begin();flow();P['@路人'].at=srv();S.x=P['@路人'].x;S.y=P['@路人'].y;step(2)"); t('看不到其他玩家', r("before+','+TAG['@路人'].hidden+','+(near?.k||'')"), 'false,true,'); r("eveLeave();P['@路人'].at=srv();step(2)"); t('離開後又看得到', r("TAG['@路人'].hidden"), false); t('只有自己的畫面變成晚上', r('skyStage'), null); }
-  { const { r } = fresh('mama'); r("ask0=0;evePage('pick');press('甜甜圈');step(1)"); t('小案件進行中不能開始故事', r("npcTalk=null;$('npcTalk').close();eveBegin(true);eveOn()"), false); }
+  { const { r } = fresh('mama'); r("evePage('pick');press('三分鐘小案件');step(1)"); t('小案件進行中不能開始故事', r("npcTalk=null;$('npcTalk').close();eveBegin(true);eveOn()"), false); }
 
   /* ── 重新整理、離開、帳號 ── */
   { const phone = {}, a = fresh('mama', '@阿明', phone); a.r("begin();flow();look1('memo');ask('gage','g1');$('eve').close();step(1)"); const at = a.r('eveNow().min'); const b = fresh('kucha', '@阿明', phone); t('重新整理後接著玩', b.r('flow()+eveOn()+eveNow().min+eveNow().got.join()'), 'freetrue' + at + 'flow,memo,g1'); b.r("$('eveBtn').onclick();press('先離開故事');press('離開');step(2)"); t('先離開，換回原本的角色', b.r('eveOn()+roleOf(me)'), 'falsemama');

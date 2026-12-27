@@ -17,6 +17,7 @@
 | 線上派對：怎麼算同一場、食物代號、流量 | [party.md](party.md) |
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
 | 一個人玩的推理小案件：三分鐘倒數、每個人不同題、線索怎麼來 | [case.md](case.md) |
+| 小案件的三個故事：台詞、線索、解法 | [case-stories.md](case-stories.md) |
 | 故事模式「最後一小時」：三輪、線索、結局（**有完整真相**） | [last-hour.md](last-hour.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
@@ -223,7 +224,8 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
 - **2026-12-27 上線**：馬馬三招的傷害變高、下雨和晴天地上沒有積雪（[sky.md](sky.md)）、技能點（[levels.md](levels.md)）。技能點**有改 Firebase 規則**（`levels` 多了 `e`、`f`、`g`，記號 `rules6`），步驟看 [firebase.md](firebase.md) 的「更新成有技能點」。
 - **2026-12-27 上線**：最高 20 級、每項能力 19 點、每招強化 9 級，強化到 3、5、7、9 級冷卻變短，生怪更快，晉丞第 1、3 招換成 YouTuber 的攻擊招式，11 個角色的第一招都改成威力小、冷卻短（[levels.md](levels.md)）。**有改 Firebase 規則**（記號 `rules7`），步驟看 [firebase.md](firebase.md) 的「更新成 20 級和更快的重生」。
 - **2026-12-27 上線**：法師（嘎哥、LuLu）第一招的冷卻再減 1 秒；院子裡每次有人升級，史萊姆都重生得更快（[levels.md](levels.md)）。**有改 Firebase 規則**（記號 `rules8`），步驟看 [firebase.md](firebase.md) 的「更新成每次有人升級重生都變快」。
+- **2026-12-27 上線**：小案件加到三個故事（甜甜圈、路由器、史萊姆），解法都不一樣，隨機抽、不連續重複；接案後十一個角色全部都在（[case-stories.md](case-stories.md)）。解到一半的甜甜圈可以接著解。沒有改 Firebase 規則。
+- **2026-12-27 上線**：故事模式「最後一小時」，玩家變成茶哥，其他人是 NPC，LuLu 主持，分三輪（[last-hour.md](last-hour.md)）。LuLu 的「接案」改成先選三分鐘小案件或故事。沒有改 Firebase 規則。
 - **線上版本**：2026-12-27 已上線。規則由專案主人貼上並回報，雲端環境連不到資料庫，所以還沒有用 `npm run cloud` 確認。能連網的電腦可以跑一次，看「規則有更快的重生」有沒有打勾（記號 `rules8`）。
-- **做好了，還沒上線**：故事模式「最後一小時」，玩家變成茶哥，其他人是 NPC，LuLu 主持，分三輪（[last-hour.md](last-hour.md)）。沒有改 Firebase 規則，合併後直接上線就好。
 - **還沒決定**：跨年倒數和煙火（草案在 roadmap）。
 - **還沒測過**：真的手機（iPhone、Android）、很多人同時在線、Firebase 後台的實際用量。
