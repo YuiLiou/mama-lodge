@@ -21,7 +21,7 @@ const wanderTile=()=>at(S.x/T|0,S.y/T|0);
 const wanderFree=()=>playing&&!!S&&!S.z&&!S.b&&!C&&!landPlan&&!open();
 
 /* ───────── 開始和停止 ───────── */
-function wanderStart(){if(wanderNow||!playing||S.z||C||landPlan||open())return false;
+function wanderStart(){if(wanderNow||!playing||eveOn()||S.z||C||landPlan||open())return false;
  if(S.b||!wanderIn(S.x/T|0,S.y/T|0)){toast('先回民宿再閒晃');return false}
  if(!online){toast('連線中斷，連上之後再閒晃');return false}
  keys.clear();stickOff();held=false;if(document.activeElement)document.activeElement.blur();
