@@ -100,10 +100,20 @@ function eveNightTick(){const q=eveNight,box=$('eveDark'),d=q?clock-q.at:-1;if(b
  const back=clamp((d-EVE_FADE)/(EVE_BLACK*.6),0,1),m=REDUCED?back<1?EVE_LAST:0:Math.round(EVE_LAST*(1-back)**2),now=`23:${String(m).padStart(2,'0')}`,lap=m?'':`第 ${q.lap} 次`;
  if($('eveDarkTime').textContent!==now)$('eveDarkTime').textContent=now;if($('eveDarkLap').textContent!==lap)$('eveDarkLap').textContent=lap;
  if(q.reset&&d>=EVE_FADE){const f=q.reset;q.reset=null;f()}}
+/* 故事開頭的黑畫面：變黑之後，情境一句一句浮出來。點一下先全部顯示，再點一下就亮起來。按 Esc 直接跳過 */
+const EVE_LINE=1.3;
+let eveIntro=null;
+function evePrologue(){eveIntro={at:clock,all:false,out:0};$('eveOpenText').replaceChildren(...EVE_PROLOGUE.map(s=>el('p',{textContent:s})));$('eveOpenNext').textContent='點一下繼續';eveIntroTick();show('eveOpen');$('eveOpenNext').focus()}
+const eveIntroAll=q=>q.all||clock-q.at>=EVE_FADE+.6+EVE_LINE*EVE_PROLOGUE.length;
+function eveIntroTick(){const q=eveIntro,box=$('eveOpen');if(!q)return;if(q.at<clock&&!box.open){eveIntro=null;return}
+ const d=clock-q.at,all=eveIntroAll(q);[...$('eveOpenText').children].forEach((e,i)=>{const on=all||d>=EVE_FADE+.6+EVE_LINE*i?'on':'';if(e.className!==on)e.className=on});if(all&&!q.out)$('eveOpenNext').textContent='點一下開始';
+ box.style.opacity=String(q.out?Math.max(0,1-(clock-q.out)/EVE_WAKE):Math.min(1,d/EVE_FADE));if(q.out&&clock-q.out>=EVE_WAKE){eveIntro=null;box.close()}}
+$('eveOpen').onclick=()=>{const q=eveIntro;if(!q||q.out||clock-q.at<EVE_FADE)return;if(eveIntroAll(q))q.out=clock;else q.all=true;eveIntroTick()};
 /* 猜錯了：閃光、變黑，回到 23:00 */
 const eveWrong=()=>{eveSnap(1.2);eveRewind(1.2,()=>{const o=eveNow();o.lap++;o.min=0;eveGo('lost');eveMen(true)})};
 const EVE_STEP={
- open:()=>eveRun(EVE_SCENE.open,()=>eveGo('card')),card:()=>eveRead('card','env'),env:()=>eveRead('env','dream'),
+ open(o){if(eveShown==='open'+o.lap)return eveRun(EVE_SCENE.open,()=>eveGo('card'));eveShown='open'+o.lap;evePrologue()},
+ card:()=>eveRead('card','env'),env:()=>eveRead('env','dream'),
  dream:o=>eveRun(EVE_SCENE.dream[o.round-1],()=>{if(o.round===1)eveGet('flow');o.min=5;eveGo('free')}),
  act:()=>evePage('act'),
  table(o){if(o.round===2&&!eveHas('legend'))return eveRun(EVE_SCENE.legend,()=>{eveGet('legend');eveSave()});evePage('table')},
@@ -129,7 +139,7 @@ function eveAgain(){const o=eveNow();if(!eveOn()||o.step!=='lost')return;o.min=5
 let eveWas=false,eveBtnText='';
 function eveTick(dt){const on=eveOn(),o=eveNow(),b=$('eveBtn');
  if(on!==eveWas){eveWas=on;$('view').classList.toggle('story',on);$('leftSide').classList.toggle('story',on);skyStage=on?['night','clear']:null;skyMemo=null;if(!on){eveCast={};eveMenAt='';eveAfter=null}else if(wanderNow)wanderStop();ui()}
- b.hidden=!on;eveNightTick();if(!on)return;const m=`${eveRound(o)}　${eveClock(o.min)}　線索本`;if(m!==eveBtnText){eveBtnText=m;b.textContent=m}
+ b.hidden=!on;eveNightTick();eveIntroTick();if(!on)return;const m=`${eveRound(o)}　${eveClock(o.min)}　線索本`;if(m!==eveBtnText){eveBtnText=m;b.textContent=m}
  if(roleOf(me)!=='kucha')S.r='kucha';if(!S.b&&!counterIn(S.x/T|0,S.y/T|0)){S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10} /* 在別的裝置換了角色或走到外面 */
  eveWalk(dt);if(eveAfter&&!npcTalk){const f=eveAfter;eveAfter=null;f()}
  if(eveAfter||eveNight||clock<eveHold||o!==eveNow()||!o.on||!caseFree())return;const f=EVE_STEP[o.step];if(f)f(o)}
