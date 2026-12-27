@@ -5,7 +5,7 @@ let bad = 0, n = 0; const t = (name, got, want = true) => { n++; if (got !== wan
 const start = (role = 'lulu', who = '@阿明') => { const g = load(), r = c => g.run(c); r(`skyFix('clear');join('${role}','${who}');money=5000;step(2)`); return { g, r, wait: async code => { const v = await r(`(async()=>{return ${code}})()`); await r('line'); return v; } }; };
 const words = "$('shelf').children.map(function f(e){return typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(f).join('|')}).join()";
 (async () => {
-  { const { r } = start(); t('每一種姿勢和等級都畫得出來', r("Object.keys(PETS).every(k=>PET_DRAW[k]&&[0,1,2,3,4].every(p=>[1,3,7,10].every(l=>petPic(k,p,true,l).width===PET_W)))"));
+  { const { r } = start(); t('每一種姿勢和等級都畫得出來', r("Object.keys(PETS).every(k=>PET_DRAW[k]&&[0,1,2,3,4].every(p=>[1,3,7,10].every(l=>[0,1,2].every(m=>petPic(k,p,true,l,m).width===PET_W))))"));
     t('代號寫得進規則', r("Object.keys(PETS).every(k=>/^[a-z]{1,12}$/.test(k)&&k!=='none')&&Object.keys(TREATS).every(k=>/^[a-z]$/.test(k))&&PET_FULL<=9999&&TREAT_MOST<=99")); t('最喜歡的零食都有賣', r('Object.values(PETS).every(p=>TREATS[p.like]&&p.say.length>1)'));
     t('等級', r('[0,29,30,89,90,1349,1350,99999].map(petLevel).join()'), '1,1,2,2,3,9,10,10'); t('比家具貴', r('Math.min(...Object.values(PETS).map(p=>p.p))>=150')); }
 
