@@ -324,6 +324,8 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #view.story~#hud :is(#shopBtn,#noteBtn,#feedBtn),#view.story~:is(#skills,#potions,#xpBar){display:none}
 #eveBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border:2px solid var(--gold);background:#0f1a2bec;color:var(--gold);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
 #leftSide.story{top:calc(68px + env(safe-area-inset-top))}#leftSide.story>:not(#eveBtn){display:none!important}
+/* 時間重來的黑畫面：蓋住遊戲和所有按鈕，視窗和對話框還是在上面 */
+#eveDark{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:10px;background:#000;touch-action:none}#eveDark[hidden]{display:none}#eveDark b{color:var(--gold);font-size:clamp(3.4rem,18vmin,6rem);line-height:1;font-variant-numeric:tabular-nums}#eveDark span{min-height:1.6em;font-size:1.2rem;font-weight:700}
 #eve{width:min(600px,calc(100% - 24px))}#eve p{margin:0 0 10px;line-height:1.6}#eve h3{margin:16px 0 6px;font-size:1.05rem;color:var(--gold)}#eveBody h3:empty{display:none}
 #eveHead{position:sticky;top:-18px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px 0 8px;padding:14px 0 6px;background:var(--panel)}#eve #eveHead h2{margin:0}#eveTime{flex:none;padding:2px 10px;border:2px solid var(--gold);color:var(--gold);font-size:1.1rem;font-variant-numeric:tabular-nums}#eveTime[hidden]{display:none}
 #eveFoot{position:sticky;bottom:-18px;margin:14px 0 -18px;padding:8px 0 18px;background:var(--panel)}#eveActs{margin:0}#eve #eveNote{margin:0 0 10px;color:var(--gold);font-weight:700}#eveNote:empty{display:none}#eve button:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
