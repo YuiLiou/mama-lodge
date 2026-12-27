@@ -57,7 +57,7 @@ const target=r=>herd().map(o=>({o,d:Math.hypot(o.x-S.x,o.y-S.y)})).filter(a=>a.d
 /* 打中一隻：扣血、跳數字，沒血就倒下。blow 是手感（jobs.js 的 blowOf），只影響畫面，不寫就是平常的 */
 function strike(o,n,blow=TAP){if(afloat()||dozing())return;const last=wounds[o.i]&&wounds[o.i].n===o.n?wounds[o.i]:null;if(obj(W.slimes['s'+o.i]).n>o.n)return;if(o.p.weak>clock)n*=2;n*=might(); /* 升級後的傷害有小數，血量照實扣，畫面上四捨五入 */
  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),w=wounds[o.i]={n:o.n,hp:(last?last.hp:o.sort.hp)-n,t:clock,dx:d?dx/d:0,dy:d?dy/d:0,push:blow.push,sort:last?last.sort:o.sort,x:o.x,y:o.y};
- fx.push({text:String(Math.round(n)),size:blow.size,color:'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,blow.bits);
+ fx.push({text:String(Math.round(n)),size:blow.size,color:blow.color||'#fff',x:o.x+(Math.random()-.5)*10,y:o.y-20,vy:-22,life:.6});if(w.hp>.01)return splat(o,blow.bits);
  const t=yardTier(),rest=yardRest(),v={n:o.n+1,by:me,...(t?{t}:{}),...(rest*1000<REST?{w:rest}:{})};W.slimes['s'+o.i]={...v,at:stime()};down(o.i);put('world/slimes/s'+o.i,{...v,at:NOW}).catch(()=>{})}
 const FACES=[[0,1],[-1,0],[1,0],[0,-1]];
 /* 普通攻擊：速度、範圍、傷害都看職業（jobs.js 的 JOB）。遠距射出東西，近戰打面前的每一隻 */

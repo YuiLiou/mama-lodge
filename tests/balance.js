@@ -8,14 +8,15 @@
       ONLY=mama,lulu npm run balance   只算這幾位，調整時比較快
      DODGE=0 npm run balance      都不躲的新手（1 是每次都躲），看會不會太容易死
      TRAIN=0 npm run balance -- 19 skills   不用技能點（平常照第一、三、二招的順序練滿）
+     PET=leopard:10 npm run balance   帶著 10 級的石虎（種類的代號看 house/pet.js）
      TIMES=12 npm run balance   多打幾次，數字比較穩 */
 'use strict';
-const load = require('./game'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), MIN = 6, TIMES = +process.env.TIMES || 4, SKILLS = process.argv.includes('skills') || !!(workerData && workerData.skills), POTIONS = process.argv.includes('potions'), SIP = process.env.SIP || 'hp', DODGE = +(process.env.DODGE ?? .5);
+const load = require('./game'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), MIN = 6, TIMES = +process.env.TIMES || 4, SKILLS = process.argv.includes('skills') || !!(workerData && workerData.skills), POTIONS = process.argv.includes('potions'), SIP = process.env.SIP || 'hp', DODGE = +(process.env.DODGE ?? .5), PET = process.env.PET && process.env.PET.split(':');
 function play({ k, points, order, sip }) {
   const sum = { k, points, sip, cost: 0, kills: 0, net: 0, dead: 0, xp: 0, low: 1e9, high: 0 };
   for (let seed = 1; seed <= TIMES; seed++) {
   const g = load({ seed }); /* 每次都用全新的世界 */
-  const o = JSON.parse(g.run(`(()=>{me='${k}';{let left=${points};const v={x:xpFor(left),a:0,b:0,c:0,d:0};for(const q of'${order}'+(myJob().use?'bc':'ac')){const n=Math.min(left,GROW.each-v[q]);v[q]+=n;left-=n}{let m=${process.env.TRAIN==='0'?0:points};for(const s of[0,2,1]){if(${points}+1<UNLOCK[s])continue;const n=Math.min(m,TRAIN.most);v['efg'[s]]=n;m-=n}}if(${points})W.levels[LVL['${k}']]=v}join('${k}');const had=xpOf(me);S.x=336;S.y=528;money=0;let dead=0,was=false,turn=0,cost=0;
+  const o = JSON.parse(g.run(`(()=>{me='${k}';{let left=${points};const v={x:xpFor(left),a:0,b:0,c:0,d:0};for(const q of'${order}'+(myJob().use?'bc':'ac')){const n=Math.min(left,GROW.each-v[q]);v[q]+=n;left-=n}{let m=${process.env.TRAIN==='0'?0:points};for(const s of[0,2,1]){if(${points}+1<UNLOCK[s])continue;const n=Math.min(m,TRAIN.most);v['efg'[s]]=n;m-=n}}if(${points})W.levels[LVL['${k}']]=v}join('${k}');${PET?`W.pets[me]={o:'${PET[0]}',p:{${PET[0]}:petNeed(${+PET[1]||1})}};`:''}const had=xpOf(me);S.x=336;S.y=528;money=0;let dead=0,was=false,turn=0,cost=0;
   for(let n=0;n<${MIN}*60*30;n++){step(1,false);if(S.z&&!was)dead++;was=S.z;if(n%4)continue;joy.x=joy.y=0;held=false;if(S.z)continue;${sip ? "flask.h=flask.p=9;if('" + SIP + "'.includes('h')&&hp<full()*.4&&drink('h'))cost+=POTION.h.p;if('" + SIP + "'.includes('p')&&outdoors()&&clock>=perk.brew&&drink('p'))cost+=POTION.p.p;" : ''}if(onLand()){joy.x=clamp((496-S.x)/8,-1,1);joy.y=Math.abs(S.x-496)<9?-1:0;continue}if(S.y<470){joy.x=clamp((336-S.x)/8,-1,1);joy.y=1;continue}
    const o=herd().sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];if(!o)continue;const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy)||1,job=myJob(),r=job.far?job.reach-10:Math.min(26,job.reach-4);
    if((o.ms>1050||o.ms<400&&!o.p.on)&&d<72){if(o.ms>1050&&o.ms<1190)turn=Math.random()<${1-DODGE}?0:Math.random()<.5?1:-1;if(turn){joy.x=-dy/d*turn;joy.y=dx/d*turn;held=d<40;continue}}

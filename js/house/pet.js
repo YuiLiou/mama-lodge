@@ -1,19 +1,19 @@
 'use strict';
 /* ───────── 寵物 ─────────
    在櫃檯的「寵物」買，買了就跟著主人走。升級只能靠吃零食，零食也在櫃檯買，買好帶著，走到寵物旁邊就能餵。
-   寵物不會打怪，也不會讓主人變強或變有錢，升級換到的是配件和表演。
+   會幫主人打主人打過的史萊姆，升級會打得更痛，也會拿到配件和表演。
 
    雲端的 W.pets[人]，每次整筆重寫：
      o 現在跟著的是哪一種（none 是都在休息）；p 每一種的成長值；n 每一種的名字（沒取就沒有）；s 還沒餵的零食各幾份
    位置不傳：每支手機自己讓寵物沿著主人走過的路跟在後面，所以不會多花流量，也不會穿牆 */
-/* n 名稱、p 價錢、like 最喜歡的零食（多長一半）、say 摸摸時的叫聲。代號會寫進存檔，上線後不要改名 */
+/* n 名稱、p 價錢、like 最喜歡的零食（多長一半）、say 摸摸時的叫聲、hit 1 級時打一下多痛、wait 幾秒打一下。代號會寫進存檔，上線後不要改名 */
 const PETS={
- duck:{n:'小鴨',p:180,like:'a',say:['呱！','呱呱呱']},
- bunny:{n:'兔子',p:220,like:'a',say:['嗅嗅','（抖耳朵）']},
- cat:{n:'橘貓',p:280,like:'b',say:['喵～','呼嚕呼嚕']},
- shiba:{n:'柴犬',p:300,like:'c',say:['汪！','嘿嘿嘿']},
- penguin:{n:'小企鵝',p:380,like:'b',say:['嘎？','（拍翅膀）']},
- leopard:{n:'石虎',p:480,like:'c',say:['喵嗚','（瞇眼睛）']}
+ duck:{n:'小鴨',p:180,hit:3,wait:1.2,like:'a',say:['呱！','呱呱呱']},
+ bunny:{n:'兔子',p:220,hit:3.2,wait:1.2,like:'a',say:['嗅嗅','（抖耳朵）']},
+ cat:{n:'橘貓',p:280,hit:3.4,wait:1.2,like:'b',say:['喵～','呼嚕呼嚕']},
+ shiba:{n:'柴犬',p:300,hit:5,wait:1.6,like:'c',say:['汪！','嘿嘿嘿']},
+ penguin:{n:'小企鵝',p:380,hit:5.2,wait:1.5,like:'b',say:['嘎？','（拍翅膀）']},
+ leopard:{n:'石虎',p:480,hit:6,wait:1.5,like:'c',say:['喵嗚','（瞇眼睛）']}
 };
 const TREATS={a:{n:'小餅乾',p:20,x:10},b:{n:'小魚乾',p:50,x:28},c:{n:'豪華罐頭',p:120,x:75}};
 const PET_TOP=10,TREAT_MOST=99,petNeed=l=>15*l*(l-1),PET_FULL=petNeed(PET_TOP); /* 升到第 l 級要累積多少成長值 */
@@ -38,28 +38,41 @@ function petsIn(k){for(const j of k===undefined?Object.keys(W.pets):[k]){if(!isA
   if(k!==undefined&&t&&was&&was.t===t&&lv>was.lv)petUp(j,t,lv);petSeen[j]={t,lv}}
  if(k===undefined||k===me){if(petPageOpen())petMenu();if($('shop').open&&tab==='pet'){const e=$('shelf'),y=e.scrollTop;stock();e.scrollTop=y}}}
 function petUp(k,t,lv){const q=petAt[k];if(q){q.trick=clock;fx.push({text:`${petName(k,t)} Lv.${lv}！`,color:'#ffdf80',x:q.x,y:q.y-26,vy:-12,life:1.6});if(!REDUCED)for(let i=0;i<14;i++){const a=i/14*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#ff9fc0',x:q.x+Math.cos(a)*6,y:q.y-10+Math.sin(a)*5,vx:Math.cos(a)*45,vy:Math.sin(a)*36,life:.6})}}
- if(k===me)toast(`${petName(k,t)}升到 ${lv} 級！`+(PET_GIFT[lv]||''))}
+ if(k===me)toast(`${petName(k,t)}升到 ${lv} 級！`+(PET_GIFT[lv]||'打史萊姆更痛了'))}
 
 /* ───────── 跟著主人走 ───────── petAt[人]：x、y 位置，left 臉朝左，walk 走路的格數，still 停了幾秒，trail 主人走過的路，
    rest 主人停下來時坐的位置（主人旁邊，不然會被主人擋住看不到），px、py、calm 用來看主人停了多久 */
 const petAt={},PET_GAP=19;
 /* 左右兩邊先選近的，都不行才坐前面，最後才是後面。中間隔著牆或家具的不算，不然會坐到牆的另一邊 */
 const petRest=(p,q)=>[[-18,2],[18,2],[-13,12],[13,12],[0,15],[0,-9]].map(([a,b],i)=>({x:p.x+a,y:p.y+b,far:(i>>1)*200+Math.hypot(p.x+a-q.x,p.y+b-q.y),a,b})).filter(o=>[.5,.75,1].every(f=>{const x=(p.x+o.a*f)/T|0,y=(p.y+o.b*f)/T|0;return walk(x,y)&&!solid[at(x,y)]})).sort((a,b)=>a.far-b.far)[0]||{x:q.x,y:q.y};
+
+/* ───────── 幫忙打怪 ───────── 只打主人打過、還在主人附近的史萊姆，所以站著不動寵物不會自己去賺錢，也不會去惹主人不想打的。
+   傷害只在主人的手機上算（strike），錢和經驗照原本的規則給主人，不用多傳資料。
+   別人的寵物只是演：那個人剛揮過武器，寵物就撲向最近的史萊姆。改數字要跑 PET=leopard:10 npm run balance */
+const PET_REACH=80,PET_GROW=.25,PET_BLOW={size:9,push:3,bits:2,color:'#ffdf80'};
+const petHit=(t,lv)=>PETS[t].hit*(1+PET_GROW*(lv-1)),petHitText=(t,lv)=>`每 ${PETS[t].wait} 秒打 ${+petHit(t,lv).toFixed(1)}`;
+const petClear=(q,o)=>[.25,.5,.75].every(f=>{const x=(q.x+(o.x-q.x)*f)/T|0,y=(q.y+(o.y-q.y)*f)/T|0;return walk(x,y)&&!solid[at(x,y)]});
+function petFoe(k,p,q,seen){if(k===me?S.z||C||landPlan||open()||!outdoors()||dozing():p.z||placeOf(k)!=='yard'||!(clock-(p.sw??-9)<3))return null;
+ let foe=null,best=PET_REACH;for(const o of seen()){if(k===me&&!(o.w&&clock-o.w.t<HOLD))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best&&petClear(q,o)){best=d;foe=o}}return foe}
+function petHunt(k,t,q,o,dt){const x=o.x+(q.x<o.x?-13:13)-q.x,y=o.y+1-q.y,d=Math.hypot(x,y),v=Math.min(d,150*dt);q.trail.length=0;q.rest=null;q.still=0;if(d>1){q.x+=x*v/d;q.y+=y*v/d;q.walk+=dt*12}else q.walk=0;q.left=o.x<q.x;
+ if(clock<q.bite||Math.hypot(o.x-q.x,o.y-q.y)>20)return;q.bite=clock+PETS[t].wait;q.bitAt=clock;if(k===me)strike(o,petHit(t,petLv(k,t)),PET_BLOW)}
 const petHides=k=>!P[k]||eveOn()||!!boatSeat(k); /* 故事裡和船上看不到寵物 */
-function petTick(dt){for(const k in petAt)if(!P[k]||!petOut(k))delete petAt[k];
- for(const k of crew()){const t=petOut(k);if(!t)continue;const p=P[k],q=petAt[k]??={x:p.x,y:p.y,left:false,walk:0,still:9,trail:[],trick:-9,rest:null,px:p.x,py:p.y,calm:0};
+function petTick(dt){let all=null;const seen=()=>all??=herd();for(const k in petAt)if(!P[k]||!petOut(k))delete petAt[k];
+ for(const k of crew()){const t=petOut(k);if(!t)continue;const p=P[k],q=petAt[k]??={x:p.x,y:p.y,left:false,walk:0,still:9,trail:[],trick:-9,rest:null,px:p.x,py:p.y,calm:0,bite:0,bitAt:-9};
   if(!here(k)){q.x=p.x-17;q.y=p.y+3;q.trail.length=0;q.walk=0;q.still=99;continue} /* 主人睡著了，就睡在旁邊 */
   if(Math.hypot(p.x-q.px,p.y-q.py)>.5){q.px=p.x;q.py=p.y;q.calm=0;q.rest=null}else q.calm+=dt;
   const last=q.trail.at(-1)||q;if(Math.hypot(p.x-last.x,p.y-last.y)>4)q.trail.push({x:p.x,y:p.y});
   const far=Math.hypot(p.x-q.x,p.y-q.y);if(far>110||petHides(k)){q.x=p.x;q.y=p.y;q.trail.length=0;q.walk=0;q.rest=null;continue}
+  const foe=petFoe(k,p,q,seen);if(foe){petHunt(k,t,q,foe,dt);continue}
   if(q.rest||far<=PET_GAP){q.trail.length=0;if(!q.rest&&q.calm>.3)q.rest=petRest(p,q);
    const o=q.rest,dx=o?o.x-q.x:0,dy=o?o.y-q.y:0,d=Math.hypot(dx,dy);if(d>1){const v=Math.min(d,60*dt);q.x+=dx*v/d;q.y+=dy*v/d;q.walk+=dt*9;q.still=0;if(Math.abs(dx)>1)q.left=dx<0}else{if(q.walk)q.left=p.x<q.x;q.walk=0;q.still+=dt}continue}
   let go=Math.min(150,60+(far-PET_GAP)*5)*dt;q.still=0;q.walk+=dt*9;
   while(go>0){const a=q.trail[0]||p,dx=a.x-q.x,dy=a.y-q.y,d=Math.hypot(dx,dy);if(Math.abs(dx)>.5)q.left=dx<0;if(d<=go){q.x=a.x;q.y=a.y;go-=d;if(!q.trail.length)break;q.trail.shift()}else{q.x+=dx*go/d;q.y+=dy*go/d;go=0}}}}
 const petPose=(k,q)=>!here(k)||q.still>40?4:q.walk?REDUCED?0:1+(q.walk|0)%2:q.still>1.5?3:0;
 function petItems(g,r,cx,cy,t){const list=[];for(const k in petAt){const q=petAt[k],kind=petOut(k);if(!kind||petHides(k))continue;const x=Math.round(q.x-cx),y=Math.round(q.y-cy);if(x<-20||y<-10||x>VW+20||y>VH+30)continue;
-  list.push({y:q.y-.5,d(){const lv=petLv(k,kind),a=clock-q.trick,show=a<1.2&&!REDUCED,hop=show?Math.abs(Math.sin(a*8))*(lv>=5?9:4)|0:0,left=show&&lv>=5?(a*8|0)%2===1:q.left; /* 5 級以上會轉圈 */
-   g.fillStyle='#00000044';g.fillRect(x-7,y-1,14,3);g.drawImage(petPic(kind,show?0:petPose(k,q),left,lv),x-PET_W/2,y-PET_W+1-hop);
+  list.push({y:q.y-.5,d(){const lv=petLv(k,kind),a=clock-q.trick,show=a<1.2&&!REDUCED,hop=show?Math.abs(Math.sin(a*8))*(lv>=5?9:4)|0:0,left=show&&lv>=5?(a*8|0)%2===1:q.left, /* 5 級以上會轉圈 */
+    b=(clock-q.bitAt)/.25,jab=b<1&&!REDUCED?Math.sin(Math.PI*b)*7*(q.left?-1:1)|0:0; /* 往前撞一下 */
+   g.fillStyle='#00000044';g.fillRect(x-7,y-1,14,3);g.drawImage(petPic(kind,show?0:petPose(k,q),left,lv),x-PET_W/2+jab,y-PET_W+1-hop);
    if(lv>=PET_TOP&&!REDUCED){const n=t*1.4+whoNo(k)%7,i=n|0;g.globalAlpha=1-n%1;r(x-10+i*7%20,y-6-i*11%18,1,3,'#fff1b0');r(x-11+i*7%20,y-5-i*11%18,3,1,'#fff1b0');g.globalAlpha=1}}})}
  return list}
 /* 名字只在自己的寵物按得到、或站在主人旁邊時出現 */
@@ -73,14 +86,14 @@ const petBar=x=>{const l=petLevel(x),top=l>=PET_TOP,a=petNeed(l),b=top?1:petNeed
 function petShot(t,lv,pose=0){const[c,g]=mk(PET_W,PET_W);g.drawImage(petPic(t,pose,false,lv),0,0);return c}
 let petTold=''; /* 剛剛餵了什麼；雲端回來重畫時要留著 */
 function petMenu(note=petTold){petTold=note;const t=petOut(me);if(!t){if(petPageOpen())$('item').close();return}const o=petsOf(me),lv=petLevel(o.p[t]),full=o.p[t]>=PET_FULL,next=Object.keys(PET_GIFT).find(l=>l>lv),pic=petShot(t,lv,3);
- pic.className='px';pic.setAttribute('aria-hidden','true');petCard=el('div',{className:'petCard'},pic,el('div',{},el('b',{textContent:`${PETS[t].n} Lv.${lv}`}),petBar(o.p[t]),el('small',{textContent:next?`${next} 級會${PET_GIFT[next]}`:'配件都拿到了'})));
+ pic.className='px';pic.setAttribute('aria-hidden','true');petCard=el('div',{className:'petCard'},pic,el('div',{},el('b',{textContent:`${PETS[t].n} Lv.${lv}`}),petBar(o.p[t]),el('small',{textContent:petHitText(t,lv)}),el('br'),el('small',{textContent:next?`${next} 級會${PET_GIFT[next]}`:'配件都拿到了'})));
  const feed=Object.entries(TREATS).filter(([k])=>o.s[k]).map(([k,q])=>itemBtn(`餵${q.n}，剩 ${o.s[k]} 份`+(PETS[t].like===k?'（最喜歡）':''),()=>petFeed(k),'go')),others=Object.keys(o.p).filter(k=>k!==t);
  itemPage({n:petName(me,t),c:null},note||(full?'已經長到最大了，還是很喜歡你。':feed.length?'想吃點什麼嗎？':'零食吃完了，櫃檯的「寵物」有賣。'),[petCard],[itemBtn('摸摸',()=>{$('item').close();petPat()}),...(full?[]:feed),itemBtn('取名字',()=>{$('item').close();petCall(t)}),...others.map(k=>itemBtn(`換${petName(me,k)}出門`,()=>{$('item').close();petSwap(k)})),itemBtn('讓寵物休息',()=>{$('item').close();petSwap('none')})]);itemNow=null}
 function petPat(){const q=petAt[me],t=petOut(me);if(!q||!t)return;q.trick=clock;q.still=0;fx.push({text:PETS[t].say[Math.random()*2|0],size:10,color:'#fff',x:q.x,y:q.y-28,vy:-8,life:1.2});for(let i=0;i<3;i++)fx.push({text:'♥',size:9,color:'#ff9fc0',x:q.x-8+i*8,y:q.y-18,vy:-16-i*5,life:.9})}
 const petGain=(t,k)=>Math.round(TREATS[k].x*(PETS[t].like===k?1.5:1));
 async function petFeed(k){const t=petOut(me),o=petsOf(me);if(petBusy||!t||!o.s[k]||o.p[t]>=PET_FULL)return false;const n=petGain(t,k),was=petLevel(o.p[t]);
  const ok=await petSave(v=>{v.s[k]--;v.p[t]=Math.min(PET_FULL,v.p[t]+n)}),lv=petLv(me,t);
- if(petPageOpen())petMenu(ok?(lv>was?`升到 ${lv} 級！${PET_GIFT[lv]||''}`:`好吃！成長值 +${n}`+(PETS[t].like===k?'，最喜歡這個了':'')):'沒有存到，請再試一次');return ok}
+ if(petPageOpen())petMenu(ok?(lv>was?`升到 ${lv} 級！${PET_GIFT[lv]||'打史萊姆更痛了'}`:`好吃！成長值 +${n}`+(PETS[t].like===k?'，最喜歡這個了':'')):'沒有存到，請再試一次');return ok}
 function petCall(t){nameAsk({title:'取名字',text:`大家站在你旁邊時看得到，最多 ${PLATE_LONG} 個字，免費。`,label:'名字',value:petsOf(me).n[t]||'',hold:PETS[t].n,acts:[['就叫這個',v=>petRename(t,v),'go']]})}
 async function petRename(t,s){if(!Object.hasOwn(petsOf(me).p,t))return;const ok=await petSave(v=>{if(s)v.n[t]=s;else delete v.n[t]});toast(ok?`以後就叫${petName(me,t)}`:'名字沒有存到，請再試一次')}
 async function petSwap(t){const ok=await petSave(v=>{v.o=t});if(ok)delete petAt[me];const s=!ok?'沒有存到，請再試一次':t==='none'?'寵物去休息了，到櫃檯的「寵物」可以再帶出來':`${petName(me,t)}跟著你了`;if($('shop').open&&tab==='pet')petSay(s);else toast(s);return ok}
@@ -97,8 +110,8 @@ function treatPic(k){const[c,g]=mk(20,18),r=rect(g);if(k==='a'){r(3,3,14,12,INK)
  else if(k==='b'){r(2,6,13,7,INK);r(3,7,11,5,'#9fb4c8');r(3,7,11,2,'#dfe9f2');r(14,4,4,4,INK);r(14,11,4,4,INK);r(14,7,3,5,INK);r(15,5,2,2,'#9fb4c8');r(15,12,2,2,'#9fb4c8');r(4,8,2,2,INK)}
  else{r(2,3,16,13,INK);r(3,4,14,3,'#dfe3ea');r(3,8,14,7,'#c9484f');r(3,8,14,1,'#ef8f8a');r(7,9,6,5,'#fbf0d2');r(8,10,4,2,'#8a5d39');r(8,4,4,1,'#8e98a3')}return c}
 function petShelf(e){const o=petsOf(me),mine=Object.keys(o.p),left=Object.keys(PETS).filter(t=>!mine.includes(t)),group=(...c)=>el('div',{className:'goods'},...c);
- petNote=el('p',{className:'potionNote',textContent:petWord||'寵物會跟著你走，吃零食就會長大。升級會拿到配件，還會學會表演。'});petNote.setAttribute('role','status');e.append(petNote);
+ petNote=el('p',{className:'potionNote',textContent:petWord||'寵物會跟著你走，還會幫你打你打過的史萊姆。吃零食就會升級，打得更痛，也會拿到配件。'});petNote.setAttribute('role','status');e.append(petNote);
  if(mine.length)e.append(el('h3',{textContent:'我的寵物，點一下換誰出門'}),group(...mine.map(t=>tile(petShot(t,petLevel(o.p[t]),t===o.o?0:4),`${petName(me,t)} Lv.${petLevel(o.p[t])}`,t===o.o?'跟著你':'休息中',()=>petSwap(t===o.o?'none':t),t===o.o))),
   el('h3',{textContent:'零食，走到寵物旁邊就能餵'}),el('div',{className:'roomPick'},...[1,5].map(n=>pressed(el('button',{type:'button',textContent:`一次買 ${n} 份`,onclick(){treatLot=n;const y=e.scrollTop;stock();e.scrollTop=y}}),treatLot===n))),
   group(...Object.entries(TREATS).map(([k,q])=>{const like=mine.filter(t=>PETS[t].like===k).map(t=>petName(me,t));const b=tile(treatPic(k),`${q.n}，有 ${o.s[k]} 份`,q.p*treatLot,()=>buyTreat(k));b.append(el('span',{className:'hint',style:'margin:0',textContent:like.length?`${like.join('、')}最喜歡`:`成長值 ${q.x}`}));return b})));
- if(left.length)e.append(el('h3',{textContent:mine.length?'再帶一隻回家':'帶一隻回家'}),group(...left.map(t=>tile(petShot(t,1),PETS[t].n,PETS[t].p,()=>buyPet(t)))))}
+ if(left.length)e.append(el('h3',{textContent:mine.length?'再帶一隻回家':'帶一隻回家'}),group(...left.map(t=>{const b=tile(petShot(t,1),PETS[t].n,PETS[t].p,()=>buyPet(t));b.append(el('span',{className:'hint',style:'margin:0',textContent:petHitText(t,1)}));return b})))}

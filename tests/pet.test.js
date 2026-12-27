@@ -26,6 +26,17 @@ const words = "$('shelf').children.map(function f(e){return typeof e==='string'?
     await wait("buyTreat('c',5)"); await wait("buyTreat('c',5)"); await wait("buyTreat('c',5)"); await wait("buyTreat('c',5)"); for (let i = 0; i < 20; i++) await wait("petFeed('c')"); t(m('最高 10 級'), r("petLv(me,'cat')+','+petsOf(me).p.cat"), '10,1350'); t(m('吃飽了不浪費零食'), r('petsOf(me).s.c'), 2); r('step(3)'); t(m('畫得出來'), r('(render(),true)'));
     t(m('能力沒有變'), r('[0,1,2,3].map(i=>stat(me,i)).join()'), r('ABILITY[roleOf(me)].slice(0,4).join()')); }
 
+  /* 幫忙打怪。史萊姆固定在 (20*T, 36*T)，血很多，不會先被打倒 */
+  for (const [role, who] of [['kucha', '@晴老師'], ['lulu', '@阿明']]) { const { g, r, wait } = start(role, who), m = s => who + ' ' + s;
+    await wait("buyPet('leopard')"); r("globalThis.foe=(x=20*T,y=36*T)=>{const o=slime(2);path[2]={...path[2],stuck:[x,y],till:clock+99};return slime(2)};globalThis.tough={...SORT.green,hp:500};globalThis.hurtOne=(n=1)=>{const o=foe();strike(o,n);wounds[2].sort=tough;wounds[2].hp=500};globalThis.stay=n=>{for(let i=0;i<n;i++){stir();safe=clock+9;step(1,false)}}");
+    r('S.x=18*T;S.y=36*T;foe();stay(120)'); t(m('沒打過的不會去打'), r('wounds[2]===undefined&&Object.keys(wounds).length'), 0);
+    r('hurtOne();stay(100)'); t(m('打過的會去幫忙'), r('wounds[2].hp<500')); t(m('傷害照寵物的等級'), r("(()=>{const n=(500-wounds[2].hp)/petHit('leopard',1);return n>=1&&n<=4&&Math.abs(n-Math.round(n))<.01})()")); t(m('站在史萊姆旁邊'), r('Math.abs(petAt[me].x-20*T)<=20&&Math.abs(petAt[me].y-36*T)<=20'));
+    r("W.pets[me]={...W.pets[me],p:{leopard:PET_FULL}};globalThis.h0=wounds[2].hp;stay(50)"); t(m('升級打得更痛'), r("h0-wounds[2].hp>=petHit('leopard',10)-.01&&petHit('leopard',10)>petHit('leopard',1)*2"));
+    for (const [name, on, off] of [['倒下時', 'S.z=true;deadAt=clock', 'S.z=false;hp=full()'], ['開著視窗時', "show('team')", "$('team').close()"], ['沒把寵物帶出來時', "globalThis.p0=W.pets[me];W.pets[me]={...p0,o:'none'}", 'W.pets[me]=p0']]) { r(`hurtOne();${on};globalThis.h0=wounds[2].hp;stay(60)`); t(m(name + '不打'), r('wounds[2].hp-h0'), 0); r(off); }
+    r('S.x=18*T;S.y=36*T;hurtOne();globalThis.h0=wounds[2].hp;for(let i=0;i<15*30;i++){foe();wounds[2].t=clock;step(1,false)}globalThis.h1=wounds[2].hp;for(let i=0;i<90;i++){foe();wounds[2].t=clock;step(1,false)}'); t(m('主人發呆就不打，不能掛著賺錢'), r('dozing()&&wounds[2].hp===h1'));
+    r('stir();hurtOne();S.x=8*T;stay(5);globalThis.h0=wounds[2].hp;stay(60)'); t(m('主人走遠就回來'), r('wounds[2].hp===h0&&Math.hypot(petAt[me].x-S.x,petAt[me].y-S.y)<40'));
+    r('S.x=18*T;S.y=36*T;stay(5);hurtOne();wounds[2].hp=1;wounds[2].sort=SORT.green;money=0;globalThis.x0=xpOf(me)'); g.writes.length = 0; r('stay(90)'); t(m('寵物打倒的也有錢和經驗'), r('money>0&&xpOf(me)>x0')); t(m('只寫一次打倒'), g.writes.filter(w => w[0] === 'world/slimes/s2').length, 1); r('step(2)'); }
+
   /* 沒存到：錢還回來，什麼都沒變 */
   { const { r, wait } = start(); r('globalThis.commit0=commit;commit=async()=>{throw 0}'); t('買寵物沒存到', await wait("buyPet('cat')"), false); t('錢還在、沒有寵物', r("money+petOut(me)+Object.keys(petsOf(me).p).length"), '50000'); r('commit=commit0'); await wait("buyPet('cat')"); await wait("buyTreat('b')");
     r('globalThis.put0=put;put=async()=>{throw 0}'); t('餵的時候沒存到', await wait("petFeed('b')"), false); t('零食還在', r('petsOf(me).s.b+petsOf(me).p.cat'), 1); r('put=put0'); r('petBusy=true'); t('上一件還沒存好就等一下', await wait("petFeed('b')"), false); r('petBusy=false'); }
@@ -33,6 +44,7 @@ const words = "$('shelf').children.map(function f(e){return typeof e==='string'?
   /* 別人的寵物：位置自己算、升級看得到、亂寫的資料不會壞掉 */
   { const { r } = start(); r("globalThis.K='@小華';globalThis.other=(x,y,on=true)=>{W.people[K]={x,y,d:0,on,s:1,at:srv(),r:'mama'};crowd(K)};S.x=21.5*T;S.y=13*T;other(23*T,13*T);patch('/pets/'+K,{o:'shiba',p:{shiba:29},n:{shiba:'<b>旺財'}});step(3)"); t('看得到別人的寵物', r('petItems(cv,rect(cv),VX,VY,0).length'), 1); t('別人的寵物按不到', r('petNear()'), null);
     r('other(23*T+60,13*T);step(40)'); t('跟著別人走', r('{const d=Math.hypot(petAt[K].x-P[K].x,petAt[K].y-P[K].y);petAt[K].x>23*T+20&&d<40}')); r("fx.length=0;patch('/pets/'+K,{o:'shiba',p:{shiba:30}})"); t('升級時看得到', r("fx.some(f=>f.text&&f.text.includes('Lv.2'))")); r("fx.length=0;patch('/pets/'+K,{o:'shiba',p:{shiba:30},s:{a:3}})"); t('買零食不會放煙火', r('fx.length'), 0);
+    r("other(20*T,36*T);step(3);path[2]={...path[2],stuck:[21*T,36*T],till:clock+99};P[K].sw=clock;fx.length=0;step(40)"); t('別人的寵物跟著主人打', r('petAt[K].bitAt>0&&Math.abs(petAt[K].x-21*T)<30')); t('但是不會在我這邊扣血', r('Object.keys(wounds).length+fx.length'), 0);
     r('other(23*T,13*T,false);step(3)'); t('主人睡著，寵物也睡', r('petPose(K,petAt[K])'), 4); r('S.x=22.5*T;S.y=13*T;step(120)'); t('站在主人旁邊看得到名字', r("nearWho()===K&&(render(),!petTagEl.hidden&&petTagEl.textContent)"), '柴犬 Lv.2');
     for (const v of ['5', '"x"', 'null', '{o:"dragon",p:{dragon:5}}', '{o:"cat",p:{cat:"9"}}', '{o:"constructor",p:{constructor:1}}', '{o:"cat"}', '{o:"cat",p:{cat:1},n:{cat:5},s:{a:-4,b:1e9}}', '{o:"cat",p:5,n:7,s:"q"}']) t('亂寫的寵物 ' + v, r(`(patch('/pets/'+K,${v}),step(2),render(),petOut(K)===''||petOut(K)==='cat'&&petsOf(K).s.a===0&&petsOf(K).s.b===99&&petName(K,'cat')==='橘貓')`));
     r("goneFrom(K);step(2)"); t('人不在了，寵物也不在', r('petAt[K]===undefined')); }
