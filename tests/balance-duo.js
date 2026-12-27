@@ -7,6 +7,7 @@
      node tests/balance-duo.js guard      1 級新手（完全不躲）和 4 個 10 級的人一起打
      node tests/balance-duo.js crowd      大家同一級、一起打（躲一半）：1、2、4、8、11 個人時，每人每分鐘賺多少、升多快。
                                           預設跑 1 級和 20 級；LV=10 只跑 10 級，N=1,4 只跑這幾種人數
+     PET=leopard:10 node tests/balance-duo.js crowd   每個人都帶著 10 級的石虎
      TUNE='SORT.horn.bite=8' node tests/balance-duo.js   先改幾個數字試算，不用動遊戲的檔案
    括號裡是「還不到 5 級時死的次數」：練到 5 級之後，就算沒有朋友也會自己引來長角的。
    兩支手機各跑一份完整的遊戲，被打倒的史萊姆晚 0.1 秒送到，太早重複打倒會被拒絕，和雲端規則一樣。
@@ -14,7 +15,7 @@
 'use strict';
 const path = require('path'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const load = require(path.join(path.resolve(process.env.GAME || path.join(__dirname, '..')), 'tests/game.js'));
-const MIN = 6, TIMES = +process.env.TIMES || 6, LV = +process.env.LV || 10, WHO1 = '@新手', WHO2 = '@高手';
+const PET = process.env.PET && process.env.PET.split(':'), MIN = 6, TIMES = +process.env.TIMES || 6, LV = +process.env.LV || 10, WHO1 = '@新手', WHO2 = '@高手';
 /* 每 4 格想一次：走到最近的史萊姆旁邊一直打。dodge 是躲開的機率。和 balance.js 的假玩家一樣 */
 const BOT = `globalThis.dead=globalThis.young=0;globalThis.was=false;globalThis.turn=0;globalThis.bot=(n,dodge)=>{if(S.z&&!was){dead++;if(levelOf(me)<5)young++}was=S.z;if(n%4)return;joy.x=joy.y=0;held=false;if(S.z)return;
   if(onLand()){joy.x=clamp((496-S.x)/8,-1,1);joy.y=Math.abs(S.x-496)<9?-1:0;return}if(S.y<470){joy.x=clamp((336-S.x)/8,-1,1);joy.y=1;return}
@@ -32,7 +33,7 @@ async function together({ team, seed }) {
   const phones = team.map((q, i) => { const g = load({ seed }); g.run(`${process.env.TUNE || ''};${BOT}for(let i=0;i<${i * 7};i++)Math.random();
       globalThis.TEAM=${JSON.stringify(team)};TEAM.forEach((q,i)=>{P['@人'+i]={r:q.k,x:336,y:528,tx:336,ty:528,dir:0,walk:0,on:true,at:srv(),v:20};const v={x:xpFor(q.lv-1),a:0,b:0,c:0};let left=q.lv-1;for(const j of[jobOf(q.k).use,2]){const n=Math.min(left,GROW.each);v['abc'[j]]=n;left-=n}left=q.lv-1;for(const s of[0,2,1])if(q.lv>=UNLOCK[s]){const n=Math.min(left,TRAIN.most);v['efg'[s]]=n;left-=n}W.levels['@人'+i+'_'+q.k]=v});
       globalThis.pals=a=>a.forEach((q,i)=>{const p=P['@人'+i];if(p!==S){Object.assign(p,q,{on:true,at:srv()});const v=W.levels['@人'+i+'_'+TEAM[i].k];if(v)v.x=q.xp}});
-      join('${q.k}','@人${i}');S.x=${200 + i * 29};S.y=528;money=0;globalThis.had=xpOf(me)`); return { g, read: 0 }; }), sync = share(phones);
+      join('${q.k}','@人${i}');${PET ? `W.pets[me]={o:'${PET[0]}',p:{${PET[0]}:petNeed(${+PET[1] || 1})}};` : ''}S.x=${200 + i * 29};S.y=528;money=0;globalThis.had=xpOf(me)`); return { g, read: 0 }; }), sync = share(phones);
   for (let n = 0; n < MIN * 60 * 30; n++) { phones.forEach((p, i) => p.g.run(`step(1,false);bot(${n},${team[i].dodge})`)); sync(n);
     if (n % 10 === 0) for (let i = 0; i < 4; i++) await null; /* 讓等級存檔的那一筆送完，才會存下一筆 */
     if (n % 5 === 0) { const a = '[' + phones.map(p => p.g.run('JSON.stringify({x:S.x,y:S.y,tx:S.x,ty:S.y,z:S.z||false,xp:xpOf(me)})')).join() + ']'; for (const p of phones) p.g.run(`pals(${a})`); } }

@@ -76,6 +76,7 @@ grep -n "partyNow" docs/shared.md
 | `deskAt(x,y,f)`、`deskUp(f,x,y)`、`f.on` | core/map.js | 這一格的桌子、小東西放在桌上時圖要往上幾點、這件東西現在放在哪張桌子上（沒有是 `null`）。小東西是 `GOODS` 的 `tiny`，桌子是 `top` |
 | `WARES` | house/shop.js | 櫃檯「家具」的分類。新的家具要放進其中一類，`npm test` 會檢查 |
 | `petOut(k)`、`petName(k,t)`、`petLv(k,t)` | house/pet.js | 這個人帶著哪一種寵物（沒有是空字串）、名字、等級。`k` 是人，`t` 是種類。位置在 `petAt[k]` |
+| `petHit(t,lv)` | house/pet.js | 某種寵物在某一級打一下多痛 |
 | `STAFF` | house/counter.js | 櫃檯人員在 `BUB`、`cues` 裡的代號。不是人也不是角色，不會傳到雲端 |
 
 ## 聊天、派對、小案件、閒晃（js/social/）
