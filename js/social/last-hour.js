@@ -82,8 +82,8 @@ function eveLook(id){if(!eveFree()||!caseFree())return;if(id==='camera')return e
 function eveSpend(n){const o=eveNow();o.min=Math.min(EVE_LAST,o.min+n);if(o.round===3&&!o.late&&o.min>=EVE_LATE)o.step='late';else if(o.min>=EVE_LAST)eveClose();eveSave()}
 function eveBell(was){const o=eveNow(),m=Object.keys(EVE_BELL).find(m=>was<m&&o.min>=m);if(m)toast(EVE_BELL[m]);return!!m}
 function eveClose(){const o=eveNow();o.min=EVE_LAST;eveGo(o.round===3?o.late?'last':'late':o.round===2&&!o.act?'act':'table')}
-/* 這一輪還沒看的東西，LuLu 會先收進線索本，所以重要的線索不會錯過。還沒出現的不收 */
-const eveSweep=()=>{const o=eveNow();eveGet(...Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r<=o.round&&(EVE_CLUE[id].from||0)<=o.min))};
+/* 這一輪還沒看的東西，LuLu 會先收進線索本，所以重要的線索不會錯過 */
+const eveSweep=()=>eveGet(...Object.keys(EVE_CLUE).filter(id=>EVE_CLUE[id].r<=eveNow().round));
 
 /* ───────── 流程 ───────── 沒有視窗開著時，eveTick 會照 step 往下演。演到一半按 Esc 就跳過這一段；重新整理會從這一段的開頭再來 */
 let eveAfter=null,eveHold=0,eveFlash=-9,eveShown='';
@@ -137,7 +137,7 @@ const EVE_STEP={
  back(o){const turn=dark=>eveRewind(dark?-EVE_FADE:0,()=>{eveSweep();o.round=Math.min(3,o.round+1);o.lap++;o.min=0;eveGo('wake');eveMen(true)});if(o.round<3)eveRoundEnd(o,()=>turn(true));else turn(false)},
  wake:()=>eveRun(EVE_SCENE.back,()=>eveGo('env')),
  late:o=>eveRun(EVE_SCENE.late,()=>{o.min=Math.max(o.min,EVE_LATE);eveSweep();eveGet('video','unlock','album','invite');o.late=true;eveGo('free')}),
- last:()=>eveRun(EVE_SCENE.last,()=>{eveSweep();eveGo('fear')}),fear:()=>evePage('fear'),
+ last:()=>eveRun(EVE_SCENE.last,()=>eveGo('fear')),fear:()=>evePage('fear'),
  sigh:o=>eveRun([['zirou','你最怕明年發生什麼事？'],[o.fear||'mama',EVE_FEAR[o.fear||'mama'][0]],['zirou',EVE_FEAR[o.fear||'mama'][1]],...EVE_SCENE.sigh],()=>eveGo('vote')),
  vote:()=>evePage('vote'),
  hit:()=>eveRun([['lulu',`……沒錯。錨點是${CAST[EVE_ANCHOR].n}。`],['lulu','那麼，是為什麼？汝只能說一次。']],()=>eveGo('why')),why:()=>evePage('why'),
@@ -258,15 +258,11 @@ const eveLegs=(r,x,y)=>{r(x-1,y-14,2,13,INK);r(x-5,y-2,2,2,INK);r(x-4,y-5,2,3,IN
 const EVE_ART={
  camera(r,x,y){eveLegs(r,x,y);r(x-7,y-23,14,10,INK);r(x-6,y-22,12,8,'#4a5568');r(x-3,y-21,6,6,'#0f1a2b');r(x-2,y-20,4,4,'#8fd0ff');r(x-4,y-25,5,2,INK);r(x+3,y-22,2,2,'#f0c96d')},
  tablet(r,x,y){eveLegs(r,x,y);r(x-8,y-25,16,12,INK);r(x-7,y-24,14,10,'#5aa8d8');r(x-5,y-22,6,2,'#fff');r(x-5,y-19,9,1,'#d9f2ff')},
- easel(r,x,y){r(x-7,y-3,2,3,'#6d4a30');r(x+5,y-3,2,3,'#6d4a30');r(x-1,y-28,2,26,'#6d4a30');r(x-10,y-25,20,17,INK);r(x-9,y-24,18,15,'#23406b');r(x-9,y-15,18,6,'#3a6fa0');r(x+3,y-22,3,3,'#ffe9a8');for(let i=0;i<6;i++)r(x-7+i*2,y-14+i%2,2,3,['#d9566b','#f0c96d','#6fcf6a','#fff','#b58ae0','#ff9d5c'][i])},
  memo(r,x,y){r(x-6,y-9,12,9,'#00000055');r(x-6,y-11,12,10,INK);r(x-5,y-10,10,8,'#fbf0d2');for(const i of[0,2,4])r(x-4,y-9+i,i===4?4:8,1,'#7a6a55');r(x+2,y-5,2,2,INK)},
  phone(r,x,y){r(x-4,y-13,8,13,INK);r(x-3,y-12,6,10,'#6fcf9a');r(x-2,y-8,2,1,'#fff');r(x,y-9,1,3,'#fff');r(x+1,y-7,2,1,'#fff')},
- remote(r,x,y){r(x-4,y-13,1,5,INK);r(x+3,y-13,1,5,INK);r(x-8,y-9,16,9,INK);r(x-7,y-8,14,7,'#6b7684');r(x-5,y-6,3,3,'#1c2430');r(x+2,y-6,3,3,'#1c2430');r(x-1,y-7,2,2,'#ff6a6a')},
  bag(r,x,y){r(x-7,y-13,14,13,INK);r(x-6,y-12,12,11,'#d9a05f');r(x-6,y-12,12,2,'#b97f41');r(x-3,y-16,6,4,INK);r(x-2,y-15,4,3,'#1d2a3d');r(x-4,y-8,8,5,'#fff');r(x-3,y-6,6,1,'#e0555f')},
- poster(r,x,y){r(x-8,y-24,16,22,INK);r(x-7,y-23,14,20,'#f6e7c1');r(x-5,y-20,10,3,'#8e98a3');r(x-6,y-19,12,1,'#e0555f');for(let i=0;i<5;i++)r(x-5+i*2,y-12+i%2,2,4,['#d9566b','#5aa8d8','#6fcf6a','#f0c96d','#b58ae0'][i]);r(x-3,y-15,6,2,'#e0555f')},
  ticket(r,x,y){r(x-8,y-9,16,8,INK);r(x-7,y-8,14,6,'#eaf6ff');r(x-7,y-8,14,2,'#3a7bc0');r(x+3,y-8,1,6,'#9fb2c8');r(x-5,y-5,6,1,'#5b6b7d')},
- ledger(r,x,y){r(x-8,y-11,16,11,INK);r(x-7,y-10,7,8,'#fff');r(x,y-10,7,8,'#f0ead8');for(const i of[0,2,4]){r(x-6,y-9+i,4,1,'#7a6a55');r(x+1,y-9+i,4,1,'#7a6a55');r(x+5,y-9+i,1,1,INK)}},
- makeup(r,x,y){r(x-7,y-9,14,9,INK);r(x-6,y-8,12,7,'#d98ab0');r(x-6,y-5,12,1,'#f0c96d');r(x-1,y-14,4,6,INK);r(x,y-13,2,5,'#f0c96d');r(x+5,y-12,1,1,'#fff6d0');r(x-5,y-12,1,1,'#fff6d0')}
+ ledger(r,x,y){r(x-8,y-11,16,11,INK);r(x-7,y-10,7,8,'#fff');r(x,y-10,7,8,'#f0ead8');for(const i of[0,2,4]){r(x-6,y-9+i,4,1,'#7a6a55');r(x+1,y-9+i,4,1,'#7a6a55');r(x+5,y-9+i,1,1,INK)}}
 };
 function eveItems(g,r,cx,cy){if(!eveOn())return[];return eveThings().map(q=>({y:q.y,d(){const x=Math.round(q.x-cx),y=Math.round(q.y-cy);r(x-7,y-1,14,2,'#00000044');EVE_ART[q.art](r,x,y)}}))}
 /* 睡著的呱呱：躺下來，頭上有 Z */
