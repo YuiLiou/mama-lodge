@@ -322,6 +322,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 故事模式「最後一小時」（js/social/last-hour.js）：畫面上只留線索本、頻道、音樂、首頁和小地圖 */
 #view.story~#hud :is(#shopBtn,#noteBtn,#feedBtn),#view.story~:is(#skills,#potions,#xpBar){display:none}
 #eveBtn{pointer-events:auto;min-height:44px;max-width:100%;padding:0 14px;border:2px solid var(--gold);background:#0f1a2bec;color:var(--gold);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+#eveBtn>*{display:block}#eveBtn small{margin-top:1px;color:var(--ink,#fff);font-size:.88rem}#eveBtn{padding-block:5px;text-align:left}
 #leftSide.story{top:calc(68px + env(safe-area-inset-top))}#leftSide.story>:not(#eveBtn){display:none!important}
 /* 時間重來的黑畫面：蓋住遊戲和所有按鈕，視窗和對話框還是在上面 */
 #eveDark{position:fixed;inset:0;z-index:90;display:grid;place-content:center;justify-items:center;gap:10px;background:#000;touch-action:none}#eveDark[hidden]{display:none}#eveDark b{color:var(--gold);font-size:clamp(3.4rem,18vmin,6rem);line-height:1;font-variant-numeric:tabular-nums}#eveDark span{min-height:1.6em;font-size:1.2rem;font-weight:700}
@@ -341,7 +342,8 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .eveList{display:grid;grid-template-columns:5.5em minmax(0,1fr);margin:0 0 10px;border:2px solid #26364f}.eveList dt,.eveList dd{margin:0;padding:8px 10px;border-top:2px solid #26364f;line-height:1.5}.eveList dt{color:var(--gold);font-weight:700}.eveList :is(dt:first-of-type,dd:first-of-type){border-top:0}
 .eveFold{margin:0 0 8px}.eveFold>button{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;width:100%;min-height:48px;padding:8px 34px 8px 12px;border:2px solid var(--line);background:#0f1a2b;text-align:left;line-height:1.4;position:relative}.eveFold>button::after{content:'▾';position:absolute;right:12px;top:50%;translate:0 -50%;color:var(--gold)}.eveFold>button[aria-expanded=true]::after{content:'▴'}.eveFold b{color:var(--gold)}.eveFold span:empty{display:none}.eveFold .evePaper{margin:0}
 .eveFolk .eveFold{flex:1 0 100%;margin:0}.eveFolk .eveFold>button{min-height:44px;padding-block:4px}.eveFolk .eveFold ul{margin-top:6px}
-.eveTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}.eveTabs button{min-height:44px;padding:0 4px;border:2px solid var(--line);background:#0f1a2b;font-weight:700}.eveTabs [aria-pressed=true]{border-color:var(--gold);background:#3a3420;color:var(--gold)}
+.eveMatch{margin:0 0 12px;padding:8px 12px 8px 1.8em;border:2px solid #26364f;background:#0f1a2b;line-height:1.5}.eveMatch li{padding:2px 0}
+.eveTabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}.eveTabs button{min-height:44px;padding:0 4px;border:2px solid var(--line);background:#0f1a2b;font-weight:700}.eveTabs [aria-pressed=true]{border-color:var(--gold);background:#3a3420;color:var(--gold)}
 .eveFolk li{flex-wrap:wrap}.eveFolk ul{flex-basis:100%;margin:0;padding:0 0 4px 1.2em;line-height:1.5}.eveFolk ul li{display:list-item;padding:2px 0;border:0}.eveFolk .none{list-style:none;margin-left:-1.2em;color:var(--mute)}.eveFolk .off ul{opacity:.5}
 #eve .who .casePick{grid-template-columns:repeat(3,1fr)}.one .casePick{grid-template-columns:1fr}.one .casePick button{padding:8px 12px}#eve .eveQ{padding:12px 14px;border-left:5px solid var(--gold);background:#0f1a2b;font-weight:700}#eve .eveWarn{padding:10px 12px;border:2px solid #ff8a80;color:#ffc9c4;font-weight:700}.eveCard{width:min(100%,480px)}
 @media(min-width:560px){#eve .who .casePick{grid-template-columns:repeat(5,1fr)}}
