@@ -11,13 +11,13 @@ const EVE_BELL={20:'23:20，無人機起飛了。客廳角落多了一台平板'
 const EVE_IDS=[...Object.keys(EVE_CLUE),...EVE_WHO.flatMap(r=>EVE_ASK[r].map(q=>q.id))],EVE_RANKS=['again','star'];
 
 /* ───────── 進度 ───────── {on 正在玩, was 原本的角色, round 第幾輪, lap 今晚第幾次, min 23 點幾分, step 演到哪裡, late 排除輪開始了沒, got 有哪些線索和證詞,
-   off 劃掉誰, act 第二輪做了什麼 [提案, 結果], miss 第一題答錯幾次, says 第二題選誰, fear 紫柔替我問了誰, vote [錨點, 共犯], why 動機說對了沒, tries 指認失敗幾次, end 這次的結局, best 最好的結局} */
+   off 劃掉誰, act 第二輪做了什麼 [提案, 結果], says 第二題選誰, fear 紫柔替我問了誰, vote [錨點, 共犯], why 動機說對了沒, tries 指認失敗幾次, end 這次的結局, best 最好的結局} */
 let eveBook=null;
 function eveLoad(){if(eveBook&&eveBook.k===me)return eveBook;const o=obj(obj(store.get().eve)[me]),int=(v,a,b)=>Number.isInteger(v)?clamp(v,a,b):a,who=v=>EVE_WHO.includes(v)?v:'',list=(v,ok)=>Array.isArray(v)?ok.filter(id=>v.includes(id)):[],vote=Array.isArray(o.vote)?o.vote:[];
  /* 可以直接公布真相的那一版（2026-12-27 當天）：結局演到一半、但不是自己猜出來的，回到「猜錯了」那一頁 */
  if(['end','truth','wish','fin'].includes(o.step)&&!Object.hasOwn(EVE_END,o.end))o.step='lost';
  return eveBook={k:me,o:typeof o.step==='string'&&(o.step==='free'||o.step==='done'||Object.hasOwn(EVE_STEP,o.step))?{on:o.on===true&&o.step!=='done',was:isRole(o.was)?o.was:'kucha',round:int(o.round,1,3),lap:int(o.lap,8,999),min:int(o.min,0,EVE_LAST),step:o.step,late:o.late===true,got:list(o.got,EVE_IDS),off:list(o.off,EVE_WHO),
-  act:Array.isArray(o.act)&&o.act.length===2&&o.act.every(s=>typeof s==='string')?o.act:null,miss:int(o.miss,0,9),says:who(o.says),fear:who(o.fear),vote:[who(vote[0]),who(vote[1])],why:o.why===true||o.end==='near',tries:int(o.tries,0,999),end:Object.hasOwn(EVE_END,o.end)?o.end:'',best:Object.hasOwn(EVE_END,o.best)?o.best:''}:null}}
+  act:Array.isArray(o.act)&&o.act.length===2&&o.act.every(s=>typeof s==='string')?o.act:null,says:who(o.says),fear:who(o.fear),vote:[who(vote[0]),who(vote[1])],why:o.why===true||o.end==='near',tries:int(o.tries,0,999),end:Object.hasOwn(EVE_END,o.end)?o.end:'',best:Object.hasOwn(EVE_END,o.best)?o.best:''}:null}}
 const eveNow=()=>playing?eveLoad().o:null;
 function eveOn(){const o=eveNow();return!!o&&o.on}
 const eveFree=()=>eveOn()&&eveNow().step==='free';
@@ -33,7 +33,7 @@ const evePart=o=>o.round===3&&o.late?'late':'r'+o.round;
 /* ───────── 開始和離開 ───────── */
 function eveBegin(fresh){if(eveOn()||caseOn()||roleBlock()||!playing)return;const was=roleOf(me),old=eveLoad().o;
  if(was!=='kucha'&&!changeRole('kucha'))return;
- eveBook.o=fresh||!old||old.step==='done'?{on:true,was,round:1,lap:8,min:0,step:'open',late:false,got:[],off:[],act:null,miss:0,says:'',fear:'',vote:['',''],why:false,tries:0,end:'',best:old?old.best:''}:{...old,on:true,was};
+ eveBook.o=fresh||!old||old.step==='done'?{on:true,was,round:1,lap:8,min:0,step:'open',late:false,got:[],off:[],act:null,says:'',fear:'',vote:['',''],why:false,tries:0,end:'',best:old?old.best:''}:{...old,on:true,was};
  eveMenAt='';eveShown='';eveAfter=null;eveNight=eveIntro=null;eveSave()}
 function eveLeave(){const o=eveNow();if(!o)return;o.on=false;eveSave();eveAfter=null;eveNight=eveIntro=null;for(const id of ['eve','eveOpen'])if($(id).open)$(id).close();if(o.was!=='kucha')changeRole(o.was)}
 
@@ -169,7 +169,7 @@ $('eveBtn').onclick=()=>{if(eveOn()&&caseFree()&&!eveAfter&&!eveNight)evePage('b
 MENUS.push('eve');
 let eveView='',eveWith='',eveClueAt='',eveFaqAt=0,eveTab='clue',evePick={},eveBack='',eveOpenAt=-9;
 /* 剛跳出來的 0.25 秒內不算，免得連點對話時不小心選到。重畫時記得焦點在第幾顆 */
-function evePage(view,keep){if(!keep&&(eveView!==view||!$('eve').open))evePick={};eveView=view;eveOpenAt=clock;$('eveNote').textContent='';evePaint();if(!$('eve').open)show('eve');$('eve').scrollTop=0;const b=$('eve').querySelectorAll('button:not([disabled])')[0];if(b)b.focus()}
+function evePage(view,keep){if(!keep&&(eveView!==view||!$('eve').open))evePick={};eveView=view;eveOpenAt=clock;$('eveNote').textContent=view==='table'&&evePick.tell||'';evePaint();if(!$('eve').open)show('eve');$('eve').scrollTop=0;const b=$('eve').querySelectorAll('button:not([disabled])')[0];if(b)b.focus()}
 const eveBtn=(text,fn,cls='alt')=>itemBtn(text,()=>{if(clock-eveOpenAt>=.25)fn()},cls),eveShut=(text='關閉',cls='go')=>eveBtn(text,()=>$('eve').close(),cls);
 function evePaint(){const o=eveNow(),spots=()=>[...$('eve').querySelectorAll('button')],was=spots().indexOf(document.activeElement),[title,body,acts]=EVE_PAGE[eveView](o);
  $('eveTitle').textContent=title;const t=$('eveTime');t.hidden=!eveOn();t.textContent=eveOn()?eveClock(o.min):'';$('eveBody').replaceChildren(...body);$('eveActs').replaceChildren(...acts);
@@ -179,9 +179,9 @@ const eveList=rows=>el('dl',{className:'eveList'},...rows.flatMap(([a,b])=>[el('
 const eveStack=(...b)=>el('div',{className:'eveStack'},...b);
 /* 線索本的一條：先看到標題和一行重點，按下去才看全文 */
 const eveOpened=new Set,eveFold=(id,title,line,full)=>{const on=eveOpened.has(id),b=el('button',{type:'button',onclick(){if(!eveOpened.delete(id))eveOpened.add(id);evePaint()}},el('b',{textContent:title}),el('span',{textContent:line}));b.setAttribute('aria-expanded',String(on));return el('div',{className:'eveFold'},b,...(on?[full]:[]))};
-/* 選一個人；not 是不能選的 */
+/* 選一個人；not 是不能選的。eveChoose 的 bad 是已經答錯、不能再選的 */
 const eveFaces=(key,title,not='')=>eveChoose(key,title,EVE_WHO.filter(r=>r!==not).map(r=>[r,caseFace(r),el('span',{textContent:CAST[r].n}),...(eveNow().off.includes(r)?[el('small',{textContent:'劃掉了'})]:[])]),'who');
-const eveChoose=(key,title,list,cls='')=>el('section',{className:cls},eveH(title),el('div',{className:'casePick'},...list.map(([v,...kids])=>{const b=el('button',{type:'button',onclick(){evePick[key]=v;evePaint()}},...kids);b.setAttribute('aria-pressed',String(evePick[key]===v));return b})));
+const eveChoose=(key,title,list,cls='',bad=[])=>el('section',{className:cls},eveH(title),el('div',{className:'casePick'},...list.map(([v,...kids])=>{const b=el('button',{type:'button',onclick(){evePick[key]=v;evePaint()}},...kids);b.setAttribute('aria-pressed',String(evePick[key]===v));b.disabled=bad.includes(v);return b})));
 /* 要回答問題時翻線索本，先看比對 */
 const eveToBook=()=>eveBtn('翻線索本',()=>{eveBack=eveView;eveTab='match';evePage('book',true)});
 const eveSend=(text,ok,fn)=>Object.assign(eveBtn(text,fn,'go'),{disabled:!ok});
@@ -229,7 +229,7 @@ const EVE_PAGE={
   if(k==='other')return['改變今晚的一件事',[eveStack(...EVE_OTHER.map(([a,b])=>eveBtn(a,pick(a,b,false))))],[back]];
   if(k)return[k==='follow'?'要跟蹤誰？':'要看誰的手機？',[el('div',{className:'who'},el('div',{className:'casePick'},...EVE_WHO.map(r=>{const b=eveBtn('',pick(k==='follow'?`跟蹤${CAST[r].n}`:`看${CAST[r].n}的手機`,(k==='follow'?EVE_FOLLOW:EVE_PHONE)[r],k==='follow'));b.className='';b.textContent='';b.append(caseFace(r),el('span',{textContent:CAST[r].n}));return b})))],[back]];
   return['一起行動',[eveP('改變今晚的一件事。只有一次。'),eveStack(eveBtn('跟蹤某個人',()=>{evePick={kind:'follow'};evePaint()},'go'),eveBtn('看某個人的手機',()=>{evePick={kind:'phone'};evePaint()},'go'),eveBtn('別的辦法',()=>{evePick={kind:'other'};evePaint()},'go'))],[o.step==='act'?eveBtn('什麼都不改變',eveDone(()=>{o.act=['什麼都沒做','今晚跟上一輪一模一樣。'];eveGo('table')})):eveShut('再想想','alt')]]},
- table(o){const q=EVE_TABLE[o.round-1],p=evePick.a;if(o.round===1)return['圓桌討論',[eveP(q.q,'eveQ'),eveChoose('a','',q.pick.map((s,i)=>[i,el('span',{textContent:s})]),'one')],[eveSend('就是這樣',Number.isInteger(p),()=>eveTable(p)),eveToBook()]];
+ table(o){const q=EVE_TABLE[o.round-1],p=evePick.a;if(o.round===1)return['圓桌討論',[eveP(q.q,'eveQ'),eveChoose('a','',q.pick.map((s,i)=>[i,el('span',{textContent:s})]),'one',evePick.bad)],[eveSend('就是這樣',Number.isInteger(p),()=>eveTable(p)),eveToBook()]];
   return['圓桌討論',[eveP(q.q,'eveQ'),eveFaces('a','','guagua')],[eveSend('我覺得是這個人',!!p,()=>eveTable(p)),eveToBook()]]},
  fear:()=>['你最懷疑誰？',[eveP('紫柔會問那個人：「你最怕明年發生什麼事？」'),eveFaces('a','')],[eveSend('請紫柔問',!!evePick.a,eveDone(()=>{eveNow().fear=evePick.a;eveGo('sigh')})),eveToBook()]],
  vote(){const{who,aid}=evePick,same=who&&who===aid;return['投票',[eveFaces('who','誰是錨點？讓時間停住的人'),eveFaces('aid','誰是共犯？在幫忙隱瞞的人'),...(same?[eveP('錨點和共犯不能是同一個人。','eveWarn')]:[])],[eveSend('就是這兩個人',who&&aid&&!same,eveDone(()=>eveVote(evePick.who,evePick.aid))),eveToBook()]]},
@@ -239,10 +239,10 @@ const EVE_PAGE={
  fin:o=>['2027，00:00:01',[eveCard(o),eveP(`${touch?'長按':'在圖片上按右鍵，'}可以存成圖片。`,'hint')],[eveShut('回到民宿')]]
 };
 function eveActs(label,result,follow){const o=eveNow();if(!eveOn()||o.act)return;const text=result+(follow?EVE_LOST:'');o.act=[label,text];if(o.step==='act')o.step='table';eveSave();npcSay([eveSpeak('lulu',text)])}
-/* 第一題答對才會往下走，錯兩次 LuLu 就直接說。第二題不說對不對，不管選誰都說同一句 */
+/* 第一題答對才會往下走：答錯時 LuLu 說那一項哪裡不對，那一項變暗，再選一次；翻線索本回來提示還在。第二題不說對不對，不管選誰都說同一句 */
 function eveTable(p){const o=eveNow(),q=EVE_TABLE[o.round-1];if(!eveOn()||o.step!=='table')return;
- if(o.round===1&&p!==q.yes){o.miss++;eveSave();if(o.miss<2){evePick={};evePaint();$('eveNote').textContent='LuLu：'+q.hint;return}}
- $('eve').close();if(o.round===2)o.says=p;eveSave();eveRun([['lulu',o.round===1&&p===q.yes?q.right:q.told]],()=>eveGo('photo'))}
+ if(o.round===1&&p!==q.yes){const tell='LuLu：'+q.no[p];evePick={bad:[...(evePick.bad||[]),p],tell};evePaint();$('eveNote').textContent=tell;const b=$('eveBody').querySelectorAll('button:not([disabled])')[0];if(b)b.focus();return}
+ $('eve').close();if(o.round===2)o.says=p;eveSave();eveRun([['lulu',o.round===1?q.right:q.told]],()=>eveGo('photo'))}
 const eveHints={}; /* 每一段各自從第一則開始 */
 function eveHint(){const o=eveNow(),k=evePart(o),a=EVE_HINT[k].filter(s=>!(eveHas('legend')&&s.includes('傳說')));$('eveNote').textContent='LuLu：'+a[(eveHints[k]=(eveHints[k]??-1)+1)%a.length]}
 
