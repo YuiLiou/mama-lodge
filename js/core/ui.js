@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 介面 ───────── */
-let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{toastT=0;e.classList.remove('on')},2600)} /* toastT 不是 0 就代表提示還在畫面上 */
 const open=()=>!!document.querySelector('dialog[open]');
 function ago(at){const s=Math.max(0,(srv()-at)/1000);return s<60?'剛剛':s<3600?`${s/60|0} 分鐘前`:s<86400?`${s/3600|0} 小時前`:`${s/86400|0} 天前`}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());

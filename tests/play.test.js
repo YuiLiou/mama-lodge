@@ -735,6 +735,14 @@ function spots() {
   for (const [n, tags] of Object.entries({ 右邊: [tag(270, 290)], 左邊: [tag(90, 290)], 正上方: [tag(180, 290)], 兩邊: [tag(90, 290), tag(270, 285)], 疊起來: [tag(180, 295), tag(180, 276), tag(180, 257)] })) { const p = spot(tags); t(n + '的名字沒被蓋住', tags.some(a => hit(p, a)), false); t(n + '箭頭還指得到人', 180 - p[0] >= 17 && 180 - p[0] <= 160 - 20); }
   t('旁邊讓得開就不往上', spot([tag(270, 290)])[1], 300); t('太上面就留在原位', spot([tag(180, 110)], 180, 116).join(), '100,116');
 }
-(async () => { for (const [n, f] of [['對話框', spots], ['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes]].filter((_, i) => PART ? PART === 2 + i % 2 : true)) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 7).join('\n')); } })().then(() => {
+/* 「按 H 看快捷鍵」一輩子只說一次：不能蓋掉別的提示，也不能在按 H 沒有用的時候說 */
+async function hints() {
+  /* 照時間執行的假計時器：runMs(幾毫秒) */
+  const start = () => { const { run: r } = load(); r(`globalThis.nowMs=0;globalThis.dueMs=[];globalThis.lastId=0;setTimeout=(f,ms)=>{dueMs.push({f,at:nowMs+ms,id:++lastId});return lastId};clearTimeout=id=>{dueMs=dueMs.filter(q=>q.id!==id)};globalThis.runMs=ms=>{const end=nowMs+ms;for(let q;q=dueMs.filter(q=>q.at<=end).sort((a,b)=>a.at-b.at)[0];){dueMs=dueMs.filter(o=>o!==q);nowMs=q.at;q.f()}nowMs=end};globalThis.said=()=>$('toast').textContent;globalThis.tipDone=()=>!!store.get().keys;touch=false;join('lulu')`); return r; }, tip = '按 H 看快捷鍵';
+  { const r = start(); r('runMs(3100)'); t('剛進來還不說', r('said()'), ''); r('runMs(200)'); t('沒有別的提示就說', r('said()'), tip); t('記得說過了', r('tipDone()')); }
+  { const r = start(); r("runMs(3100);toast('沒有成功，房子還在背包裡，請再試一次');runMs(2500)"); t('不蓋掉剛出現的提示', r('said()+tipDone()'), '沒有成功，房子還在背包裡，請再試一次false'); r('runMs(3000)'); t('提示消失後再說', r('said()+tipDone()'), tip + 'true'); }
+  { const r = start(); r("landStart('wall');runMs(9500)"); t('蓋房子時不說', r('said()+tipDone()'), 'false'); r('landStop();runMs(3000)'); t('蓋完再說', r('said()'), tip); }
+}
+(async () => { for (const [n, f] of [['對話框', spots], ['經驗條', bars], ['選單', menus], ['職業', jobs], ['物品', items], ['升級', levels], ['靈巧', dodges], ['藥水', potions], ['空地', land], ['換角色', roles], ['回首頁', homes], ['快捷鍵提示', hints]].filter((_, i) => PART ? PART === 2 + i % 2 : true)) try { await f(); } catch (e) { bad++; console.log('✗ ' + n, e.stack.split('\n').slice(0, 7).join('\n')); } })().then(() => {
   console.log(`玩一輪${PART ? `（第 ${PART} 段）` : ''} ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 });

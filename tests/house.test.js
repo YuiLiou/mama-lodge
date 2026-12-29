@@ -109,8 +109,10 @@ function open(phone = {}) { const g = load({ live: URL_, phone }), r = c => g.ru
     pack: (x, y, name = '') => go(`landPlan&&landStop();pick(${x},${y});if(landPlan.pack.why||landPlan.pack.no)throw Error(landPlan.pack.why+landPlan.pack.no);await packAway(true,landPlan.pack.key,'${name}')`) };
   return own; }
 const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db.world;
+/* 伺服器改完 0.2 秒才存檔，電腦忙的時候更慢：先等一下，還不對就再等，最後還是不對才算錯。存到一半讀到的不算 */
+async function kept(see, want, ms = 8000) { let got = '讀不到存檔'; await rest(260); for (const end = Date.now() + ms; ; await rest(30)) { try { got = see(file()); } catch {} if (got === want || Date.now() > end) return got; } }
 /* 雲端和每一支手機看到的都要一樣：地上幾格、背包幾棟 */
-async function same(name, ps, who, cells, bagN) { const see = "Object.values(W.land).filter(o=>o.by==='" + who + "').length+'格'+Object.keys(obj(W.bags['" + who + "'])).length+'棟'", want = `${cells}格${bagN}棟`; for (const [i, p] of ps.entries()) t(`${name}：手機 ${i + 1}`, await p.until(`${see}==='${want}'`) || p.r(see)); await rest(260); const w = file(); t(`${name}：雲端`, `${Object.values(w.land || {}).filter(o => o.by === who).length}格${Object.keys((w.bags || {})[who] || {}).length}棟`, want); }
+async function same(name, ps, who, cells, bagN) { const see = "Object.values(W.land).filter(o=>o.by==='" + who + "').length+'格'+Object.keys(obj(W.bags['" + who + "'])).length+'棟'", want = `${cells}格${bagN}棟`; for (const [i, p] of ps.entries()) t(`${name}：手機 ${i + 1}`, await p.until(`${see}==='${want}'`) || p.r(see)); t(`${name}：雲端`, await kept(w => `${Object.values(w.land || {}).filter(o => o.by === who).length}格${Object.keys((w.bags || {})[who] || {}).length}棟`, want), want); }
 
 async function many() {
   const server = spawn(process.execPath, [path.join(__dirname, '../tools/serve.js')], { env: { ...process.env, PORT, LODGE_DB: DB }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -146,7 +148,7 @@ async function many() {
 
     /* 兩個人搶同一塊地：只有一個人成功，另一棟留在背包 */
     await b.go("money=3000;save(true)"); await b.until('obj(W.wallet[me]).c===3000'); await b.build(5, 90); await b.pack(7, 92); await a.pack(32, 62); a.r("hold('b0',12,95)"); b.r("landStop();hold('b0',14,96)"); await Promise.all([a.go('await landBuild();landStop()'), b.go('await landBuild();landStop()')]); await rest(200);
-    { const see = p => p.r("landMine()+'格'+bagIds().length+'棟'"), got = [see(a), see(b)].sort().join(); t('搶同一塊地', got, '0格1棟,25格0棟'); const w = file(); t('雲端也是', Object.keys(w.land).length + ' ' + Object.values(w.bags).flatMap(Object.keys).length, '25 1'); for (const p of [a, b, c]) t('每支手機都一樣', p.r('Object.keys(W.land).length'), 25); }
+    { const see = p => p.r("landMine()+'格'+bagIds().length+'棟'"), got = [see(a), see(b)].sort().join(); t('搶同一塊地', got, '0格1棟,25格0棟'); t('雲端也是', await kept(w => Object.keys(w.land).length + ' ' + Object.values(w.bags).flatMap(Object.keys).length, '25 1'), '25 1'); for (const p of [a, b, c]) t('每支手機都一樣', p.r('Object.keys(W.land).length'), 25); }
 
     /* 一次收 120 格、蓋 120 格、拆 300 格 */
     await a.go("landPlan&&landStop();const m={};for(const id in W.land)if(W.land[id].by===me)m['land/'+id]=null;if(Object.keys(m).length)await commit(m)"); await a.until('landMine()===0'); const bagsNow = a.r('bagIds().length');
