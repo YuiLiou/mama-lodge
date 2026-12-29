@@ -14,6 +14,7 @@ grep -n "partyNow" docs/shared.md
 |---|---|---|
 | `knock()`、`openAccount()`、`pinOf()` | core/account.js、pin.js | 登入、建立帳號、把密碼算成 64 個字。只有 enter.js 會用 |
 | `MENUS`、`menuKey(e,d)` | core/input.js | 可以用方向鍵選按鈕的視窗；新的選單視窗只有按鈕時，把 id 加進 `MENUS` 就好 |
+| `toastT` | core/ui.js | 不是 0 就代表畫面上有提示。自己跳出來、晚一點說也沒關係的提示，要先等它變回 0，才不會蓋掉「沒有成功」這種 |
 | `showHome()`、`homeStay()`、`homeResume(k)` | core/home.js | 打開回首頁的確認視窗、是不是停在首頁、進遊戲時接回上次的狀況 |
 | `bodySave()`、`bodyBack(k)` | core/home.js | 在這支裝置記下／接回血量、冷卻、倒下。新增只有自己知道的狀態（像冷卻）時要一起加進 `bodyNote`，不然重新整理就會重置 |
 | `drawSnowy(g,c,x,y)`、`snowed(g,f)`、`snowArt(c,g)`、`snowPen(r,h)`、`SNOW` | core/sky.js、core/base.js | 戶外的雪另外畫一層，晴天和雨天不畫，見 `docs/sky.md` |

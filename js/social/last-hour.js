@@ -214,7 +214,7 @@ const eveWhyNot=o=>{const[a,b]=o.vote,s=a!==EVE_ANCHOR?EVE_NOT[a]:o.why?b&&(EVE_
 const EVE_PAGE={
  /* ── 還沒開始 ── */
  pick:()=>{const o=eveNow(),go=o&&o.step!=='done';return['要調查哪一件事？',[eveStack(eveBtn('三分鐘小案件（隨機一個故事）',eveDone(caseTake),'go'),eveBtn(go?`${EVE_NAME}（${eveRound(o)}，繼續）`:`${EVE_NAME}（四輪的長篇故事）`,()=>evePage('intro'),'go'))],[eveShut('先不要','alt')]]},
- intro:()=>{const o=eveNow(),go=o&&o.step!=='done';return[EVE_NAME,[eveP('跨年夜的最後一小時。拍完大合照，就要一起倒數了……應該是這樣才對。'),eveP('會看到第二季劇本的全部真相。還沒玩過真人場，先不要打開！','eveWarn'),eveP('你會暫時變成茶哥，問話、找線索，四輪之後說出真相。猜錯會重來。'),eveP('隨時可以離開，進度存在這支裝置。','hint'),...(o&&o.best?[eveP(`最好的結局：${EVE_END[o.best].name}（${EVE_END[o.best].rank}）`,'hint')]:[])],
+ intro:()=>{const o=eveNow(),go=o&&o.step!=='done';return[EVE_NAME,[eveP('跨年夜的最後一小時。拍完大合照，就要一起倒數了……應該是這樣才對。'),eveP('會看到第二季劇本的全部真相。之後要參加真人場的人，先不要打開！','eveWarn'),eveP('你會暫時變成茶哥，問話、找線索，四輪之後說出真相。猜錯會重來。'),eveP('隨時可以離開，進度存在這支裝置。','hint'),...(o&&o.best?[eveP(`最好的結局：${EVE_END[o.best].name}（${EVE_END[o.best].rank}）`,'hint')]:[])],
   [eveBtn(go?'繼續調查':'開始',eveDone(()=>eveBegin(false)),'go'),...(go?[eveBtn('從頭開始',()=>evePage('renew'))]:[]),...(o&&o.best?[eveBtn('看真相',()=>evePage('truth'))]:[]),eveShut('先不要','alt')]]},
  renew:()=>['從頭開始？',[eveP('線索和進度會全部清掉，不能復原。')],[eveBtn('清掉，從頭開始',eveDone(()=>eveBegin(true)),'alt danger'),eveBtn('回上一頁',()=>evePage('intro'),'go')]],
  truth:()=>['真相',EVE_TRUTH.map(s=>eveP(s)),[eveBtn('回上一頁',()=>evePage('intro'),'go')]],
