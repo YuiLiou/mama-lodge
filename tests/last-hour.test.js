@@ -111,6 +111,7 @@ const votes = (r, who, aid) => r(`flow();press('${who}');press('請紫柔問');f
 
   /* ── 單人模式 ── */
   { const { r } = fresh('mama'); r("P['@路人']={x:S.x+8,y:S.y,tx:S.x+8,ty:S.y,v:0,walk:0,r:'afu',on:true,at:srv(),dir:0};step(1);var before=TAG['@路人'].hidden;begin();flow();P['@路人'].at=srv();S.x=P['@路人'].x;S.y=P['@路人'].y;step(2)"); t('看不到其他玩家', r("before+','+TAG['@路人'].hidden+','+(near?.k||'')"), 'false,true,'); r("eveLeave();P['@路人'].at=srv();step(2)"); t('離開後又看得到', r("TAG['@路人'].hidden"), false); t('只有自己的畫面變成晚上', r('skyStage'), null); }
+  { const { r } = fresh('mama'); r("evePage('intro')"); t('開場的警告只提醒要參加真人場的人，不會趕走第一次玩的人', r("page().includes('全部真相')&&page().includes('之後要參加真人場的人，先不要打開')&&!page().includes('還沒玩過')")); }
   { const { r } = fresh('mama'); r("evePage('pick');press('三分鐘小案件');step(1)"); t('小案件進行中不能開始故事', r("npcTalk=null;$('npcTalk').close();eveBegin(true);eveOn()"), false); }
 
   /* ── 重新整理、離開、帳號 ── */
