@@ -18,7 +18,7 @@
 | 日夜、天氣、燈什麼時候亮 | [sky.md](sky.md) |
 | 一個人玩的推理小案件：三分鐘倒數、每個人不同題、線索怎麼來 | [case.md](case.md) |
 | 小案件的三個故事：台詞、線索、解法 | [case-stories.md](case-stories.md) |
-| 故事模式「最後一小時」：三輪、線索、結局（**有完整真相**） | [last-hour.md](last-hour.md) |
+| 故事模式「最後一小時」：四輪、線索、結局（**有完整真相**） | [last-hour.md](last-hour.md) |
 | Firebase 設定、帳號保護、換規則 | [firebase.md](firebase.md) |
 
 ## 這是什麼
