@@ -69,7 +69,7 @@ function canWet(k,i,row=rowOf(k,i)){if(!row||rowLeft(k,i,row)<=0)return false;if
 async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;const{q,x}=farmOf(me),quest=q===3&&k!==me;
  if(k==='demo'){if(quest&&!await farmSave({[mine4('q')]:4}))return false;farmJot({demo:{...obj(farmNote().demo),['r'+i]:row.at}})}
  else if(!await farmSave({[`water/${k}/r${i}/${me}`]:row.at,...(k!==me?{[mine4('x')]:x+1}:{}),...(quest?{[mine4('q')]:4}:{})}))return false;
- farmPuff(k,i,'#8fd0ff');if(quest){questDone(3);tripTell()}else toast(k==='demo'?'幫示範田澆了水，農會的人說謝謝':k===me?'澆好了，長得更快了':`幫${nick(k)}澆了水，拿到 1 點`);return true}
+ farmPuff(k,i,'#8fd0ff');if(quest){questDone(3);tripTell()}else toast(k==='demo'?'幫示範田澆了水，農會的人說謝謝':k===me?'澆好了，長得更快了':`幫${nick(k)}澆了水，拿到 1 點`);if(k!==me)await choreStep('water');return true}
 /* 灑水、翻土的小點點 */
 function farmPuff(k,i,c){if(REDUCED)return;const n=k==='demo'?DEMO:FIELDS[fieldOf(k)];if(!n)return;for(let a=0;a<24;a++)fx.push({c:a%3?c:'#eef6ff',x:(n.x+i*2+.2+(a*.17)%1.6)*T,y:(n.y+.6+a%5)*T,vx:(a%5-2)*9,vy:-26-a%4*7,g:95,life:.5+a%4*.1})}
 
@@ -84,7 +84,7 @@ function farmTap(){const j=farmJob;if(!j||open())return false;j.n++;j.rest=JOB_R
 function fieldSpot(px,py){const x=px/T,y=py/T,hit=q=>x>=q.x&&x<q.x+6&&y>=q.y&&y<q.y+5.3,n=hit(DEMO)?-1:FIELDS.findIndex(hit);if(n<0&&!hit(DEMO))return null;const q=n<0?DEMO:FIELDS[n];return{k:n<0?'demo':fieldWho(n),n,at:q,row:Math.floor((x-q.x)/2)}}
 /* 站在木牌旁邊（上面、下面）是哪一塊田，-2 是沒有 */
 function signSpot(px,py){const x=px/T,y=py/T,hit=q=>x>q.x-1.1&&x<q.x+(y<q.y+5?0:.6)&&y>q.y+2.8&&y<q.y+6.1;return hit(DEMO)?-1:FIELDS.findIndex(hit)<0?-2:FIELDS.findIndex(hit)}
-function farmNear(px,py){if(farmJob)return{farm:1,word:touch?'連續點！':'連續按！',use:farmTap,x:S.x,y:S.y-20,d:-99};if(clock<jobHush)return{farm:1,word:'好了！',use(){jobHush=clock+JOB_HUSH},x:S.x,y:S.y-20,d:-99};const c=clearNear(px,py)||coopNear(px,py);if(c)return c;
+function farmNear(px,py){if(farmJob)return{farm:1,word:touch?'連續點！':'連續按！',use:farmTap,x:S.x,y:S.y-20,d:-99};if(clock<jobHush)return{farm:1,word:'好了！',use(){jobHush=clock+JOB_HUSH},x:S.x,y:S.y-20,d:-99};const c=choreNear(px,py)||clearNear(px,py)||coopNear(px,py);if(c)return c;
  const look=(n,d)=>{const q=n<0?DEMO:FIELDS[n];return{farm:1,word:'看看田',use:()=>fieldPage(n),x:(q.x-.5)*T,y:(q.y+4)*T-4,d}},w=signSpot(px,py);if(w>-2)return look(w,-9);
  const f=fieldSpot(px,py);if(!f)return null;const{k,at,n,row:i}=f,own=k===me,on=(word,use,d=-9)=>({farm:1,word,use,x:(at.x+1+i*2)*T,y:at.y*T-2,d,plot:{at,i}}); /* 有事可做時先做田裡的事，旁邊站著人也一樣；只是看看的時候讓給人 */
  if(!k)return look(n,9);const row=rowOf(k,i);
@@ -137,6 +137,7 @@ function farmUnder(g,r,cx,cy){const see=(x,y,w,h)=>x*T-cx<VW&&(x+w)*T>cx&&y*T-cy
  if(near&&near.plot&&!farmJob){const{at:q,i}=near.plot,X=(q.x+i*2)*T-cx,Y=q.y*T-cy;g.globalAlpha=.6;for(const x of[X,X+2*T-6])for(const y of[Y,Y+5*T-1])r(x,y,6,1,'#fff1b0');for(const x of[X,X+2*T-1])for(const y of[Y,Y+5*T-6])r(x,y,1,6,'#fff1b0');g.globalAlpha=1}}
 function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.round(x-cx),Y=Math.round(y-cy);if(X<-img.width||Y<-img.height||X>VW||Y>VH)return;list.push({y:base,d(){drawSnowy(g,img,X,Y)}})};if(cx>43*T||cy>76*T||cy+VH<26*T)return list;
  put(coopArt,COOP.x*T-2,(COOP.y+3)*T-coopArt.height,(COOP.y+3)*T-3);
+ choreItems(put);
  if(!clearDone(0))for(let a=0;a<8;a++){if(farmJob&&farmJob.field==='clear0'&&a<farmJob.n/farmJob.taps*8)continue;const c=CLEARS[0],x=(c.x+.3+(a*.73)%5)*T,y=(c.y+1+a%4*.9)*T;put(weedArt,x,y-14,y)}
  for(const a of partsLeft(1)){const q=partSpot(1,a),n=farmJob&&farmJob.field==='part1_'+a?farmJob.n:0;put(rockArt,q.x-T/2+(n&&!REDUCED?n%2?1:-1:0),q.y-14-n,q.y)} /* 越按越鬆 */
  for(const[n,q]of[[-1,DEMO],...FIELDS.entries()]){if(q.x*T-cx>VW||(q.x+6)*T<cx||(q.y-1)*T-cy>VH||(q.y+6)*T<cy)continue;const k=n<0?'demo':fieldWho(n),open=k==='demo'?ROWS:k?rowsOpen(k):0;
@@ -147,7 +148,7 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
 /* 連續按的時候，頭上的進度 */
-function farmOver(g,r,cx,cy){if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
+function farmOver(g,r,cx,cy){choreOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
 /* 農會和每塊田的名字，和門牌一起顯示（house/plate.js 的 plateTags） */
 function farmPlates(){if(cam.x>46*T||cam.y<22*T||cam.y>82*T)return[];const a=[{id:'coop',x:COOP.x+2.4,y:COOP.y-1.4,s:'魚池鄉農會'},{id:'demo',x:DEMO.x+2.5,y:DEMO.y-.1,s:'農會示範田'}];
  FIELDS.forEach((q,n)=>{const k=fieldWho(n);if(!k)return;const o=farmOf(k);a.push({id:'field'+n,x:q.x+2.5,y:q.y-.1,s:k===me?'我的田':`${nick(k)}的田`});if(o.q>=8&&o.s)a.push({id:'scare'+n,x:q.x+5.8,y:q.y-1.5,s:o.s})});return a}

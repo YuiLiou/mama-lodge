@@ -25,13 +25,13 @@ const clerkFace=()=>{if(!clerkShot){const[e,g]=mk(20,20),r=rect(g);r(4,3,12,13,I
 const coopNeed=()=>({4:{rice:2},6:{greens:4,yam:4}})[farmOf(me).q]||null;
 function coopTell(text,acts=[]){if(open())return toast(text);const q=farmOf(me).q,list=[[CLERK,q<8?`農會的人（任務 ${q+1}／8）`:'農會的人',text]];if(acts.length)npcAsk(list,[...acts,['先不用']]);else npcSay(list)}
 const haveText=need=>`你現在有${needText(Object.fromEntries(Object.keys(need).map(c=>[c,farmOf(me).b[c]])))}。`;
-function coopPage(){const f=farmOf(me),need=coopNeed(),order=orderOf(me),more=f.q>=5?[['借用廚房',openKitchen],['看我的材料',coopStock]]:[];
+function coopPage(){const f=farmOf(me),need=coopNeed(),order=orderOf(me),more=f.q>=CHORE_FROM?[...choreActs(),['借用廚房',openKitchen],['看我的材料',coopStock]]:[];
  if(f.q===0)return fieldFull()?coopTell('哎呀，田都有人了。有人太久沒來就會空出來，先幫別人澆澆水吧。'):coopTell(COOP_SAY[0]+'要領一塊田嗎？',[['領一塊田',coopClaim]]);
- if(need)return haveAll(need)?coopTell(`東西都帶來了！要把${needText(need)}交給我嗎？`,[['交給農會',()=>questGive(f.q,need)],...more]):coopTell(COOP_SAY[f.q]+haveText(need)+(more.length?'還要做什麼嗎？':''),more);
- if(f.q<8)return coopTell(COOP_SAY[f.q]+(more.length?f.q===7?'要用廚房嗎？':'還要做什麼嗎？':''),more);
- const n=coopTimes++,idle=n%3===2?COOP_TRIP[(n/3|0)%COOP_TRIP.length]:COOP_IDLE[(n-(n/3|0))%COOP_IDLE.length],job=`今天的訂單是${needText(order)}，換 ${ORDER_PAY} 點。`;
- if(f.o===farmDay())return coopTell(idle+'今天的訂單交過了，明天再來看新的。還要做什麼嗎？',more);
- return haveAll(order)?coopTell(`${idle}今天的訂單要${needText(order)}，換 ${ORDER_PAY} 點，現在交嗎？`,[['交訂單',orderGive],...more]):coopTell(idle+job+haveText(order)+'還要做什麼嗎？',more)}
+ if(need)return haveAll(need)?coopTell(`東西都帶來了！要把${needText(need)}交給我嗎？`,[['交給農會',()=>questGive(f.q,need)],...more]):coopTell(COOP_SAY[f.q]+haveText(need)+(more.length?choreTalk()+'還要做什麼嗎？':''),more);
+ if(f.q<8)return coopTell(COOP_SAY[f.q]+(more.length?choreTalk()+'還要做什麼嗎？':''),more);
+ const n=coopTimes++,idle=n%3===2?COOP_TRIP[(n/3|0)%COOP_TRIP.length]:COOP_IDLE[(n-(n/3|0))%COOP_IDLE.length],[c]=Object.keys(order),job=`今天的訂單是${needText(order)}，換 ${ORDER_PAY} 點，你現在有 ${f.b[c]} 份。`;
+ if(f.o===farmDay())return coopTell(idle+'今天的訂單交過了，明天再來看新的。'+choreTalk()+'還要做什麼嗎？',more);
+ return haveAll(order)?coopTell(`${idle}${choreTalk()}今天的訂單要${needText(order)}，換 ${ORDER_PAY} 點，現在交嗎？`,[['交訂單',orderGive],...more]):coopTell(idle+job+choreTalk()+'還要做什麼嗎？',more)}
 function coopStock(){const{b,x}=farmOf(me),all=Object.fromEntries(Object.entries(b).filter(([,n])=>n));coopTell((Object.keys(all).length?`你有${needText(all)}。`:'你還沒有收成的材料。')+`累積 ${x} 點，${hatNext(x)}。`)}
 /* 做完一件，馬上接著說下一件 */
 async function coopClaim(){const n=await fieldClaim();if(n>=0)coopTell(COOP_SAY[1]);else coopTell(fieldFull()?'哎呀，最後一塊剛剛被領走了。':'沒有領到，可能剛好有人先領走了。再跟我說一次就好。')}
