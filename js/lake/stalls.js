@@ -29,8 +29,14 @@ const FOODS={
  fishsoup:{n:'劉家總統魚羹',kind:'snack',p:35,hue:4,v(r){r(0,5,16,5,INK);r(1,9,14,4,INK);r(4,12,8,3,INK);r(1,6,14,3,'#e6b96a');r(2,9,12,3,'#f4efe2');r(2,10,12,1,'#4b7fc4');r(5,12,6,2,'#d8d2c4');r(3,5,5,3,INK);r(4,5,3,2,'#fff');r(8,6,4,2,'#fffaf0');r(12,6,2,1,'#5a9c62');r(7,7,2,1,'#5a9c62');r(2,7,1,1,'#d9774a');r(5,0,1,3,'#dfe9ff');r(8,1,1,3,'#dfe9ff');r(11,0,1,3,'#dfe9ff')}},
  eelstick:{n:'杜啦！白鰻棍',kind:'snack',p:40,hue:1,v(r){r(0,13,4,3,INK);r(1,13,2,2,'#d9a860');for(let i=0;i<11;i++)r(1+i,10-i,5,5,INK);r(10,0,6,6,INK);for(let i=0;i<10;i++){r(2+i,11-i,3,3,'#fbf3dc');r(4+i,13-i,1,1,'#dcae5c')}r(11,1,4,4,'#fbf3dc');for(const[x,y]of[[3,11],[5,10],[6,8],[8,7],[9,5]])r(x,y,1,1,'#c98a3a');r(12,2,1,2,INK);r(14,3,1,1,'#d9786a');r(6,5,3,2,INK);r(7,6,1,1,'#fbf3dc')}},
  teaice:{n:'紅茶冰淇淋',kind:'snack',p:20,hue:6,v(r){r(7,0,2,2,INK);r(5,1,6,4,INK);r(3,4,10,4,INK);r(2,6,12,3,INK);r(7,1,2,1,'#d9a070');r(6,2,4,2,'#b9714a');r(4,5,8,2,'#b9714a');r(3,7,10,1,'#9a5636');r(6,2,2,1,'#e6b48a');r(4,5,4,1,'#e6b48a');r(3,7,3,1,'#c98a5a');for(let i=0;i<4;i++){r(3+i,9+i*2-(i?1:0),10-i*2,2,INK);r(4+i,9+i*2-(i?1:0),8-i*2,2,i%2?'#c9853a':'#e8b05a')}r(7,15,2,1,INK)}},
- guabao:{n:'東東刈包',kind:'snack',p:30,hue:0,v(r){r(2,2,12,5,INK);r(0,4,16,9,INK);r(2,12,12,2,INK);r(3,3,10,3,'#fffaf0');r(1,5,14,2,'#fffaf0');r(3,3,4,1,'#fff');r(1,7,14,1,'#e6dcc8');r(1,8,14,1,'#8a4a24');r(2,8,4,1,'#b9643a');r(8,8,5,1,'#b9643a');r(3,9,3,1,'#5a9c62');r(7,9,2,1,'#d9b060');r(10,9,4,1,'#5a9c62');r(1,10,14,2,'#fffaf0');r(3,12,10,1,'#e6dcc8');r(1,9,2,1,'#d9b060')}}
+ guabao:{n:'東東刈包',kind:'snack',p:30,hue:0,v(r){r(2,2,12,5,INK);r(0,4,16,9,INK);r(2,12,12,2,INK);r(3,3,10,3,'#fffaf0');r(1,5,14,2,'#fffaf0');r(3,3,4,1,'#fff');r(1,7,14,1,'#e6dcc8');r(1,8,14,1,'#8a4a24');r(2,8,4,1,'#b9643a');r(8,8,5,1,'#b9643a');r(3,9,3,1,'#5a9c62');r(7,9,2,1,'#d9b060');r(10,9,4,1,'#5a9c62');r(1,10,14,2,'#fffaf0');r(3,12,10,1,'#e6dcc8');r(1,9,2,1,'#d9b060')}},
+ /* 農會廚房：need 是材料，不花錢（farm/coop.js） */
+ riceball:{n:'飯糰',kind:'farm',p:0,need:{rice:2},hue:0,v(r){r(6,1,4,3,INK);r(4,3,8,4,INK);r(2,6,12,5,INK);r(1,9,14,6,INK);r(7,2,2,2,'#fff');r(5,4,6,3,'#fff');r(3,7,10,4,'#fffaf0');r(2,10,12,4,'#fffaf0');r(5,10,6,5,'#26352f');r(4,7,2,1,'#e4dccb');r(10,8,2,1,'#e4dccb');r(7,6,2,2,'#d9434f')}},
+ stirgreens:{n:'炒青菜',kind:'farm',p:0,need:{greens:3},hue:5,v(r){r(0,9,16,5,INK);r(3,13,10,2,INK);r(1,10,14,3,'#fff');r(4,13,8,1,'#cfd6e0');r(2,5,12,6,INK);r(4,3,8,3,INK);r(3,6,10,4,'#3f8a4a');r(5,4,6,3,'#5fb84f');r(4,7,3,1,'#9fe07f');r(9,6,3,1,'#9fe07f');r(7,8,2,2,'#eef6dc');r(11,8,1,2,'#eef6dc');r(6,5,2,1,'#fff6d0');r(6,0,1,2,'#dfe9ff');r(10,0,1,2,'#dfe9ff')}},
+ bakedyam:{n:'烤地瓜',kind:'farm',p:0,need:{yam:3},hue:2,v(r){r(2,5,12,8,INK);r(0,7,16,5,INK);r(1,8,14,3,'#a8485a');r(3,6,10,6,'#a8485a');r(6,5,7,5,INK);r(7,5,5,4,'#ffc24a');r(7,5,3,2,'#ffe28a');r(3,7,2,1,'#d97a80');r(3,13,10,2,INK);r(4,13,8,1,'#e6dcc8');r(6,1,1,3,'#dfe9ff');r(9,0,1,3,'#dfe9ff')}},
+ milletsoup:{n:'小米粥',kind:'farm',p:0,need:{millet:3},hue:3,v(r){r(1,5,14,5,INK);r(2,9,12,4,INK);r(4,12,8,3,INK);r(2,6,12,3,'#f2cf62');r(3,9,10,3,'#7f5a3a');r(5,12,6,2,'#5c3f28');for(const[x,y]of[[4,6],[7,7],[10,6],[12,7]])r(x,y,1,1,'#fff1b0');r(6,7,1,1,'#d99a3a');r(9,7,1,1,'#d99a3a');r(5,1,1,3,'#dfe9ff');r(9,0,1,3,'#dfe9ff')}}
 };
+const foodCost=q=>q.need?needText(q.need):`${q.p} 枚`;
 for(const id in FOODS)FOODS[id].img=lakeArt(16,16,FOODS[id].v);
 
 /* 可以買東西的地方。at 站在哪裡買（格，小地圖也用）、word 按鈕上的字、tip 提示箭頭指哪裡（點）、
@@ -55,12 +61,12 @@ const tasted=()=>obj(obj(store.get().tasted)[me]),tasteSum=()=>`吃過 ${Object.
 let ateAt=-9,stallBusy=false;
 /* 開著視窗時 toast 會被蓋住，所以寫在視窗裡 */
 const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':'';if(e)$(e).textContent=m;else toast(m)};
-const stallPoor=({n,p})=>money<p?`${n}要 ${p} 枚，還差 ${p-money} 枚`:'',STALL_FAIL='沒有成功，一枚都沒有少，請再試一次';
+const stallPoor=q=>q.need?cookPoor(q):money<q.p?`${q.n}要 ${q.p} 枚，還差 ${q.p-money} 枚`:'',STALL_FAIL='沒有成功，一枚都沒有少，請再試一次';
 async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return false;
  if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
  const poor=stallPoor(q);if(poor){stallTell(poor);return false}
- stallBusy=true;const ok=await pay(q.p,{});stallBusy=false;if(!playing)return ok;if(!ok){stallTell(STALL_FAIL);return false}
- toast(`買到${q.n}，花 ${q.p} 枚。`+eatFood(id));return true}
+ stallBusy=true;const ok=await foodPay(q);stallBusy=false;if(!playing)return ok;if(!ok){stallTell(STALL_FAIL);return false}
+ toast((q.need?`${q.n}煮好了。`:`買到${q.n}，花 ${q.p} 枚。`)+eatFood(id));return true}
 /* 真的吃下去：記一筆、補血、說話、讓別人看到。回傳接在提示後面的話。line 是第幾句，不填就輪流；2 以上是派對的台詞（social/party.js） */
 function eatFood(id,line=-1){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;for(const d of['stall','giftBox'])if($(d).open)$(d).close(); /* 關掉視窗才看得到自己在吃 */
  const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});
@@ -81,9 +87,9 @@ function biteItems(g,cx,cy){for(const k in bites){const b=bites[k],p=P[k],n=Math
 function mailPlan(t,c){if(mineCount()>=LIMIT)return{why:`每個人最多放 ${LIMIT} 件家具，先回民宿退掉幾件吧`};
  const f=goods(t,c,'','new');f.k=me;const[x,y]=roomFor(f);return problem(f,x,y)?{why:'玄關附近沒有空位了，先回民宿把東西搬開一點'}:{f,x,y}}
 /* 真的寄：花 cost 枚，extra 是要一起寫進雲端的東西。成功回傳寄到哪個房間，失敗就當作沒寄 */
-async function mailHome(t,c,cost,extra={}){const{why,f,x,y}=mailPlan(t,c);if(why){stallTell(why);return false}
+async function mailHome(t,c,cost,extra={},by=pay){const{why,f,x,y}=mailPlan(t,c);if(why){stallTell(why);return false}
  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t,c,k:me,x,y,px:x,py:y,by:me,at:srv()};
- stallBusy=true;W.made[id]=v;layout();const ok=await pay(cost,{...extra,['made/'+id]:{...v,at:NOW}});stallBusy=false;
+ stallBusy=true;W.made[id]=v;layout();const ok=await by(cost,{...extra,['made/'+id]:{...v,at:NOW}});stallBusy=false;
  if(!ok){if(W.made[id]===v){delete W.made[id];layout()}stallTell(STALL_FAIL);return false}
  return ROOMS[look[at(x,y)]]?.[0]||'大門口'}
 async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t].dish)return false;const poor=stallPoor(GOODS[t]);if(poor){stallTell(poor);return false}
@@ -104,7 +110,7 @@ function stallPage(last=''){const{s,pick}=stallNow,on=$('stall').open;$('stallTi
  $('stallText').textContent=stallNow.say;$('stallActs').replaceChildren();
  $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、送給好友，或帶回民宿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
  $('stallGoods').replaceChildren(...shelf('吃的喝的',food.map(foodTile)),...shelf('紀念品',gifts.map(giftTile)));if(on)stallFocus(Math.max(0,[...food,...gifts].indexOf(last)))}
-function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.p,()=>stallTurn(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
+function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.need?foodCost(q):q.p,()=>stallTurn(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
 const giftTile=t=>tile(goodsPic(t,GOODS[t].hue),GOODS[t].n,GOODS[t].p,()=>{stallNow.c=GOODS[t].hue;stallTurn(t)});
 /* 看一件紀念品：大圖、選顏色、買 */
 function giftPage(){const{pick:t,c}=stallNow,q=GOODS[t],img=goodsPic(t,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),why=stallPoor(q)||mailPlan(t,c).why;

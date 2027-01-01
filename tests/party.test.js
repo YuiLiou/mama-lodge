@@ -37,7 +37,7 @@ const parties = c => Object.keys(c.world.chat).filter(id => id.startsWith('cpart
 /* ── 代號和文字 ── */
 function codes() {
   const g = load(), r = c => g.run(c); r(MORE);
-  t('對照表上線後不能改', r('JSON.stringify(PARTY_CODE)'), J({ egg: 'a', tofu: 'b', douhua: 'c', shroom: 'd', kingshroom: 'e', soup: 'f', blacktea: 'g', milktea: 'h', teacake: 'i', latte: 'j', cocoa: 'k', cinnamon: 'l', cheesecake: 'm', quiche: 'n', mochi: 'o', fishsoup: 'p', eelstick: 'q', teaice: 'r', guabao: 's' }));
+  t('對照表上線後不能改', r('JSON.stringify(PARTY_CODE)'), J({ egg: 'a', tofu: 'b', douhua: 'c', shroom: 'd', kingshroom: 'e', soup: 'f', blacktea: 'g', milktea: 'h', teacake: 'i', latte: 'j', cocoa: 'k', cinnamon: 'l', cheesecake: 'm', quiche: 'n', mochi: 'o', fishsoup: 'p', eelstick: 'q', teaice: 'r', guabao: 's', riceball: 't', stirgreens: 'u', bakedyam: 'v', milletsoup: 'w' }));
   t('每種食物都有代號', r('Object.keys(FOODS).filter(t=>!Object.hasOwn(PARTY_CODE,t)).join()'), ''); t('代號不重複，都是一個字', r("new Set(Object.values(PARTY_CODE)).size===Object.keys(PARTY_CODE).length&&Object.values(PARTY_CODE).every(c=>/^[0-9a-z]$/.test(c))"));
   t('最多 8 份剛好 24 個字', r("(()=>{for(let i=0;i<500;i++){const id=partyId(Object.keys(FOODS).slice(i%12,i%12+8));if(id.length!==24||!/^c[a-z0-9]+$/.test(id)||partyOf(id).join()!==Object.keys(FOODS).slice(i%12,i%12+8).join())return id}return ''})()"), '');
   t('普通的話不是派對', r("['cabc','cparty','cmy3t4er4ikja','cpartymy3t4er4ik','cpartymy3t4er4ikaaaaaaaaa','mpartymy3t4er4ika','cpartyMY3t4er4ika'].filter(partyOf).join()"), '');

@@ -9,7 +9,7 @@
 const GIFT_MOST=20;
 /* 擺在民宿的樣子：一個小架子端著，c 是盤子的顏色 */
 function dishArt(r,c,id){r(5,18,6,3,INK);r(6,18,4,2,c[1]);r(2,20,12,2,INK);r(3,20,10,1,c[1]);r(0,15,16,4,INK);r(1,16,14,2,c[0]);r(1,16,14,1,c[2]);FOODS[id].v((x,y,w,h,k)=>r(x,y,w,h,k))}
-for(const id in FOODS)GOODS[id]={n:FOODS[id].n,only:'food',dish:true,tiny:true,hue:FOODS[id].hue,w:1,d:1,e:6,p:FOODS[id].p,v(r,W,H,c){dishArt(r,c,id)}};
+for(const id in FOODS)GOODS[id]={n:FOODS[id].n,only:'food',dish:true,tiny:true,need:FOODS[id].need,hue:FOODS[id].hue,w:1,d:1,e:6,p:FOODS[id].p,v(r,W,H,c){dishArt(r,c,id)}};
 
 /* ───────── 禮物的資料 ───────── 格式不對、不認得的一律跳過 */
 const giftsTo=k=>Object.entries(obj(W.gifts[k])).filter(([id,o])=>/^g1?\d$/.test(id)&&o&&Object.hasOwn(FOODS,o.t)&&isWho(o.k)&&Number.isFinite(o.at)).map(([id,o])=>({id,...o})).sort((a,b)=>b.at-a.at);
@@ -23,7 +23,7 @@ const friends=()=>Object.keys(W.names).filter(k=>isAccount(k)&&k!==me).sort((a,b
 async function sendGift(t,to){const q=FOODS[t];if(!playing||S.z||stallBusy||!q||to===me||!Object.hasOwn(W.names,to))return false;
  const poor=stallPoor(q),free=giftSlots(to);if(poor){stallTell(poor);return false}
  if(!free.length){stallTell(`${nick(to)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送`);return false}
- stallBusy=true;const ok=await pay(q.p,{[`gifts/${to}/${free[Math.random()*free.length|0]}`]:{t,k:me,at:NOW}});stallBusy=false;
+ stallBusy=true;const ok=await foodPay(q,{[`gifts/${to}/${free[Math.random()*free.length|0]}`]:{t,k:me,at:NOW}});stallBusy=false;
  if(!ok){stallTell(STALL_FAIL);return false}
  stallBack(t);stallTell(`送出去了，${nick(to)}會收到一份${q.n}`);return true}
 
@@ -38,11 +38,11 @@ function foodPage(){const{pick:t,way}=stallNow,q=FOODS[t],poor=stallPoor(q),btn=
   $('stallActs').replaceChildren(btn('回上一步',()=>foodWay('',1)));return}
  $('stallGoods').replaceChildren(pic);
  if(way){const full=!giftSlots(way).length;$('stallText').textContent=`送一份${q.n}給${nick(way)}`;$('stallMore').textContent=poor||(full?`${nick(way)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送。`:'送出去就不能拿回來了。');
-  $('stallActs').replaceChildren(btn(`送出，${q.p} 枚`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>foodWay('to')));return}
- const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=`${q.n}，一份 ${q.p} 枚`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
+  $('stallActs').replaceChildren(btn(`送出，${foodCost(q)}`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>foodWay('to')));return}
+ const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=`${q.n}，一份 ${foodCost(q)}`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
  $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('送給好友',()=>foodWay('to'),true,poor),btn('帶回民宿',()=>foodHome(t),true,poor||why),stallOne()?btn('不買了',()=>$('stall').close()):btn('看別的',()=>stallTurn('',t)))}
 async function foodHome(t){if(!playing||S.z||stallBusy)return false;const q=FOODS[t],poor=stallPoor(q);if(poor){stallTell(poor);return false}
- const room=await mailHome(t,GOODS[t].hue,q.p);if(!room)return false;tourDid('buy');stallBack(t);stallTell(`${q.n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
+ const room=await mailHome(t,GOODS[t].hue,q.p,{},(_,map)=>foodPay(q,map));if(!room)return false;tourDid('buy');stallBack(t);stallTell(`${q.n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
 
 /* ───────── 收到的禮物 ───────── 左上角的按鈕和 #giftBox 視窗 */
 MENUS.push('giftBox');

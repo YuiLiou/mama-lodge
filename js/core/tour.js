@@ -15,23 +15,28 @@ const TOUR=[
 ];
 /* 這個帳號的紀錄：kills 打倒幾隻、did 做過哪些、off 按掉了。第一次問的時候才從 store 讀 */
 let tourBook=null,tourCheer=null;
-function tourMine(){if(tourBook&&tourBook.k===me)return tourBook;const was=obj(store.get().tour)[me],o=obj(was),b=tourBook={k:me,kills:clamp(o.kills|0,0,TOUR_KILLS),did:{...obj(o.did)},off:!!o.off};tourCheer=null;
+function tourMine(){if(tourBook&&tourBook.k===me)return tourBook;const was=obj(store.get().tour)[me],o=obj(was),b=tourBook={k:me,kills:clamp(o.kills|0,0,TOUR_KILLS),did:{...obj(o.did)},off:!!o.off,farmOff:!!o.farmOff};tourCheer=null;
  const xp=Math.max(...KEYS.map(r=>cloudXp(levelKey(me,r))));
  if(xp>=xpFor(1))b.did.slime=1;if(Object.values(W.made).some(q=>q&&q.k===me))b.did.buy=1;if(pointsUsedEver())b.did.point=1;if(Object.keys(sightsSeen()).length)b.did.boat=1;
  if(!was&&(xp>=xpFor(TOUR_OLD-1)||b.did.slime&&b.did.buy&&b.did.point))b.off=true;tourSave();return b}
-function tourSave(){const{k,kills,did,off}=tourBook;store.set({tour:{...store.get().tour,[k]:{kills,did,...(off?{off:1}:{})}}})}
-/* 現在的目標；全部做完就沒有 */
-const tourGoal=()=>TOUR.find(q=>!tourMine().did[q.id]);
-function tourDid(id){const b=tourMine(),now=tourGoal();if(b.did[id])return;b.did[id]=1;tourSave();if(b.off||now.id!==id)return;
- const end=!tourGoal();tourCheer={t:now.t,end,left:end?5:2.6};
+function tourSave(){const{k,kills,did,off,farmOff}=tourBook;store.set({tour:{...store.get().tour,[k]:{kills,did,...(off?{off:1}:{}),...(farmOff?{farmOff:1}:{})}}})}
+/* 現在的目標；全部做完就沒有。新帳號先做農會的前五個任務（farm/quests.js），收成第一批米之後接上面四個，最後才是農會剩下的。
+   off 是不看這四個（老玩家一開始就是），farmOff 是連農會的也按掉了 */
+const tourOld=()=>TOUR.find(q=>!tourMine().did[q.id]);
+function tourGoal(){const b=tourMine(),f=farmGoal(),o=tourOld();return b.off?b.farmOff?o||f||undefined:f||o:f&&f.farm<5?f:o||f||undefined}
+/* 看不看得到：不看新手目標的人，只有農會的任務還會出現 */
+const tourOn=()=>{const b=tourMine();return!b.off||!b.farmOff&&!!farmGoal()};
+function tourDid(id){const b=tourMine(),now=tourGoal();if(b.did[id])return;b.did[id]=1;tourSave();if(b.off||!now||now.id!==id)return;tourParty(now.t,tourOld()?'':'四個目標都完成了！')}
+/* 慶祝一下。end 是整組都做完時說的話；農會的任務做完也用這個 */
+function tourParty(t,end){tourCheer={t,end,left:end?5:2.6};
  fx.push({text:'目標完成！',color:'#fff1b0',x:S.x,y:S.y-58,vy:-9,life:2});if(!REDUCED)for(let i=0;i<20;i++){const a=i*.314;fx.push({c:['#f0c96d','#fff6d0','#9fe0c0'][i%3],x:S.x+Math.cos(a)*7,y:S.y-14+Math.sin(a)*6,vx:Math.cos(a)*62,vy:Math.sin(a)*48-14,g:70,life:.6+i%4*.08})}}
 /* 打倒一隻（combat.js 的 down）。沒有輪到這個目標時也算 */
 function tourKill(){const b=tourMine();if(b.did.slime)return;b.kills++;if(b.kills>=TOUR_KILLS)tourDid('slime');else tourSave()}
 /* 給小地圖用：現在的目標在地圖上的哪裡（和 S.x、S.y 同單位），沒有要去的地方就是 null */
-function guideSpot(){if(!playing||!S||tourMine().off)return null;const q=tourGoal();return q?truckVia(q.spot()):null}
+function guideSpot(){if(!playing||!S||!tourOn())return null;const q=tourGoal();return q?truckVia(q.spot()):null}
 /* 按掉、再打開 */
-const tourHidden=()=>playing&&tourMine().off&&!!tourGoal();
-function tourShow(on){tourMine().off=!on;tourCheer=null;tourSave();if(on){for(const d of['team','help'])if($(d).open)$(d).close()}else toast(touch?'要再看，按左上角的「線上」':'要再看，按 H 打開說明')}
+const tourHidden=()=>playing&&!tourOn()&&!!tourGoal();
+function tourShow(on){tourMine().off=tourMine().farmOff=!on;tourCheer=null;tourSave();if(on){for(const d of['team','help'])if($(d).open)$(d).close()}else toast(touch?'要再看，按左上角的「線上」':'要再看，按 H 打開說明')}
 $('tourOff').onclick=()=>tourShow(false);$('helpTour').onclick=()=>tourShow(true);
 const tourAgain=()=>tourHidden()?[el('button',{type:'button',className:'alt turnBtn tourAgain',textContent:'看新手目標',onclick:()=>tourShow(true)})]:[];
 
@@ -55,8 +60,8 @@ let tourSeen='',sideSeen=false;
 function tourTick(dt){if(S.b)tourDid('boat');if(used(me)||trainUsed(me))tourDid('point');
  const b=tourMine(),q=tourGoal(),busy=open()||!!C||!!landPlan||!!S.z,shy=!busy&&sideShy();if(shy!==sideSeen){sideSeen=shy;$('leftSide').classList.toggle('shy',shy)}
  if(tourCheer&&!busy&&!shy&&(tourCheer.left-=dt)<=0)tourCheer=null;
- const on=!b.off&&!S.z&&(!!tourCheer||!!q&&!S.b);$('tour').hidden=!on;if(!on||busy)return;
- const c=tourCheer,to=c?null:truckVia(q.spot()),turn=!to||(q.id==='boat'?onPier():outdoors()&&wildAt(to.x,to.y))?null:tourTurn(to),text=c?c.end?'四個目標都完成了！':`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':to&&to.back?'跟著箭頭，搭小貨車回農村':q.how(),key=[text,count,how,turn].join();
+ const on=!S.z&&(!!tourCheer||!!q&&tourOn()&&!S.b);$('tour').hidden=!on;if(!on||busy)return;
+ const c=tourCheer,to=c?null:truckVia(q.spot()),turn=!to||(q.id==='boat'?onPier():outdoors()&&wildAt(to.x,to.y))?null:tourTurn(to),text=c?c.end||`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':to&&to.back?'跟著箭頭，搭小貨車回農村':q.how(),key=[text,count,how,turn].join();
  if(key===tourSeen)return;tourSeen=key;$('tourText').textContent=text;$('tourHow').textContent=how;$('tour').classList.toggle('yes',!!c);$('tourOff').hidden=!!c;
  const a=$('tourArrow');a.hidden=turn===null;if(turn!==null)a.style.transform=`rotate(${turn}deg)`;
- $('tourPips').replaceChildren(...TOUR.map(g=>el('i',{className:b.did[g.id]?'on':g===q?'now':''})),count)}
+ $('tourPips').replaceChildren(...(q&&q.farm!==undefined?QUESTS.map((_,i)=>el('i',{className:i<q.farm?'on':i===q.farm?'now':''})):TOUR.map(g=>el('i',{className:b.did[g.id]?'on':g===q?'now':''}))),count)}

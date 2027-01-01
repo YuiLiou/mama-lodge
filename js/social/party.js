@@ -8,7 +8,7 @@
    ・吃了幾次、看過哪場的橫幅，只留在這支裝置 */
 const PARTY={long:3e5,rest:6e5,most:8,bites:3}; /* 一場多久、同一個人辦完多久才能再辦（毫秒）、一次最多端幾份、每個人每場可以拿幾次 */
 /* 每種食物一個字，會寫進雲端，上線後不能改，新的食物用還沒用過的字（t 到 z、0 到 9） */
-const PARTY_CODE={egg:'a',tofu:'b',douhua:'c',shroom:'d',kingshroom:'e',soup:'f',blacktea:'g',milktea:'h',teacake:'i',latte:'j',cocoa:'k',cinnamon:'l',cheesecake:'m',quiche:'n',mochi:'o',fishsoup:'p',eelstick:'q',teaice:'r',guabao:'s'};
+const PARTY_CODE={egg:'a',tofu:'b',douhua:'c',shroom:'d',kingshroom:'e',soup:'f',blacktea:'g',milktea:'h',teacake:'i',latte:'j',cocoa:'k',cinnamon:'l',cheesecake:'m',quiche:'n',mochi:'o',fishsoup:'p',eelstick:'q',teaice:'r',guabao:'s',riceball:'t',stirgreens:'u',bakedyam:'v',milletsoup:'w'};
 const partyFoodOf=c=>Object.keys(PARTY_CODE).find(t=>PARTY_CODE[t]===c&&Object.hasOwn(FOODS,t));
 const partyId=ts=>'cparty'+Math.floor(Date.now()).toString(36).padStart(8,'0').slice(-8)+Math.random().toString(36).slice(2,4).padEnd(2,'0')+ts.map(t=>PARTY_CODE[t]).join('');
 /* 是派對訊息就回傳端了哪些食物，不是就回傳 null。不認得的食物跳過 */

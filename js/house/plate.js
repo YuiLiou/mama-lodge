@@ -6,18 +6,18 @@
    寫字的視窗（nameAsk）收房子時取名字也用同一個，見 pack.js */
 const PLATE_LONG=10,PLATE_FAR=11*T;
 /* 去掉看不見的字、頭尾空白，太長就切掉（不會切到半個表情符號） */
-const plateCut=v=>{let s='';for(const c of String(v).replace(/\s+/g,' ').replace(/\p{C}/gu,'').trim()){if((s+c).length>PLATE_LONG)break;s+=c}return s.trim()};
+const plateCut=(v,long=PLATE_LONG)=>{let s='';for(const c of String(v).replace(/\s+/g,' ').replace(/\p{C}/gu,'').trim()){if((s+c).length>long)break;s+=c}return s.trim()};
 const plateText=o=>o&&LAND_OF[o.t]==='door'&&typeof o.s==='string'?plateCut(o.s):'';
 /* 把 (c) 蓋到原本的 (o) 上面時，門牌要寫什麼：自己帶著的優先，再來是同一扇門原本的 */
 const plateKeep=(c,o)=>{const s=LAND_OF[c.t]==='door'?plateText(c)||(o&&o.by===me?plateText(o):''):'';return s?{s}:{}};
 
 /* ───────── 有一格可以打字的視窗 ─────────
    acts 是 [按鈕, 做什麼(打的字), 樣式]，按 Enter 等於第一顆。沒有 label 就只有按鈕 */
-let nameActs=[],nameAt=0;
-function nameAsk({title,text,label='',value='',hold='',acts}){nameActs=acts;nameAt=Date.now();$('nameTitle').textContent=title;$('nameText').textContent=text;$('nameLabel').hidden=!label;$('nameWhat').textContent=label;
- const i=$('nameWord');i.value=value;i.placeholder=hold;const all=[...acts.map((a,n)=>itemBtn(a[0],()=>nameDone(n),a[2]||'alt')),itemBtn('先不要',()=>$('nameBox').close())];$('nameActs').replaceChildren(...all);
+let nameActs=[],nameAt=0,nameLong=PLATE_LONG;
+function nameAsk({title,text,label='',value='',hold='',long=PLATE_LONG,acts}){nameLong=long;nameActs=acts;nameAt=Date.now();$('nameTitle').textContent=title;$('nameText').textContent=text;$('nameLabel').hidden=!label;$('nameWhat').textContent=label;
+ const i=$('nameWord');i.maxLength=long;i.value=value;i.placeholder=hold;const all=[...acts.map((a,n)=>itemBtn(a[0],()=>nameDone(n),a[2]||'alt')),itemBtn('先不要',()=>$('nameBox').close())];$('nameActs').replaceChildren(...all);
  show('nameBox');if(label){i.focus();i.select&&i.select()}else all.at(-1).focus()}
-function nameDone(n){const a=nameActs[n];if(!a||!$('nameBox').open)return;const v=plateCut($('nameWord').value);$('nameBox').close();a[1](v)}
+function nameDone(n){const a=nameActs[n];if(!a||!$('nameBox').open)return;const v=plateCut($('nameWord').value,nameLong);$('nameBox').close();a[1](v)}
 /* 中文輸入法選字時的 Enter 不算（Safari 的 isComposing 是 false，但 keyCode 是 229）；按著不放打開視窗的也不算 */
 $('nameWord').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.keyCode===229||e.repeat)return;e.preventDefault();nameDone(0)});
 /* 手指點門打開視窗，放開的那一下不能又點到視窗 */
@@ -50,7 +50,7 @@ function plateItems(g,r,cx,cy){const list=[];for(const{x,y}of plateList()){const
 /* 字：離畫面中間最近的幾塊，放在門的上面。被名字或別塊擋到就往上讓，讓不開就先不顯示 */
 const plateEls={};
 function plateTags(cx,cy){const most=innerWidth<700?4:7,seen=new Set(),done=[...tagsAt];
- for(const p of plateList().map(p=>({...p,d:Math.hypot((p.x+.5)*T-cam.x,(p.y+.5)*T-cam.y)})).filter(p=>p.d<PLATE_FAR).sort((a,b)=>a.d-b.d).slice(0,most)){
+ for(const p of[...plateList(),...farmPlates()].map(p=>({...p,d:Math.hypot((p.x+.5)*T-cam.x,(p.y+.5)*T-cam.y)})).filter(p=>p.d<PLATE_FAR).sort((a,b)=>a.d-b.d).slice(0,most)){
   const x=((p.x+.5)*T-cx)*scale;let y=(p.y*T-10-cy)*scale;if(x<0||y<0||x>innerWidth||y>innerHeight)continue;
   let e=plateEls[p.id];if(!e){e=plateEls[p.id]=el('span',{className:'plate'});$('tags').append(e)}if(e.textContent!==p.s){e.textContent=p.s;e.w=0}e.hidden=false;seen.add(p.id);
   const w=e.w||=e.offsetWidth,hit=()=>done.some(b=>Math.abs(x-b.x)<(w+b.w)/2+3&&Math.abs(y-b.y)<TAG_H+1);let n=0;while(hit()&&n<4){y-=TAG_H/2;n++}
