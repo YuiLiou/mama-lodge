@@ -13,7 +13,7 @@
 | PM | `js/core/`、`tools/`、`tests/`、`index.html` 的 script 清單 | 地圖、連線、錢包、操作、鏡頭、畫面主迴圈、存取規則 |
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
 | 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖、寵物（[docs/pets.md](docs/pets.md)） |
-| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天、小案件 |
+| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天 |
 | 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
 | 介紹頁 | `guide.html`、`js/guide/`、`css/guide.css` | 給朋友看的角色、職業、招式介紹，不用登入 |
@@ -141,7 +141,6 @@
 | 上岸、空地、地名、小地圖 | `map.test.js` |
 | 攤子、小吃、送禮 | `stalls.test.js` |
 | 閒晃 | `wander.test.js` |
-| 小案件 | `case.test.js` |
 | 派對（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端） | `party.test.js` |
 | 雲端規則 | `rules.test.js` |
 | 登入、好幾個人（連到真的本機伺服器） | `account.test.js` |

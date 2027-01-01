@@ -80,15 +80,12 @@ grep -n "partyNow" docs/shared.md
 | `petHit(t,lv)` | house/pet.js | 某種寵物在某一級打一下多痛 |
 | `STAFF` | house/counter.js | 櫃檯人員在 `BUB`、`cues` 裡的代號。不是人也不是角色，不會傳到雲端 |
 
-## 聊天、派對、小案件、閒晃（js/social/）
+## 聊天、派對、閒晃（js/social/）
 
 | 名稱 | 在哪 | 用途 |
 |---|---|---|
 | `partyNow()`、`partyHere()`、`openParty()` | social/party.js | 正在進行的派對（沒有就是 `null`）、我是不是在派對的客廳裡、打開派對視窗。派對是一則代號 `cparty` 開頭的頻道訊息，見 [docs/party.md](party.md) |
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
-| `caseNow()`、`caseOn()`、`caseMen()`、`caseMan(id)`、`caseOpen()` | social/case.js | 正在解的或上次結束的小案件（從來沒接過就是 `null`）、只有正在倒數時才有的那一案、現在站在民宿裡的 NPC、某個 NPC（代號是 `~` 加角色，例如 `~lulu`）、打開線索本。NPC 不是人，不在 `P` 和 `crew()` 裡，也不會傳到雲端。每個人的題目不同；解案時說話要用 `caseSay()` 才會扣 3 秒（[docs/case.md](case.md)） |
-| `CASE_PLOT`、`casePlot(o)`、`caseQ(o)`、`caseIds(o)`、`caseClue(o,id)` | social/case-lines.js、case.js | 小案件的三個故事（`donut`、`router`、`slime`）、這一案是哪個故事、題目的內容、線索的順序、某條線索的字。`o` 是 `caseNow()`。每個故事的 `who` 順序和 `make` 上線後不能改 |
-| `npcSpots(想站的格子,已經用掉的)` | social/case.js | 每個 NPC 想站的格子換成真的站得下的，被家具擋住就找同一個房間最近的空位 |
 | `skyStage` | core/sky.js | 只把自己畫面的天空固定成某個時段和天氣，`null` 是照平常的時間 |
 | `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |

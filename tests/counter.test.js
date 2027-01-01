@@ -100,6 +100,14 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
     t('只看得到自己的對話', r('Object.keys(BUB).filter(k=>k!==me&&k!==STAFF).join()'), ''); }
   /* 帳號和角色分開：說的是現在的角色，換角色就換一段 */
   { const { r } = start('gage', '@constructor'); r('go(17.5,24.6);counterChat()'); const all = () => r("npcTalk?.all.map(l=>l.text).join('')||''"); t('照角色說話', all().includes(r('COUNTER_TALK.gage[0].slice(2)')) && r("npcTalk.all.some(l=>l.r==='gage'&&l.name===nick(me))")); r("$('npcTalk').close();npcTalk=null;S.r='afu';counterChat()"); t('換了角色', all().includes(r('COUNTER_TALK.afu[0].slice(2)'))); r("$('npcTalk').close();npcTalk=null;S.z=true;counterChat()"); t('倒下時不聊天', all(), ''); }
+  /* 對話框（social/npc-talk.js）：字慢慢出來、沒說完先顯示完、按了才換、按鍵 */
+  { const { g, r } = start('mama'), key = (code, more = '') => { r(`globalThis.sentKey={code:'${code}',key:'',stopped:false,preventDefault(){this.stopped=true},target:$('npcNext')${more}}`); g.events.keydown.forEach(f => f(r('sentKey'))); return r('sentKey.stopped'); };
+    r('go(17.5,24.6);counterChat()'); t('剛開始還沒有字', r("$('npcText').textContent"), ''); r('step(2)'); const n = r("$('npcText').textContent.length"); t('字慢慢出來', n > 0 && n < r('npcTalk.all[0].text.length')); t('還沒說到的先佔位置', r("$('npcText').textContent+$('npcRest').textContent===npcTalk.all[0].text"));
+    r("$('npcTalk').onclick()"); t('還沒說完就按，先顯示完這一句', r("$('npcRest').textContent+npcTalk.i"), '0'); t('說完出現 ▼', r("$('npcNext').className"), 'ready'); r("$('npcTalk').onclick()"); t('再按才換下一句，▼ 先收起來', r("npcTalk.i+$('npcNext').className"), '1'); t('每次只有一句', r("npcTalk.all.every(l=>(l.text.match(/[。！？]+/g)||[]).length<=1)"));
+    t('空白鍵交給按鈕，不會被擋掉', key('Space'), false); t('按著不放不會連跳', key('Space', ',repeat:true')); t('說話時不能走路', r('var x0=S.x;keys.add("d");step(5);keys.clear();S.x===x0')); r("$('npcTalk').close();step(1)"); t('中途離開就收掉', r('npcTalk===null')); }
+  /* 推理小案件拿掉了（2027-01-01）：手機裡留著解到一半的舊進度也不會怎樣 */
+  { const g = load({ phone: { lodge: '{"case":{"@阿明":{"s":"router","n":17,"left":90,"got":["ange"],"done":false}},"eve":{"@阿明":{"round":1}}}' } }), r = c => g.run(c); r(`${MORE}join('lulu','@阿明');step(5)`);
+    t('沒有接案的按鈕', r("FURN.flatMap(f=>ITEM.map(q=>q.label(f)||'')).some(s=>/案|線索|檢查/.test(s))"), false); t('客廳沒有 LuLu 的分身', r('go(22.5,7.2);step(2);!near||!/接案|線索本|詢問/.test(near.word||"")')); }
 
   console.log(`櫃檯 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 })().catch(e => { console.log('✗', e.stack.split('\n').slice(0, 6).join('\n')); process.exitCode = 1; });
