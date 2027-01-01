@@ -1,9 +1,9 @@
 'use strict';
-/* ───────── 農會的小工作 ───────── 農會的任務都做完後，找農會的人接，一次一件。每天前 CHORE_DAY 件各 CHORE_PAY 點，之後還能接，但沒有點數（專案主人決定的）。
+/* ───────── 農會的小工作 ───────── 交完第一批米（CHORE_FROM）就能找農會的人接，等作物的時候有事做，一次一件。每天前 CHORE_DAY 件各 CHORE_PAY 點，之後還能接，但沒有點數（專案主人決定的）。
    正在做的那一件記在這支裝置（farmNote 的 chore）：{kind 哪一種, n 做了幾份, all 要幾份, done 拔掉哪幾把, hold 手上抱著米袋, to 送到哪一攤, ready 做完了但點數還沒存到, hide 按掉了左上角的目標}。
    今天領過幾件點數要跟著帳號，換手機才不會重領：寫在 farms 的 b/chore，和點數同一次寫入，值是「日子除以 24 的餘數 × 4 ＋ 件數」，
    規則的 b 收任何英文字、0–99 的數字，所以不用重貼規則。作物的 gives 不能取名叫 chore */
-const CHORE_DAY=3,CHORE_PAY=2;
+const CHORE_DAY=3,CHORE_PAY=2,CHORE_FROM=5;
 /* t 左上角的目標、say 農會的人怎麼說、all 要做幾份 */
 const CHORES={
  weed:{t:'幫農會除草',all:4,say:()=>'農會西南邊的空地又長草了，幫我拔 4 把。'},
@@ -16,7 +16,7 @@ const CHORE_THANKS={eggs:'你看這蛋多圓，阿嬤等一下就拿去滷。',g
 const choreStall=o=>STALLS.find(s=>s.id===o.to);
 
 /* ── 現在這一件 ── 這支裝置記的東西可能壞掉，認不得就當作沒有 */
-function choreNow(){const o=obj(farmNote().chore);return farmOf(me).q>=8&&typeof o.kind==='string'&&Object.hasOwn(CHORES,o.kind)&&o.n>=0&&o.all>0&&(o.kind!=='send'||typeof o.to==='string'&&Object.hasOwn(CHORE_GIFT,o.to))?o:null}
+function choreNow(){const o=obj(farmNote().chore);return farmOf(me).q>=CHORE_FROM&&typeof o.kind==='string'&&Object.hasOwn(CHORES,o.kind)&&o.n>=0&&o.all>0&&(o.kind!=='send'||typeof o.to==='string'&&Object.hasOwn(CHORE_GIFT,o.to))?o:null}
 const choreJot=v=>farmJot({chore:v&&{...choreNow(),...v}});
 const choreCode=(day=farmDay())=>day%24*4;
 /* 今天已經領過幾件的點數 */
@@ -27,8 +27,8 @@ const choreLeft=()=>Math.max(0,CHORE_DAY-choreCount()),choreLeftText=()=>choreLe
 let choreWetAt=-9,choreWets=[];
 function choreDry(){if(clock<choreWetAt||clock-choreWetAt>1){choreWetAt=clock;choreWets=[[DEMO,'demo'],...FIELDS.map((q,n)=>[q,fieldWho(n)])].flatMap(([q,k])=>k&&k!==me?[0,1,2].filter(i=>canWet(k,i)).map(i=>({x:(q.x+1+i*2)*T,y:(q.y+2.5)*T})):[])}return choreWets}
 
-/* ── 接工作 ── 照順序輪，不會連續兩次一樣；沒有田要澆的時候跳過澆水 */
-function choreTake(){const was=choreNow(),last=was?was.kind:farmNote().choreLast,no=farmNote().choreNo|0;choreWetAt=-9;const dry=choreDry().length,list=Object.keys(CHORES),i=list.indexOf(last),from=i<0?farmDay():i+1,kind=[0,1,2].map(n=>list[(from+n)%list.length]).find(k=>k!=='water'||dry);
+/* ── 接工作 ── 照順序輪，不會連續兩次一樣；沒有田要澆的時候跳過澆水，那塊空地還沒開墾完就跳過除草 */
+function choreTake(){const was=choreNow(),last=was?was.kind:farmNote().choreLast,no=farmNote().choreNo|0;choreWetAt=-9;const dry=choreDry().length,list=Object.keys(CHORES),i=list.indexOf(last),from=i<0?farmDay():i+1,kind=[0,1,2].map(n=>list[(from+n)%list.length]).find(k=>k==='water'?dry:k!=='weed'||farmOf(me).q>5);
  const o={kind,n:0,all:kind==='water'?Math.min(CHORES.water.all,dry):CHORES[kind].all,...(kind==='send'?{to:STALLS[(farmDay()*3+no)%STALLS.length].id}:{})};farmJot({chore:o,choreNo:no+1});
  coopTell(CHORES[kind].say(o)+(choreLeft()?`做完有 ${CHORE_PAY} 點。`:'今天的點數領完了，這件算幫我的忙，謝謝你。'))}
 /* 做好一份；最後一份做完就領點數 */

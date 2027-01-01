@@ -13,7 +13,7 @@ const QUESTS=[
  {t:'拔掉田裡的雜草',got:'草都拔光了，整塊田都能種',spot:()=>rowSpot(0),how:()=>farmJob?tapHow():act4('拔草')||'跟著箭頭，到自己的田'},
  {t:'種下第一批米',got:'種好了！3 分鐘後就能收',spot:()=>rowSpot(0),how:()=>act4('播種')||'走進自己的田'},
  {t:'幫忙澆一次水',got:'學會幫忙了！幫別人澆水會拿到點數',spot:()=>({x:(DEMO.x+3)*T,y:(DEMO.y+2.5)*T}),how:()=>act4('幫忙澆水')||'示範田或別人的田都可以'},
- {t:'收成，交 2 份米給農會',got:'廚房借你用了！剩下的米可以煮一個飯糰',
+ {t:'收成，交 2 份米給農會',got:'廚房借你用了，也能接農會的小工作拿點數',
   spot:()=>farmOf(me).b.rice>=2?coopDoor():rowSpot(riceRow()),how(){if(farmOf(me).b.rice>=2)return act4('農會')||'把米拿到農會';const i=riceRow(),row=rowOf(me,i);if(!row)return act4('播種')||'再種一次米';const ms=rowLeft(me,i);return farmJob?tapHow():ms>0?`還要 ${leftText(ms)}，先到處逛逛`:act4('收成')||'米熟了，快去收'}},
  {t:'幫農會開墾三個地方',got:'開墾完成，拿到第一批地瓜的種子，3 分鐘就熟',spot(){const i=clearLeft()[0],c=CLEARS[i],o=PARTS[i]&&partNext(i,S.x,S.y);if(o)return{x:o.x,y:o.y};return c?{x:(c.x+3)*T,y:(c.y+2.5)*T}:coopDoor()},how(){const a=clearLeft();return farmJob?tapHow():near&&a.some(i=>CLEARS[i].word===near.word)?act4(near.word):`還有：${a.map(i=>CLEARS[i].word+(PARTS[i]?' '+PARTS[i].left(partsLeft(i).length):'')).join('、')}`}},
  {t:'交青菜和地瓜各 4 份',got:'拿到小米的種子了',spot(){if(haveAll({greens:4,yam:4}))return coopDoor();for(let i=0;i<ROWS;i++){const row=rowOf(me,i);if(row?rowLeft(me,i,row)<=0:cropLack().some(c=>cropWait(c)<0))return rowSpot(i)}return null},how(){if(farmJob)return tapHow();const{b}=farmOf(me),a=cropLack(),sowNow=a.filter(c=>cropWait(c)<0),ripe=a.some(c=>cropWait(c)===0),s=`青菜 ${Math.min(4,b.greens)}／4，地瓜 ${Math.min(4,b.yam)}／4。`;return s+(!a.length?'拿到農會':ripe?'熟了，快去收':sowNow.length?`去種${sowNow.map(c=>CROPS[c].n).join('和')}`:`還要 ${leftText(Math.min(...a.map(cropWait)))}`)}},
