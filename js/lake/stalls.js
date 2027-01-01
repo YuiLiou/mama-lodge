@@ -54,7 +54,7 @@ const STALL_NEAR=1.9; /* 離攤子幾格以內可以買 */
 const giftsOf=s=>s.gift?Object.keys(GOODS).filter(t=>GOODS[t].only===s.gift):[];
 /* 由 shore.js 的 shoreNear 呼叫 */
 function stallNear(px,py){const a=STALLS.map(s=>({s,d:Math.hypot(px-s.at[0],py-s.at[1])})).sort((a,b)=>a.d-b.d)[0];
- return a.d<STALL_NEAR?{stall:a.s.id,word:a.s.word,use:()=>stallGreet(a.s),x:a.s.tip[0],y:a.s.tip[1],d:a.d*4}:null}
+ return a.d<STALL_NEAR?{stall:a.s.id,word:choreFor(a.s.id)?'送東西':a.s.word,use:()=>stallGreet(a.s),x:a.s.tip[0],y:a.s.tip[1],d:a.d*4}:null}
 
 /* ───────── 買吃的 ───────── */
 const tasted=()=>obj(obj(store.get().tasted)[me]),tasteSum=()=>`吃過 ${Object.keys(FOODS).filter(id=>tasted()[id]).length}／${Object.keys(FOODS).length} 種`;
@@ -100,7 +100,7 @@ async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t
 let stallNow=null;const stallTimes={};
 MENUS.push('stall');
 /* 老闆先招呼，選了才打開商品（專案主人要求的 RPG 對話） */
-function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']],0)}
+function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;if(choreFor(s.id))return lakeAsk(s.id,'這是農會要給我的嗎？',[['交給老闆',()=>choreGive(s.id)],[s.word,()=>openStall(s)],['先不用']],0);lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']],0)}
 /* pick：直接打開某一樣（船上買蛋） */
 function openStall(s,pick=''){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick,c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
 const stallFocus=i=>{const a=$('stallGoods').querySelectorAll('button'),b=a.length?a[i]:$('stallActs').querySelectorAll('button:not([disabled])')[i];if(b)b.focus()};

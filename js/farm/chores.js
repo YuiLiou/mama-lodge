@@ -1,0 +1,70 @@
+'use strict';
+/* ───────── 農會的小工作 ───────── 農會的任務都做完後，找農會的人接，一次一件。每天前 CHORE_DAY 件各 CHORE_PAY 點，之後還能接，但沒有點數（專案主人決定的）。
+   正在做的那一件記在這支裝置（farmNote 的 chore）：{kind 哪一種, n 做了幾份, all 要幾份, done 拔掉哪幾把, hold 手上抱著米袋, to 送到哪一攤, ready 做完了但點數還沒存到, hide 按掉了左上角的目標}。
+   今天領過幾件點數要跟著帳號，換手機才不會重領：寫在 farms 的 b/chore，和點數同一次寫入，值是「日子除以 24 的餘數 × 4 ＋ 件數」，
+   規則的 b 收任何英文字、0–99 的數字，所以不用重貼規則。作物的 gives 不能取名叫 chore */
+const CHORE_DAY=3,CHORE_PAY=2;
+/* t 左上角的目標、say 農會的人怎麼說、all 要做幾份 */
+const CHORES={
+ weed:{t:'幫農會除草',all:4,say:()=>'農會西南邊的空地又長草了，幫我拔 4 把。'},
+ carry:{t:'幫農會搬米袋',all:2,say:()=>'小貨車載了 2 袋米來，放在車子旁邊，幫我抱回農會門口。'},
+ water:{t:'幫鄰居澆水',all:2,say:o=>`有幾塊田看起來乾乾的，幫忙澆 ${o.all} 次水吧。示範田也算。`},
+ send:{t:'送東西到湖邊',all:1,say:o=>`${CHORE_GIFT[o.to]}，麻煩送去給${PLACES[choreStall(o).place].n}的${LAKE_FOLK[o.to].n}。坐船吹吹風，不急。`}
+};
+const CHORE_GIFT={eggs:'這籃是早上撿的雞蛋',giftlake:'這疊是包禮物的紙',snacks:'這袋是剛碾好的小米',mushroom:'這把是田裡拔的青蔥',tea:'這包是今天曬好的茶葉',giftstreet:'這捲是糊燈籠的紙',cafe:'這箱是牧場送來的鮮奶'};
+const CHORE_THANKS={eggs:'你看這蛋多圓，阿嬤等一下就拿去滷。',giftlake:'紙剛好用完，你來得真巧。',snacks:'小米一到，麻糬就有得做了。',mushroom:'有蔥才香，謝謝你跑這一趟。',tea:'先放著，我泡一杯給你暖暖手。',giftstreet:'這下今晚又能多掛一盞燈籠了。',cafe:'鮮奶來了，窗邊那位客人等好久了。'};
+const choreStall=o=>STALLS.find(s=>s.id===o.to);
+
+/* ── 現在這一件 ── 這支裝置記的東西可能壞掉，認不得就當作沒有 */
+function choreNow(){const o=obj(farmNote().chore);return farmOf(me).q>=8&&typeof o.kind==='string'&&Object.hasOwn(CHORES,o.kind)&&o.n>=0&&o.all>0&&(o.kind!=='send'||typeof o.to==='string'&&Object.hasOwn(CHORE_GIFT,o.to))?o:null}
+const choreJot=v=>farmJot({chore:v&&{...choreNow(),...v}});
+const choreCode=(day=farmDay())=>day%24*4;
+/* 今天已經領過幾件的點數 */
+function choreCount(){const v=obj(obj(W.farms[me]).b).chore;return Number.isInteger(v)&&v>=choreCode()&&v<choreCode()+4?v-choreCode():0}
+const choreLeft=()=>Math.max(0,CHORE_DAY-choreCount()),choreLeftText=()=>choreLeft()?`今天還有 ${choreLeft()} 件有點數`:'今天的點數領完了，再做就是幫忙';
+
+/* 別人的田和示範田裡，現在澆得到水的那幾區；每秒重看一次 */
+let choreWetAt=-9,choreWets=[];
+function choreDry(){if(clock<choreWetAt||clock-choreWetAt>1){choreWetAt=clock;choreWets=[[DEMO,'demo'],...FIELDS.map((q,n)=>[q,fieldWho(n)])].flatMap(([q,k])=>k&&k!==me?[0,1,2].filter(i=>canWet(k,i)).map(i=>({x:(q.x+1+i*2)*T,y:(q.y+2.5)*T})):[])}return choreWets}
+
+/* ── 接工作 ── 照順序輪，不會連續兩次一樣；沒有田要澆的時候跳過澆水 */
+function choreTake(){const was=choreNow(),last=was?was.kind:farmNote().choreLast,no=farmNote().choreNo|0;choreWetAt=-9;const dry=choreDry().length,list=Object.keys(CHORES),i=list.indexOf(last),from=i<0?farmDay():i+1,kind=[0,1,2].map(n=>list[(from+n)%list.length]).find(k=>k!=='water'||dry);
+ const o={kind,n:0,all:kind==='water'?Math.min(CHORES.water.all,dry):CHORES[kind].all,...(kind==='send'?{to:STALLS[(farmDay()*3+no)%STALLS.length].id}:{})};farmJot({chore:o,choreNo:no+1});
+ coopTell(CHORES[kind].say(o)+(choreLeft()?`做完有 ${CHORE_PAY} 點。`:'今天的點數領完了，這件算幫我的忙，謝謝你。'))}
+/* 做好一份；最後一份做完就領點數 */
+async function choreStep(kind,v={}){const o=choreNow();if(!o||o.kind!==kind||o.ready)return false;choreWetAt=-9;choreJot({...v,n:o.n+1});if(o.n+1>=o.all)return chorePay();return true}
+async function chorePay(){const o=choreNow();if(!o||o.n<o.all)return false;const n=choreCount(),paid=n<CHORE_DAY;
+ if(paid&&!await farmSave({[mine4('x')]:farmOf(me).x+CHORE_PAY,[mine4('b','chore')]:choreCode()+n+1},false)){choreJot({ready:1});toast('工作做好了，但點數沒有存到，回農會再領一次');return false}
+ farmJot({chore:null,choreLast:o.kind});tourParty(CHORES[o.kind].t,'');tourCheer.chore=1;toast(paid?`做好了，拿到 ${CHORE_PAY} 點！${choreLeftText()}`:'做好了，農會的人說謝謝你');return true}
+/* 農會的人：現在這件做到哪裡，和選單要多哪一個選項 */
+function choreTalk(){const o=choreNow();return!o?`農會還有小工作可以做，${choreLeftText()}。`:o.ready?'剛剛那件工作做得很好，點數還沒給你。':`你手上的工作是${CHORES[o.kind].t}，${choreHow(o)}。`}
+const choreActs=()=>{const o=choreNow();return[!o?['接小工作',choreTake]:o.ready?['領點數',chorePay]:['換一件工作',choreTake]]};
+
+/* ── 要去哪裡、怎麼做 ── 左上角的目標和小地圖用 */
+const CHORE_WEEDS=[[.9,1.2],[3.1,1.6],[4.9,1.1],[2.2,3.2]],choreWeed=a=>({x:(CLEARS[0].x+CHORE_WEEDS[a][0])*T,y:(CLEARS[0].y+CHORE_WEEDS[a][1])*T});
+const choreWeeds=o=>CHORE_WEEDS.map((_,a)=>a).filter(a=>!obj(o.done)[a]);
+const CHORE_BAGS=[[30.2,33.7],[31.2,34.3]],choreBag=i=>({x:CHORE_BAGS[i][0]*T,y:CHORE_BAGS[i][1]*T});
+const nearSpot=a=>a.map(q=>({...q,d:Math.hypot(q.x-S.x,q.y-S.y)})).sort((p,q)=>p.d-q.d)[0];
+function choreSpot(o){if(o.ready)return coopDoor();if(o.kind==='weed')return nearSpot(choreWeeds(o).map(choreWeed))||coopDoor();if(o.kind==='carry')return o.hold?coopDoor():choreBag(Math.min(o.n,1));
+ if(o.kind==='water')return nearSpot(choreDry())||coopDoor();const s=choreStall(o);return S.x<LODGE*T?pierMid():{x:s.at[0]*T,y:s.at[1]*T}}
+function choreHow(o){if(o.ready)return'回農會領點數';if(o.kind==='weed')return`還有 ${choreWeeds(o).length} 把，在農會西南邊`;if(o.kind==='carry')return o.hold?'抱到農會門口放下':`還有 ${o.all-o.n} 袋，在小貨車旁邊`;
+ if(o.kind==='water')return choreDry().length?`還要澆 ${o.all-o.n} 次，示範田也算`:'現在沒有田要澆，回農會換一件';return`${S.x<LODGE*T?'坐船去':''}${PLACES[choreStall(o).place].n}找${LAKE_FOLK[o.to].n}`}
+function choreGoal(){const o=choreNow();return o&&!o.hide?{id:'chore',t:CHORES[o.kind].t,chore:o,spot:()=>choreSpot(o),how:()=>farmJob?tapHow():choreHow(o)}:null}
+
+/* ── 走過去做 ── field.js 的 farmNear 會問 */
+function choreNear(px,py){const o=choreNow();if(!o||o.ready)return null;
+ if(o.kind==='weed'){const q=choreWeeds(o).map(a=>({a,...choreWeed(a)})).map(q=>({...q,d:Math.hypot(q.x-px,q.y-py)})).sort((a,b)=>a.d-b.d)[0];if(!q||q.d>1.5*T)return null;return{farm:1,word:'除草',use:()=>farmWork('除草',PART_TAPS,()=>choreStep('weed',{done:{...obj(o.done),[q.a]:1}}),'chore'+q.a),x:q.x,y:q.y-14,d:-40}}
+ if(o.kind!=='carry')return null;
+ if(o.hold)return coopNear(px,py)?{farm:1,word:'放下米袋',use:()=>choreStep('carry',{hold:0}),x:(COOP.x+3)*T,y:(COOP.y+1.6)*T,d:-40}:null;
+ const q=choreBag(Math.min(o.n,1));return Math.hypot(q.x-px,q.y-py)<1.4*T?{farm:1,word:'搬米袋',use:()=>farmWork('搬米袋',PART_TAPS,()=>{if(choreNow())choreJot({hold:1});toast('抱好了，拿到農會門口')},'chorebag'),x:q.x,y:q.y-16,d:-40}:null}
+/* 攤子老闆等的就是這個（lake/stalls.js 的 stallNear、stallGreet 會問） */
+const choreFor=id=>{const o=choreNow();return!!o&&!o.ready&&o.kind==='send'&&o.to===id};
+async function choreGive(id){if(!choreFor(id))return false;const ok=await choreStep('send');lakeSay(id,CHORE_THANKS[id]);return ok}
+
+/* ── 畫面 ── */
+const bagArt=lakeArt(16,15,r=>{r(1,3,14,12,INK);r(4,0,8,4,INK);r(5,1,6,3,'#efe3c2');r(2,4,12,10,'#efe3c2');r(2,4,12,2,'#fff8e4');r(5,3,6,1,'#a9764a');r(5,8,6,3,'#4b8a66')});
+function choreItems(put){const o=choreNow();if(!o||o.ready)return;
+ if(o.kind==='weed')for(const a of choreWeeds(o)){const q=choreWeed(a),n=farmJob&&farmJob.field==='chore'+a?farmJob.n:0;put(weedArt,q.x-8+(n&&!REDUCED?n%2?1:-1:0),q.y-14-(n>>1),q.y)}
+ if(o.kind==='carry')for(let i=o.n+(o.hold?1:0);i<o.all;i++){const q=choreBag(i);put(bagArt,q.x-8,q.y-15-(i===o.n&&farmJob&&farmJob.field==='chorebag'?farmJob.n:0),q.y)}}
+/* 抱著的米袋，畫在胸前；頭上會被名字蓋住 */
+function choreOver(g,cx,cy){const o=choreNow();if(o&&o.kind==='carry'&&o.hold&&!S.z&&!S.b)g.drawImage(bagArt,Math.round(S.x-cx)-8,Math.round(S.y-cy)-14)}
