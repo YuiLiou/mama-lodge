@@ -41,9 +41,9 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey){keys.clear();h
  else if(isUse(e)&&(!button||e.target===$('act'))){e.preventDefault();if(!e.repeat){if(armed()){held=true;swing()}else interact()}}});
 /* 電腦上第一次進來，提醒一次有快捷鍵。等進門的提示消失、沒有視窗開著、沒在搬家具或蓋房子才說（蓋房子時按 H 沒有用）。
    畫面上還有別的提示就再等，不要把「沒有成功」這種蓋掉 */
-let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C||landPlan||toastT)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
+let hinting=false;function hintKeys(){if(hinting||!playing||touch||store.get().keys)return;hinting=true;const tell=()=>{if(touch)return;if(!playing||open()||C||landPlan||arrive||toastT)return setTimeout(tell,3000);store.set({keys:1});toast('按 H 看快捷鍵')};setTimeout(tell,3200)}
 addEventListener('keyup',e=>{keys.delete(MAP[e.code]);if(isUse(e))held=false});addEventListener('blur',()=>{keys.clear();held=false;stickOff()});
-function ui(){const p=playing&&!C&&!landPlan&&!open();landUi();$('hud').hidden=!me||!S;$('chatBtn').hidden=$('homeBtn').hidden=$('xpBar').hidden=$('leftSide').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=!!(C||z||landPlan);$('here').disabled=!!(C||z||landPlan);if(joy.id===null)stickHome();hintKeys()}
+function ui(){const p=playing&&!C&&!landPlan&&!open()&&!arrive;landUi();$('hud').hidden=!me||!S||!!arrive;$('chatBtn').hidden=$('homeBtn').hidden=$('xpBar').hidden=$('leftSide').hidden=!p;chatLines();const z=S&&S.z;$('act').hidden=!p||z;$('stick').hidden=!p||z||!touch;$('carry').hidden=!C;$('noteBtn').disabled=$('feedBtn').disabled=$('shopBtn').disabled=!!(C||z||landPlan);$('here').disabled=!!(C||z||landPlan);if(joy.id===null)stickHome();hintKeys()}
 function stickHome(){const s=$('stick');s.classList.add('idle');s.style.left='calc(88px + env(safe-area-inset-left))';s.style.top=innerHeight-90+'px';s.firstElementChild.style.transform=''}
 function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];

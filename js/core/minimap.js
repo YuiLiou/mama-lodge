@@ -49,7 +49,7 @@ function miniDraw(){mapDraw();const g=miniG,r=rect(g),[a,b]=miniView(),k=MINI.k,
  const n=placeName(S.x,S.y,!!S.b);if($('miniName').textContent!==n)$('miniName').textContent=n}
 function miniTick(){if($('mini').hidden||clock-miniAt<MINI.every&&clock>=miniAt)return;miniAt=clock;miniDraw()}
 /* ui() 會叫。搬家具、蓋房子、開視窗時先收起來：蓋房子有自己的切換按鈕，搬家具要看清楚放哪裡 */
-function miniUi(){const on=playing&&!!S&&!C&&!landPlan&&!open(),e=$('mini');e.hidden=!on;miniBottom=on?e.offsetTop+e.offsetHeight:0;miniAt=-9}
+function miniUi(){const on=playing&&!!S&&!C&&!landPlan&&!open()&&!arrive,e=$('mini');e.hidden=!on;miniBottom=on?e.offsetTop+e.offsetHeight:0;miniAt=-9}
 
 /* ── 大地圖 ── */
 const pct=(v,n)=>(v/n*100).toFixed(2)+'%';

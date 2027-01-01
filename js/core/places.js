@@ -42,13 +42,13 @@ TREES.push([2,83],[40,82],[15,87],[1,94],[39,96],[27,101],[1,106],[40,108],[13,1
 /* 站在哪一塊空地（含旁邊的路），-1 是不在空地 */
 const plotUnder=(px,py)=>px<(LODGE-.8)*T?py<75.5*T?-1:0:px>109.5*T&&py<46.5*T&&py>19*T?1:-1;
 
-/* ───────── 地區的名字 ───────── n 名稱、say 一句話、c 小地圖上的顏色、at 大地圖上名字放哪一格 */
+/* ───────── 地區的名字 ───────── n 名稱、say 一句話、lake 第一次到時前面加上「日月潭」、c 小地圖上的顏色、at 大地圖上名字放哪一格 */
 const PLACES={
  lodge:{n:'民宿',say:'回來了，先把鞋子上的雪拍掉',at:[21,14]},
  farm:{n:'農村',say:'一出門就是田，慢慢來不用急',at:[20,55]},
  lot2:{n:'建築用地二區',short:'二區',say:'新開放，空位還很多',at:[20,96]},
- walk:{n:'湖畔步道',short:'步道',say:'慢慢走，旁邊就是湖',at:[53,57]},
- pier:{n:'民宿碼頭',short:'碼頭',say:'花生號和烏雲號都停在這裡',at:[47,25]},
+ walk:{n:'湖畔步道',short:'步道',say:'慢慢走，旁邊就是湖',lake:true,at:[53,57]},
+ pier:{n:'民宿碼頭',short:'碼頭',say:'花生號和烏雲號都停在這裡',lake:true,at:[47,25]},
  lake:{n:'日月潭',say:'風有點涼，船慢慢開',at:[63,17]},
  lalu:{n:'拉魯島',say:'島很安靜，走路小聲一點',at:[70,32]},
  temple:{n:'玄光寺',say:'石階上去就到了，慢慢走',at:[68,84]},
@@ -80,7 +80,7 @@ function placeTick(b){if(S.z||C||landPlan||open()||clock<partyCard)return;const 
  const seen=obj(obj(store.get().places)[me]),first=!seen[id];if(first){seen[id]=1;store.set({places:{...store.get().places,[me]:seen}})}
  if(!from&&id==='lodge'||clock-(placeLeft[id]??-99)<PLACE_REST)return;
  if(!b&&clock-(sightAt[id]??-999)<120)return; /* 靠岸前才介紹過 */
- placeCard(PLACES[id].n,PLACES[id].say,first&&from?'第一次到這裡':'','place'+(first?' first':''),first?PLACE_SHOW+1:PLACE_SHOW)}
+ const q=PLACES[id],lake=first&&q.lake;placeCard((lake?PLACES.lake.n+'・':'')+q.n,q.say,first&&from?'第一次到這裡':'','place'+(first?' first':'')+(lake?' long':''),first?PLACE_SHOW+1:PLACE_SHOW)}
 function placeCard(name,text,small,cls,sec){const e=$('sight');$('sightName').textContent=name;$('sightText').textContent=text;$('sightNew').textContent=small;
  e.className=cls;e.hidden=true;void e.offsetWidth;e.hidden=false;e.style.setProperty('--stay',sec+'s');sightHide=clock+sec} /* 先藏再開，動畫才會重新播 */
 

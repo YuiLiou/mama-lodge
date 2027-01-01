@@ -69,7 +69,7 @@ function canWet(k,i,row=rowOf(k,i)){if(!row||rowLeft(k,i,row)<=0)return false;if
 async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;const{q,x}=farmOf(me),quest=q===3&&k!==me;
  if(k==='demo'){if(quest&&!await farmSave({[mine4('q')]:4}))return false;farmJot({demo:{...obj(farmNote().demo),['r'+i]:row.at}})}
  else if(!await farmSave({[`water/${k}/r${i}/${me}`]:row.at,...(k!==me?{[mine4('x')]:x+1}:{}),...(quest?{[mine4('q')]:4}:{})}))return false;
- farmPuff(k,i,'#8fd0ff');if(quest)questDone(3);else toast(k==='demo'?'幫示範田澆了水，農會的人說謝謝':k===me?'澆好了，長得更快了':`幫${nick(k)}澆了水，拿到 1 點`);if(k!==me)await choreStep('water');return true}
+ farmPuff(k,i,'#8fd0ff');if(quest){questDone(3);tripTell()}else toast(k==='demo'?'幫示範田澆了水，農會的人說謝謝':k===me?'澆好了，長得更快了':`幫${nick(k)}澆了水，拿到 1 點`);if(k!==me)await choreStep('water');return true}
 /* 灑水、翻土的小點點 */
 function farmPuff(k,i,c){if(REDUCED)return;const n=k==='demo'?DEMO:FIELDS[fieldOf(k)];if(!n)return;for(let a=0;a<24;a++)fx.push({c:a%3?c:'#eef6ff',x:(n.x+i*2+.2+(a*.17)%1.6)*T,y:(n.y+.6+a%5)*T,vx:(a%5-2)*9,vy:-26-a%4*7,g:95,life:.5+a%4*.1})}
 

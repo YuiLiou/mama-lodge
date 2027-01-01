@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=f56b6d57">
+<link rel="stylesheet" href="css/style.css?v=2fba3f64">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -58,8 +58,8 @@
 <dialog id="party" aria-labelledby="partyTitle"><header><h2 id="partyTitle"></h2><button class="alt" id="partyShut" type="button" data-close>關閉</button></header><p class="hint" id="partyText"></p><p id="partyNote" role="status"></p><div id="partyFood"></div><h3 id="partyWho"></h3><div id="partyFolk"></div><div class="row" id="partyActs"></div></dialog>
 <dialog id="npcTalk" aria-labelledby="npcName"><div class="npcBox"><img id="npcFace" class="px" alt=""><div><b id="npcName"></b><p aria-live="polite"><span id="npcText"></span><span id="npcRest"></span></p></div><button id="npcNext" type="button">▼</button><div id="npcActs" hidden></div></div></dialog>
 
-<div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
- <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
+<div id="join"><canvas id="doorLake" class="px" width="188" height="120" aria-hidden="true"></canvas><p id="wait">載入中</p><form id="form" hidden novalidate>
+ <p class="doorPlace">日月潭</p><h1>一起改造民宿</h1><p class="lead">住在日月潭邊，種田、遊湖、打史萊姆，和朋友把老民宿改成喜歡的樣子。</p>
  <p class="guideLink"><a href="guide.html">先看角色、職業和招式介紹</a></p>
  <section id="signIn" aria-labelledby="ask"><h2 class="ask" id="ask">登入</h2><p class="hint askHint">第一次來也填這裡，帳號和密碼自己取就好。</p>
   <div class="fields"><label>房間密碼<input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="codeHint"><span class="hint" id="codeHint">大家共用的那一組，問找你來玩的人</span></label>
@@ -76,7 +76,7 @@
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
 <script src="js/core/base.js?v=732e0f9a"></script>
 <script src="js/core/map.js?v=bde2d774"></script>
-<script src="js/core/places.js?v=e40507cc"></script>
+<script src="js/core/places.js?v=e0d9e4de"></script>
 <script src="js/house/goods.js?v=d9b63170"></script>
 <script src="js/house/art.js?v=24c8bdc7"></script>
 <script src="js/core/net.js?v=d7866062"></script>
@@ -108,7 +108,7 @@
 <script src="js/house/shop.js?v=02885362"></script>
 <script src="js/house/counter-lines.js?v=f0e4dd67"></script>
 <script src="js/house/counter.js?v=ea0d7f15"></script>
-<script src="js/core/input.js?v=ed054fd3"></script>
+<script src="js/core/input.js?v=20d491fe"></script>
 <script src="js/house/land-plan.js?v=21b253f2"></script>
 <script src="js/house/plate.js?v=0b16c87a"></script>
 <script src="js/house/pack.js?v=460cb3da"></script>
@@ -120,37 +120,39 @@
 <script src="js/lake/shore-lines.js?v=ac578e32"></script>
 <script src="js/lake/shore.js?v=080fab6e"></script>
 <script src="js/lake/stall-lines.js?v=1acd9b78"></script>
-<script src="js/lake/stalls.js?v=178c99b9"></script>
+<script src="js/lake/stalls.js?v=108c37dd"></script>
 <script src="js/lake/lake-life.js?v=d5d902e9"></script>
 <script src="js/lake/snacks.js?v=128e4571"></script>
 <script src="js/lake/cafe.js?v=792ceefa"></script>
+<script src="js/lake/arrive.js?v=a7abcfd4"></script>
+<script src="js/lake/trip.js?v=566ef0f4"></script>
 <script src="js/farm/truck.js?v=d7f0cbc1"></script>
 <script src="js/farm/farm-lines.js?v=74de90e0"></script>
 <script src="js/farm/crops.js?v=7ec1defa"></script>
-<script src="js/farm/field.js?v=f8723184"></script>
+<script src="js/farm/field.js?v=5e86b0ec"></script>
 <script src="js/farm/coop.js?v=993b3d5c"></script>
 <script src="js/farm/quests.js?v=2939d401"></script>
 <script src="js/farm/visit.js?v=7f842454"></script>
 <script src="js/farm/chores.js?v=9fe8bf93"></script>
 <script src="js/farm/decor.js?v=ee0dea6e"></script>
-<script src="js/core/minimap.js?v=10eb42ab"></script>
-<script src="js/core/tour.js?v=afb2f12f"></script>
+<script src="js/core/minimap.js?v=63b433c2"></script>
+<script src="js/core/tour.js?v=a43d9ed8"></script>
 <script src="js/social/wander.js?v=29e90a07"></script>
 <script src="js/social/party-lines.js?v=3d5a71c8"></script>
 <script src="js/social/party.js?v=8e8dc4e1"></script>
 <script src="js/social/npc-talk.js?v=2d95ae9f"></script>
 <script src="js/core/sky-lines.js?v=9dfd60b5"></script>
 <script src="js/core/sky.js?v=6f45b0d7"></script>
-<script src="js/core/update.js?v=76e12063"></script>
+<script src="js/core/update.js?v=9f881dae"></script>
 <script src="js/core/scene.js?v=3300b991"></script>
 <script src="js/fight/art.js?v=18ffaab1"></script>
 <script src="js/fight/spells.js?v=01fe47c4"></script>
-<script src="js/core/render.js?v=37ad13cb"></script>
+<script src="js/core/render.js?v=6e7d7ec4"></script>
 <script src="js/sound/songs.js?v=a9b0b4bf"></script>
 <script src="js/sound/synth.js?v=0620b6f2"></script>
 <script src="js/sound/music.js?v=f56f8e1f"></script>
 <script src="js/core/home.js?v=a965a52f"></script>
-<script src="js/core/enter.js?v=4389def9"></script>
+<script src="js/core/enter.js?v=cacf6068"></script>
 <script src="unstick.js?v=729eaffa" data-taps="play" defer></script>
 <!-- Cloudflare 網站統計：只算瀏覽次數，不用 cookie -->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "c60508f1057f47bb84b4a898fb02448e"}'></script>

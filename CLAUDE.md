@@ -141,6 +141,7 @@
 | 拆整棟、背包、門牌（後半會連到自己開的本機伺服器） | `house.test.js` |
 | 農村：小貨車、種田、任務、留言（最後連到自己開的本機伺服器） | `farm.test.js` |
 | 坐船、多人同步 | `boat.test.js` |
+| 登入畫面的湖、第一次進門的鏡頭和對話、等米時去坐船 | `arrive.test.js` |
 | 上岸、空地、地名、小地圖 | `map.test.js` |
 | 攤子、小吃、送禮 | `stalls.test.js` |
 | 閒晃 | `wander.test.js` |
