@@ -54,7 +54,7 @@ for (const k of KEYS) for (const i of [0, 1, 2]) try {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lodge-guide-')), p = spawn(process.execPath, [path.join(ROOT, 'tools/serve.js')], { env: { ...process.env, PORT: port, LODGE_DB: path.join(dir, 'world.json') } });
   try {
     await new Promise((ok, no) => { p.stdout.once('data', ok); p.once('exit', () => no(new Error('伺服器沒有開起來'))); });
-    const urls = ['guide.html', ...[...html.matchAll(/ (?:src|href)="([^"#]+)"/g)].map(m => m[1]), ...KEYS.flatMap(k => [`images/pixel/${k}.png`, `images/pixel/face/${k}.png`])];
+    const urls = ['guide.html', ...[...html.matchAll(/ (?:src|href)="([^"#:]+)"/g)].map(m => m[1]), ...KEYS.flatMap(k => [`images/pixel/${k}.png`, `images/pixel/face/${k}.png`])];
     for (const u of new Set(urls)) t('開得到 ' + u, (await fetch(`http://127.0.0.1:${port}/${u}`)).status, 200);
   } catch (e) { bad++; console.log('✗', e.message); } finally { p.kill(); }
   console.log(bad ? `介紹頁 ${n} 項檢查，${bad} 項失敗` : `介紹頁 ${n} 項檢查通過`); process.exitCode = bad ? 1 : 0;
