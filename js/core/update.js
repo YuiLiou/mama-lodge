@@ -27,7 +27,7 @@ function update(dt){
   for(const id in W.notes){const n=W.notes[id];if(isWho(n.k))test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7);
   const q=counterNear(s.x+fx,s.y+fy);if(q&&q.d<best){best=q.d;near=q}
-  const v=truckNear(s.x+fx,s.y+fy);if(v&&v.d<best){best=v.d;near=v}
+  const v=truckNear(s.x,s.y);if(v&&v.d<best){best=v.d;near=v}
   const m=farmNear(s.x,s.y);if(m&&m.d<best){best=m.d;near=m}
   const b=boatNear();if(b&&b.d<best)near=b;
   if(!near)near=petNear()}

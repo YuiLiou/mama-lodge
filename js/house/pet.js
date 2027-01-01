@@ -15,7 +15,7 @@ const PETS={
  penguin:{n:'小企鵝',p:380,hit:5.2,wait:1.5,like:'b',say:['嘎？','（拍翅膀）']},
  leopard:{n:'石虎',p:480,hit:6,wait:1.5,like:'c',say:['喵嗚','（瞇眼睛）']}
 };
-const TREATS={a:{n:'小餅乾',p:20,x:10},b:{n:'小魚乾',p:50,x:28},c:{n:'豪華罐頭',p:120,x:75}};
+const TREATS={a:{n:'小餅乾',p:20,x:10,f:20},b:{n:'小魚乾',p:50,x:28,f:30},c:{n:'豪華罐頭',p:120,x:75,f:50}}; /* x 成長值、f 吃了多飽 */
 const PET_TOP=10,TREAT_MOST=99,petNeed=l=>15*l*(l-1),PET_FULL=petNeed(PET_TOP); /* 升到第 l 級要累積多少成長值 */
 const petLevel=x=>{let l=1;while(l<PET_TOP&&x>=petNeed(l+1))l++;return l};
 const PET_GIFT={3:'戴上圍巾',5:'學會表演',7:'背起小背包',10:'戴上皇冠'};
@@ -86,13 +86,21 @@ const petBar=x=>{const l=petLevel(x),top=l>=PET_TOP,a=petNeed(l),b=top?1:petNeed
 function petShot(t,lv,pose=0,mood=0){const[c,g]=mk(PET_W,PET_W);g.drawImage(petPic(t,pose,false,lv,mood),0,0);return c}
 let petTold=''; /* 剛剛餵了什麼；雲端回來重畫時要留著 */
 function petMenu(note=petTold){petTold=note;const t=petOut(me);if(!t){if(petPageOpen())$('item').close();return}const o=petsOf(me),lv=petLevel(o.p[t]),full=o.p[t]>=PET_FULL,next=Object.keys(PET_GIFT).find(l=>l>lv),pic=petShot(t,lv,3,note&&!note.startsWith('沒有')?PET_FACE.glad:0);
- pic.className='px';pic.setAttribute('aria-hidden','true');petCard=el('div',{className:'petCard'},pic,el('div',{},el('b',{textContent:`${PETS[t].n} Lv.${lv}`}),petBar(o.p[t]),el('small',{textContent:petHitText(t,lv)}),el('br'),el('small',{textContent:next?`${next} 級會${PET_GIFT[next]}`:'配件都拿到了'})));
- const feed=Object.entries(TREATS).filter(([k])=>o.s[k]).map(([k,q])=>itemBtn(`餵${q.n}，剩 ${o.s[k]} 份`+(PETS[t].like===k?'（最喜歡）':''),()=>petFeed(k),'go')),others=Object.keys(o.p).filter(k=>k!==t);
- itemPage({n:petName(me,t),c:null},note||(full?'已經長到最大了，還是很喜歡你。':feed.length?'想吃點什麼嗎？':'零食吃完了，櫃檯的「寵物」有賣。'),[petCard],[itemBtn('摸摸',()=>{$('item').close();petPat()}),...(full?[]:feed),itemBtn('取名字',()=>{$('item').close();petCall(t)}),...others.map(k=>itemBtn(`換${petName(me,k)}出門`,()=>{$('item').close();petSwap(k)})),itemBtn('讓寵物休息',()=>{$('item').close();petSwap('none')})]);itemNow=null}
+ pic.className='px';pic.setAttribute('aria-hidden','true');petCard=el('div',{className:'petCard'},pic,el('div',{},el('b',{textContent:`${PETS[t].n} Lv.${lv}`}),petBar(o.p[t]),...(full?[]:[tummyBar(t)]),el('small',{textContent:petHitText(t,lv)}),el('br'),el('small',{textContent:next?`${next} 級會${PET_GIFT[next]}`:'配件都拿到了'})));
+ const feed=Object.entries(TREATS).filter(([k])=>o.s[k]).map(([k,q])=>{const w=petWait(t,k);return Object.assign(itemBtn(w>0?`${q.n}，${leftText(w)}後才吃得下`:`餵${q.n}，剩 ${o.s[k]} 份`+(PETS[t].like===k?'（最喜歡）':''),()=>petFeed(k),'go'),{disabled:w>0})}),others=Object.keys(o.p).filter(k=>k!==t);
+ itemPage({n:petName(me,t),c:null},note||(full?'已經長到最大了，還是很喜歡你。':feed.length?feed.every(b=>b.disabled)?'吃得好飽，晚一點再餵吧。':'想吃點什麼嗎？':'零食吃完了，櫃檯的「寵物」有賣。'),[petCard],[itemBtn('摸摸',()=>{$('item').close();petPat()}),...(full?[]:feed),itemBtn('取名字',()=>{$('item').close();petCall(t)}),...others.map(k=>itemBtn(`換${petName(me,k)}出門`,()=>{$('item').close();petSwap(k)})),itemBtn('讓寵物休息',()=>{$('item').close();petSwap('none')})]);itemNow=null}
 function petPat(){const q=petAt[me],t=petOut(me);if(!q||!t)return;q.trick=clock;q.still=0;fx.push({text:PETS[t].say[Math.random()*2|0],size:10,color:'#fff',x:q.x,y:q.y-27,vy:-8,life:1.2});for(let i=0;i<3;i++)fx.push({text:'♥',size:9,color:'#ff9fc0',x:q.x-8+i*8,y:q.y-19,vy:-16-i*5,life:.9})}
+/* ── 飽足度 ── 0 到 100，吃零食會變飽，裝不下就要等，PET_HUNGRY 毫秒從全飽到全餓（專案主人要求的：不能連續餵）。
+   每隻分開算，記在這支裝置（store 的 petFed），不傳到雲端 */
+const PET_HUNGRY=4*36e5;
+const petFed=()=>obj(obj(store.get().petFed)[me]);
+function petTummy(t){const o=obj(petFed()[t]);return Number.isFinite(o.v)&&Number.isFinite(o.at)?clamp(o.v-Math.max(0,srv()-o.at)/PET_HUNGRY*100,0,100):0}
+/* 還要幾毫秒才吃得下這一種，0 是現在就可以 */
+const petWait=(t,k)=>Math.max(0,petTummy(t)+TREATS[k].f-100)/100*PET_HUNGRY;
+const tummyBar=t=>{const v=Math.round(petTummy(t)),i=el('i');i.style.width=v+'%';return el('div',{className:'petBar tummy'},i,el('span',{textContent:`飽足度 ${v}%`}))};
 const petGain=(t,k)=>Math.round(TREATS[k].x*(PETS[t].like===k?1.5:1));
-async function petFeed(k){const t=petOut(me),o=petsOf(me);if(petBusy||!t||!o.s[k]||o.p[t]>=PET_FULL)return false;const n=petGain(t,k),was=petLevel(o.p[t]);
- const ok=await petSave(v=>{v.s[k]--;v.p[t]=Math.min(PET_FULL,v.p[t]+n)}),lv=petLv(me,t);
+async function petFeed(k){const t=petOut(me),o=petsOf(me);if(petBusy||!t||!o.s[k]||o.p[t]>=PET_FULL)return false;if(petWait(t,k)>0){if(petPageOpen())petMenu('吃得好飽，晚一點再餵吧。');return false}const n=petGain(t,k),was=petLevel(o.p[t]);
+ const ok=await petSave(v=>{v.s[k]--;v.p[t]=Math.min(PET_FULL,v.p[t]+n)}),lv=petLv(me,t);if(ok)store.set({petFed:{...store.get().petFed,[me]:{...petFed(),[t]:{v:petTummy(t)+TREATS[k].f,at:srv()}}}});
  if(petPageOpen())petMenu(ok?(lv>was?`升到 ${lv} 級！${PET_GIFT[lv]||'打史萊姆更痛了'}`:`好吃！成長值 +${n}`+(PETS[t].like===k?'，最喜歡這個了':'')):'沒有存到，請再試一次');return ok}
 function petCall(t){nameAsk({title:'取名字',text:`大家站在你旁邊時看得到，最多 ${PLATE_LONG} 個字，免費。`,label:'名字',value:petsOf(me).n[t]||'',hold:PETS[t].n,acts:[['就叫這個',v=>petRename(t,v),'go']]})}
 async function petRename(t,s){if(!Object.hasOwn(petsOf(me).p,t))return;const ok=await petSave(v=>{if(s)v.n[t]=s;else delete v.n[t]});toast(ok?`以後就叫${petName(me,t)}`:'名字沒有存到，請再試一次')}
@@ -110,7 +118,7 @@ function treatPic(k){const[c,g]=mk(20,18),r=rect(g);if(k==='a'){r(3,3,14,12,INK)
  else if(k==='b'){r(2,6,13,7,INK);r(3,7,11,5,'#9fb4c8');r(3,7,11,2,'#dfe9f2');r(14,4,4,4,INK);r(14,11,4,4,INK);r(14,7,3,5,INK);r(15,5,2,2,'#9fb4c8');r(15,12,2,2,'#9fb4c8');r(4,8,2,2,INK)}
  else{r(2,3,16,13,INK);r(3,4,14,3,'#dfe3ea');r(3,8,14,7,'#c9484f');r(3,8,14,1,'#ef8f8a');r(7,9,6,5,'#fbf0d2');r(8,10,4,2,'#8a5d39');r(8,4,4,1,'#8e98a3')}return c}
 function petShelf(e){const o=petsOf(me),mine=Object.keys(o.p),left=Object.keys(PETS).filter(t=>!mine.includes(t)),group=(...c)=>el('div',{className:'goods'},...c);
- petNote=el('p',{className:'potionNote',textContent:petWord||'寵物會跟著你走，還會幫你打你打過的史萊姆。吃零食就會升級，打得更痛，也會拿到配件。'});petNote.setAttribute('role','status');e.append(petNote);
+ petNote=el('p',{className:'potionNote',textContent:petWord||'寵物會跟著你走，還會幫你打你打過的史萊姆。吃零食就會升級，吃飽了要等一陣子才能再餵。升級後打得更痛，也會拿到配件。'});petNote.setAttribute('role','status');e.append(petNote);
  if(mine.length)e.append(el('h3',{textContent:'我的寵物，點一下換誰出門'}),group(...mine.map(t=>tile(petShot(t,petLevel(o.p[t]),t===o.o?0:4),`${petName(me,t)} Lv.${petLevel(o.p[t])}`,t===o.o?'跟著你':'休息中',()=>petSwap(t===o.o?'none':t),t===o.o))),
   el('h3',{textContent:'零食，走到寵物旁邊就能餵'}),el('div',{className:'roomPick'},...[1,5].map(n=>pressed(el('button',{type:'button',textContent:`一次買 ${n} 份`,onclick(){treatLot=n;const y=e.scrollTop;stock();e.scrollTop=y}}),treatLot===n))),
   group(...Object.entries(TREATS).map(([k,q])=>{const like=mine.filter(t=>PETS[t].like===k).map(t=>petName(me,t));const b=tile(treatPic(k),`${q.n}，有 ${o.s[k]} 份`,q.p*treatLot,()=>buyTreat(k));b.append(el('span',{className:'hint',style:'margin:0',textContent:like.length?`${like.join('、')}最喜歡`:`成長值 ${q.x}`}));return b})));

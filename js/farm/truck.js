@@ -13,16 +13,21 @@ const truckNo=()=>S.z?'你倒下了，醒來再搭車':S.b?'先靠岸，下船�
 const TRUCK_SAY={camp:'到荒地入口了，往南走就有史萊姆',farm:'回到農村了，大門就在旁邊'};
 function truckGo(id){if(!playing)return false;const no=truckNo();if(no){toast(no);return false}
  endSpells(me);soon.length=0;held=false;near=null;const p=truckSpot(id);S.x=p.x+(whoNo(me)%5-2)*9;S.y=p.y; /* 一起搭車的人不要疊在一起 */S.tx=S.ty=undefined;S.dir=0;S.walk=0;cam.x=S.x;cam.y=S.y;ui();beat(true);toast(TRUCK_SAY[id]);return true}
+/* 上車前先說清楚會到哪裡，按「是」才出發（專案主人要求的）。車子、櫃檯、大地圖都走這裡；選單開著時被打到，truckGo 會再檢查一次。
+   一開始停在「先不要」，連按空白鍵才不會直接被載走 */
+const TRUCK_ASK={camp:['搭小貨車去打史萊姆','會把你傳送到「荒地入口」，在湖對岸的伊達邵南邊。入口很安全，再往南走就有史萊姆。要回來時，搭入口旁邊的小貨車。'],farm:['搭小貨車回農村','會把你傳送回「農村」，就在民宿大門外面，農會和田都在旁邊。']};
+function truckAsk(id){if(!playing)return;const no=truckNo();if(no)return toast(no);const[n,text]=TRUCK_ASK[id];
+ itemPage({n,c:null},`${text}要出發嗎？`,[],[itemBtn('是，出發',()=>{$('item').close();truckGo(id)},'go')],'先不要');itemNow=null;$('itemClose').className='alt';$('itemClose').focus()}
 /* 要去打史萊姆該往哪裡走：已經在小街那邊就直接走過去，在農村和民宿就是小貨車 */
 const truckWay=()=>['wild','camp','ita','lot3'].includes(placeOf(me))?{x:(WILD.x+21)*T,y:(WILD.y+35)*T+8}:truckSpot('farm');
 /* 目的地在湖的這一邊、人在小街或荒地時，先帶去搭車回來 */
 const truckVia=p=>p&&p.x<LODGE*T&&!S.b&&['wild','camp','ita','lot3'].includes(placeOf(me))?{...truckSpot('camp'),back:true}:p;
 /* 走到車子旁邊。由 core/update.js 找最近的東西時問 */
 function truckNear(px,py){for(const id in TRUCK_STOPS){const[a,b]=TRUCK_STOPS[id].at,x=clamp(px,a*T,(a+4)*T),y=clamp(py,b*T,(b+2)*T),d=Math.hypot(px-x,py-y);
-  if(d<20)return{truck:id,word:id==='farm'?'搭車去打怪':'搭車回農村',use:()=>truckGo(id==='farm'?'camp':'farm'),x:(a+2)*T,y:b*T+2,d:d-10}}return null} /* 旁邊站著人也搭得到 */
+  if(d<24)return{truck:id,word:id==='farm'?'搭車去打怪':'搭車回農村',use:()=>truckAsk(id==='farm'?'camp':'farm'),x:(a+2)*T,y:b*T+2,d:d-30}}return null} /* 旁邊站著人也搭得到 */
 /* 大地圖下面的按鈕：在荒地和對岸是回來，其他地方是過去 */
 const truckAway=()=>S.x>=LODGE*T&&!S.b;
-function truckMap(){const back=truckAway();$('mapGo').replaceChildren(itemBtn(back?'搭小貨車回農村':'搭小貨車去打史萊姆',()=>{const no=truckNo();if(no){$('mapGoNote').textContent=no;return}$('map').close();truckGo(back?'farm':'camp')},'go'),...(back&&['wild','camp'].includes(placeOf(me))?[]:back?[itemBtn('搭小貨車去打史萊姆',()=>{const no=truckNo();if(no){$('mapGoNote').textContent=no;return}$('map').close();truckGo('camp')})]:[]));$('mapGoNote').textContent=''}
+function truckMap(){const back=truckAway();$('mapGo').replaceChildren(itemBtn(back?'搭小貨車回農村':'搭小貨車去打史萊姆',()=>{const no=truckNo();if(no){$('mapGoNote').textContent=no;return}$('map').close();truckAsk(back?'farm':'camp')},'go'),...(back&&['wild','camp'].includes(placeOf(me))?[]:back?[itemBtn('搭小貨車去打史萊姆',()=>{const no=truckNo();if(no){$('mapGoNote').textContent=no;return}$('map').close();truckAsk('camp')})]:[]));$('mapGoNote').textContent=''}
 
 /* ───────── 畫出來 ───────── 藍色的小貨車，車斗載著菜籃，車門只寫名字 */
 const truckArt=lakeArt(66,42,r=>{const S='#f2f7fc';

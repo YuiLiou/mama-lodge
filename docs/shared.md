@@ -102,11 +102,11 @@ grep -n "partyNow" docs/shared.md
 | `fieldOf(k)`、`fieldWho(n)` | farm/field.js | 某個人是第幾塊田（-1 是沒有）、第幾塊田是誰的 |
 | `rowOf(k,i)`、`rowLeft(k,i)`、`rowStage(k,i)`、`rowWet(k,i)` | farm/field.js | 某一壟種了什麼、還要幾毫秒、長到第幾階段（3 是熟了）、誰澆過水。`k` 可以是 `'demo'` |
 | `farmSave(map)` | farm/field.js | 一次寫好幾個地方，成功才改畫面。一次只做一件 |
-| `farmWork(字,秒,做完)` | farm/field.js | 站著不動幾秒才完成的事，走開就停 |
+| `farmWork(字,幾下,做完)`、`farmTap()` | farm/field.js | 要連續按才完成的事、按一下。手機點畫面哪裡都算，走開或停太久就停 |
 | `CROPS`、`needText(need)` | farm/crops.js | 作物和料理材料的寫法 |
 | `questDone(i)`、`farmGoal()` | farm/quests.js | 慶祝任務完成、現在該做的農會任務（給新手引導） |
 | `foodPay(q,map)` | farm/coop.js | 付一份食物：錢和材料在同一次寫入。買、送、帶回家都用它 |
-| `truckGo(id)`、`truckVia(p)` | farm/truck.js | 搭小貨車、要去湖的這一邊時先指向小貨車 |
+| `truckAsk(id)`、`truckGo(id)`、`truckVia(p)` | farm/truck.js | 先問要不要搭小貨車（按鈕都用這個）、直接出發、要去湖的這一邊時先指向小貨車 |
 
 ## 湖、對岸、地圖（js/lake/、js/core/places.js、minimap.js）
 

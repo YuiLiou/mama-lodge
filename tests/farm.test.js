@@ -6,22 +6,23 @@ const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.
 /* ── 小貨車 ── */
 async function truck() {
   for (const [role, who] of [['mama'], ['lulu', '@阿明']]) { const { r, g } = (() => { const g = load(); return { g, r: c => g.run(c) }; })(), m = s => (who || role) + '：' + s;
-    r(`join('${role}'${who ? `,'${who}'` : ''});globalThis.go=(x,y)=>{S.x=x*T;S.y=y*T;S.dir=3;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)}`);
+    r(`join('${role}'${who ? `,'${who}'` : ''});globalThis.yes=()=>$('itemActs').children.find(b=>b.textContent==='是，出發').onclick();globalThis.go=(x,y)=>{S.x=x*T;S.y=y*T;S.dir=3;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)}`);
     for (const id of ['farm', 'camp']) t(m(id + ' 下車的地方站得住、走得到'), r(`(()=>{const q=truckSpot('${id}');for(let i=-2;i<3;i++)if(block(q.x+i*9,q.y)||!canReach((q.x+i*9)/T|0,q.y/T|0)&&'${id}'==='farm')return false;return true})()`));
     for (let i = 0; i < 9; i++) await null; r('go(34.9,34.8)'); for (let i = 0; i < 9; i++) await null; g.writes.length = 0;
-    t(m('車子旁邊的按鈕'), r("$('act').textContent"), '搭車去打怪'); r('interact()'); t(m('到了荒地入口'), r('placeOf(me)'), 'camp'); t(m('入口不會被咬'), r('outdoors()||prey()'), false); r('step(3)'); t(m('回程的按鈕'), r("$('act').textContent"), '搭車回農村');
+    t(m('車子旁邊的按鈕'), r("$('act').textContent"), '搭車去打怪'); r("go(35,35.2);P['@旁邊']={r:'afu',x:S.x,y:S.y,tx:S.x,ty:S.y,dir:0,walk:0,on:true,at:srv(),v:20,e:''};step(1)"); t(m('旁邊站著人也搭得到'), r("$('act').textContent"), '搭車去打怪'); r("delete P['@旁邊'];go(34.9,34.8)"); r('interact()'); t(m('先說會到哪裡，還沒出發'), r("$('item').open&&$('itemText').textContent.includes('荒地入口')&&placeOf(me)"), 'farm'); r("$('item').close()"); t(m('按先不要就留在原地'), r('placeOf(me)'), 'farm');
+    r('interact();hurtAt=clock;yes()'); t(m('問到一半被打到就不能走'), r('placeOf(me)'), 'farm'); r('hurtAt=-99;interact();yes()'); t(m('到了荒地入口'), r('placeOf(me)'), 'camp'); t(m('入口不會被咬'), r('outdoors()||prey()'), false); r('step(3)'); t(m('回程的按鈕'), r("$('act').textContent"), '搭車回農村');
     t(m('有傳出去新的位置'), g.writes.filter(([p]) => p.startsWith('world/people/')).some(([, v]) => v.x > 1800));
-    r('hp=full()/2;interact()'); t(m('回到農村'), r('placeOf(me)'), 'farm'); t(m('血量沒有變'), r('Math.abs(hp-full()/2)<1'));
+    r('hp=full()/2;interact()'); t(m('回程也先問'), r("$('itemText').textContent.includes('農村')&&placeOf(me)"), 'camp'); r('yes()'); t(m('回到農村'), r('placeOf(me)'), 'farm'); t(m('血量沒有變'), r('Math.abs(hp-full()/2)<1'));
     for (const [why, on, off] of [['倒下', 'S.z=true', 'S.z=false'], ['搬家具', 'C={f:FURN[0],x:1,y:1}', 'C=null'], ['蓋房子', "landStart('wall')", 'landStop()'], ['剛被打到', 'hurtAt=clock', 'hurtAt=-99'], ['在船上', 'S.b={n:0}', 'S.b=null']]) { r(`go(34.9,34.8);${on}`); t(m(why + '的時候不能搭'), r("truckGo('camp')+','+(S.x<42*T)+($('toast').textContent?'有說':'沒說')"), 'false,true有說'); r(off); }
-    r("go(21,24);showMap();$('mapGo').children[0].onclick()"); t(m('大地圖也能搭'), r("placeOf(me)+$('map').open"), 'campfalse'); r("showMap();$('mapGo').children[0].onclick()"); t(m('大地圖也能回來'), r('placeOf(me)'), 'farm');
+    r("go(21,24);showMap();$('mapGo').children[0].onclick();yes()"); t(m('大地圖也能搭'), r("placeOf(me)+$('map').open"), 'campfalse'); r("showMap();$('mapGo').children[0].onclick();yes()"); t(m('大地圖也能回來'), r('placeOf(me)'), 'farm');
     r("showMap();hurtAt=clock;$('mapGo').children[0].onclick()"); t(m('大地圖說得出為什麼不能搭'), r("$('map').open&&$('mapGoNote').textContent").includes('喘口氣')); r("$('map').close();hurtAt=-99");
-    r("go(17.5,24.6);step(2);interact();$('itemActs').children.find(b=>b.textContent==='搭車去打史萊姆').onclick()"); t(m('櫃檯也能搭'), r("placeOf(me)+$('item').open"), 'campfalse');
+    r("go(17.5,24.6);step(2);interact();$('itemActs').children.find(b=>b.textContent==='搭車去打史萊姆').onclick();yes()"); t(m('櫃檯也能搭'), r("placeOf(me)+$('item').open"), 'campfalse');
     r('go(115,76)'); t(m('在荒地時目標指回小貨車'), r('truckVia({x:20*T,y:20*T}).back')); t(m('在農村時往小貨車走'), r("go(20,35),truckWay().x===truckSpot('farm').x")); }
 }
 
 const os = require('os'), path = require('path'), fs = require('fs'), { spawn } = require('child_process');
 const MORE = `skyFix('clear');globalThis.go=(x,y)=>{S.b=null;S.x=x*T;S.y=y*T;S.tx=S.ty=undefined;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)};
-globalThis.toField=(k,i)=>{const q=k==='demo'?DEMO:FIELDS[fieldOf(k)];go(q.x+3,q.y+1.6+i)};globalThis.sign=()=>$('act').textContent;globalThis.btns=e=>e.children.flatMap(c=>c&&c.tagName==='BUTTON'?[c]:c&&c.children?btns(c):[]);globalThis.txt=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(txt).join('');
+globalThis.toField=(k,i)=>{const q=k==='demo'?DEMO:FIELDS[fieldOf(k)];go(q.x+1+i*2,q.y+2.5)};globalThis.sign=()=>$('act').textContent;globalThis.btns=e=>e.children.flatMap(c=>c&&c.tagName==='BUTTON'?[c]:c&&c.children?btns(c):[]);globalThis.txt=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(txt).join('');
 globalThis.tap=s=>{const b=[...btns($('itemMore')),...btns($('itemActs'))].find(b=>txt(b).includes(s)&&!b.disabled);if(!b)throw Error('沒有按鈕：'+s);return b.onclick()};globalThis.toCoop=()=>go(COOP.x+3,COOP.y+3.6);globalThis.has=(b,k=me)=>{(W.farms[k]??={p:0,q:8}).b=b};`;
 const start = (role = 'mama', who, { fresh = true, before = '' } = {}) => { const g = load(), r = c => g.run(c); if (fresh) r('farmer=true'); r(before); r(`join('${role}'${who ? `,'${who}'` : ''})`); r(MORE); r('step(2)'); return { g, r }; };
 const rest = async () => { for (let i = 0; i < 20; i++) await null; };
@@ -29,7 +30,7 @@ const rest = async () => { for (let i = 0; i < 20; i++) await null; };
 /* ── 地圖 ── */
 function ground() {
   const { r } = start();
-  t('20 塊田，不重疊，都走得到', r("FIELDS.length===20&&new Set(FIELDS.flatMap(q=>Array.from({length:30},(_,i)=>at(q.x+i%6,q.y+(i/6|0))))).size===600&&FIELDS.every(q=>[0,1,2].every(i=>canReach(q.x+3,q.y+1+i)))"));
+  t('20 塊田，不重疊，都走得到', r("FIELDS.length===20&&new Set(FIELDS.flatMap(q=>Array.from({length:30},(_,i)=>at(q.x+i%6,q.y+(i/6|0))))).size===600&&FIELDS.every(q=>Array.from({length:30},(_,i)=>canReach(q.x+i%6,q.y+(i/6|0))).every(Boolean))"));
   t('田的位置上線後不能動', r('FIELDS.map(q=>q.x+"_"+q.y).join()'), '2_48,9_48,16_48,23_48,33_48,2_55,9_55,16_55,23_55,33_55,2_62,9_62,16_62,23_62,33_62,2_69,9_69,16_69,23_69,33_69');
   t('農會、示範田、三處待開墾都走得到', r('canReach(13,33)&&canReach(DEMO.x+3,DEMO.y+2)&&CLEARS.every(c=>canReach(c.x+3,c.y+1))')); t('田不在可以蓋房子的地方', r('FIELDS.every(q=>[[q.x,q.y],[q.x+5,q.y+4]].every(p=>!(plotAt(...p)>=0)))'));
   t('田裡沒有史萊姆', r('FIELDS.every(q=>!wildAt((q.x+3)*T,(q.y+2)*T))'));
@@ -40,22 +41,28 @@ function ground() {
 
 /* ── 八個任務從頭做到尾。q 每次都和東西同一次寫入 ── */
 async function quests() {
-  for (const [role, who] of [['mama'], ['lulu', '@阿明']]) { const { g, r } = start(role, who), m = s => (who || role) + '：' + s, goal = () => r("tourGoal().id"), last = () => JSON.stringify(g.writes.slice(-8).map(w => w[0])), work = async () => { r('interact()'); t(m('先站著做'), r("!!farmJob&&(step(1,false),sign().endsWith('中'))")); r('step(30*4,false)'); await rest(); };
+  for (const [role, who] of [['mama'], ['lulu', '@阿明']]) { const { g, r } = start(role, who), m = s => (who || role) + '：' + s, goal = () => r("tourGoal().id"), last = () => JSON.stringify(g.writes.slice(-8).map(w => w[0])), work = async () => { r('interact()'); t(m('要連續按'), r("!!farmJob&&(step(1,false),sign())"), '連續按！'); r('for(let i=0;i<10;i++){interact();step(4,false)}'); t(m('還差一下'), r('!!farmJob')); r('interact()'); await rest();  r('step(1,false);interact();interact();step(1,false)'); await rest(); t(m('按過頭不會馬上做下一件'), r('sign()+String(farmJob)'), '好了！null'); r('step(25,false)'); };
     t(m('新玩家先去農會'), goal(), 'farm0'); t(m('箭頭指到農會'), r('JSON.stringify(guideSpot())===JSON.stringify(coopDoor())')); t(m('沒有田也看得到示範田'), r("toField('demo',0),sign()"), '幫忙澆水');
     r('toCoop()'); t(m('農會的按鈕'), r('sign()'), '農會'); r('interact()'); t(m('農會有說話'), r("$('item').open&&$('itemText').textContent===COOP_SAY[0]")); r("tap('領一塊田')"); await rest(); t(m('領到第 0 塊'), r("fieldOf(me)+','+farmOf(me).q+$('item').open"), '0,1false'); t(m('三個地方都寫了'), ['plots/f0', `farms/${r('me')}/p`, `farms/${r('me')}/q`].every(p => last().includes(p))); t(m('有慶祝'), r('!!tourCheer'));
-    r('toField(me,0)'); t(m('雜草'), r('sign()'), '拔草'); r('interact();step(10,false);S.x+=12;step(1,false)'); t(m('走開就停'), r('farmJob') + ',' + r('farmOf(me).q'), 'null,1'); r('toField(me,0)'); await work(); t(m('拔完草'), r('farmOf(me).q'), 2); t(m('第二壟還不能用'), r("toField(me,1),sign()"), '還沒開墾');
+    r('toField(me,0)'); t(m('雜草'), r('sign()'), '拔草'); r('interact();step(10,false);S.x+=12;step(1,false)'); t(m('走開就停'), r('farmJob') + ',' + r('farmOf(me).q'), 'null,1'); r("toField(me,0);interact();step(100,false)"); t(m('不按就停'), r("farmJob+','+farmOf(me).q+$('toast').textContent"), 'null,1停下來了，要連續按空白鍵才會完成'); r('toField(me,2)'); t(m('整塊田哪裡都能拔'), r('sign()'), '拔草'); await work(); t(m('拔完草'), r('farmOf(me).q'), 2); t(m('整塊田都能種'), r("[0,1,2].map(i=>(toField(me,i),sign())).join()"), '播種,播種,播種'); t(m('每一格都碰得到'), r("(()=>{const q=FIELDS[fieldOf(me)];for(let y=0;y<5;y++)for(let x=0;x<6;x++){go(q.x+x+.5,q.y+y+.5);if(sign()!=='播種')return x+'_'+y}return 30})()"), 30); t(m('木牌旁邊可以看田'), r("(()=>{const q=FIELDS[fieldOf(me)];go(q.x-.5,q.y+5.5);return sign()})()"), '看看田');
     r('toField(me,0)'); t(m('播種'), r('sign()'), '播種'); r('interact()'); await rest(); t(m('只有一種就直接種'), r("rowOf(me,0).c+farmOf(me).q"), 'firstrice3'); t(m('三分鐘'), r('Math.round(rowLeft(me,0)/1000)'), 180); t(m('自己可以澆水'), r('step(1),sign()'), '澆水'); r('interact()'); await rest(); t(m('澆水快一成'), r('Math.round(rowLeft(me,0)/1000)'), 162); t(m('澆過就顯示還要多久'), r('step(1),sign()'), '還要3分'); t(m('澆自己的不算任務，也沒有點數'), r("farmOf(me).q+','+farmOf(me).x"), '3,0');
     r("toField('demo',0)"); t(m('示範田'), r('sign()'), '幫忙澆水'); r('interact()'); await rest(); t(m('任務四完成'), r("farmOf(me).q+','+farmOf(me).x"), '4,0'); t(m('不能再澆一次'), r("step(1),sign()").startsWith('還要'));
-    t(m('還沒熟不能收'), await r('reap(0)'), false); r('pass(163e3)'); r('toField(me,0)'); t(m('熟了'), r('sign()+rowStage(me,0)'), '收成3'); r('interact()'); await rest(); t(m('四份米'), r('farmOf(me).b.rice+String(rowOf(me,0))'), '4null'); t(m('會說一句'), r('!!BUB[me]')); t(m('第一批只有一次'), r('sowList().length'), 0);
+    t(m('還沒熟不能收'), await r('reap(0)'), false); r('pass(163e3)'); r('toField(me,0)'); t(m('熟了'), r('sign()+rowStage(me,0)'), '收成3'); r('interact();step(100,false)'); t(m('收到一半停下來，菜還在'), r('farmJob+rowOf(me,0).c+farmOf(me).b.rice'), 'nullfirstrice0'); await work(); t(m('四份米'), r('farmOf(me).b.rice+String(rowOf(me,0))'), '4null'); t(m('會說一句'), r('!!BUB[me]')); t(m('第一批只有一次'), r('sowList().length'), 0);
     r("toCoop();interact();tap('交稻米 2 份')"); await rest(); t(m('交米'), r("farmOf(me).q+','+farmOf(me).b.rice"), '5,2'); t(m('接著是原本的目標'), goal(), 'slime'); t(m('可以種青菜和稻米'), r('sowList().join()'), 'greens,rice');
     r("tourDid('slime');tourDid('buy');tourDid('point');tourDid('boat')"); t(m('最後是農會剩下的'), goal(), 'farm5');
-    for (const [i, w] of ['除草', '搬石頭', '挖水路'].entries()) { r(`go(CLEARS[${i}].x+3,CLEARS[${i}].y+1.5)`); t(m(w), r('sign()'), w); await work(); t(m(w + '完'), r('farmOf(me).q'), i === 2 ? 6 : 5); }
-    t(m('兩壟、地瓜'), r("rowsOpen(me)+sowList().join()"), '2greens,rice,yam'); r("toField(me,1);interact();tap('地瓜')"); await rest(); t(m('種在第二壟'), r('rowOf(me,1).c+String(rowOf(me,0))'), 'yamnull'); t(m('先種的收成'), r("has({rice:2,greens:4,yam:3}),toCoop(),interact(),btns($('itemActs')).find(b=>txt(b).startsWith('交')).disabled")); r("$('item').close();has({rice:2,greens:5,yam:4});toCoop();interact();tap('交青菜')"); await rest(); t(m('交菜'), r("farmOf(me).q+JSON.stringify(farmOf(me).b)"), '7{"rice":2,"greens":1,"yam":0,"millet":0}'); t(m('小米'), r('sowList().includes("millet")'));
+    for (const [i, w] of ['除草', '搬石頭', '挖水路'].entries()) { r(`go(CLEARS[${i}].x+3,CLEARS[${i}].y+1.5)`); t(m(w), r('sign()'), w); if (i) { for (let n = i === 1 ? 6 : 5; n; n--) { r(`{const q=partSpot(${i},partsLeft(${i})[0]);S.x=q.x;S.y=q.y+4;step(1)}`); r('interact();for(let i=0;i<3;i++)interact()'); t(m(w + '還差一下 ' + n), r(`!!farmJob&&partsLeft(${i}).length`), n); r('interact()'); await rest(); r('step(25,false)'); t(m(w + '剩 ' + (n - 1)), r(`partsLeft(${i}).length+String(farmJob)`), n - 1 + 'null'); if (n === 4) t(m(w + '到一半不算做完'), r(`clearDone(${i})`), false); } } else await work(); t(m(w + '完'), r('farmOf(me).q'), i === 2 ? 6 : 5); }
+    t(m('三壟、地瓜'), r("rowsOpen(me)+sowList().join()"), '3greens,rice,yam'); r("toField(me,1);interact();tap('地瓜')"); await rest(); t(m('種在第二壟'), r('rowOf(me,1).c+String(rowOf(me,0))'), 'yamnull'); t(m('先種的收成'), r("has({rice:2,greens:4,yam:3}),toCoop(),interact(),btns($('itemActs')).find(b=>txt(b).startsWith('交')).disabled")); r("$('item').close();has({rice:2,greens:5,yam:4});toCoop();interact();tap('交青菜')"); await rest(); t(m('交菜'), r("farmOf(me).q+JSON.stringify(farmOf(me).b)"), '7{"rice":2,"greens":1,"yam":0,"millet":0}'); t(m('小米'), r('sowList().includes("millet")'));
     const money = r('money'); r("toCoop();interact();tap('借用廚房')"); t(m('廚房'), r("$('stallTitle').textContent+btns($('stallGoods')).length"), '農會廚房4'); t(m('煮飯糰'), await r("ateAt=-9,buyFood('riceball')")); t(m('扣材料不扣錢，任務全部完成'), r("farmOf(me).b.rice+','+farmOf(me).q+','+money"), '0,8,' + money); t(m('材料不夠'), await r("ateAt=-9,buyFood('riceball')") + r("$('toast').textContent"), 'false飯糰要稻米 2 份，你有 0 份'); r("$('stall').close()"); t(m('沒有目標了'), r('String(tourGoal())'), 'undefined');
     t(m('收成不給錢'), r('money'), money); t(m('沒有把錢包以外的錢寫上去'), g.writes.every(([p]) => /^(world\/)?(people|wallet|levels|slimes|made|farms|plots|water|guest)/.test(p))); }
   /* 老玩家按掉也記得；田滿了就跳過 */
   { const { r, g } = start('lulu', '@阿明', { before: "W.levels['@阿明_mama']={x:9999,a:0,b:0,c:0}" }); t('老玩家也知道有田', r("step(1),$('tour').hidden+tourGoal().id"), 'falsefarm0'); r("$('tourOff').onclick();step(1)"); t('按得掉', r("$('tour').hidden&&guideSpot()===null&&tourAgain().length===1")); t('有記住', JSON.parse(g.phone.lodge).tour['@阿明'].farmOff, 1); r('tourAgain()[0].onclick();step(1)'); t('打得開', r("$('tour').hidden"), false); }
   { const { r } = start('mama', undefined, { before: "for(let i=0;i<20;i++){W.plots['f'+i]='@甲'+i;W.farms['@甲'+i]={p:i,q:1};W.people['@甲'+i]={r:'afu',x:9,y:9,on:false,at:srv()-864e5}}" }); t('田滿了先做別的', r('tourGoal().id'), 'slime'); r('toCoop();interact()'); t('說清楚田滿了', r("$('itemText').textContent").includes('田都有人了') && r("btns($('itemActs'))[0].disabled")); t('硬按也領不到', r('fieldClaim()') && await r('fieldClaim()'), -1); r("$('item').close();W.people['@甲7'].at=srv()-31*864e5;W.people['@甲3'].at=srv()-40*864e5"); t('最久沒來的先讓', await r('fieldClaim()'), 3); t('原田主就沒有田了', r("fieldOf('@甲3')"), -1); }
+}
+
+/* ── 手機：點畫面哪裡都算 ── */
+async function tapping() {
+  const { g, r } = start(); r("patch('/plots/f0',me);patch('/farms/'+me,{p:0,q:1});touch=true;toField(me,0);interact();step(1,false)"); t('手機的按鈕字', r('sign()'), '連續點！');
+  const down = type => r(`view.on.pointerdown.forEach(f=>f({pointerType:'${type}',pointerId:1,clientX:9,clientY:9}))`); const n0 = r('farmJob.n'); down('mouse'); t('電腦點滑鼠不算', r('farmJob.n'), n0); down('touch'); t('點一下算一下', r('farmJob.n'), n0 + 1); for (let i = 0; i < 10; i++) down('touch'); await rest(); t('點滿就拔完', r('farmOf(me).q+String(farmJob)'), '2null'); t('沒在拔草時點畫面沒事', r('farmTap()'), false);
 }
 
 /* ── 寫不成功、時鐘、亂寫的資料 ── */
@@ -72,7 +79,7 @@ async function odd() {
   /* 換角色還是同一塊田 */
   { const { r } = start('mama', '@阿明', { fresh: false }); const a = r('fieldOf(me)'); r("S.r='gage';step(1)"); t('換角色田不變', r('fieldOf(me)'), a); t('稻草人跟著角色', r('roleOf(me)'), 'gage'); }
   /* 做事的時候不搶別的操作 */
-  for (const [why, on] of [['打開視窗', "show('news')"], ['倒下', 'S.z=true'], ['搬家具', 'C={f:F.tv,x:19,y:3,why:""}']]) { const { r } = start(); r(`toCoop();globalThis.did=0;farmWork('x',2,()=>did=1);${on};step(90,false)`); t('做到一半' + why + '就停', r('farmJob+","+did'), 'null,0'); }
+  for (const [why, on] of [['打開視窗', "show('news')"], ['倒下', 'S.z=true'], ['搬家具', 'C={f:F.tv,x:19,y:3,why:""}']]) { const { r } = start(); r(`toCoop();globalThis.did=0;farmWork('x',2,()=>did=1);step(1,false);${on};step(90,false)`); t('做到一半' + why + '就停', r('farmJob+","+did'), 'null,0'); }
 }
 
 /* ── 澆水、留言、稻草人、訂單、回來的摘要 ── */
@@ -107,4 +114,4 @@ async function live() {
   } finally { phones.forEach(g => g.close()); server.kill(); }
 }
 
-(async () => { for (const [name, f] of [['小貨車', truck], ['田', ground], ['任務', quests], ['出錯的時候', odd], ['互相拜訪', visits], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`農村 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
+(async () => { for (const [name, f] of [['小貨車', truck], ['田', ground], ['任務', quests], ['連續點', tapping], ['出錯的時候', odd], ['互相拜訪', visits], ['真的伺服器', live]]) try { await f(); } catch (e) { bad++; console.log('✗ ' + name, e.stack.split('\n').slice(0, 6).join('\n')); } console.log(`農村 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0; })();
