@@ -5,10 +5,10 @@
    代號會寫進 farms 的 b 和每一壟的 c，上線後不能改。雲端規則只檢查格式，加新作物不用重貼規則 */
 const CROPS={
  firstrice:{n:'第一批稻米',gives:'rice',min:3,get:4,q:2,till:5,need:2},
- greens:{n:'青菜',gives:'greens',min:30,get:4,q:5},
- rice:{n:'稻米',gives:'rice',min:240,get:6,q:5},
- yam:{n:'地瓜',gives:'yam',min:480,get:8,q:6},
- millet:{n:'小米',gives:'millet',min:1200,get:10,q:7},
+ greens:{n:'青菜',gives:'greens',min:10,get:4,q:5},
+ rice:{n:'稻米',gives:'rice',min:60,get:6,q:5},
+ yam:{n:'地瓜',gives:'yam',min:120,get:8,q:6},
+ millet:{n:'小米',gives:'millet',min:480,get:10,q:7},
  firstgreens:{n:'第一批青菜',gives:'greens',min:2,get:4,q:5,till:7,need:4},
  firstyam:{n:'第一批地瓜',gives:'yam',min:3,get:4,q:6,till:7,need:4}
 };

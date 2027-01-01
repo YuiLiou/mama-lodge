@@ -23,7 +23,7 @@ const rowWet=(k,i,row=rowOf(k,i))=>row&&k!=='demo'?Object.entries(obj(obj(W.wate
 const rowTime=(k,i,row=rowOf(k,i))=>CROPS[row.c].min*6e4*(1-CROP_WET*Math.min(CROP_WETS,rowWet(k,i,row).length));
 const rowLeft=(k,i,row=rowOf(k,i))=>Math.max(0,row.at+rowTime(k,i,row)-srv());
 const rowStage=(k,i,row=rowOf(k,i))=>{const f=1-rowLeft(k,i,row)/rowTime(k,i,row);return f>=1?3:f>.6?2:f>.25?1:0};
-const leftText=ms=>ms>=36e5?`${Math.ceil(ms/36e5)} 小時`:ms>=6e4?`${Math.ceil(ms/6e4)} 分鐘`:`${Math.ceil(ms/1e3)} 秒`;
+const leftText=ms=>ms>=72e5?`${Math.ceil(ms/36e5)} 小時`:ms>=6e4?`${Math.ceil(ms/6e4)} 分鐘`:`${Math.ceil(ms/1e3)} 秒`;
 
 /* ───────── 這支裝置記住的小事 ───────── clear 開墾做了哪幾處、demo 示範田哪幾批澆過、wet 看過哪些人澆水、guest 看過的最後一則留言 */
 const farmNote=()=>obj(obj(store.get().farm)[me]),farmJot=v=>store.set({farm:{...store.get().farm,[me]:{...farmNote(),...v}}});
