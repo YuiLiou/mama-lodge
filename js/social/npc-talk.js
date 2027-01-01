@@ -5,7 +5,7 @@
    npcAsk 最後一句說完會出現選項，像 RPG 一樣用選的 */
 const NPC_PACE=24; /* 一秒幾個字 */
 const npcCut=s=>s.match(/.+?(?:[。！？]+」?|$)/g)||[]; /* 一段話切成一句一句 */
-const NPC_FACE={[STAFF]:()=>staffFace(),[DRIVER]:driverFace}; /* 角色以外的 NPC：{代號: 回傳頭像網址的函式}，新的加在這裡 */
+const NPC_FACE={[STAFF]:()=>staffFace(),[DRIVER]:driverFace,[CLERK]:clerkFace}; /* 角色以外的 NPC：{代號: 回傳頭像網址的函式}，新的加在這裡 */
 let npcTalk=null; /* {all:[{r 角色（櫃檯人員是 STAFF，旁白是 null）, name, text}], i 第幾句, n 出來幾個字, done 全部聽完要做的事} */
 /* list 是 [[角色、STAFF 或 null, 名字, 一段話], …] */
 /* acts 是 [[選項, 選了要做的事（可以不填）], …]，一開始停在最後一個，所以把「先不要」放最後，連按空白鍵才不會選錯 */

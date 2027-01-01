@@ -11,22 +11,31 @@ const orderOf=(k,day=farmDay())=>{let h=day*31;for(const c of k)h=(h*33+c.codePo
 const haveAll=need=>{const{b}=farmOf(me);return Object.entries(need).every(([c,n])=>b[c]>=n)};
 const spend=need=>{const{b}=farmOf(me);return Object.fromEntries(Object.entries(need).map(([c,n])=>[mine4('b',c),b[c]-n]))};
 async function orderGive(){const f=farmOf(me),need=orderOf(me),day=farmDay();if(f.q<8||f.o===day||!haveAll(need))return false;
- if(!await farmSave({...spend(need),[mine4('x')]:f.x+ORDER_PAY,[mine4('o')]:day}))return false;coopPage(`謝謝，幫了大忙！拿到 ${ORDER_PAY} 點，明天再來看新的訂單。`);return true}
+ if(!await farmSave({...spend(need),[mine4('x')]:f.x+ORDER_PAY,[mine4('o')]:day}))return false;coopTell(`謝謝，幫了大忙！拿到 ${ORDER_PAY} 點，明天再來看新的訂單。`);return true}
 
-/* ───────── 視窗 ───────── 借用物品選單（house/item.js） */
-let coopCard=null,coopTimes=0,farmRedo=()=>{};
+/* ───────── 田的視窗 ───────── 在 visit.js，借用物品選單（house/item.js） */
+let coopCard=null,farmRedo=()=>{};
 const farmPageOpen=()=>$('item').open&&!!coopCard&&$('itemMore').children[0]===coopCard;
 const farmStock=()=>{const{b}=farmOf(me),all=Object.keys(b).filter(c=>b[c]);return el('p',{className:'farmStock'},...(all.length?all.map(c=>el('span',{},cropIcon(c),`${CROPS[c].n} ${b[c]}`)):['還沒有收成的材料']))};
-function coopPage(note=''){const f=farmOf(me),full=f.q===0&&fieldFull(),need=f.q===4?{rice:2}:f.q===6?{greens:4,yam:4}:null,day=farmDay(),order=orderOf(me),acts=[],off=(b,v)=>Object.assign(b,{disabled:!!v}),shut=fn=>()=>{$('item').close();fn()};
- if(f.q===0)acts.push(off(itemBtn('領一塊田',coopClaim,'go'),full));
- if(need)acts.push(off(itemBtn(`交${needText(need)}`,()=>questGive(f.q,need),'go'),!haveAll(need)));
- if(f.q>=8)acts.push(off(itemBtn(f.o===day?'今天的訂單交過了':`訂單：${needText(order)}，換 ${ORDER_PAY} 點`,orderGive,'go'),f.o===day||!haveAll(order)));
- if(f.q>=5)acts.push(itemBtn('借用廚房',shut(openKitchen)));
- const say=note||(full?'哎呀，田都有人了。有人太久沒來就會空出來，先幫別人澆澆水吧。':f.q<8?COOP_SAY[f.q]:COOP_IDLE[coopTimes++%COOP_IDLE.length]);
- coopCard=el('div',{className:'farmCard'},...(f.q<8?[el('b',{textContent:`任務 ${f.q+1}／8：${QUESTS[f.q].t}`})]:[]),farmStock(),...(f.x?[el('small',{textContent:`累積 ${f.x} 點。${hatNext(f.x)}`})]:[]));
- farmRedo=()=>coopPage(say);itemPage({n:'魚池鄉農會',c:null},say,[coopCard],acts);itemNow=null}
-async function coopClaim(){const n=await fieldClaim();if(n<0){if($('item').open)coopPage(fieldFull()?'':'剛剛有人先領走了，請再按一次。');return}$('item').close()}
-async function questGive(i,need){if(farmOf(me).q!==i||!haveAll(need))return false;if(!await farmSave({...spend(need),[mine4('q')]:i+1}))return false;$('item').close();questDone(i);return true}
+
+/* ───────── 農會的人 ───────── 像 RPG 一樣用對話框接任務、交東西（專案主人要求的）。東西不夠就只說還差多少，不給選項。
+   選項會和最後一句一起出現，所以有選項時最後一句是問句 */
+const CLERK='~clerk';let coopTimes=0,clerkShot='';
+const clerkFace=()=>{if(!clerkShot){const[e,g]=mk(20,20),r=rect(g);r(4,3,12,13,INK);r(5,4,10,5,'#6b5a50');r(6,7,8,8,'#f0c8a4');r(5,7,1,5,'#6b5a50');r(14,7,1,5,'#6b5a50');r(6,9,3,3,INK);r(11,9,3,3,INK);r(9,10,2,1,INK);r(7,10,1,1,'#dff2f8');r(12,10,1,1,'#dff2f8');r(8,13,4,1,'#a9573f');r(3,15,14,5,INK);r(4,16,12,4,'#3f7d5a');r(8,15,4,2,'#fbf0d2');r(6,17,1,3,'#9fd08c');r(13,17,1,3,'#9fd08c');clerkShot=e.toDataURL()}return clerkShot};
+const coopNeed=()=>({4:{rice:2},6:{greens:4,yam:4}})[farmOf(me).q]||null;
+function coopTell(text,acts=[]){if(open())return toast(text);const q=farmOf(me).q,list=[[CLERK,q<8?`農會的人（任務 ${q+1}／8）`:'農會的人',text]];if(acts.length)npcAsk(list,[...acts,['先不用']]);else npcSay(list)}
+const haveText=need=>`你現在有${needText(Object.fromEntries(Object.keys(need).map(c=>[c,farmOf(me).b[c]])))}。`;
+function coopPage(){const f=farmOf(me),need=coopNeed(),order=orderOf(me),more=f.q>=5?[['借用廚房',openKitchen],['看我的材料',coopStock]]:[];
+ if(f.q===0)return fieldFull()?coopTell('哎呀，田都有人了。有人太久沒來就會空出來，先幫別人澆澆水吧。'):coopTell(COOP_SAY[0]+'要領一塊田嗎？',[['領一塊田',coopClaim]]);
+ if(need)return haveAll(need)?coopTell(`東西都帶來了！要把${needText(need)}交給我嗎？`,[['交給農會',()=>questGive(f.q,need)],...more]):coopTell(COOP_SAY[f.q]+haveText(need)+(more.length?'還要做什麼嗎？':''),more);
+ if(f.q<8)return coopTell(COOP_SAY[f.q]+(more.length?f.q===7?'要用廚房嗎？':'還要做什麼嗎？':''),more);
+ const n=coopTimes++,idle=n%3===2?COOP_TRIP[(n/3|0)%COOP_TRIP.length]:COOP_IDLE[(n-(n/3|0))%COOP_IDLE.length],job=`今天的訂單是${needText(order)}，換 ${ORDER_PAY} 點。`;
+ if(f.o===farmDay())return coopTell(idle+'今天的訂單交過了，明天再來看新的。還要做什麼嗎？',more);
+ return haveAll(order)?coopTell(`${idle}今天的訂單要${needText(order)}，換 ${ORDER_PAY} 點，現在交嗎？`,[['交訂單',orderGive],...more]):coopTell(idle+job+haveText(order)+'還要做什麼嗎？',more)}
+function coopStock(){const{b,x}=farmOf(me),all=Object.fromEntries(Object.entries(b).filter(([,n])=>n));coopTell((Object.keys(all).length?`你有${needText(all)}。`:'你還沒有收成的材料。')+`累積 ${x} 點，${hatNext(x)}。`)}
+/* 做完一件，馬上接著說下一件 */
+async function coopClaim(){const n=await fieldClaim();if(n>=0)coopTell(COOP_SAY[1]);else coopTell(fieldFull()?'哎呀，最後一塊剛剛被領走了。':'沒有領到，可能剛好有人先領走了。再跟我說一次就好。')}
+async function questGive(i,need){if(farmOf(me).q!==i||!haveAll(need))return false;if(!await farmSave({...spend(need),[mine4('q')]:i+1}))return false;questDone(i);coopTell('謝謝！'+COOP_SAY[i+1]);return true}
 
 /* ───────── 廚房 ───────── 和攤子共用視窗（lake/stalls.js、snacks.js），只是付的是材料（FOODS 的 need），不是錢 */
 const KITCHEN={id:'kitchen',n:'農會廚房',food:Object.keys(FOODS).filter(t=>FOODS[t].need),say:['鍋子和鹽都在，材料要自己帶。','火已經生好了，想煮什麼？','煮好可以自己吃、送朋友，也能帶去派對。']};
