@@ -33,7 +33,7 @@ const SKY_AIR=[[0,'#8ccbee'],[10.8,'#8ccbee'],[12.2,'#f2b56b'],[13.1,'#a8628a'],
 function skyMix(list,u,mix){const i=list.findIndex(q=>q[0]>u),a=list[i-1],b=list[i];return mix(a,b,skyEase((u-a[0])/(b[0]-a[0])))}
 
 /* 某個伺服器時間的天空。fix 是固定的 [時段, 天氣]，沒有就照時間 */
-let skyFixed=null,skyStage=null; /* skyStage：故事模式只在自己的畫面固定成晚上（social/last-hour.js） */
+let skyFixed=null;
 function skyAt(ms,fix=null){const party=ms>=SKY_PARTY[0]&&ms<SKY_PARTY[1],k=skySlotAt(ms),age=ms-skySlot(k);
  const u=fix&&fix[0]?SKY_AT[fix[0]]:party?SKY_AT.night:((ms+SKY_AT.night*SKY_MIN-SKY_PARTY[0])%SKY_DAY+SKY_DAY)%SKY_DAY/SKY_MIN;
  const phase=u<12?'day':u<14?'dusk':u<22?'night':'dawn',dark=u<12?0:u<14?skyEase((u-12)/2):u<22?1:1-skyEase((u-22)/2);
@@ -53,7 +53,7 @@ function skyAt(ms,fix=null){const party=ms>=SKY_PARTY[0]&&ms<SKY_PARTY[1],k=skyS
   moon:skyEase(dark*2-1)*(1-grey),part:u}}
 /* 現在的天空，給每個功能用。同一格畫面只算一次 */
 let skyMemo=null,skyMemoAt=-1;
-function skyNow(){const n=Math.floor(srv()/50);if(n!==skyMemoAt||!skyMemo){skyMemoAt=n;skyMemo=skyAt(n*50,skyStage||skyFixed)}return skyMemo}
+function skyNow(){const n=Math.floor(srv()/50);if(n!==skyMemoAt||!skyMemo){skyMemoAt=n;skyMemo=skyAt(n*50,skyFixed)}return skyMemo}
 const skyLamp=()=>skyNow().lamp;
 /* 積雪：snowed 用現在的積雪量畫 f 裡的東西，沒有雪就不畫；drawSnowy 畫一張圖和它的積雪層（c.snow） */
 function snowed(g,f){const v=skyNow().cover;if(v<=0)return;const was=g.globalAlpha;g.globalAlpha=was*v;f();g.globalAlpha=was}

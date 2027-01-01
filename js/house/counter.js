@@ -70,4 +70,4 @@ function counterItems(g,cx,cy,t){const m=counterMan(),x=Math.round(m.x-cx),y=Mat
  return[{y:m.y,d(){const hi=!!S&&!S.b&&!talking(STAFF)&&Math.hypot(S.x-m.x,S.y-m.y)<52&&(REDUCED||t%2<1.2);g.fillStyle='#00000055';g.fillRect(x-7,y-1,14,3);g.drawImage(staffPic(hi,Math.sin(t*2.2)>.4?1:0),x-16,y-30)}}]}
 /* 頭上的名字，和大家的名字一起排，才不會疊在一起 */
 const staffTag=el('span',{className:'staff',textContent:'櫃檯人員'});$('tags').append(staffTag);
-function counterTag(cx,cy){const m=counterMan(),x=m.x-cx,y=m.y-31-cy;if(!(staffTag.hidden=eveOn()||x<-40||y<0||x>VW+40||y>VH+40))tagged.push({e:staffTag,x:x*scale,y:y*scale,first:1})}
+function counterTag(cx,cy){const m=counterMan(),x=m.x-cx,y=m.y-31-cy;if(!(staffTag.hidden=x<-40||y<0||x>VW+40||y>VH+40))tagged.push({e:staffTag,x:x*scale,y:y*scale,first:1})}

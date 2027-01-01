@@ -46,23 +46,23 @@ function caseSay(list,done){const o=caseOn();if(o){o.left=Math.max(0,o.left-CASE
 /* ───────── 民宿裡的 NPC ───────── 家具一有變動，map.js 會把 reached 換成新的，這裡才重新找位置 */
 const caseHome=f=>!!f&&!f.gone&&FURN.includes(f)&&tiles(f).every(([x,y])=>counterIn(x,y)),caseIsMan=id=>isRole(id);
 let caseSpots=null;
-/* 每個人想站的格子（stand）換成真的站得下的：被家具擋住就找同一個房間最近的空位，和 used 裡的位置至少隔 gap 格。故事模式也用 */
-function npcSpots(stand,used,gap=2){reached??=reachOf(solid);used=[...used];const out={},free=[];
+/* 每個人想站的格子（stand）換成真的站得下的：被家具擋住就找同一個房間最近的空位，和 used 裡的位置至少隔 2 格 */
+function npcSpots(stand,used){reached??=reachOf(solid);used=[...used];const out={},free=[];
  for(let y=0;y<YARD-2;y++)for(let x=0;x<LODGE;x++)if(walk(x,y)&&!solid[at(x,y)]&&reached[at(x,y)]&&ROOMS[look[at(x,y)]])free.push([x,y]);
- for(const r in stand){const[X,Y]=stand[r],room=look[at(X,Y)],far=([x,y])=>Math.hypot(x-X,y-Y)+(look[at(x,y)]===room?0:99),ok=free.filter(([x,y])=>used.every(([a,b])=>Math.hypot(a-x,b-y)>=gap));
+ for(const r in stand){const[X,Y]=stand[r],room=look[at(X,Y)],far=([x,y])=>Math.hypot(x-X,y-Y)+(look[at(x,y)]===room?0:99),ok=free.filter(([x,y])=>used.every(([a,b])=>Math.hypot(a-x,b-y)>=2));
   const s=(ok.length?ok:free.length?free:[DOOR]).reduce((a,b)=>far(b)<far(a)?b:a);used.push(s);out[r]=s}
  return out}
 function casePlace(){reached??=reachOf(solid);const plot=caseNow()?.s||'donut';if(caseSpots&&caseSpots.from===reached&&caseSpots.plot===plot)return caseSpots.men;const stand={lulu:CASE_SPOT.lulu,...CASE_PLOT[plot].stand,...Object.fromEntries(Object.keys(CASE_PLOT[plot].away).map((r,i)=>[r,CASE_REST[i]]))},men={},c=counterMan(),at=npcSpots(stand,[[c.x/T-.5,c.y/T-.9]]);
  for(const r in at)men[r]={r,id:'~'+r,x:(at[r][0]+.5)*T,y:at[r][1]*T+14};caseSpots={from:reached,plot,men};return men}
 /* 現在站在民宿裡的：LuLu 一直都在，其他十個人調查中才在，和案子無關的人也在 */
-function caseMen(){if(!playing)return[];if(eveOn())return eveMen();const men=casePlace();return caseOn()?Object.values(men):[men.lulu]}
+function caseMen(){if(!playing)return[];const men=casePlace();return caseOn()?Object.values(men):[men.lulu]}
 const caseMan=id=>caseMen().find(m=>m.id===id)||null;
 const caseManName=r=>CAST[r].n+(roleOf(me)===r?'的分身':''); /* 自己也在扮演這個角色 */
 const caseWhere=id=>{const m=caseIsMan(id)&&casePlace()[id],f=F[id];return ROOMS[m?look[at(m.x/T|0,m.y/T|0)]:look[at(f.x,f.y)]]?.[0]||'民宿裡'};
 /* 這個人現在能做什麼：{word 按鈕上的字, mark 要不要畫放大鏡, run}。LuLu 負責接案、線索本、還沒看完的結局，還有轉述不見了的東西 */
-function caseManTask(r){if(eveOn())return eveTask(r);const o=caseNow();
+function caseManTask(r){const o=caseNow();
  if(r!=='lulu')return o.got.includes(r)||!caseIds(o).includes(r)?{word:'聊聊',run:()=>caseChat(r)}:{word:'詢問',mark:true,run:()=>caseFind(r)};
- if(!o||o.done&&o.seen)return{word:'接案',mark:true,run:()=>evePage('pick')};if(o.done)return{word:'看結局',mark:true,run:caseEnding};
+ if(!o||o.done&&o.seen)return{word:'接案',mark:true,run:caseTake};if(o.done)return{word:'看結局',mark:true,run:caseEnding};
  const lost=caseLost(o);return lost?{word:'問線索',mark:true,run:()=>caseFind(lost)}:{word:'線索本',mark:o.got.length===caseIds(o).length,run:caseOpen}}
 const caseLost=o=>caseIds(o).find(id=>!o.got.includes(id)&&!caseIsMan(id)&&!caseHome(F[id]));
 /* core/update.js 找最近的東西時會問；(px,py) 是面前的那一點。減 12 是讓人比旁邊的家具優先 */
@@ -177,14 +177,14 @@ let caseLate=false;
 function caseOver(o){o.done=o.lost=true;caseSave();if($('case').open)$('case').close();caseLate=true;toast('三分鐘到了')}
 /* NPC：站著，偶爾往旁邊看；有人靠近就轉過去 */
 function caseItems(g,cx,cy,t){return caseMen().flatMap((m,i)=>{const x=Math.round(m.x-cx),y=Math.round(m.y-cy);if(x<-20||y<-4||x>VW+20||y>VH+36)return[];const a=S.x-m.x,b=S.y-m.y;
- return[{y:m.y,d(){if(eveOn()&&eveAsleep(m.r))return eveNap(g,rect(g),x,y,t);if(m.still||m.path&&m.path.length)return person(g,m.r,x,y,m.path.length?m.dir:0,(m.walk|0)%4);person(g,m.r,x,y,!S.b&&Math.hypot(a,b)<40?Math.abs(a)>Math.abs(b)?(a<0?1:2):(b<0?3:0):[0,0,1,0,0,2][((t/2|0)+i*2)%6],0)}}]})}
+ return[{y:m.y,d(){person(g,m.r,x,y,!S.b&&Math.hypot(a,b)<40?Math.abs(a)>Math.abs(b)?(a<0?1:2):(b<0?3:0):[0,0,1,0,0,2][((t/2|0)+i*2)%6],0)}}]})}
 /* 頭上的名字，和大家的名字一起排，才不會疊在一起 */
 const caseTag={};
 function caseTags(cx,cy){const men=caseMen();for(const r in caseTag)if(!men.some(m=>m.r===r))caseTag[r].hidden=true;
  for(const m of men){const e=caseTag[m.r]??=(()=>{const e=el('span',{className:'staff'});$('tags').append(e);return e})(),x=m.x-cx,y=m.y-31-cy,s=caseManName(m.r);if(e.textContent!==s){e.textContent=s;e.w=0}if(!(e.hidden=x<-40||y<0||x>VW+40||y>VH+40))tagged.push({e,x:x*scale,y:y*scale,first:1})}}
 /* 放大鏡：還沒問的人、還沒檢查的東西。正對著的那一個已經有箭頭，就不畫 */
 function caseMarks(g,r,cx,cy,t){if(!playing||C||landPlan)return;const up=33+Math.ceil(20/scale),o=caseNow();
- const all=[...(eveFree()?eveThings().filter(q=>q.mark&&!(near&&near.eve===q.id)).map(q=>[q.x,q.y-24]):[]),...caseMen().filter(m=>!(near&&near.npc===m.r)&&caseManTask(m.r).mark).map(m=>[m.x,m.y-up]),...(o&&!o.done?caseIds(o).filter(id=>!caseIsMan(id)).map(id=>F[id]).filter(f=>f!==near&&!o.got.includes(f.id)&&caseHome(f)).map(f=>[(f.x+f.w/2)*T,(f.y+f.d)*T-f.h]):[])];
+ const all=[...caseMen().filter(m=>!(near&&near.npc===m.r)&&caseManTask(m.r).mark).map(m=>[m.x,m.y-up]),...(o&&!o.done?caseIds(o).filter(id=>!caseIsMan(id)).map(id=>F[id]).filter(f=>f!==near&&!o.got.includes(f.id)&&caseHome(f)).map(f=>[(f.x+f.w/2)*T,(f.y+f.d)*T-f.h]):[])];
  for(const[X,Y]of all){const x=Math.round(X-cx)-6,y=Math.round(Y-cy)-15+(Math.sin(t*3+X)>0?1:0);if(x<-12||y<-14||x>VW||y>VH)continue;
   r(x+2,y,6,1,INK);r(x+1,y+1,8,1,INK);r(x,y+2,10,6,INK);r(x+1,y+8,8,1,INK);r(x+2,y+9,6,1,INK);r(x+8,y+8,3,3,INK);r(x+10,y+10,3,3,INK);
   r(x+2,y+1,6,8,'#f0c96d');r(x+1,y+2,8,6,'#f0c96d');r(x+3,y+2,4,6,'#d9f2ff');r(x+2,y+3,6,4,'#d9f2ff');r(x+3,y+3,2,1,'#fff');r(x+3,y+4,1,1,'#fff');r(x+9,y+9,1,1,'#c98f4a');r(x+10,y+10,2,2,'#c98f4a')}}

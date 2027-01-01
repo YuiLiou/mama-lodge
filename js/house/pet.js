@@ -56,7 +56,7 @@ function petFoe(k,p,q,seen){if(k===me?S.z||C||landPlan||open()||!outdoors()||doz
  let foe=null,best=PET_REACH;for(const o of seen()){if(k===me&&!(o.w&&clock-o.w.t<HOLD))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best&&petClear(q,o)){best=d;foe=o}}return foe}
 function petHunt(k,t,q,o,dt){const x=o.x+(q.x<o.x?-13:13)-q.x,y=o.y+1-q.y,d=Math.hypot(x,y),v=Math.min(d,150*dt);q.trail.length=0;q.rest=null;q.still=0;if(d>1){q.x+=x*v/d;q.y+=y*v/d;q.walk+=dt*12}else q.walk=0;q.left=o.x<q.x;
  if(clock<q.bite||Math.hypot(o.x-q.x,o.y-q.y)>20)return;q.bite=clock+PETS[t].wait;q.bitAt=clock;if(k===me)strike(o,petHit(t,petLv(k,t)),PET_BLOW)}
-const petHides=k=>!P[k]||eveOn()||!!boatSeat(k); /* 故事裡和船上看不到寵物 */
+const petHides=k=>!P[k]||!!boatSeat(k); /* 船上看不到寵物 */
 function petTick(dt){let all=null;const seen=()=>all??=herd();for(const k in petAt)if(!P[k]||!petOut(k))delete petAt[k];
  for(const k of crew()){const t=petOut(k);if(!t)continue;const p=P[k],q=petAt[k]??={x:p.x,y:p.y,left:false,walk:0,still:9,trail:[],trick:-9,rest:null,px:p.x,py:p.y,calm:0,bite:0,bitAt:-9};
   if(!here(k)){q.x=p.x-17;q.y=p.y+3;q.trail.length=0;q.walk=0;q.still=99;continue} /* 主人睡著了，就睡在旁邊 */

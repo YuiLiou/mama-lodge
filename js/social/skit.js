@@ -52,7 +52,7 @@ function bubbleSpot(x,y,w,h,tags,left,right,up=6,must=false){const l0=clamp(x-w/
 const BUB_CLEAR=['xpBar','mini','homeBtn','musicBtn','chatBtn'];let bubHud=[],bubHudAt=-9;
 function bubbleHud(){if(clock<bubHudAt||clock-bubHudAt>.25){bubHudAt=clock;bubHud=[...BUB_CLEAR,...SIDE_OWN].map(id=>$(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(q=>q.width).map(q=>({x:(q.left+q.right)/2,y:q.bottom,w:q.width,h:q.height}))}return bubHud}
 function bubbleClear(on){for(const id of BUB_CLEAR){const e=$(id),q=on.length&&!e.hidden&&e.getBoundingClientRect(),hit=!!q&&on.some(a=>a.l<q.right+3&&a.l+a.w>q.left-3&&a.t<q.bottom+3&&a.t+a.h>q.top-3);if(!!e.aside!==hit){e.aside=hit;e.classList.toggle('aside',hit)}}}
-function bubbles(cx,cy){const on=[];for(const k in BUB){const b=BUB[k],f=standing(k),p=f||speaker(k);if(!p||b.until<clock||open()||eveOn()){b.e.hidden=true;if(k[0]==='#'&&!f){b.e.remove();delete BUB[k]}continue}
+function bubbles(cx,cy){const on=[];for(const k in BUB){const b=BUB[k],f=standing(k),p=f||speaker(k);if(!p||b.until<clock||open()){b.e.hidden=true;if(k[0]==='#'&&!f){b.e.remove();delete BUB[k]}continue}
  let x,y,off;const w=b.w||(b.w=b.e.offsetWidth),h=b.h||(b.h=b.e.offsetHeight);
  if(f){x=((f.x+f.w/2)*T-cx)*scale;const q=P[b.o],end=((f.y+f.d)*T-cy)*scale;y=b.under?Math.min(end+12,innerHeight-h-8):end-(f.h+(f.on?f.on.top:0))*scale-12;
   if(!b.under&&q&&Math.abs((q.x-cx)*scale-x)<w/2+40)y=Math.min(y,(q.y-cy-31)*scale-26);off=x<-w/2||x>innerWidth+w/2||end<60||y>innerHeight+60}

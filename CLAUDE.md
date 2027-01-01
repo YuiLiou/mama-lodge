@@ -13,7 +13,7 @@
 | PM | `js/core/`、`tools/`、`tests/`、`index.html` 的 script 清單 | 地圖、連線、錢包、操作、鏡頭、畫面主迴圈、存取規則 |
 | 戰鬥組 | `js/fight/` | 能力、技能、血量、史萊姆、戰鬥畫面 |
 | 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖、寵物（[docs/pets.md](docs/pets.md)） |
-| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天、小案件、故事模式（[docs/last-hour.md](docs/last-hour.md)） |
+| 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天、小案件 |
 | 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
 | 介紹頁 | `guide.html`、`js/guide/`、`css/guide.css` | 給朋友看的角色、職業、招式介紹，不用登入 |
@@ -101,8 +101,7 @@
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。上線時**先請專案主人重貼規則，再放新網頁**。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。
 - **畫面**：先看 375 寬的手機。鏡頭跟著人，不要顯示整棟全景。按鈕至少 44px。角色名字不要推測性別。
-- 第二季劇本《最後一小時》已由專案主人決定公開（2026-12-27），內容只放在 `js/social/last-hour*.js`、它的測試和 [docs/last-hour.md](docs/last-hour.md)，**其他地方不要提到真相**。其他還沒公開的劇本和草稿要先問。不要放密碼、信箱等個人資料。
-- **故事的代號**：`EVE_CLUE` 的鍵、`EVE_ASK` 的 `id`、`EVE_STEP` 的名字會寫進每支手機的進度，上線後不能改。
+- 第二季劇本《最後一小時》已在 2027-01-01 從遊戲拿掉（專案主人決定的），不要加回來，**任何地方都不要提到真相**。其他還沒公開的劇本和草稿要先問。不要放密碼、信箱等個人資料。
 
 ## 提交的規則
 
@@ -143,7 +142,6 @@
 | 攤子、小吃、送禮 | `stalls.test.js` |
 | 閒晃 | `wander.test.js` |
 | 小案件 | `case.test.js` |
-| 故事模式「最後一小時」 | `last-hour.test.js` |
 | 派對（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端） | `party.test.js` |
 | 雲端規則 | `rules.test.js` |
 | 登入、好幾個人（連到真的本機伺服器） | `account.test.js` |
