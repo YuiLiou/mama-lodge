@@ -45,6 +45,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   if (!live) vm.runInContext('{let s=' + (20271231 + seed) + ';Math.random=()=>(s=s*16807%2147483647)/2147483647;let t=Date.UTC(2026,11,31,12)+' + seed * 36e5 + ';Date.now=()=>t;globalThis.pass=ms=>{t+=ms}}', ctx);
   for (const { f, code } of sources) vm.runInContext(cloud ? code.replace(/^const CLOUD=.*$/m, `const CLOUD={db:'${cloud}',key:'x'};`) : code, ctx, { filename: f });
   if (!live) vm.runInContext(`put=async(p,v)=>record(p,v);patchAt=async(p,m)=>{for(const k in m)record((p?p+'/':'')+k,m[k])};
+    var WX=WILD.x*T,WY=WILD.y*T; /* 史萊姆荒地是以前的院子往東、往南搬過去的：S.x=336+WX;S.y=560+WY */
     var WHO={},LVL={},newcomer=false; /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
     if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
     function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}

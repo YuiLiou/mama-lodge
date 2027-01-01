@@ -3,9 +3,9 @@
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } }, near = (a, b) => Math.abs(a - b) < 1e-6;
-/* who 扮演 role，在院子裡，lv 是雲端的等級資料 */
+/* who 扮演 role，在荒地裡，lv 是雲端的等級資料 */
 const play = (role, lv = '{x:2100,a:0,b:0,c:0}', who = '@阿明') => { const g = load(), r = c => g.run(c);
-  r(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('');W.levels[levelKey('${who}','${role}')]=${lv};join('${role}','${who}');S.x=336;S.y=560;safe=clock+99;step(1,false)`); return { g, r }; };
+  r(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('');W.levels[levelKey('${who}','${role}')]=${lv};join('${role}','${who}');S.x=336+WX;S.y=560+WY;safe=clock+99;step(1,false)`); return { g, r }; };
 const lv = r => r('[0,1,2].map(i=>trained(me,i)).join()');
 
 (async () => {
@@ -26,14 +26,14 @@ const lv = r => r('[0,1,2].map(i=>trained(me,i)).join()');
 
 /* ── 真的變強 ── 每一招都放一次，和沒有強化的比打最痛的那一下（打中幾隻看史萊姆站哪裡，不能比總共） */
 { const { r } = play('lulu'), KEYS = JSON.parse(r('JSON.stringify(KEYS)'));
-  r(`for(const q in SORT)SORT[q].hp=1e6;globalThis.most=0;globalThis.hit1=strike;strike=(o,n,b)=>{most=Math.max(most,n);hit1(o,n,b)};globalThis.hurts=(role,slot,n)=>{for(const o of[aura,path,wounds])for(const i in o)delete o[i];soon.length=bolts.length=0;ready=[0,0,0];for(const q in perk)perk[q]=0;W.slimes={};HOMES.forEach((h,i)=>{[h[0],h[1]]=i<3?[21+i,37]:[-50,-50]});S.r=role;most=0;
-    W.levels[levelKey(me,role)]={x:2100,a:0,b:0,c:0,e:0,f:0,g:0,['efg'[slot]]:n};let s=7;Math.random=()=>(s=s*16807%2147483647)/2147483647;S.x=21.5*T;S.y=38*T;S.dir=2;hp=full();step(1,false);safe=clock+99;cast(slot);for(let i=0;i<300;i++){stir();S.x=21.5*T;S.y=38*T;safe=clock+99;step(1,false)}return most}`);
+  r(`for(const q in SORT)SORT[q].hp=1e6;globalThis.most=0;globalThis.hit1=strike;strike=(o,n,b)=>{most=Math.max(most,n);hit1(o,n,b)};globalThis.hurts=(role,slot,n)=>{for(const o of[aura,path,wounds])for(const i in o)delete o[i];soon.length=bolts.length=0;ready=[0,0,0];for(const q in perk)perk[q]=0;W.slimes={};HOMES.forEach((h,i)=>{[h[0],h[1]]=i<3?[WILD.x+21+i,WILD.y+37]:[-50,-50]});S.r=role;most=0;
+    W.levels[levelKey(me,role)]={x:2100,a:0,b:0,c:0,e:0,f:0,g:0,['efg'[slot]]:n};let s=7;Math.random=()=>(s=s*16807%2147483647)/2147483647;S.x=21.5*T+WX;S.y=38*T+WY;S.dir=2;hp=full();step(1,false);safe=clock+99;cast(slot);for(let i=0;i<300;i++){stir();S.x=21.5*T+WX;S.y=38*T+WY;safe=clock+99;step(1,false)}return most}`);
   for (const k of KEYS) for (const s of [0, 1, 2]) { const name = r(`SKILL.${k}[${s}][0]`), [kind, per] = JSON.parse(r(`JSON.stringify(trainOf('${k}',${s}))`)), hits = r(`BOOST.${k}[${s}]`) !== '-';
     t(`${name} 強化的種類`, kind, hits ? 'hit' : kind === 'hit' ? '不該是傷害' : kind); if (!hits) continue;
     const a = r(`hurts('${k}',${s},0)`), b = r(`hurts('${k}',${s},9)`); t(`${name} 打得到`, a > 0); t(`${name} 練滿傷害 1.9 倍（${(b / a).toFixed(2)}）`, Math.abs(b / a - 1.9) < .02); }
   /* 不打人的：冷卻、範圍、倍率、補血 */
-  for (const [k, s, want] of [['gage', 1, 18 * .61], ['alu', 1, 14 * .61], ['huajiang', 2, 32 * .61], ['afu', 1, 14 * .65], ['lulu', 0, 4 * .8], ['mama', 2, 26 * .8], ['jincheng', 1, 18 * .84], ['ange', 0, 8 * .92]]) { r(`hurts('${k}',${s},9);ready=[0,0,0];S.x=21.5*T;S.y=38*T;cast(${s})`); t(`${k} 第 ${s + 1} 招練滿的冷卻`, near(r(`ready[${s}]-clock`), want)); r('step(1,false)'); t(`${k} 圓鈕寫新的秒數`, r(`SLOTS[${s}].t.textContent`), String(Math.ceil(want - 1 / 30))); }
-  const far = (k, s, at) => [0, 7].map(q => r(`hurts('${k}',${s},${q});for(const i in aura)delete aura[i];HOMES[0][0]=21.5+${at}/T;for(const i in path)delete path[i];ready=[0,0,0];step(1,false);S.x=slime(0).x-${at};S.y=slime(0).y;HOMES[1][0]=HOMES[2][0]=-50;cast(${s});step(5,false);const p=path[0];!!(p&&p.stuck||p&&p.weak>clock)`.replace('const p=', 'globalThis.p='))).join();
+  for (const [k, s, want] of [['gage', 1, 18 * .61], ['alu', 1, 14 * .61], ['huajiang', 2, 32 * .61], ['afu', 1, 14 * .65], ['lulu', 0, 4 * .8], ['mama', 2, 26 * .8], ['jincheng', 1, 18 * .84], ['ange', 0, 8 * .92]]) { r(`hurts('${k}',${s},9);ready=[0,0,0];S.x=21.5*T+WX;S.y=38*T+WY;cast(${s})`); t(`${k} 第 ${s + 1} 招練滿的冷卻`, near(r(`ready[${s}]-clock`), want)); r('step(1,false)'); t(`${k} 圓鈕寫新的秒數`, r(`SLOTS[${s}].t.textContent`), String(Math.ceil(want - 1 / 30))); }
+  const far = (k, s, at) => [0, 7].map(q => r(`hurts('${k}',${s},${q});for(const i in aura)delete aura[i];HOMES[0][0]=WILD.x+21.5+${at}/T;for(const i in path)delete path[i];ready=[0,0,0];step(1,false);S.x=slime(0).x-${at};S.y=slime(0).y;HOMES[1][0]=HOMES[2][0]=-50;cast(${s});step(5,false);const p=path[0];!!(p&&p.stuck||p&&p.weak>clock)`.replace('const p=', 'globalThis.p='))).join();
   t('花生醬地板黏得更遠', far('huajiang', 0, 90), 'false,true'); t('替身頂罪引得更遠', far('jincheng', 1, 145), 'false,true');
   r("hurts('zirou',0,0);ready=[0,0,0]"); const plain = r('power()'); r('cast(0)'); t('換一張臉 1.4 倍', near(r('power()'), plain * 1.4)); r("W.levels[levelKey(me,'zirou')]={x:2100,a:0,b:0,c:0,e:9,f:9,g:0}"); t('練滿 2.03 倍', near(r('power()'), plain * 2.03)); r('ready=[0,0,0];cast(1)'); t('戰鬥妝練滿 1.66 倍', near(r('might()'), 1.66)); r('perk.brew=clock+9'); t('和攻擊藥一起還是 1.8 倍', near(r('might()'), 1.8));
   const eat = q => r(`hurts('ange',0,${q});ready=[0,0,0];hp=1;cast(0);Math.round((hp-1)/full()*100)`); t('宵夜補兩成多', eat(0), 24); t('練滿自己還是一樣', eat(9), 24); }

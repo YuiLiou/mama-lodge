@@ -3,17 +3,17 @@
    平常的位置只看伺服器時間和編號，每個人算出來都一樣，不必傳來傳去；
    有人靠近時，牠在那個人的畫面上會撲過去，離開後再跳回原路。雲端只記「第幾次被打倒、什麼時候」。
    扣血算在自己這邊，打倒時所有打過牠的人都拿得到錢。
-   院子裡有高等級的人，下一隻可能是更強的：打倒牠的人算好第幾階，寫在 t（1 或 2，第 0 階不寫），每個人看到的才會一樣。
+   荒地裡有高等級的人，下一隻可能是更強的：打倒牠的人算好第幾階，寫在 t（1 或 2，第 0 階不寫），每個人看到的才會一樣。
    人多、大家等級高時重生得比較快：一樣由打倒牠的人算好幾秒，寫在 w（2–39，可以有一位小數，沒寫就是 40 秒） */
-const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,33],[38,34],[34,40],[38,42]],REST=40000,HOP=1500;
+const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,33],[38,34],[34,40],[38,42]].map(([x,y])=>[x+WILD.x,y+WILD.y]),REST=40000,HOP=1500;
 const SORT={green:{n:'綠色',hp:30,bite:5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:8,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']},
- /* 更強的兩種。lv 是院子裡要有幾級的人才會出現；自己還沒到 lv 級的人：沒打過牠就不會被撲，打了牠會還手，但只咬 GENTLE 倍 */
+ /* 更強的兩種。lv 是荒地裡要有幾級的人才會出現；自己還沒到 lv 級的人：沒打過牠就不會被撲，打了牠會還手，但只咬 GENTLE 倍 */
  horn:{n:'長角',lv:5,hp:90,bite:10,pay:4,xp:8,c:['#a679e6','#dcc4ff','#6a45a8']},lava:{n:'岩漿',lv:10,hp:160,bite:13,pay:5,xp:14,c:['#e8573f','#ffb27a','#96281f']}};
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
-/* 院子裡（在線上、不在屋裡也不在船上）等級最高的人決定第幾階：5 級起是 1，10 級起是 2 */
-const yardFolk=()=>crew().filter(k=>here(k)&&placeOf(k)==='yard');
+/* 荒地裡（在線上、不在屋裡也不在船上）等級最高的人決定第幾階：5 級起是 1，10 級起是 2 */
+const yardFolk=()=>crew().filter(k=>here(k)&&placeOf(k)==='wild');
 function yardTier(){const n=yardTop();return n>=SORT.lava.lv?2:n>=SORT.horn.lv?1:0}
-/* 倒下後幾秒重生：PACE 是 [院子裡至少幾個人, 秒數]，再看 ups：院子裡每個人升過的級數全部加起來。
+/* 倒下後幾秒重生：PACE 是 [荒地裡至少幾個人, 秒數]，再看 ups：荒地裡每個人升過的級數全部加起來。
    任何一個人升一級，離 least 秒就再近 each 倍，所以每次有人升級都會更快（專案主人要的：「場上每次都有人升級就要再加快」）。
    規則只收 2–39，least 不能更小；改了要跑 balance-duo.js crowd 和 npm run usage */
 const PACE=[[1,30],[2,26],[3,22],[5,18],[8,16],[11,14]],HASTE={each:.13,least:3};
@@ -21,7 +21,7 @@ const yardTop=()=>Math.max(0,...yardFolk().map(k=>levelOf(k)));
 const restFor=(n,ups)=>Math.round((HASTE.least+((PACE.filter(q=>n>=q[0]).at(-1)||PACE[0])[1]-HASTE.least)*(1-HASTE.each)**ups)*10)/10;
 const yardUps=()=>yardFolk().reduce((n,k)=>n+levelOf(k)-1,0),yardRest=()=>restFor(yardFolk().length,yardUps());
 const restOf=o=>Number.isFinite(o.w)&&o.w>=2&&o.w<=39?o.w*1000:REST;
-/* 第 i 隻的第 n 次是哪一種，只看編號和第幾階 t。只有偶數號會變強，所以不管第幾階，院子裡一定有一半是原本的綠、藍、金。
+/* 第 i 隻的第 n 次是哪一種，只看編號和第幾階 t。只有偶數號會變強，所以不管第幾階，荒地裡一定有一半是原本的綠、藍、金。
    全部合起來，第 1 階起四分之一是長角，第 2 階再多六分之一是岩漿 */
 function slimeKind(i,n,t){const v=chance(i*31+5,n),u=t&&i%2===0?chance(i*31+11,n):1;return SORT[u<1/2?'horn':t===2&&u<5/6?'lava':v<.03?'gold':v<.38?'blue':'green']}
 /* 強的史萊姆重生後 LINGER 毫秒沒有被打倒，就變回原本的；正在打的（HOLD 秒內打中過）等打完再變 */
@@ -29,15 +29,17 @@ const LINGER=300000,HOLD=10,GENTLE=.5;
 /* 強的史萊姆比較重：撲一次，下一次就在原地喘口氣，這時候不會咬人。h 是第幾跳 */
 const puff=(sort,h)=>!!sort.lv&&h%2===1;
 const wounds={},fx=[];let swings=0,swungAt=-9,tick=0,held=false,told=false;
-/* 在有史萊姆的院子裡。空地（LAND 以南）和玩家蓋的房子都不算，史萊姆不會過去；界線留在樹叢缺口中間，才不能站在咬不到的地方打 */
-const outdoors=()=>!!S&&!afloat()&&S.y>=YARD*T&&!onLand();
-/* 在船上（S.b）、湖邊的步道或對岸：打不到史萊姆，史萊姆也咬不到。界線在院子東邊的樹叢裡，站在咬不到的地方就打不到。wild 是在戶外，回血比較慢 */
-const afloat=()=>!!S&&(!!S.b||S.x>=(LODGE-.8)*T),wild=()=>outdoors()||afloat();
+/* 在有史萊姆的荒地裡。入口前的空地、小街、船上都不算，史萊姆不會過去 */
+const outdoors=()=>!!S&&!S.b&&wildAt(S.x,S.y);
+/* 在船上（S.b）、湖邊的步道或對岸：打不到史萊姆，史萊姆也咬不到。wild 是在戶外，回血比較慢；入口前的空地和屋裡一樣快，才有地方喘口氣 */
+const afloat=()=>!!S&&(!!S.b||S.x>=(LODGE-.8)*T&&!outdoors()),wild=()=>outdoors()||afloat()&&(!!S.b||!campAt(S.x,S.y));
 const stime=()=>Date.now()+tick;
+/* 史萊姆跳得到的範圍：把一個位置（點）拉回荒地裡面。招式把牠們搬走、定住時也用這個 */
+const wildKeep=(x,y)=>{x=clamp(x,(WILD.x+1.6)*T,(WILD.x+40.4)*T);return[x,clamp(y,(WILD.y+(x>(WILD.x+27.5)*T?30.6:29.7))*T,(WILD.y+44.6)*T)]};
 const path={},LEAP=520,SIGHT=72;
 const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou')&&!dozing();
 /* 起跳時決定落點：看得到人就撲過去（一次最多 40；rest 是在原地喘口氣），不然沿原路，跑遠了就慢慢跳回來 */
-function leap(a,p,home,on,tame,rest){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(!tame&&prey()&&d<SIGHT){if(rest)return[...a];const k=Math.min(1,40/(d||1)),x=clamp(a[0]+(S.x-a[0])*k,1.6*T,40.4*T);return[x,clamp(a[1]+(S.y-a[1])*k,(x>27.5*T?30.6:29.7)*T,44.6*T)]}
+function leap(a,p,home,on,tame,rest){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(!tame&&prey()&&d<SIGHT){if(rest)return[...a];const k=Math.min(1,40/(d||1));return wildKeep(a[0]+(S.x-a[0])*k,a[1]+(S.y-a[1])*k)}
  const h=Math.hypot(home[0]-a[0],home[1]-a[1]);return on||h<=64?home:[a[0]+(home[0]-a[0])*64/h,a[1]+(home[1]-a[1])*64/h]}
 function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.at-restOf(o):9e9;if(age<0)return null;
  let w=wounds[i]&&wounds[i].n===n?wounds[i]:null,sort=slimeKind(i,n,age<LINGER&&(o.t===1||o.t===2)?o.t:0);

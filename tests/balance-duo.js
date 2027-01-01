@@ -18,7 +18,7 @@ const load = require(path.join(path.resolve(process.env.GAME || path.join(__dirn
 const PET = process.env.PET && process.env.PET.split(':'), MIN = 6, TIMES = +process.env.TIMES || 6, LV = +process.env.LV || 10, WHO1 = '@新手', WHO2 = '@高手';
 /* 每 4 格想一次：走到最近的史萊姆旁邊一直打。dodge 是躲開的機率。和 balance.js 的假玩家一樣 */
 const BOT = `globalThis.dead=globalThis.young=0;globalThis.was=false;globalThis.turn=0;globalThis.bot=(n,dodge)=>{if(S.z&&!was){dead++;if(levelOf(me)<5)young++}was=S.z;if(n%4)return;joy.x=joy.y=0;held=false;if(S.z)return;
-  if(onLand()){joy.x=clamp((496-S.x)/8,-1,1);joy.y=Math.abs(S.x-496)<9?-1:0;return}if(S.y<470){joy.x=clamp((336-S.x)/8,-1,1);joy.y=1;return}
+  if(S.x<LODGE*T&&S.y>=470){S.x+=WILD.x*T;S.y+=WILD.y*T}if(!outdoors()){joy.x=clamp(((S.x<LODGE*T?336:336+WILD.x*T)-S.x)/8,-1,1);joy.y=1;return}
   const o=herd().sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];if(!o)return;const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy)||1,job=myJob(),r=job.far?job.reach-10:Math.min(26,job.reach-4);
   if((o.ms>1050||o.ms<400&&!o.p.on)&&d<72){if(o.ms>1050&&o.ms<1190)turn=Math.random()>=dodge?0:Math.random()<.5?1:-1;if(turn){joy.x=-dy/d*turn;joy.y=dx/d*turn;held=d<40;return}}
   if(d>r){joy.x=dx/d;joy.y=dy/d}held=d<r+15;if(d<60){const i=[2,1,0].find(i=>levelOf(me)>=UNLOCK[i]&&clock>=ready[i]);if(i!==undefined)cast(i)}};`;
@@ -33,7 +33,7 @@ async function together({ team, seed }) {
   const phones = team.map((q, i) => { const g = load({ seed }); g.run(`${process.env.TUNE || ''};${BOT}for(let i=0;i<${i * 7};i++)Math.random();
       globalThis.TEAM=${JSON.stringify(team)};TEAM.forEach((q,i)=>{P['@人'+i]={r:q.k,x:336,y:528,tx:336,ty:528,dir:0,walk:0,on:true,at:srv(),v:20};const v={x:xpFor(q.lv-1),a:0,b:0,c:0};let left=q.lv-1;for(const j of[jobOf(q.k).use,2]){const n=Math.min(left,GROW.each);v['abc'[j]]=n;left-=n}left=q.lv-1;for(const s of[0,2,1])if(q.lv>=UNLOCK[s]){const n=Math.min(left,TRAIN.most);v['efg'[s]]=n;left-=n}W.levels['@人'+i+'_'+q.k]=v});
       globalThis.pals=a=>a.forEach((q,i)=>{const p=P['@人'+i];if(p!==S){Object.assign(p,q,{on:true,at:srv()});const v=W.levels['@人'+i+'_'+TEAM[i].k];if(v)v.x=q.xp}});
-      join('${q.k}','@人${i}');${PET ? `W.pets[me]={o:'${PET[0]}',p:{${PET[0]}:petNeed(${+PET[1] || 1})}};` : ''}S.x=${200 + i * 29};S.y=528;money=0;globalThis.had=xpOf(me)`); return { g, read: 0 }; }), sync = share(phones);
+      join('${q.k}','@人${i}');${PET ? `W.pets[me]={o:'${PET[0]}',p:{${PET[0]}:petNeed(${+PET[1] || 1})}};` : ''}S.x=${200 + i * 29}+WILD.x*T;S.y=528+WILD.y*T;money=0;globalThis.had=xpOf(me)`); return { g, read: 0 }; }), sync = share(phones);
   for (let n = 0; n < MIN * 60 * 30; n++) { phones.forEach((p, i) => p.g.run(`step(1,false);bot(${n},${team[i].dodge})`)); sync(n);
     if (n % 10 === 0) for (let i = 0; i < 4; i++) await null; /* 讓等級存檔的那一筆送完，才會存下一筆 */
     if (n % 5 === 0) { const a = '[' + phones.map(p => p.g.run('JSON.stringify({x:S.x,y:S.y,tx:S.x,ty:S.y,z:S.z||false,xp:xpOf(me)})')).join() + ']'; for (const p of phones) p.g.run(`pals(${a})`); } }
@@ -44,11 +44,11 @@ function play({ k, mode }) {
   for (let seed = 1; seed <= TIMES; seed++) {
     const phones = [[k, WHO1], ...(mode === 'alone' ? [] : [['lulu', WHO2]])].map(([r, who], i) => { const g = load({ seed });
       g.run(`${process.env.TUNE || ''};${BOT}for(let i=0;i<${i * 7};i++)Math.random();for(const[k,r]of[['${WHO1}','${k}'],['${WHO2}','lulu']])P[k]={r,x:336,y:528,tx:336,ty:528,dir:0,walk:0,on:false,at:0,v:20};
-        W.levels['${WHO2}_lulu']={x:xpFor(${LV - 1}),a:Math.min(10,${LV - 1}),b:0,c:0};join('${r}','${who}');S.x=${336 + i * 40};S.y=528;money=0;globalThis.had=xpOf(me)`);
+        W.levels['${WHO2}_lulu']={x:xpFor(${LV - 1}),a:Math.min(10,${LV - 1}),b:0,c:0};join('${r}','${who}');S.x=${336 + i * 40}+WILD.x*T;S.y=528+WILD.y*T;money=0;globalThis.had=xpOf(me)`);
       return { g, who, read: 0 }; }), [low, pal] = phones, sync = share(phones);
     for (let n = 0; n < MIN * 60 * 30; n++) {
       low.g.run(`step(1,false);bot(${n},0)`);
-      if (pal) pal.g.run(mode === 'fight' ? `step(1,false);bot(${n},.5)` : `S.x=4*T;S.y=44*T;hp=full();step(1,false)`);
+      if (pal) pal.g.run(mode === 'fight' ? `step(1,false);bot(${n},.5)` : `S.x=(WILD.x+4)*T;S.y=(WILD.y+44)*T;hp=full();step(1,false)`);
       sync(n);
       if (pal && n % 3 === 0) for (const [a, b] of [[low, pal], [pal, low]]) a.g.run(`Object.assign(P['${b.who}'],${b.g.run('JSON.stringify({x:S.x,y:S.y,tx:S.x,ty:S.y,z:S.z||false,on:true})')},{at:srv()})`);
     }

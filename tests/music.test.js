@@ -58,7 +58,7 @@ function stage(saved = {}, opt = {}) {
   if (Object.keys(saved).length) g.run(`store.set(${JSON.stringify(saved)})`);
   return { g, log, run, poke, timers, state: () => g.run('MUSIC.state'), out: () => g.run('MUSIC.state').scene, stall: ms => { for (const c of log.ctxs) c.currentTime += ms / 1000; } };
 }
-const inside = 'S.x=344;S.y=400;', yard = 'S.x=336;S.y=560;', noon = 'Date.UTC(2026,11,31,5)', deep = 'Date.UTC(2026,11,31,6)', newYear = 'Date.UTC(2026,11,31,16)'; /* 台灣下午一點是遊戲的白天，下午兩點是遊戲的晚上 */
+const inside = 'S.x=344;S.y=400;', yard = 'S.x=336+WX;S.y=560+WY;', noon = 'Date.UTC(2026,11,31,5)', deep = 'Date.UTC(2026,11,31,6)', newYear = 'Date.UTC(2026,11,31,16)'; /* 台灣下午一點是遊戲的白天，下午兩點是遊戲的晚上 */
 const setClock = (s, v) => s.g.run(`pass(${v}-Date.now())`);
 const enter = async (s, place = inside, at = noon) => { setClock(s, at); s.g.run(`join('afu');${place}MUSIC.sync()`); s.poke(); await s.run(.1); };
 

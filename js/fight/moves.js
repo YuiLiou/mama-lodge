@@ -39,7 +39,7 @@ const MOVE={
  alu:[
   {r:70,need:true,go(p,u,mine){if(mine)for(const o of around(70)){shove(o,S,56,1);smite(u,o,12+STR()*3)}}},
   {r:52,every:.12,first:0,tick(p,u){for(const o of around(52,u))shove(o,u,60-Math.hypot(o.x-u.x,o.y-u.y),.5,'ask')}},
-  {r:115,need:true,go(p,u){const a=around(115,p).sort((a,b)=>a.x-b.x);u.ly=clamp(u.y-24,30.6*T,44.6*T);a.forEach((o,i)=>{const x=u.x+(i-(a.length-1)/2)*20;freeze(o,1.9,x,u.ly);u.hit[o.i]=o.n})},
+  {r:115,need:true,go(p,u){const a=around(115,p).sort((a,b)=>a.x-b.x);u.ly=clamp(u.y-24,(WILD.y+30.6)*T,(WILD.y+44.6)*T);a.forEach((o,i)=>{const x=u.x+(i-(a.length-1)/2)*20;freeze(o,1.9,x,u.ly);u.hit[o.i]=o.n})},
    end(p,u,mine){if(mine)for(const o of herd())if(u.hit[o.i]===o.n)smite(u,o,28+STR()*6)}}],
  zirou:[
   {},

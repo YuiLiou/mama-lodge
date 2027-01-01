@@ -30,7 +30,7 @@ const SCENES={
  jincheng:[{foes:CLOSE,still:.64},{still:1.6},{foes:AHEAD,still:1.5}],
  afu:[{still:1.55},{pal:true,still:2.2},{still:1.35}]
 };
-const LEAD=.7,REST_AFTER=1.1,SPOT=[14*T+8,37*T],DAWN=Date.UTC(2026,11,31,12); /* 每次都從同一個時間開始，史萊姆的動作才會一樣 */
+const LEAD=.7,REST_AFTER=1.1,SPOT=[(WILD.x+14)*T+8,(WILD.y+37)*T],DAWN=Date.UTC(2026,11,31,12); /* 每次都從同一個時間開始，史萊姆的動作才會一樣 */
 const sceneOf=(k,slot)=>({...PLAIN,...(SCENES[k]||[])[slot]});
 let act=null;
 /* 擺好舞台：清掉上一招留下的東西 */

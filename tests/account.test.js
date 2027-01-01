@@ -18,7 +18,7 @@ const nap = (r, ago) => ({ x: 300, y: 420, d: 0, on: false, r, s: 1, at: now - a
 const seed = { users: {}, db: { secret: { code: '2027' }, pins: { mama: '1234' }, members: {}, world: {
   people: { mama: { x: 336, y: 400, d: 0, on: false, s: 1, at: now - 1000 }, lulu: { x: 336, y: 400, d: 0, on: true, r: 'afu', s: 1, at: now }, '@昨天': nap('ange', 36e5 * 20), '@上週': nap('alu', DAY * 7), '@怪角色': nap('bob', 1000), '@BAD': nap('alu', 1000), '😀': nap('alu', 1000) },
   names: { '@昨天': '昨天', '@上週': '上週', '@怪角色': '怪角色' }, wallet: { mama: { c: 999, d: '2026-12-01' } }, levels: { mama: { x: 2100, a: 0, b: 0, c: 0 } },
-  made: { mold1: { t: 'chair', c: 1, k: 'mama', x: 12, y: 24, px: 12, py: 24, by: 'lulu', at: now - DAY } }, land: { '3_50': { x: 3, y: 50, t: 10, by: 'mama', at: 1 } }, notes: { nold1: { k: 'lulu', text: '舊字條', x: 21, y: 26, at: now - 5000 } }, chat: { cold1: { k: 'afu', text: '舊的話', at: now - 5000 } }, msgs: { mama: '以前的留言' } } } };
+  made: { mold1: { t: 'chair', c: 1, k: 'mama', x: 12, y: 24, px: 12, py: 24, by: 'lulu', at: now - DAY } }, land: { '3_82': { x: 3, y: 82, t: 10, by: 'mama', at: 1 } }, notes: { nold1: { k: 'lulu', text: '舊字條', x: 21, y: 26, at: now - 5000 } }, chat: { cold1: { k: 'afu', text: '舊的話', at: now - 5000 } }, msgs: { mama: '以前的留言' } } } };
 fs.writeFileSync(DB, JSON.stringify(seed));
 const server = spawn(process.execPath, [path.join(__dirname, '../tools/serve.js')], { env: { ...process.env, PORT, LODGE_DB: DB }, stdio: ['ignore', 'pipe', 'inherit'] });
 const phones = [];
@@ -54,7 +54,7 @@ const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
   t('舊的人不在地上也不在名單', a.r("crew().sort().join()"), ['@阿明', '@怪角色', '@昨天'].sort().join()); t('怪角色也畫得出來', a.r("roleOf('@怪角色')"), 'kucha'); t('很久沒來的只算人數', a.r("teamList();$('folk').children.at(-1).textContent"), '還有 1 個人最近沒有來');
   t('舊家具的說明', a.r("openItem(F.mold1);JSON.stringify($('item').children.length)+nick(F.mold1.k)").endsWith('馬馬')); t('舊家具可以收起來', a.r("shared(F.mold1)+' '+ITEM.find(q=>q.order===40).label(F.mold1)"), 'true 收進倉庫');
   a.r("$('item').close();globalThis.did=false;stash(F.mold1).then(()=>did=true)"); await a.until('did'); await a.until('F.mold1.gone'); t('收起來了，沒有刪掉', a.r("F.mold1.gone+' '+FURN.includes(F.mold1)+' '+W.made.mold1.k"), 'true false mama'); t('收舊家具不會拿到錢', a.r('money'), 100);
-  t('倉庫看得到', a.r("[...BASICS,...Object.values(F).filter(f=>f.made)].filter(f=>f.gone).some(f=>f.id==='mold1')")); t('舊房子還在，寫舊名字', a.r("landWho(W.land['3_50'].by)+built[at(3,50)]"), '馬馬11'); t('舊的話', a.r('nick(W.chat.cold1.k)'), '阿甫'); t('畫面沒壞', a.r('update(1/30);render();true'));
+  t('倉庫看得到', a.r("[...BASICS,...Object.values(F).filter(f=>f.made)].filter(f=>f.gone).some(f=>f.id==='mold1')")); t('舊房子還在，寫舊名字', a.r("landWho(W.land['3_82'].by)+built[at(3,82)]"), '馬馬11'); t('舊的話', a.r('nick(W.chat.cold1.k)'), '阿甫'); t('畫面沒壞', a.r('update(1/30);render();true'));
 
   /* 重新整理直接進遊戲；回首頁再繼續 */
   a = a.reload(); t('重新整理直接進遊戲', await a.until('playing')); t('還是同一個人', a.r('me+roleOf(me)+nick(me)'), '@阿明lulu阿明');
@@ -74,7 +74,7 @@ const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
     a.r("money=900;save(true)"); await a.until('W.wallet[me]&&W.wallet[me].c===900'); a.r('S.x=20*T+8;S.y=24*T+8;near=null');
     a.r("pay(30,{'made/mtest1':{t:'chair',c:1,k:me,x:20,y:25,px:20,py:25,by:me,at:NOW}})"); t('買家具', await a.until("F.mtest1&&F.mtest1.k==='@阿明'")); t('對方看得到是誰的', await b.until("F.mtest1&&nick(F.mtest1.k)==='阿明'")); t('對方不能銷毀也不能收', b.r("shared(F.mtest1)+(ITEM.find(q=>q.order===40).label(F.mtest1)||'沒有')"), 'false沒有');
     b.r("globalThis.did='';saveItem(F.mtest1,{...W.made.mtest1,x:21,y:25,px:20,py:25,by:me,at:srv()}).then(v=>did=String(v))"); await b.until('did'); t('別人搬得動', await a.until('F.mtest1.x===21')); t('動態寫帳號', a.r("W.made.mtest1.by"), '@lulu');
-    await go('蓋房子', "commit({'land/10_52':{x:10,y:52,t:10,by:me,at:NOW}})", "built[at(10,52)]===11"); t('對方看得到蓋的人', await b.until("W.land['10_52']&&landWho(W.land['10_52'].by)==='阿明'"));
+    await go('蓋房子', "commit({'land/10_84':{x:10,y:84,t:10,by:me,at:NOW}})", "built[at(10,84)]===11"); t('對方看得到蓋的人', await b.until("W.land['10_84']&&landWho(W.land['10_84'].by)==='阿明'"));
     a.r("$('chatText').value='大家好'"); a.r("commit({'chat/ctest1':{k:me,text:'大家好',at:NOW}})"); t('頻道', await b.until("W.chat.ctest1&&nick(W.chat.ctest1.k)==='阿明'&&!!BUB['@阿明']"));
     await go('換角色', "changeRole('afu')", "W.people[me].r==='afu'"); t('對方看到換角色', await b.until("nameOf('@阿明')==='阿明（阿甫）'")); t('對方看到的招式是新角色', b.r("shine('@阿明',1);!!aura[auraId('@阿明',0)]||!!aura[auraId('@阿明',1)]"));
     a.r("mine('afu').more=65;saveAllLevels()"); t('經驗存在帳號和角色', await a.until("W.levels['@阿明_afu']&&W.levels['@阿明_afu'].x===65")); t('別的角色不受影響', a.r("levelOf(me,'lulu')"), 1);

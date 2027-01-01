@@ -3,7 +3,7 @@
    每個人都能扮成 11 個角色的任何一個，好幾個人用同一個也可以。人和角色的分別寫在 core/people.js 的 roleOf。
    雲端記在 people/帳號 的 r；等級存在哪裡寫在 levels.js */
 /* 現在能不能換：空白代表可以，否則是原因 */
-const roleBlock=()=>S.z?'醒來之後再換角色':C?'先把手上的家具放好再換':landPlan?'先蓋好房子再換':outdoors()?'回到屋裡或空地再換':'';
+const roleBlock=()=>S.z?'醒來之後再換角色':C?'先把手上的家具放好再換':landPlan?'先蓋好房子再換':outdoors()?'先離開荒地再換':'';
 
 /* 某個人正在放的招式全部收掉，沒演完的結尾（爆炸、敲下去）也不會發生 */
 function endSpells(k){for(const id in aura)if(aura[id].k===k)delete aura[id]}

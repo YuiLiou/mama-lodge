@@ -81,18 +81,18 @@ function roofs() {
   /* 民宿的每個房間 */
   t('房間都算室內', J("[[5,6],[20,6],[34,6],[5,20],[20,20]].map(([x,y])=>skyOpen(x,y))").includes(true), false); t('院子、露台、湖、步道都算戶外', J("[[21,35],[36,24],[70,24],[46,40]].map(([x,y])=>skyOpen(x,y))").includes(false), false);
   /* 玩家蓋的房子 */
-  const made = r("(()=>{const keep=built.slice();const k=LAND_ROOF.findIndex((v,i)=>i&&v);for(let b=0;b<5;b++)for(let a=0;a<6;a++)built[at(10+a,52+b)]=k;return LAND_ROOF[k]})()"); t('有屋頂的地板種類找得到', !!made); t('蓋好的屋裡不算戶外', r('skyOpen(12,54)'), false); t('旁邊的草地還是戶外', r('skyOpen(9,54)'));
-  for (const w of ['night,rain', 'day,snow']) { const [a, b] = count(6, 46, w); t('玩家的屋裡沒有 ' + w, a, 0); t('玩家的屋外有 ' + w, b > 200); }
+  const made = r("(()=>{const keep=built.slice();const k=LAND_ROOF.findIndex((v,i)=>i&&v);for(let b=0;b<5;b++)for(let a=0;a<6;a++)built[at(10+a,84+b)]=k;return LAND_ROOF[k]})()"); t('有屋頂的地板種類找得到', !!made); t('蓋好的屋裡不算戶外', r('skyOpen(12,86)'), false); t('旁邊的草地還是戶外', r('skyOpen(9,86)'));
+  for (const w of ['night,rain', 'day,snow']) { const [a, b] = count(6, 78, w); t('玩家的屋裡沒有 ' + w, a, 0); t('玩家的屋外有 ' + w, b > 200); }
   r('skyFix()');
 }
 
 /* 玩家的房子：牆、窗戶、門上面也沒有雨雪，圍起來沒鋪地板的也算屋裡；圍籬不算，牆拆了一格就變回戶外 */
 { const { run: r } = load(); r("join('lulu','@阿明');step(2);globalThis.build=(X,Y,i,bare)=>{for(const[a,b,q]of landHouse(i,0,0)){if(bare&&LAND_OF[q]==='floor')continue;W.land[landId(X+a,Y+b)]={x:X+a,y:Y+b,t:q,by:me,at:1}}landSync()}");
-  for (const [X, Y, place] of [[10, 52, '一區'], [10, 90, '二區'], [115, 28, '伊達邵']]) for (const bare of [false, true]) { const n = m => `${place}${bare ? '沒鋪地板的' : ''}房子 ${m}`;
+  for (const [X, Y, place] of [[10, 90, '二區'], [115, 28, '伊達邵']]) for (const bare of [false, true]) { const n = m => `${place}${bare ? '沒鋪地板的' : ''}房子 ${m}`;
     r(`W.land={};landSync();build(${X},${Y},0,${bare})`); t(n('整棟都不下'), r(`{let n=0;for(let y=${Y}-1;y<${Y}+5;y++)for(let x=${X};x<${X}+5;x++)n+=skyWet(x,y);n}`), 0); t(n('屋裡不算戶外'), r(`skyOpen(${X}+2,${Y}+2)`), false); t(n('旁邊照樣下'), r(`[[${X}-1,${Y}],[${X}+5,${Y}+2],[${X}+2,${Y}+5],[${X}+2,${Y}-2]].every(q=>skyWet(...q))`)); 
     for (const w of ['day,snow', 'night,rain']) t(n('真的沒有畫 ' + w), r(`(()=>{skyFix('${w}');let bad=0,all=0;const cx=${X}*T-VW/2,cy=${Y}*T-VH/2,G=new Proxy({},{get:(o,k)=>k==='fillRect'?(a,b)=>{const x=Math.floor((a+cx)/T),y=Math.floor((b+cy)/T);all++;if(x>=${X}&&x<${X}+5&&y>=${Y}&&y<${Y}+4)bad++}:o[k],set:()=>true});for(let i=0;i<120;i++)skyFall(G,rect(G),cx,cy,i*.7);skyFix();return bad+','+(all>500)})()`), '0,true');
     if (bare) { r(`delete W.land[landId(${X},${Y}+2)];landSync(landId(${X},${Y}+2))`); t(n('拆掉一格牆就變戶外'), r(`skyOpen(${X}+2,${Y}+2)&&skyWet(${X}+2,${Y}+2)`)); r(`W.land[landId(${X},${Y}+2)]={x:${X},y:${Y}+2,t:10,by:me,at:1};landSync(landId(${X},${Y}+2))`); t(n('補回去又是屋裡'), r(`skyOpen(${X}+2,${Y}+2)`), false); } }
-  r("W.land={};landSync();{const f=LAND_OF.indexOf('fence');for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(!a||!b||a>3||b>3)W.land[landId(10+a,52+b)]={x:10+a,y:52+b,t:f,by:me,at:1}}landSync()"); t('圍籬圍起來的還是戶外', r('skyOpen(12,54)&&skyWet(12,54)')); r('W.land={};landSync()'); t('全部拆掉就沒有屋裡了', r('landShell.some(v=>v)'), false); }
+  r("W.land={};landSync();{const f=LAND_OF.indexOf('fence');for(let a=0;a<5;a++)for(let b=0;b<5;b++)if(!a||!b||a>3||b>3)W.land[landId(10+a,84+b)]={x:10+a,y:84+b,t:f,by:me,at:1}}landSync()"); t('圍籬圍起來的還是戶外', r('skyOpen(12,86)&&skyWet(12,86)')); r('W.land={};landSync()'); t('全部拆掉就沒有屋裡了', r('landShell.some(v=>v)'), false); }
 
 /* ── 亮度 ── 夜晚不能太暗、白天比晚上亮、屋裡不跟著外面變 */
 function bright() {
@@ -116,7 +116,7 @@ function tell() {
 
 /* ── 不多傳資料、不影響玩法 ── 同樣的操作，各種天氣送出的東西一模一樣，結果也一樣 */
 function quiet() {
-  const play = sky => { const q = load(); q.run(`join('mama');skyFix('${sky}');S.x=21*T;S.y=36*T`); q.run("for(let i=0;i<40;i++){joy.x=i%4===1?1:i%4===3?-1:0;joy.y=i%4===0?.6:i%4===2?-.6:0;slashAt?.();step(12,false)}".replace('slashAt?.();', '')); return JSON.stringify([q.writes, q.run('[S.x,S.y,hp,money,expOf?.(me)]'.replace(',expOf?.(me)', '')), q.run('JSON.stringify(herd().map(o=>[o.x,o.y]))')]); };
+  const play = sky => { const q = load(); q.run(`join('mama');skyFix('${sky}');S.x=21*T+WX;S.y=36*T+WY`); q.run("for(let i=0;i<40;i++){joy.x=i%4===1?1:i%4===3?-1:0;joy.y=i%4===0?.6:i%4===2?-.6:0;slashAt?.();step(12,false)}".replace('slashAt?.();', '')); return JSON.stringify([q.writes, q.run('[S.x,S.y,hp,money,expOf?.(me)]'.replace(',expOf?.(me)', '')), q.run('JSON.stringify(herd().map(o=>[o.x,o.y]))')]); };
   const base = play('day,clear'); for (const s of ['night,rain', 'dusk,snow', 'dawn,cloudy']) t(s + ' 送出的資料和結果都一樣', play(s), base);
   t('真的有送資料可以比', JSON.parse(base)[0].length > 0); t('送出的資料沒有天氣', /sky|rain|weather/.test(base), false);
   const src = ['js/core/sky.js', 'js/core/sky-lines.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join(''); t('天氣的程式沒有寫雲端', /\bput\(|patchAt|patch\(|fetch\(|Math\.random|Date\.now/.test(src), false);
@@ -126,7 +126,7 @@ function quiet() {
 /* ── 掛接 ── 減少動態效果時雨雪不動、天空各處都畫得出來 */
 function wired() {
   const s = J('skyNow()'); for (const [k, v] of [['phase', 'string'], ['dark', 'number'], ['weather', 'string'], ['wet', 'number'], ['snow', 'number'], ['cover', 'number']]) t('skyNow 有 ' + k, typeof s[k], v);
-  for (const p of ['day', 'dusk', 'night', 'dawn']) for (const w of ['snow', 'rain', 'clear', 'cloudy']) { r(`skyFix('${p},${w}')`); for (const [x, y] of [[21, 34], [6, 8], [36, 24], [70, 24], [100, 55], [62, 74], [12, 54]]) r(`S.x=${x}*T;S.y=${y}*T;S.b=null;cam.x=S.x;cam.y=S.y;clock+=1;render()`); } t('十六種天空在七個地方都畫得出來', true); r('skyFix()');
+  for (const p of ['day', 'dusk', 'night', 'dawn']) for (const w of ['snow', 'rain', 'clear', 'cloudy']) { r(`skyFix('${p},${w}')`); for (const [x, y] of [[21, 34], [6, 8], [36, 24], [70, 24], [100, 55], [62, 74], [12, 54], [115, 80]]) r(`S.x=${x}*T;S.y=${y}*T;S.b=null;cam.x=S.x;cam.y=S.y;clock+=1;render()`); } t('十六種天空在八個地方都畫得出來', true); r('skyFix()');
   /* 減少動態效果：雨雪停在原地，數量也少很多 */
   const root = path.join(__dirname, '..'), sources = load.scripts(fs.readFileSync(path.join(root, 'index.html'), 'utf8')).map(f => ({ f, code: fs.readFileSync(path.join(root, f), 'utf8').replace(/REDUCED=[^,;]*matches/, 'REDUCED=true') }));
   const calm = load({ sources }), drops = (q, w, t1) => q.run(`(()=>{skyFix('${w}');const a=[],G=new Proxy({},{get:(o,k)=>k==='fillRect'?(...v)=>a.push(v.join()):o[k],set:()=>true});clock=${t1};skyFall(G,rect(G),60*T,20*T,REDUCED?0:clock);return JSON.stringify(a)})()`);

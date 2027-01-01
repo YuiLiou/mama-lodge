@@ -10,7 +10,7 @@ let ready=[0,0,0],casts=0;
 const casting=(k,role,slot=0)=>{const u=aura[auraId(k,slot)];return!!u&&u.role===role&&clock<u.until},glow=(role,slot=0)=>casting(me,role,slot);
 const around=(r,p=S)=>herd().map(o=>({o,d:Math.hypot(o.x-p.x,o.y-p.y)})).filter(a=>a.d<r).sort((a,b)=>a.d-b.d).map(a=>a.o);
 /* 讓史萊姆停在某個地方幾秒；mood 是牠頭上的樣子：z 睡著、dance 跳舞、lag 斷線、ask 疑惑，沒寫就是頭暈 */
-const freeze=(o,sec,x=o.x,y=o.y,mood='')=>{const p=path[o.i];if(p&&p.n===o.n){p.till=Math.max(p.stuck&&p.till||0,clock+sec);p.stuck=[clamp(x,1.6*T,40.4*T),clamp(y,(x>27.5*T?30.6:29.7)*T,44.6*T)];p.mood=mood}};
+const freeze=(o,sec,x=o.x,y=o.y,mood='')=>{const p=path[o.i];if(p&&p.n===o.n){p.till=Math.max(p.stuck&&p.till||0,clock+sec);p.stuck=wildKeep(x,y);p.mood=mood}};
 const heal=(part=.5)=>{if(S.z)return;const n=Math.min(full()-hp,full()*part);if(n<=0)return;hp+=n;if(n>=1)fx.push({text:'+'+Math.round(n),color:'#8ee88a',x:S.x,y:S.y-42,vy:-12,life:1})};
 const zap=(x,y,o,c)=>fx.push({zap:[x,y,o.x,o.y-7],color:c,x:0,y:0,vy:0,life:.16});
 let makeup=1.3; /* 戰鬥妝的倍率，看上妝的人強化幾級 */
@@ -23,7 +23,7 @@ const soon=[],later=(sec,f)=>soon.push({t:clock+sec,f}); /* 過幾秒再做 */
 /* 某個人放了第幾招：自己和別人都走這裡。go 是放出來的瞬間，最後一個參數代表是不是自己放的（只有自己放的才扣血） */
 function shine(k,slot=0){const p=P[k],role=roleOf(k),q=SKILL[role]&&SKILL[role][slot];if(!p||!q)return;const m=MOVE[role][slot],u=aura[auraId(k,slot)]={k,role,slot,t:clock,until:clock+q[2],x:p.x,y:p.y,dir:p.dir|0,next:clock+(m.first??.3),n:0,shots:[],hit:{},lv:trained(k,slot,role)};u.wide=1+trainUp(role,slot,'wide',u.lv);
  cues=cues.filter(q=>q.k!==k&&q.o!==k);say(k,q[4],1.6);if(m.go)m.go(p,u,k===me)}
-function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[role][slot])return;if(!outdoors())return toast('走到院子裡才能放招式');
+function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[role][slot])return;if(!outdoors())return toast('走進史萊姆荒地才能放招式');
  const[name]=SKILL[role][slot],cool=skillCool(me,slot),m=MOVE[role][slot];if(levelOf(me)<UNLOCK[slot])return toast(`「${name}」要 ${UNLOCK[slot]} 級才學得會`);if(clock<ready[slot])return;
  const o=around((m.r||0)*(1+trainUp(role,slot,'wide',trained(me,slot))))[0];if(m.need&&!o)return toast('附近沒有史萊姆');
  if(m.aim&&o){const x=o.x-S.x,y=o.y-S.y;S.dir=Math.abs(x)>=Math.abs(y)?(x<0?1:2):(y<0?3:0)}

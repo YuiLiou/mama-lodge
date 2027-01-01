@@ -2,7 +2,7 @@
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
-const near = 'herd().sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0]', yard = 'S.x=336;S.y=560;safe=clock+99;step(1,false);';
+const near = 'herd().sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0]', yard = 'S.x=336+WX;S.y=560+WY;safe=clock+99;step(1,false);';
 /* 一支手機。phone 是它記住的東西，傳同一個就是重新整理 */
 const fresh = (role = 'lulu', who = '@阿明', phone = {}, before = '') => { const g = load({ phone }), r = c => g.run(c); r(`newcomer=true;$('sight').hidden=true;${before};join('${role}','${who}');step(2)`);
   return { g, r, key: (code, type = 'keydown') => { r(`globalThis.sent={code:'${code}',key:'',preventDefault(){}}`); g.events[type].forEach(f => f(r('sent'))); }, tap: () => g.events.pointerdown.forEach(f => f({})),
@@ -13,12 +13,12 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
   /* ── 四個目標依序完成 ── */
   { const { g, r, goal, shown, kill, text } = fresh(), money = () => r('money');
     t('一進門就有目標', shown() && goal() === 'slime'); t('框裡寫目標', text().includes('打倒 3 隻史萊姆'));
-    { const p = spot(r); t('第一個目標在院子裡', p.y > r('YARD*T') && p.y < r('LAND*T') && p.x < r('LODGE*T')); t('目的地站得到人', r('(p=>!block(p.x,p.y))(guideSpot())')); }
+    { const p = spot(r); t('第一個目標是院子裡的小貨車', p.y > r('YARD*T') && p.y < r('LAND*T') && p.x < r('LODGE*T')); t('目的地站得到人', r('(p=>!block(p.x,p.y))(guideSpot())')); }
     t('箭頭指向大門', r('tourTurn(guideSpot())'), 90);
     const pc = text(); r('touch=true;step(1)'); t('手機和電腦的說法不同', text() !== pc); r('touch=false');
-    kill('green'); kill('green'); t('進度 2／3', r('tourMine().kills'), 2); t('還是第一個', goal(), 'slime'); t('院子裡不用箭頭', r("$('tourArrow').hidden"));
+    kill('green'); kill('green'); t('進度 2／3', r('tourMine().kills'), 2); t('還是第一個', goal(), 'slime'); t('荒地裡不用箭頭', r("$('tourArrow').hidden"));
     const m = money(), x = r('xpOf(me)'); kill('green'); t('第三隻完成', goal(), 'buy'); t('有慶祝', r('!!tourCheer') && text().includes('完成')); t('只有史萊姆的錢和經驗', money() - m === r('Math.round(2*smart())') && r('xpOf(me)') - x === 2);
-    r('step(30*8)'); t('慶祝完換下一個', text().includes('買一件家具')); t('買家具要去櫃檯', JSON.stringify(spot(r)), r('JSON.stringify(counterSpot())')); t('人在院子時，箭頭指回屋裡', r("$('tourArrow').hidden"), false); t('框裡說去櫃檯', text().includes('櫃檯')); r('money=0'); t('沒錢就先去打怪', spot(r).y > r('YARD*T')); r('money=100');
+    r('step(30*8)'); t('慶祝完換下一個', text().includes('買一件家具')); { const p = spot(r); t('人在荒地時，先帶去搭小貨車回來', r(`campAt(${p.x},${p.y})`) && text().includes('搭小貨車回農村')); } t('箭頭往車子那邊指', r("$('tourArrow').hidden"), false); r('hurtAt=-99;truckGo("farm");step(2)'); t('買家具要去櫃檯', JSON.stringify(spot(r)), r('JSON.stringify(counterSpot())')); t('人在農村時，箭頭指回屋裡', r("$('tourArrow').hidden"), false); t('框裡說去櫃檯', text().includes('櫃檯')); r('money=0'); t('沒錢就先去打怪', spot(r).y > r('YARD*T')); r('money=100');
     r("S.x=344;S.y=400;tryOut('chair',2)"); t('拿在手上還不算', goal(), 'buy'); const was = money(); r('put_down(true)'); await r('line'); r('step(1)'); t('擺好才算', goal(), 'point'); t('買家具沒有獎金', money(), was - r('GOODS.chair.p'));
     r('step(30*8)'); t('沒有點數時先去打怪', spot(r).y > r('YARD*T') && text().includes('還差')); r('mine().more=20;step(1)'); t('有點數就不用走路', spot(r), '');
     r("$('team').close();addPoint(0);step(1)"); t('加點完成', goal(), 'boat'); r('step(100)'); { const p = spot(r); t('碼頭', r(`floor[at(${p.x}/T|0,${p.y}/T|0)]`), 10); }
@@ -57,7 +57,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
     r('hp=10;hurtAt=-99;step(30,false)'); t('回血照原本的規則', Math.round(r('(hp-10)/full()*100')), 4);
     key('KeyJ'); t('按任何鍵就恢復', r('dozing()+" "+prey()'), 'false true'); r(bite); t('恢復後馬上會被咬', r('hp<full()')); r('step(1)'); t('標示拿掉', r('TAG[me].textContent').includes('發呆中'), false);
     r('hp=full();step(30*11,false)'); t('又發呆', r('dozing()')); tap(); t('點畫面就恢復', r('dozing()'), false);
-    for (const [name, on, off] of [['按著攻擊', 'held=true', 'held=false'], ['按著方向鍵', "keys.add('r')", 'keys.clear()'], ['推著搖桿', 'joy.x=1', 'joy.x=0'], ['手指放在搖桿上', 'joy.id=3', 'joy.id=null']]) { r(`${yard}stir();`); for (let i = 0; i < 13; i++) r(`S.x=336;S.y=560;S.z=false;hp=full();safe=clock+99;${on};step(30,false)`); t(name + '不算發呆', r('dozing()'), false); r(off + ';stir()'); }
+    for (const [name, on, off] of [['按著攻擊', 'held=true', 'held=false'], ['按著方向鍵', "keys.add('r')", 'keys.clear()'], ['推著搖桿', 'joy.x=1', 'joy.x=0'], ['手指放在搖桿上', 'joy.id=3', 'joy.id=null']]) { r(`${yard}stir();`); for (let i = 0; i < 13; i++) r(`S.x=336+WX;S.y=560+WY;S.z=false;hp=full();safe=clock+99;${on};step(30,false)`); t(name + '不算發呆', r('dozing()'), false); r(off + ';stir()'); }
     r('S.x=336;S.y=400;step(30*15,false)'); t('在屋裡不算', r('dozing()'), false); r(yard + 'step(5)'); t('一出門重新數', r('dozing()'), false);
     r('stir();show("news");step(30*12,false);$("news").close();step(1,false)'); t('看完視窗重新數', r('dozing()'), false);
     r('stir();dozeAway(true);pass(5000);dozeAway(false)'); t('切走 5 秒回來照常', r('dozing()'), false); r('held=true;dozeAway(true);pass(60000);dozeAway(false)'); t('鎖螢幕很久才回來，先當作發呆', r('dozing()')); key('KeyD'); t('一動就恢復', r('dozing()'), false); }
@@ -75,7 +75,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
       const next = fresh('mama', '@阿明', g.phone, "W.levels['@阿明_mama']={x:60,a:0,b:0,c:0}"); next.r('step(30*20)'); t('重新整理後也不再打開', isOpen(next.r), false);
       const other = fresh('mama', '@小美', g.phone, "W.levels['@小美_mama']={x:60,a:0,b:0,c:0}"); other.r('step(30*3)'); t('別的帳號各自一次', isOpen(other.r)); }
     { const { r } = point("W.levels['@阿明_alu']={x:60,a:0,b:1,c:0}"); r('step(30*10)'); t('別的角色加過點就不用教', isOpen(r), false); }
-    for (const [name, on, off] of [['搬家具', "C={f:F.tv,x:19,y:3,why:''}", 'C=null'], ['蓋房子', 'landStart("wall")', 'landStop()'], ['倒下', 'S.z=true;deadAt=clock+99', 'S.z=false'], ['開著別的視窗', "show('news')", "$('news').close()"], ['按著攻擊', 'S.y=560;for(let i=0;i<12;i++)W.slimes["s"+i]={n:1,at:stime()+9e4}', 'held=false;S.y=400'], ['按著方向鍵', "keys.add('l')", 'keys.clear()'], ['推著搖桿', 'joy.id=1', 'joy.id=null'], ['坐船', 'S.x=36*T;S.y=24*T;hurtAt=-99;step(2);boatBoard(0)', "boatOff('')"]]) {
+    for (const [name, on, off] of [['搬家具', "C={f:F.tv,x:19,y:3,why:''}", 'C=null'], ['蓋房子', 'landStart("wall")', 'landStop()'], ['倒下', 'S.z=true;deadAt=clock+99', 'S.z=false'], ['開著別的視窗', "show('news')", "$('news').close()"], ['按著攻擊', 'S.x=336+WX;S.y=560+WY;for(let i=0;i<12;i++)W.slimes["s"+i]={n:1,at:stime()+9e4}', 'held=false;S.x=336;S.y=400'], ['按著方向鍵', "keys.add('l')", 'keys.clear()'], ['推著搖桿', 'joy.id=1', 'joy.id=null'], ['坐船', 'S.x=36*T;S.y=24*T;hurtAt=-99;step(2);boatBoard(0)', "boatOff('')"]]) {
       const { r } = point(); r(on); for (let i = 0; i < 20; i++) r((name === '按著攻擊' ? 'held=true;' : '') + 'step(6)'); t(name + '時不會打開', isOpen(r), false); r(off + ';hurtAt=-99;step(30*3)'); t(name + '結束才打開', isOpen(r)); }
     { const { r } = point(); for (let i = 0; i < 12; i++) { r('step(15)'); r('touchedAt=clock'); } t('連點時不會打開', isOpen(r), false); }
     { const { r } = point(); r(`${yard}stir();S.x=(${near}).x+20;S.y=(${near}).y;touchedAt=-9;swungAt=hurtAt=-99`); t('旁邊有史萊姆時不開', r('pointCalm()'), false); r('for(let i=0;i<12;i++)W.slimes["s"+i]={n:1,at:stime()}'); t('打完了就可以', r('pointCalm()')); r('hurtAt=clock'); t('剛被咬不開', r('pointCalm()'), false);

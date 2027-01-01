@@ -1,4 +1,4 @@
-/* 地圖變大之後：對岸上得去也回得來、三塊空地都能蓋、地名提示不會一直跳、小地圖畫的位置對。
+/* 地圖變大之後：對岸上得去也回得來、兩塊空地都能蓋、地名提示不會一直跳、小地圖畫的位置對。
    空船停在哪裡沒有存在雲端，要好幾支手機一起跑，看大家算出來一不一樣 */
 'use strict';
 const load = require('./game'); let n = 0, bad = 0;
@@ -16,11 +16,13 @@ function ground() {
   t('每一格能走的地都接得到碼頭或大門', r('(()=>{const a=[],seen=reachOf(solid);for(let i=0;i<MW*MH;i++)if(!solid[i]&&!seen[i]&&i%MW>=LODGE)a.push(i%MW+","+(i/MW|0));return a.slice(0,8).join(" ")})()'), '');
   t('走路到得了二區', r('(()=>{const s=ENTRIES.splice(1),ok=reachOf(solid);ENTRIES.push(...s);return [[1,78],[40,114],[20,100],[42,60],[50,58]].every(([x,y])=>ok[at(x,y)])})()'));
   t('兩條路都到得了二區', r('(()=>{const s=ENTRIES.splice(1),a=solid.slice(),b=solid.slice();a[at(41,30)]=1;b[at(30,75)]=b[at(31,75)]=1;const ok=[a,b].every(m=>reachOf(m)[at(20,100)]);ENTRIES.push(...s);return ok})()'));
-  t('步道口站不出咬不到的地方', r('S.b=null;S.x=(LODGE-.81)*T;S.y=30.6*T;outdoors()+","+(S.x-40.4*T<14)'), 'true,true'); t('步道上就不是院子', r('S.x=41.3*T;outdoors()+","+prey()'), 'false,false'); t('步道口走得過去', r('(()=>{S.x=40*T+8;S.y=31.4*T;safe=1e9;joy.x=1;step(60,false);joy.x=0;return S.x>42*T&&!block(S.x,S.y)})()'));
+  t('農村沒有史萊姆', r('S.b=null;[[21,38],[40.4,30.6],[41.3,30.6],[5,60],[20,70]].map(([x,y])=>{S.x=x*T;S.y=y*T;return outdoors()+""+prey()}).join()'), Array(5).fill('falsefalse').join());
+  /* 荒地的每一格，史萊姆都靠得過來：不能站在咬不到的地方一直打 */
+  t('荒地站不出咬不到的地方', r('(()=>{const bad=[];for(let y=69*T;y<88*T;y+=4)for(let x=95*T;x<137*T;x+=4){if(block(x,y)||!wildAt(x,y))continue;const[a,b]=wildKeep(x,y);if(Math.hypot(a-x,b-y)>=14)bad.push((x/T).toFixed(1)+"_"+(y/T).toFixed(1))}return bad.slice(0,6).join()})()'), ''); t('入口外面就不是荒地', r('S.x=116*T;S.y=70.5*T;outdoors()+","+prey()'), 'false,false'); t('步道口走得過去', r('(()=>{S.x=40*T+8;S.y=31.4*T;safe=1e9;joy.x=1;step(60,false);joy.x=0;return S.x>42*T&&!block(S.x,S.y)})()'));
   t('走路到不了對岸', r('(()=>{const s=ENTRIES.splice(1),ok=reachOf(solid);ENTRIES.push(...s);return DOCKS.slice(1).some(d=>ok[at(d.deck.x,d.deck.y)])})()'), false);
   for (const [i, x, y] of [[1, 62, 64], [1, 66, 79], [1, 62, 74], [2, 128, 59], [2, 110, 20], [2, 135, 40], [2, 100, 52], [3, 69, 38], [3, 72, 38]]) t(`從 ${x},${y} 走得到碼頭`, r(`(()=>{const s=ENTRIES.splice(0),d=DOCKS[${i}].deck;ENTRIES.push([d.x,d.y]);const ok=!!reachOf(solid)[at(${x},${y})];ENTRIES.splice(0);ENTRIES.push(...s);return ok})()`));
-  t('空地都在自己的範圍', r("PLOTS.map((p,i)=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(plotAt(x,y)===i){n++;if(floor[at(x,y)]!==8&&!(i===0&&floor[at(x,y)]===9))return 'bad'+x+'_'+y}return n}).join()"), '1160,1480,676');
-  t('二區比一區大，湖景空地超過一半', r('(()=>{const a=[0,0,0];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y))a[plotAt(x,y)]++;return a[1]>=a[0]&&a[2]>=a[0]/2})()'));
+  t('空地都在自己的範圍', r("PLOTS.map((p,i)=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(plotAt(x,y)===i){n++;if(floor[at(x,y)]!==8)return 'bad'+x+'_'+y}return n}).join()"), '1480,676');
+  t('兩塊空地都夠蓋', r('(()=>{const a=[0,0];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y))a[plotAt(x,y)]++;return a[0]>=1400&&a[1]>=580})()'));
   /* 東西擺得到、按得到，而且只有一個會跳出來 */
   t('岸上的東西都按得到', r(`SHORE_THINGS.filter(q=>{S.b=null;for(let j=-20;j<=20;j+=2)for(let i=-20;i<=20;i+=2){S.x=q.at[0]*T+i;S.y=q.at[1]*T+j;if(!block(S.x,S.y)&&canReach(S.x/T|0,S.y/T|0)){const o=shoreNear();if(o&&o.shore===q.id)return false}}return true}).map(q=>q.id).join()`), '');
   t('東西站的地方在寫的那個地區', r('SHORE_THINGS.filter(q=>placeAt(q.at[0]*T,q.at[1]*T)!==q.place).map(q=>q.id).join()'), '');
@@ -93,10 +95,10 @@ async function leaving() {
   w.on('afu', 'land(2);step();dockCall(2)'); w.on('lulu', 'land(3);step();dockCall(3)'); await w.tick(12); t('同時叫，大家看到的還是一樣', new Set(w.see(MOOR)).size, 1); w.close2('同時叫，位置也一樣', 1); const at = w.on('afu', 'BOATS[0].goal'); t('船到其中一個人那裡', at === 2 || at === 3); t('另一個人叫得到另一艘', w.on(at === 2 ? 'lulu' : 'afu', `boatCall(${5 - at})`), 1);
 }
 
-/* ── 三塊空地 ── */
+/* ── 兩塊空地 ── */
 async function plots() {
   const g = start(), r = g.run, go = code => r(`(async()=>{${code}})()`); r("patchAt=async(p,m)=>{for(const k in m)record((p?p+'/':'')+k,m[k])};money=9000;go(21,24)");
-  for (const [i, who] of [[0, '一區'], [1, '二區'], [2, '伊達邵']]) {
+  for (const [i, who] of [[0, '二區'], [1, '伊達邵']]) {
     const [x0, y0, x1, y1] = JSON.parse(r(`JSON.stringify([PLOTS[${i}].x0,PLOTS[${i}].y0,PLOTS[${i}].x1,PLOTS[${i}].y1])`));
     r(`landStart('house',0);landGo(${i});step(40)`); t(who + '：遠端也能看', r(`landPlan.zone===${i}&&cam.x>${x0 * 16}&&cam.x<${(x1 + 1) * 16}&&cam.y>${y0 * 16}&&cam.y<${(y1 + 1) * 16}&&S.y<YARD*T`)); t(who + '：小屋有地方放', r('landPlan.why'), '');
     t(who + '：小屋在這塊空地裡', r(`[...landPlan.want.values()].every(c=>plotAt(c.x,c.y)===${i})`)); const [hx, hy] = JSON.parse(r('JSON.stringify([landPlan.house.x,landPlan.house.y])'));
@@ -107,14 +109,14 @@ async function plots() {
     /* 屋裡放得了家具，外面不行 */
     const at = (x, y) => r(`problem(F.umb,${x},${y})`); t(who + '：家具可以放屋裡', at(hx + 1, hy + 1), ''); t(who + '：家具不能放草地', at(x1 - 2, y1 - 2), '要放在蓋好的地板上'); t(who + '：在屋裡不是戶外', r(`go(${hx + 2.5},${hy + 2.6});outdoors()+","+onLand()+","+landInside()`), 'false,true,true'); r(`go(${hx + 2.5},${hy + 2.6});tryOut('chair',1)`); t(who + '：買家具從腳邊開始找', r(`!!C&&C.why===''&&plotAt(C.x,C.y)===${i}`)); r('put_down(false);$("shop").close();go(21,24)');
   }
-  t('草稿可以跨空地', r("landStart('path');landPlan.cells.set('5_60',{x:5,y:60,t:39});landGo(1);landPlan.cells.set('5_90',{x:5,y:90,t:39});landGo(2);landRefresh();landPlan.n+landPlan.why"), '2'); r('landStop();landStart()'); t('下次先看上次那一塊', r('landPlan.zone'), 2); r('landStop();landZone=0');
+  t('草稿可以跨空地', r("landStart('path');landPlan.cells.set('5_90',{x:5,y:90,t:39});landGo(1);landPlan.cells.set('115_30',{x:115,y:30,t:39});landRefresh();landPlan.n+landPlan.why"), '2'); r('landStop();landStart()'); t('下次先看上次那一塊', r('landPlan.zone'), 1); r('landStop();landZone=0');
   /* 不能蓋的地方 */
-  const why = (x, y, k = 10) => r(`landWhy(${x},${y},${k})`); for (const [x, y, what] of [[30, 75, '樹叢缺口'], [20, 76, '二區的路'], [42, 60, '步道'], [48, 57, '平台'], [109, 30, '湖邊小路'], [116, 56, '小街'], [62, 64, '玄光寺碼頭'], [62, 74, '石階'], [70, 38, '拉魯島'], [98, 55, '伊達邵碼頭'], [80, 40, '湖上'], [20, 10, '民宿裡'], [136, 30, '空地外']]) t(what + '不能蓋', why(x, y), '只能蓋在空地的草地上');
+  const why = (x, y, k = 10) => r(`landWhy(${x},${y},${k})`); for (const [x, y, what] of [[30, 75, '樹叢缺口'], [20, 76, '二區的路'], [42, 60, '步道'], [48, 57, '平台'], [109, 30, '湖邊小路'], [116, 56, '小街'], [62, 64, '玄光寺碼頭'], [62, 74, '石階'], [70, 38, '拉魯島'], [98, 55, '伊達邵碼頭'], [80, 40, '湖上'], [20, 10, '民宿裡'], [136, 30, '空地外'], [5, 50, '以前的一區'], [20, 64, '以前的一區'], [115, 80, '荒地'], [118, 68, '荒地入口']]) t(what + '不能蓋', why(x, y), '只能蓋在空地的草地上');
   t('二區的樹', why(27, 101), '這裡有樹'); t('路上不能放家具', r("problem(F.umb,20,76)!==''&&problem(F.umb,116,56)!==''&&problem(F.umb,62,64)!==''&&problem(F.umb,80,40)!==''"));
   r("W.land['20_90']={x:20,y:90,t:25,by:WHO.afu,at:srv()};W.land['120_25']={x:120,y:25,t:10,by:WHO.afu,at:srv()};landSync()"); t('別人在二區蓋的不能動', why(20, 90), '這是阿甫蓋的'); t('別人在伊達邵蓋的不能動', why(120, 25), '這是阿甫蓋的'); t('別人的門口', why(20, 91), '會擋住阿甫的門口');
-  /* 堵路：缺口的兩條路都要留著，圍起來也不行 */
+  /* 堵路：田和空地中間的樹叢缺口不能蓋，圍起來也不行 */
   const draw = cells => r(`landStart('wall');for(const[x,y,t]of ${JSON.stringify(cells)})landPlan.cells.set(landId(x,y),{x,y,t});landRefresh();landPlan.why`), SHUT = '圍起來會進不去，要留一個門';
-  t('不能把樹叢缺口堵住', draw([[29, 74, 10], [29, 73, 10], [30, 73, 10], [31, 73, 10], [32, 73, 10], [32, 74, 10]]), SHUT); r('landStop()'); t('缺口正上方直接蓋住也不行', draw([[30, 74, 10], [31, 74, 10]]), SHUT); r('landStop()');
+  t('樹叢缺口上下都不能蓋', [[30, 73], [30, 74], [31, 75], [30, 76], [31, 77]].map(([x, y]) => why(x, y)).every(s => s === '只能蓋在空地的草地上'));
   const ring = (x, y) => { const a = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (i !== 1 || j !== 1) a.push([x + i, y + j, 10]); return a; }; for (const [x, y] of [[10, 90], [125, 30], [110, 20]]) { t(`在 ${x},${y} 圍起來`, draw(ring(x, y)), SHUT); r('landStop()'); }
   /* 底圖已經畫好之後再蓋、再拆，要重畫在同一格（畫布原點在 lakePlot 移過了，不能再減一次） */
   t('伊達邵空地重畫的位置對', r("(()=>{const c=lakePlot(120*T/PLOT|0,30*T/PLOT|0),g=c.getContext('2d'),hit=[];g.fillRect=(x,y,w,h)=>hit.push([x,y,w,h]);landGround(120,30);return hit.length>0&&hit.every(([x,y,w,h])=>x>=120*T&&y>=30*T&&x+w<=121*T+2&&y+h<=31*T+2)})()"));
@@ -127,9 +129,9 @@ async function plots() {
 /* ── 地名 ── */
 function names() {
   const g = start(), r = g.run; r("globalThis.cards=[];{const f=placeCard;placeCard=(n,...a)=>{cards.push(n);f(n,...a)}};globalThis.stay=(x,y,s)=>{go(x,y);step(Math.round(s*30),false)};globalThis.toldAll=()=>{const s=cards.join();cards.length=0;return s}");
-  r('placeNow="";cards.length=0;stay(21,24,1)'); t('在民宿裡重新整理不用說', r('toldAll()'), ''); r('stay(21,31,1)'); t('走到院子', r('toldAll()'), '院子'); t('院子會提醒史萊姆', r("$('sightText').textContent").includes('史萊姆')); t('第一次會特別一點', r("$('sight').className+$('sightNew').textContent"), 'place first第一次到這裡');
-  r('for(let i=0;i<12;i++){stay(21,28.4,.3);stay(21,30,.3)}'); t('在門口來回走不會跳', r('toldAll()'), ''); r('stay(21,24,2);stay(21,31,2);stay(21,24,2);stay(21,31,2)'); t('剛離開又回來也不跳', r('toldAll()'), ''); r('stay(21,31,3)'); t('自己會收起來', r("$('sight').hidden")); r('stay(21,24,25);stay(21,31,1)'); t('離開久一點再來就會說', r('toldAll()'), '院子'); t('第二次就不特別', r("$('sight').className"), 'place');
-  r('stay(31,48,1);stay(31,77,1);stay(42.5,60,1);stay(62.6,64,1);stay(70.5,40.5,1);stay(116,56,1);stay(120,33,1)'); t('每個地區都有提示', r('toldAll()'), '建築用地一區,建築用地二區,湖畔步道,玄光寺,拉魯島,伊達邵,伊達邵空地');
+  r('placeNow="";cards.length=0;stay(21,24,1)'); t('在民宿裡重新整理不用說', r('toldAll()'), ''); r('stay(21,31,1)'); t('走到農村', r('toldAll()'), '農村'); t('農村不再提醒史萊姆', r("$('sightText').textContent").includes('史萊姆'), false); t('第一次會特別一點', r("$('sight').className+$('sightNew').textContent"), 'place first第一次到這裡');
+  r('for(let i=0;i<12;i++){stay(21,28.4,.3);stay(21,30,.3)}'); t('在門口來回走不會跳', r('toldAll()'), ''); r('stay(21,24,2);stay(21,31,2);stay(21,24,2);stay(21,31,2)'); t('剛離開又回來也不跳', r('toldAll()'), ''); r('stay(21,31,3)'); t('自己會收起來', r("$('sight').hidden")); r('stay(21,24,25);stay(21,31,1)'); t('離開久一點再來就會說', r('toldAll()'), '農村'); t('第二次就不特別', r("$('sight').className"), 'place');
+  r('stay(31,48,1);stay(31,77,1);stay(42.5,60,1);stay(62.6,64,1);stay(70.5,40.5,1);stay(116,56,1);stay(120,33,1);stay(118,68.5,1);stay(115,75,1)'); t('荒地會提醒史萊姆', r("$('sightText').textContent").includes('史萊姆')); t('每個地區都有提示', r('toldAll()'), '建築用地二區,湖畔步道,玄光寺,拉魯島,伊達邵,伊達邵空地,荒地入口,史萊姆荒地');
   r('stay(36,24,1)'); t('民宿碼頭', r('toldAll()'), '民宿碼頭'); r('pier();step();interact();step(60,false)'); t('上船說日月潭', r('toldAll()'), '日月潭');
   /* 和景點介紹是同一個框：靠岸時剛介紹過，上岸就不再講一次 */
   r('moor(S.b.n,2);step(30,false)'); t('景點介紹照常', r("$('sightName').textContent"), '伊達邵碼頭'); r('interact();step(60,false)'); t('上岸不會同一個地方講兩次', r('toldAll()'), ''); r('stay(120,33,1)'); t('走到空地還是會說', r('toldAll()').length >= 0);
@@ -146,11 +148,11 @@ function mini() {
   r('globalThis.guideSpot=undefined;step(30)'); /* 先當作沒有新手引導 */ t('那就沒有目標', r('guidePoint()'), null); r('globalThis.guideSpot=()=>({x:130*T,y:50*T});step(30)'); t('有目標', r('guidePoint().x/T'), 130); r('globalThis.guideSpot=()=>null;step(30);globalThis.guideSpot=()=>({x:NaN,y:1});step(10)'); t('壞掉的目標不理', r('guidePoint()'), null); r('globalThis.guideSpot=undefined');
   /* 地形只在房子變了才重畫 */
   r('globalThis.drawn=0;{const f=mapHue;mapHue=(x,y)=>{if(!x&&!y)drawn++;return f(x,y)}};miniDraw();drawn=0;step(300)'); t('平常不重畫地形', r('drawn'), 0); r("W.land['5_90']={x:5,y:90,t:1,by:me,at:srv()};landSync('5_90');step(10)"); t('蓋了房子才重畫一次', r('drawn'), 1); t('自己的房子是金色', r('mapHue(5,90)'), '#ffd15a'); r("W.land['5_90'].by=WHO.afu;landSync('5_90')"); t('別人的不是', r('mapHue(5,90)!=="#ffd15a"'));
-  t('水、路、空地、岸邊顏色都不同', r('new Set([mapHue(80,40),mapHue(42,60),mapHue(20,60),mapHue(20,90),mapHue(120,33),mapHue(62,64),mapHue(20,40),mapHue(130,80)]).size'), 8);
+  t('水、路、空地、岸邊顏色都不同', r('new Set([mapHue(80,40),mapHue(42,60),mapHue(20,90),mapHue(120,33),mapHue(115,80),mapHue(62,64),mapHue(20,40),mapHue(70,36)]).size'), 8);
   /* 什麼時候收起來 */
   r('ui()'); t('平常看得到', r("$('mini').hidden"), false); r("landStart('wall')"); t('蓋房子時收起來', r("$('mini').hidden")); r('landStop()'); t('蓋完又出現', r("$('mini').hidden"), false); r("lift(FURN.find(f=>!f.made))"); t('搬家具時收起來', r("$('mini').hidden")); r('put_down(false)');
   /* 大地圖 */
-  r("P[WHO.afu]={r:'afu',x:116*T,y:56*T,tx:116*T,ty:56*T,dir:0,walk:0,on:true,at:srv(),v:20};W.people[WHO.afu]={r:'afu',x:116*T,y:56*T,d:0,on:true,s:1,at:srv()};go(20,50);$('mini').onclick()"); t('按小地圖打開大地圖', r("$('map').open")); t('寫得出大家在哪裡', r("$('mapWho').children.map(l=>l.children[1].textContent+l.children[2].textContent).join()"), '你建築用地一區,阿甫伊達邵'); t('列出還沒去過的', r("$('mapLeft').textContent").includes('水蛙頭')); t('名字、船、人、自己都在圖上', r("['area','ship','who','self'].map(c=>$('mapPins').children.filter(e=>e.className.split(' ')[0]===c).length).join()"), '12,2,1,1');
+  r("P[WHO.afu]={r:'afu',x:116*T,y:56*T,tx:116*T,ty:56*T,dir:0,walk:0,on:true,at:srv(),v:20};W.people[WHO.afu]={r:'afu',x:116*T,y:56*T,d:0,on:true,s:1,at:srv()};go(20,50);$('mini').onclick()"); t('按小地圖打開大地圖', r("$('map').open")); t('寫得出大家在哪裡', r("$('mapWho').children.map(l=>l.children[1].textContent+l.children[2].textContent).join()"), '你農村,阿甫伊達邵'); t('列出還沒去過的', r("$('mapLeft').textContent").includes('水蛙頭')); t('名字、船、人、自己都在圖上', r("['area','ship','who','self'].map(c=>$('mapPins').children.filter(e=>e.className.split(' ')[0]===c).length).join()"), r('Object.values(PLACES).length-1')+',2,1,1');
   r("W.land['5_90'].by=me;$('map').close();showMap()"); t('寫得出房子在哪裡', r("$('mapMine').textContent"), '金色的格子是你蓋的房子，一共 1 格：二區 1 格。'); r("$('map').close()");
   const key = code => { r(`globalThis.sentKey={code:'${code}',key:'',preventDefault(){}}`); g.events.keydown.forEach(f => f(r('sentKey'))); }; key('KeyM'); t('按 M 打開', r("$('map').open")); key('KeyM'); t('再按一次 M 關掉', r("$('map').open"), false); key('KeyG'); t('按 G 打開', r("$('map').open")); key('KeyG'); t('再按一次關掉', r("$('map').open"), false); t('說明有 M 和 G，而且沒有變太長（多了閒晃的 L）', r("GUIDE.some(([k])=>k.join('')==='MG')&&GUIDE.length<=20")); r("landStart('wall')"); key('KeyG'); t('蓋房子時不開', r("$('map').open"), false);
 }

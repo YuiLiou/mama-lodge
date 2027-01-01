@@ -130,8 +130,8 @@ function drawPop(g,o,x,y){const q=(clock-o.t)/(o.look==='arrow'?.2:.32);if(q<0||
 /* 射出一發。n 是傷害，0 代表別人的、只有畫面；i 是瞄準的那隻，會稍微追著牠轉彎 */
 const bolts=[];
 function bolt(p,role,vx,vy,n,i){const j=jobOf(role);bolts.push({i,x:p.x+vx*8,y:p.y+vy*8,vx:vx*j.speed,vy:vy*j.speed,v:j.speed,n,life:j.fly/j.speed,near:j.near,blast:j.blast,look:ROLE_JOB[role][4]||j.shot})}
-/* 飛到屋裡、湖上、空地或地圖外就不見，不會穿牆 */
-const boltGone=(x,y)=>y<YARD*T||y>=(LAND-.6)*T||!walk(x/T|0,y/T|0);
+/* 飛出荒地或碰到樹叢就不見，不會穿牆 */
+const boltGone=(x,y)=>!wildAt(x,y)||!walk(x/T|0,y/T|0);
 /* 別人攻擊了一下：只演出來，不扣史萊姆的血 */
 function showHit(role,p){p.sw=clock;if(jobOf(role).far)bolt(p,role,...FACES[p.dir],0)}
 

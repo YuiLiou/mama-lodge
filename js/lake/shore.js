@@ -1,7 +1,7 @@
 'use strict';
 /* ───────── 上岸 ─────────
    對岸的碼頭叫船、岸上看得到的東西、按了會說話的地方。能走的格子和碼頭的位置在 core/places.js，
-   船怎麼知道要停在哪個碼頭（people 的 f）看 boat.js。對岸沒有史萊姆，也沒有賺錢的方法 */
+   船怎麼知道要停在哪個碼頭（people 的 f）看 boat.js。對岸只有荒地（core/map.js 的 WILD）有史萊姆 */
 
 /* 東西擋住的格子，人走不過去 */
 [ [60,67],[67,76],[68,76],[69,76],[70,76],[71,76],[72,76],[73,76],[59,77],[60,77], /* 茶葉蛋攤、小寺、長椅 */
@@ -12,7 +12,7 @@
 /* ── 碼頭 ── */
 const dockHere=()=>Math.max(0,DOCKS.findIndex(({deck:q})=>S.x>=q.x*T&&S.x<(q.x+q.w)*T&&S.y>=q.y*T&&S.y<(q.y+q.h)*T));
 /* 每個碼頭的岸上是哪些地區。空船停著、岸上還有人時，別的地方不能叫走，不然他們就沒船了 */
-const DOCK_LAND=[[],['temple'],['ita','lot3'],['lalu']];
+const DOCK_LAND=[[],['temple'],['ita','lot3','camp','wild'],['lalu']];
 const dockHeld=(b,d)=>b.goal>0&&b.goal!==d&&noteLive(boatNotes()[BOATS.indexOf(b)])&&crew().some(k=>k!==me&&here(k)&&!boatSeat(k)&&(DOCK_LAND[b.goal].includes(placeOf(k))||placeOf(k)===DOCKS[b.goal].id));
 /* 可以叫哪一艘過來，-1 是沒有。停在民宿的優先 */
 function boatCall(d){return BOATS.map((b,n)=>({b,n})).filter(({b})=>!b.crew.length&&b.goal!==d&&!dockHeld(b,d)).sort((p,q)=>(p.b.goal||0)-(q.b.goal||0))[0]?.n??-1}

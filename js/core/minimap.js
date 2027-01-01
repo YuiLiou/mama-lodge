@@ -11,7 +11,8 @@ function mapHue(x,y){const i=at(x,y),f=floor[i],b=built[i],p=plotAt(x,y);
  if(f===6)return['#4f8ea6','#3b7694','#2c5f82','#235072'][Math.min(3,lakeDeep[i]>>1)];
  if(p>=0)return mixHue('#dfe8f2',PLOTS[p].c,(x+y)%2?.42:.34);
  if(f===10)return'#c98f56';if(f===13||f===9)return'#a58a68';if(f===11||f===12)return'#b9a9ae';if(f===7)return'#8f9aa8';
- if(f===8)return x>=LODGE?'#7fa58c':mapWhite?'#cfdce8':'#a3c39a';
+ if(f===8&&wildAt((x+.5)*T,(y+.5)*T))return'#8a80b0'; /* 史萊姆荒地 */
+ if(f===8)return x>=LODGE?'#8f9a6a':mapWhite?'#cfdce8':'#a3c39a';
  if(f)return MAP_ROOM[look[i]]||'#a8855e';
  return x>=LODGE?'#1c332f':'#141d2c'}
 const solidTree=new Set([...TREES,...LAKE_TREES].map(([x,y])=>at(x,y)));
@@ -52,8 +53,8 @@ function miniUi(){const on=playing&&!!S&&!C&&!landPlan&&!open(),e=$('mini');e.hi
 const pct=(v,n)=>(v/n*100).toFixed(2)+'%';
 function mapPin(cls,x,y,text=''){const e=el('span',{className:cls,textContent:text});e.style.left=pct(x,MW);e.style.top=pct(y,MH);return e}
 function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const c=$('mapPic'),g=c.getContext('2d');c.width=MW*2;c.height=MH*2;g.imageSmoothingEnabled=false;g.drawImage(mapC,0,0,MW*2,MH*2);
- const seen=sightsSeen(),been=obj(obj(store.get().places)[me]),now=placeOf(me),left=[...SIGHTS.filter(s=>!seen[s.id]&&!been[s.id]).map(s=>s.n),...['walk','lot2','lot3','cafe'].filter(i=>!been[i]).map(i=>PLACES[i].n)],mine=landMine(),goal=guidePoint();
- const pins=[...Object.entries(PLACES).map(([id,q])=>mapPin('area'+(id===now?' now':''),...q.at,q.short||q.n)),
+ const seen=sightsSeen(),been=obj(obj(store.get().places)[me]),now=placeOf(me),left=[...SIGHTS.filter(s=>!seen[s.id]&&!been[s.id]).map(s=>s.n),...['walk','lot2','lot3','cafe','wild'].filter(i=>!been[i]).map(i=>PLACES[i].n)],mine=landMine(),goal=guidePoint();
+ const pins=[...Object.entries(PLACES).filter(([id])=>id!=='camp').map(([id,q])=>mapPin('area'+(id===now?' now':''),...q.at,q.short||q.n)),
   ...SIGHTS.filter(s=>!DOCKS.some(d=>d.id===s.id)).map(s=>mapPin('spot'+(seen[s.id]?'':' new'),...s.at,s.n)),
   ...mapShops().map(([x,y])=>mapPin('mart',x/T,y/T)),
   ...BOATS.map(b=>{const e=mapPin('ship',b.x/T,b.y/T);e.style.background=b.c[2];return e}),
@@ -63,8 +64,8 @@ function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const 
  const row=k=>{const i=new Image,at=boatSeat(k);i.src=FACE[roleOf(k)].src;i.alt='';i.className='px';return el('li',{},i,el('b',{textContent:k===me?'你':nameOf(k)}),el('span',{textContent:at?`在${at.n}上`:placeName(P[k].x,P[k].y,false)}))};
  $('mapWho').replaceChildren(...[me,...crew().filter(k=>k!==me&&here(k))].map(row));
  $('mapLeft').textContent=left.length?`還沒去過：${left.join('、')}`:'每個地方都去過了，厲害！';
- $('mapMine').textContent=mine?`金色的格子是你蓋的房子，一共 ${mine} 格：${PLOTS.map((p,i)=>[p.n,landMine(i)]).filter(q=>q[1]).map(q=>`${q[0]} ${q[1]} 格`).join('、')}。`:'你還沒有蓋房子。三塊空地都可以蓋，人不用過去。';
- show('map')}
+ $('mapMine').textContent=mine?`金色的格子是你蓋的房子，一共 ${mine} 格：${PLOTS.map((p,i)=>[p.n,landMine(i)]).filter(q=>q[1]).map(q=>`${q[0]} ${q[1]} 格`).join('、')}。`:'你還沒有蓋房子。兩塊空地都可以蓋，人不用過去。';
+ truckMap();show('map')}
 $('mini').onclick=()=>{$('mini').blur();showMap()};
 WINDOWS.KeyM=WINDOWS.KeyG=['map',showMap];
 GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),2,[['M','G'],'大地圖，看大家在哪裡'],[['H','Esc'],'這個說明、關掉視窗']);

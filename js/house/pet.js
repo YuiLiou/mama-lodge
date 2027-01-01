@@ -52,7 +52,7 @@ const petRest=(p,q)=>[[-18,2],[18,2],[-13,12],[13,12],[0,15],[0,-9]].map(([a,b],
 const PET_REACH=80,PET_GROW=.25,PET_BLOW={size:9,push:3,bits:2,color:'#ffdf80'};
 const petHit=(t,lv)=>PETS[t].hit*(1+PET_GROW*(lv-1)),petHitText=(t,lv)=>`每 ${PETS[t].wait} 秒打 ${+petHit(t,lv).toFixed(1)}`;
 const petClear=(q,o)=>[.25,.5,.75].every(f=>{const x=(q.x+(o.x-q.x)*f)/T|0,y=(q.y+(o.y-q.y)*f)/T|0;return walk(x,y)&&!solid[at(x,y)]});
-function petFoe(k,p,q,seen){if(k===me?S.z||C||landPlan||open()||!outdoors()||dozing():p.z||placeOf(k)!=='yard'||!(clock-(p.sw??-9)<3))return null;
+function petFoe(k,p,q,seen){if(k===me?S.z||C||landPlan||open()||!outdoors()||dozing():p.z||placeOf(k)!=='wild'||!(clock-(p.sw??-9)<3))return null;
  let foe=null,best=PET_REACH;for(const o of seen()){if(k===me&&!(o.w&&clock-o.w.t<HOLD))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best&&petClear(q,o)){best=d;foe=o}}return foe}
 function petHunt(k,t,q,o,dt){const x=o.x+(q.x<o.x?-13:13)-q.x,y=o.y+1-q.y,d=Math.hypot(x,y),v=Math.min(d,150*dt);q.trail.length=0;q.rest=null;q.still=0;if(d>1){q.x+=x*v/d;q.y+=y*v/d;q.walk+=dt*12}else q.walk=0;q.left=o.x<q.x;
  if(clock<q.bite||Math.hypot(o.x-q.x,o.y-q.y)>20)return;q.bite=clock+PETS[t].wait;q.bitAt=clock;if(k===me)strike(o,petHit(t,petLv(k,t)),PET_BLOW)}
@@ -79,7 +79,7 @@ function petItems(g,r,cx,cy,t){const list=[];for(const k in petAt){const q=petAt
 const petTagEl=el('span',{className:'pet'});petTagEl.hidden=true;$('tags').append(petTagEl);
 function petTag(cx,cy){const k=near&&near.pet?me:nearWho(),q=k&&petAt[k],t=q&&!petHides(k)?petOut(k):'';petTagEl.hidden=!t;if(!t)return;const s=`${petName(k,t)} Lv.${petLv(k,t)}`;if(petTagEl.textContent!==s){petTagEl.textContent=s;petTagEl.w=0}tagged.push({e:petTagEl,x:(q.x-cx)*scale,y:(q.y-cy-23)*scale,first:1})}
 
-/* ───────── 摸摸、餵零食 ───────── 旁邊沒有別的東西時，按鈕才是寵物。院子裡要打史萊姆，不算 */
+/* ───────── 摸摸、餵零食 ───────── 旁邊沒有別的東西時，按鈕才是寵物。荒地裡要打史萊姆，不算 */
 function petNear(){const q=petAt[me];return q&&petOut(me)&&!petHides(me)&&!outdoors()&&(!onLand()||landInside())&&Math.hypot(q.x-S.x,q.y-S.y)<34?{pet:true,word:'寵物',x:q.x,y:q.y-8,use:()=>petMenu('')}:null}
 let petCard=null;const petPageOpen=()=>$('item').open&&!!petCard&&$('itemMore').children[0]===petCard;
 const petBar=x=>{const l=petLevel(x),top=l>=PET_TOP,a=petNeed(l),b=top?1:petNeed(l+1)-a;return el('div',{className:'petBar'},(()=>{const i=el('i');i.style.width=(top?100:Math.floor((x-a)/b*100))+'%';return i})(),el('span',{textContent:top?'已經是最高級':`再吃 ${petNeed(l+1)-x} 點升級`}))};
@@ -101,10 +101,10 @@ async function petSwap(t){const ok=await petSave(v=>{v.o=t});if(ok)delete petAt[
 /* ───────── 櫃檯的「寵物」 ───────── petSay 的字寫在這一頁上面，因為提示會被視窗蓋住 */
 let petWord='',petNote=null,treatLot=1;
 function petSay(s){petWord=s;if(petNote)petNote.textContent=s}
-async function buyPet(t){const p=PETS[t].p;if(petBusy||Object.hasOwn(petsOf(me).p,t))return false;if(money<p){petSay(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);return false}
+async function buyPet(t){const p=PETS[t].p;if(petBusy||Object.hasOwn(petsOf(me).p,t))return false;if(money<p){petSay(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);return false}
  const ok=await petSave(v=>{v.p[t]=0;v.o=t},p);if(ok)delete petAt[me];petSay(ok?`${PETS[t].n}跟你回家了！走到旁邊可以摸摸、取名字`:'沒有成功，錢已經還給你，請再試一次');return ok}
 async function buyTreat(k,n=treatLot){const q=TREATS[k],o=petsOf(me),p=q.p*n;if(petBusy)return false;if(!Object.keys(o.p).length){petSay('先帶一隻寵物回家，再買零食');return false}
- if(o.s[k]+n>TREAT_MOST){petSay(`${q.n}最多帶 ${TREAT_MOST} 份`);return false}if(money<p){petSay(`還差 ${p-money} 枚，出大門打史萊姆賺錢吧`);return false}
+ if(o.s[k]+n>TREAT_MOST){petSay(`${q.n}最多帶 ${TREAT_MOST} 份`);return false}if(money<p){petSay(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);return false}
  const ok=await petSave(v=>{v.s[k]+=n},p);petSay(ok?`買了 ${n} 份${q.n}，現在有 ${petsOf(me).s[k]} 份`:'沒有成功，錢已經還給你，請再試一次');return ok}
 function treatPic(k){const[c,g]=mk(20,18),r=rect(g);if(k==='a'){r(3,3,14,12,INK);r(4,4,12,10,'#d99a55');r(4,4,12,2,'#f0c080');for(const[x,y]of[[6,7],[11,6],[8,11],[13,10]])r(x,y,2,2,'#7a4522')}
  else if(k==='b'){r(2,6,13,7,INK);r(3,7,11,5,'#9fb4c8');r(3,7,11,2,'#dfe9f2');r(14,4,4,4,INK);r(14,11,4,4,INK);r(14,7,3,5,INK);r(15,5,2,2,'#9fb4c8');r(15,12,2,2,'#9fb4c8');r(4,8,2,2,INK)}

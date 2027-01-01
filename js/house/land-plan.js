@@ -54,7 +54,7 @@ function landStart(tool='wall',house=0){if(!playing||S.z||C||boatBusy())return;c
  landRefresh();ui()}
 /* 先看哪一塊：站在哪一塊（或旁邊的路上）就看哪一塊，在伊達邵街上看伊達邵的，其他地方看上次那一塊 */
 let landZone=0;
-const landNear=()=>onLand()?plotUnder(S.x,S.y):{ita:2,lot3:2,lot2:1,lot1:0}[placeAt(S.x,S.y,!!S.b)]??landZone;
+const landNear=()=>onLand()?plotUnder(S.x,S.y):{ita:1,lot3:1,camp:1,wild:1,lot2:0}[placeAt(S.x,S.y,!!S.b)]??landZone;
 /* 換一塊空地看。草稿留著，可以幾塊一起蓋；還沒放定的小屋跟著過去 */
 function landGo(i){const p=landPlan;if(!p||p.zone===i)return;const{view:[x,y]}=PLOTS[i];p.zone=landZone=i;p.stroke=null;p.x=x;p.y=y;p.tx=(x+.5)*T;p.ty=(y+.5)*T;p.cursor=false;landFingers.clear();cam.x=p.tx;cam.y=p.ty;if(p.house)[p.house.x,p.house.y]=landRoom(p.house);landRefresh()}
 function landStop(){landPlan=null;landFingers.clear();ui()}
