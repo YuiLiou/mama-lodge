@@ -41,7 +41,7 @@ const mine4=(...a)=>`farms/${me}/`+a.join('/');
 /* ───────── 認養 ───────── */
 const fieldFree=()=>FIELDS.map((_,n)=>n).filter(n=>!W.plots['f'+n]);
 /* 超過 30 天沒上線的田，從最久沒來的開始 */
-const fieldOld=()=>FIELDS.map((_,n)=>({n,k:W.plots['f'+n]})).filter(({k})=>k&&k!==me&&!here(k)).map(q=>({...q,at:obj(W.people[q.k]).at||0})).filter(q=>q.at<srv()-FARM_AWAY).sort((a,b)=>a.at-b.at).map(q=>q.n);
+const fieldOld=()=>FIELDS.map((_,n)=>({n,k:W.plots['f'+n]})).filter(({k})=>k&&k!==me&&!here(k)).map(q=>({...q,at:obj(W.people[q.k]).at||0})).filter(q=>q.at>0&&q.at<srv()-FARM_AWAY).sort((a,b)=>a.at-b.at).map(q=>q.n);
 const fieldFull=()=>fieldOf(me)<0&&!fieldFree().length&&!fieldOld().length;
 /* 領一塊田。同一塊被別人先領走就換下一塊再試。回傳第幾塊，-1 是沒有領到 */
 async function fieldClaim(){if(fieldOf(me)>=0)return fieldOf(me);if(farmBusy)return-1;const q=farmOf(me).q;
@@ -56,7 +56,7 @@ async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false
  if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...(first?{[mine4('q')]:3}:{})}))return false;
  farmPuff(me,i,'#8a6a48');if(first)questDone(2);else toast(`種下${CROPS[c].n}，${leftText(CROPS[c].min*6e4)}後可以收`);return true}
 function sowPage(i){const all=sowList();if(!all.length){toast('現在沒有種子，先到農會看看');return}if(all.length===1)return sow(i,all[0]);
- itemPage({n:'播種',c:null},'整壟種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
+ itemPage({n:'播種',c:null},'整壟種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'alt farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
 async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],now=Math.min(CROP_MOST,had+get),help=rowWet(me,i,row).filter(k=>k!==me);
  if(had>=CROP_MOST){toast(`${CROPS[gives].n}已經有 ${CROP_MOST} 份了，先用掉一些再收`);return false}
  if(!await farmSave({[mine4('r'+i)]:null,[mine4('b',gives)]:now,[`water/${me}/r${i}`]:null}))return false;
@@ -77,19 +77,19 @@ let farmJob=null;
 function farmWork(text,sec,done){if(farmJob||farmBusy)return;farmJob={text,sec,left:sec,done,x:S.x,y:S.y}}
 /* ───────── 走到田邊 ───────── 由 core/update.js 找最近的東西時問。px、py 是腳下的位置（點） */
 function fieldSpot(px,py){const x=px/T,y=py/T,hit=q=>x>q.x+.3&&x<q.x+5.7&&y>q.y+.3&&y<q.y+5.3;if(hit(DEMO))return{k:'demo',n:-1,at:DEMO,row:Math.floor(y-DEMO.y-1)};const n=FIELDS.findIndex(hit);return n<0?null:{k:fieldWho(n),n,at:FIELDS[n],row:Math.floor(y-FIELDS[n].y-1)}}
-function farmNear(px,py){if(farmJob)return null;const c=clearNear(px,py)||coopNear(px,py);if(c)return c;const f=fieldSpot(px,py);if(!f)return null;const{k,at,n}=f,i=Math.max(0,f.row),own=k===me,sign={farm:1,word:'看看田',use:()=>fieldPage(n),x:(at.x+.5)*T,y:(at.y+4)*T-4,d:9},on=(word,use)=>({farm:1,word,use,x:(at.x+3)*T,y:(at.y+1.3+i)*T,d:9});
+function farmNear(px,py){if(farmJob)return{farm:1,word:farmJob.text,use(){},x:S.x,y:S.y-20,d:-20};const c=clearNear(px,py)||coopNear(px,py);if(c)return c;const f=fieldSpot(px,py);if(!f)return null;const{k,at,n}=f,i=Math.max(0,f.row),own=k===me,sign={farm:1,word:'看看田',use:()=>fieldPage(n),x:(at.x+.5)*T,y:(at.y+4)*T-4,d:9},on=(word,use,d=-9)=>({farm:1,word,use,x:(at.x+3)*T,y:(at.y+1.3+i)*T,d}); /* 有事可做時先做田裡的事，旁邊站著人也一樣；只是看看的時候讓給人 */
  if(!k||i>=ROWS)return sign;const row=rowOf(k,i);
- if(own&&i>=rowsOpen(me))return i===0?on('拔草',()=>farmWork('拔草中',2.5,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)})):on('還沒開墾',()=>toast('這一壟都是草。做完農會的開墾任務就能用'));
+ if(own&&i>=rowsOpen(me))return i===0?on('拔草',()=>farmWork('拔草中',2.5,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)})):on('還沒開墾',()=>toast('這一壟都是草。做完農會的開墾任務就能用'),9);
  if(!row)return own?on('播種',()=>sowPage(i)):sign;const left=rowLeft(k,i,row);
  if(left<=0)return own?on('收成',()=>reap(i)):sign;
  if(canWet(k,i,row))return on(own?'澆水':'幫忙澆水',()=>wet(k,i));
- return on(`還要${leftText(left).replaceAll(' ','')}`,()=>toast(`${CROPS[row.c].n}還要 ${leftText(left)}`+(own&&rowWet(k,i,row).length<CROP_WETS?'。請朋友幫忙澆水，會長得更快':'')))}
+ return on(`還要${leftText(left).replace(' ','').replace('鐘','')}`,()=>toast(`${CROPS[row.c].n}還要 ${leftText(left)}`+(own&&rowWet(k,i,row).length<CROP_WETS?'。請朋友幫忙澆水，會長得更快':'')),9)}
 
 /* ───────── 待開墾的三處 ───────── 每個人自己做自己的，做到哪裡記在這支裝置 */
 const CLEARS=[{x:2,y:38,word:'除草',doing:'除草中'},{x:12,y:39,word:'搬石頭',doing:'搬石頭中'},{x:34,y:39,word:'挖水路',doing:'挖水路中'}];
 const clearDone=i=>{const q=farmOf(me).q;return q>5||q===5&&!!obj(farmNote().clear)[i]},clearLeft=()=>CLEARS.map((_,i)=>i).filter(i=>!clearDone(i));
 function clearNear(px,py){if(farmOf(me).q!==5)return null;const x=px/T,y=py/T,i=CLEARS.findIndex(c=>x>c.x-.4&&x<c.x+6.4&&y>c.y-.4&&y<c.y+4.6);if(i<0||clearDone(i))return null;
- return{farm:1,word:CLEARS[i].word,use:()=>farmWork(CLEARS[i].doing,3,async()=>{const clear={...obj(farmNote().clear),[i]:1};if(Object.keys(clear).length>=CLEARS.length&&!await farmSave({[mine4('q')]:6}))return;farmJot({clear});if(farmOf(me).q>=6)questDone(5);else toast(`做好了，還有 ${clearLeft().length} 處`)}),x:(CLEARS[i].x+3)*T,y:(CLEARS[i].y+1)*T,d:8}}
+ return{farm:1,word:CLEARS[i].word,use:()=>farmWork(CLEARS[i].doing,3,async()=>{const clear={...obj(farmNote().clear),[i]:1};if(Object.keys(clear).length>=CLEARS.length&&!await farmSave({[mine4('q')]:6}))return;farmJot({clear});if(farmOf(me).q>=6)questDone(5);else toast(`做好了，還有 ${clearLeft().length} 處`)}),x:(CLEARS[i].x+3)*T,y:(CLEARS[i].y+1)*T,d:-9}}
 
 /* ───────── 每一格 ───────── */
 let farmSince=0,farmLook=0,farmMoved=false;

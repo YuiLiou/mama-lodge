@@ -45,16 +45,16 @@ grep -n "partyNow" docs/shared.md
 | `TRAIN`、`trainUp(r,第幾招,種類,幾級)`、`trainText()`、`trainRule()` | fight/abilities.js | 技能點的強度、強化加了多少、給人看的寫法。招式扣血用 `smite(u,o,n)`（fight/moves.js）才會算進去 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `near`、`nearWho()` | core/people.js | 旁邊最近的東西；`nearWho()` 是旁邊的人，不是人就是空字串。買來的家具也有 `k`（主人），**不要用 `near.k` 判斷是不是人** |
-| `outdoors()` | fight/slimes.js | 在**有史萊姆的院子裡**。空地、步道、對岸都是 `false` |
+| `outdoors()` | fight/slimes.js | 在**史萊姆荒地裡**（伊達邵南邊）。農村、空地、步道、荒地入口都是 `false` |
 | `afloat()`、`wild()` | fight/slimes.js | 我在船上（打不到、咬不到）、我在戶外或船上（回血比較慢） |
 | `hurt(o)`、`strike(o,n)` | fight/ | 被咬、打中史萊姆。船上和發呆時都沒有作用 |
 | `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
-| `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（院子裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
+| `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（荒地裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
-| `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 院子裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
+| `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 荒地裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
 | `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |
-| `yardTop()`、`yardUps()`、`restFor(人數,共升幾級)`、`yardRest()` | fight/slimes.js | 院子裡最高幾級、每個人升過的級數加起來、這樣的院子幾秒重生、現在打倒的幾秒重生 |
+| `yardTop()`、`yardUps()`、`restFor(人數,共升幾級)`、`yardRest()` | fight/slimes.js | 荒地裡最高幾級、每個人升過的級數加起來、這樣的荒地幾秒重生、現在打倒的幾秒重生 |
 | `wastedPoints()`、`blowOf(job,d)`、`TAP` | fight/health.js、jobs.js | 有幾點加在沒有效果的能力上、近戰打中的手感、平常的手感 |
 | `cutTop()` | core/update.js | 第三招的橫幅從哪裡開始畫（角色腳下）。介紹頁另外寫在 `stand-in.js` |
 
@@ -64,7 +64,7 @@ grep -n "partyNow" docs/shared.md
 |---|---|---|
 | `shared(f)` | house/item.js | 是不是大家都能收進倉庫的家具（民宿原有的、改版前的人買的） |
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
-| `LAND`、`onLand()`、`landInside()` | house/land.js | 一區從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
+| `LAND`、`onLand()`、`landInside()` | house/land.js | 農村的田從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
@@ -94,11 +94,25 @@ grep -n "partyNow" docs/shared.md
 | `wandering(k)`、`wanderStart()`、`wanderStop(原因)` | social/wander.js | 某個人是不是在閒晃、開始、停止。任何操作、開視窗、受傷、換角色、斷線都會自動停，新功能通常不用管（[docs/wander.md](wander.md)） |
 | `GOODS_FAN` | social/thing-lines.js | 某個角色遇到櫃檯買的家具時的專屬對白，鍵是「角色 商品代號」。原有家具用 `FAN_TALK` |
 
+## 農村（js/farm/）
+
+| 名稱 | 在哪 | 用途 |
+|---|---|---|
+| `farmOf(k)` | farm/field.js | 某個人的田：第幾塊 `p`、做完幾個任務 `q`、點數 `x`、材料 `b`。亂寫的資料會當作沒有，**不要直接讀 `W.farms`** |
+| `fieldOf(k)`、`fieldWho(n)` | farm/field.js | 某個人是第幾塊田（-1 是沒有）、第幾塊田是誰的 |
+| `rowOf(k,i)`、`rowLeft(k,i)`、`rowStage(k,i)`、`rowWet(k,i)` | farm/field.js | 某一壟種了什麼、還要幾毫秒、長到第幾階段（3 是熟了）、誰澆過水。`k` 可以是 `'demo'` |
+| `farmSave(map)` | farm/field.js | 一次寫好幾個地方，成功才改畫面。一次只做一件 |
+| `farmWork(字,秒,做完)` | farm/field.js | 站著不動幾秒才完成的事，走開就停 |
+| `CROPS`、`needText(need)` | farm/crops.js | 作物和料理材料的寫法 |
+| `questDone(i)`、`farmGoal()` | farm/quests.js | 慶祝任務完成、現在該做的農會任務（給新手引導） |
+| `foodPay(q,map)` | farm/coop.js | 付一份食物：錢和材料在同一次寫入。買、送、帶回家都用它 |
+| `truckGo(id)`、`truckVia(p)` | farm/truck.js | 搭小貨車、要去湖的這一邊時先指向小貨車 |
+
 ## 湖、對岸、地圖（js/lake/、js/core/places.js、minimap.js）
 
 | 名稱 | 在哪 | 用途 |
 |---|---|---|
-| `PLOTS`、`plotAt(x,y)` | core/places.js | 三塊空地的範圍、這一格在哪一塊（`-1` 是都不在）。不要自己寫死 `x<42` 或 `y>=46` 來判斷空地 |
+| `PLOTS`、`plotAt(x,y)` | core/places.js | 兩塊空地的範圍、這一格在哪一塊（`-1` 是都不在）。不要自己寫死 `x<42` 或 `y>=46` 來判斷空地 |
 | `placeAt(px,py,在船上)`、`placeOf(k)`、`placeName(px,py)` | core/places.js | 這個點是哪個地區的代號、某個人在哪個地區、地名（屋裡寫房間） |
 | `mapStale`、`guideSpot()` | core/places.js、minimap.js | 設成 `true` 小地圖就會重畫地形；有定義這個函式時，小地圖會標出它回傳的 `{x,y}` 點座標 |
 | `S.b`、`BOATS`、`boatSeat(k)` | lake/boat.js | 自己的座位（沒坐船是空的）、兩艘船現在的狀況、某個人坐在哪艘船（沒有就是 `null`） |

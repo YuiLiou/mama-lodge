@@ -309,5 +309,5 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #tabs.land{grid-template-columns:repeat(4,1fr)}
 /* 農村（js/farm）：農會和田邊木牌的視窗 */
 .farmCard{display:grid;gap:10px;margin:14px 0}.farmCard:empty{display:none}.farmCard p{margin:0}.farmCard small{color:var(--mute);line-height:1.4}.farmStock{display:flex;flex-wrap:wrap;gap:4px 16px}.farmStock span{display:flex;align-items:center;gap:6px}
-.farmPick{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left}.farmPick small{display:block;color:var(--mute);font-weight:400}.farmPick canvas{flex:none;width:32px;height:44px}
+.farmPick{display:flex;flex:1 1 100%;align-items:center;gap:12px;min-height:56px;text-align:left}.farmPick small{display:block;color:var(--mute);font-weight:400}.farmPick canvas{flex:none;width:32px;height:44px}
 .guests{display:grid;gap:8px;max-height:min(260px,36dvh);margin:0;padding:0;overflow:auto;overscroll-behavior:contain;list-style:none}.guests:empty{display:none}.guests li{display:flex;align-items:center;gap:10px;padding:8px;background:#1b2c42}.guests img{flex:none;width:36px;height:36px}.guests div{flex:1;min-width:0;overflow-wrap:anywhere}.guests span{display:block}.stamp{flex:none;padding:2px 5px;border:2px solid #e0685f;color:#ff9d97;font-style:normal;font-size:.85rem;font-weight:700;transform:rotate(-7deg)}

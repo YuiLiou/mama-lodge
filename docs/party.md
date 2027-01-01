@@ -24,7 +24,8 @@
 | b | tofu | g | blacktea | l | cinnamon | q | eelstick |
 | c | douhua | h | milktea | m | cheesecake | r | teaice |
 | d | shroom | i | teacake | n | quiche | s | guabao |
-| e | kingshroom | j | latte | o | mochi | t–z、0–9 | 還沒用 |
+| e | kingshroom | j | latte | o | mochi | t | riceball |
+| u | stirgreens | v | bakedyam | w | milletsoup | x–z、0–9 | 還沒用 |
 
 **這張表（`PARTY_CODE`）上線後不能改。** 新的食物用還沒用過的字，不要重排。加了食物忘記加代號，測試會失敗。不認得的字會跳過。
 

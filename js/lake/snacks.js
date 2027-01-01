@@ -39,7 +39,7 @@ function foodPage(){const{pick:t,way}=stallNow,q=FOODS[t],poor=stallPoor(q),btn=
  $('stallGoods').replaceChildren(pic);
  if(way){const full=!giftSlots(way).length;$('stallText').textContent=`送一份${q.n}給${nick(way)}`;$('stallMore').textContent=poor||(full?`${nick(way)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送。`:'送出去就不能拿回來了。');
   $('stallActs').replaceChildren(btn(`送出，${foodCost(q)}`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>foodWay('to')));return}
- const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=`${q.n}，一份 ${foodCost(q)}`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
+ const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=q.need?`${q.n}，要用${foodCost(q)}`:`${q.n}，一份 ${foodCost(q)}`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
  $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('送給好友',()=>foodWay('to'),true,poor),btn('帶回民宿',()=>foodHome(t),true,poor||why),stallOne()?btn('不買了',()=>$('stall').close()):btn('看別的',()=>stallTurn('',t)))}
 async function foodHome(t){if(!playing||S.z||stallBusy)return false;const q=FOODS[t],poor=stallPoor(q);if(poor){stallTell(poor);return false}
  const room=await mailHome(t,GOODS[t].hue,q.p,{},(_,map)=>foodPay(q,map));if(!room)return false;tourDid('buy');stallBack(t);stallTell(`${q.n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}

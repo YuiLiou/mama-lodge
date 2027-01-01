@@ -28,7 +28,7 @@
 每一樣食物（連船上買的茶葉蛋）選了之後都是同樣的三個選擇：「自己吃」「送給好友」「帶回民宿」。碼頭五樣小吃的名稱是專案主人指定的，不要改。
 
 - 只有一份資料：`FOODS`。同代號的小家具由 `snacks.js` 照著 `FOODS` 自動放進 `GOODS`（`only:'food',dish:true`），`hue` 是盤子的顏色。`dish` 的家具**退掉不退錢**，所以買來、收到、送來送去都賺不到錢。
-- 19 個代號：`egg` `tofu` `douhua` `shroom` `kingshroom` `soup` `blacktea` `milktea` `teacake` `latte` `cocoa` `cinnamon` `cheesecake` `quiche` `mochi` `fishsoup` `eelstick` `teaice` `guabao`。家具、禮物、吃東西都用同一個代號，上線後不能改。
+- 23 個代號：`egg` `tofu` `douhua` `shroom` `kingshroom` `soup` `blacktea` `milktea` `teacake` `latte` `cocoa` `cinnamon` `cheesecake` `quiche` `mochi` `fishsoup` `eelstick` `teaice` `guabao`，還有農會廚房的 `riceball` `stirgreens` `bakedyam` `milletsoup`。這四道不花錢，`need` 是要用掉的作物（[farm.md](farm.md)），付的時候一律走 `foodPay`。家具、禮物、吃東西都用同一個代號，上線後不能改。
 - 帶回民宿的食物，走到旁邊按圓鈕（寫著食物的名字）會打開物品選單，裡面有「吃掉」和「搬動」。吃掉會把血補滿，家具就沒有了。只有主人看得到這一項，雲端的規則也不准刪別人的東西。
 - 還沒更新的舊網頁不認得新的 14 樣：家具和禮物會直接跳過，看不到但不會出錯，重新整理就好。
 - 朋友清單是所有註冊過的帳號，不在線上也能送。
@@ -36,7 +36,7 @@
 - 付錢和送出是同一次寫入，失敗會還錢。送出去不能拿回來，只有收禮的人能刪。
 - 收到禮物時左上角會出現按鈕 `#giftBtn`，還沒看過的會亮起來（看過的時間記在 `store` 的 `giftSeen`）。
 - 收到的禮物「帶回民宿」時，把新增家具和刪除禮物放在同一次寫入，不會變兩份。家具算收禮的人的，也算進每人 40 件的上限。
-- 「吃掉」會補血，所以收到的和帶回民宿的食物，在有史萊姆的院子裡都不能吃。
+- 「吃掉」會補血，所以收到的和帶回民宿的食物，在史萊姆荒地裡都不能吃。
 - 「最近動態」的送禮紀錄直接從 `gifts` 算出來，禮物打開後就不會再列出來。
 
 要送禮，後台的規則要有 `rules4`，步驟看 [firebase.md](firebase.md) 的「更新成可以送禮」。

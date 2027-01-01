@@ -2,7 +2,7 @@
 /* ───────── 魚池鄉農會 ───────── 只寫名字，不畫標誌。走到門口按「農會」：接任務、交東西、借廚房、每天一張訂單 */
 for(let y=0;y<3;y++)for(let x=0;x<6;x++)BLOCKS.push(at(COOP.x+x,COOP.y+y));
 const coopDoor=()=>({x:(COOP.x+3)*T,y:(COOP.y+3.6)*T});
-const coopNear=(px,py)=>px>(COOP.x-.3)*T&&px<(COOP.x+6.3)*T&&py>(COOP.y+2.9)*T&&py<(COOP.y+5)*T?{farm:1,word:'農會',use:()=>coopPage(),x:(COOP.x+3)*T,y:(COOP.y+1.6)*T,d:6}:null;
+const coopNear=(px,py)=>px>(COOP.x-.3)*T&&px<(COOP.x+6.3)*T&&py>(COOP.y+2.9)*T&&py<(COOP.y+5)*T?{farm:1,word:'農會',use:()=>coopPage(),x:(COOP.x+3)*T,y:(COOP.y+1.6)*T,d:-9}:null;
 
 /* ───────── 每天的訂單 ───────── 內容由日期和帳號算出來，不用傳；o 記的是哪一天交過 */
 const ORDER_PAY=5,ORDERS=[{rice:6},{greens:6},{yam:6},{millet:5}];
