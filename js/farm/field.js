@@ -140,7 +140,7 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
  choreItems(put);
  if(!clearDone(0))for(let a=0;a<8;a++){if(farmJob&&farmJob.field==='clear0'&&a<farmJob.n/farmJob.taps*8)continue;const c=CLEARS[0],x=(c.x+.3+(a*.73)%5)*T,y=(c.y+1+a%4*.9)*T;put(weedArt,x,y-14,y)}
  for(const a of partsLeft(1)){const q=partSpot(1,a),n=farmJob&&farmJob.field==='part1_'+a?farmJob.n:0;put(rockArt,q.x-T/2+(n&&!REDUCED?n%2?1:-1:0),q.y-14-n,q.y)} /* 越按越鬆 */
- for(const[n,q]of[[-1,DEMO],...FIELDS.entries()]){if(q.x*T-cx>VW||(q.x+6)*T<cx||(q.y-1)*T-cy>VH||(q.y+6)*T<cy)continue;const k=n<0?'demo':fieldWho(n),open=k==='demo'?ROWS:k?rowsOpen(k):0;
+ for(const[n,q]of[[-1,DEMO],...FIELDS.entries()]){if((q.x-1)*T-cx>VW||(q.x+7)*T<cx||(q.y-1)*T-cy>VH||(q.y+6)*T<cy)continue;const k=n<0?'demo':fieldWho(n),open=k==='demo'?ROWS:k?rowsOpen(k):0;if(k&&k!=='demo')decoItems(put,q,n,k,t);
   put(fieldSign,(q.x-1)*T-1,(q.y+5)*T-22,(q.y+5)*T-4);if(k&&k!=='demo'&&farmOf(k).q>=8){const e=scareArt(roleOf(k),farmOf(k).h);put(e,(q.x+6)*T-10,(q.y+1)*T-e.height+(REDUCED?0:Math.sin(t*1.5+n)>.6?1:0),(q.y+1)*T-4)}else if(k!=='demo')put(postArt,(q.x+6)*T+5,(q.y+1)*T-16,(q.y+1)*T-4);
   const job=k===me?farmJob||farmBusy&&jobLast:null,done=w=>job&&job.field===w?job.n/job.taps:0; /* 拔草、收成時一把一把變少 */
   for(let i=0;i<3;i++){const row=i<ROWS&&k?rowOf(k,i):null,s=row?rowStage(k,i,row):0;for(let a=0;a<10;a++){const c=i*2+a%2,j=a>>1,x=(q.x+c)*T,y=(q.y+1+j)*T;
@@ -148,7 +148,7 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
 /* 連續按的時候，頭上的進度 */
-function farmOver(g,r,cx,cy){choreOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
+function farmOver(g,r,cx,cy){decoGlow(g,cx,cy);choreOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
 /* 農會和每塊田的名字，和門牌一起顯示（house/plate.js 的 plateTags） */
 function farmPlates(){if(cam.x>46*T||cam.y<22*T||cam.y>82*T)return[];const a=[{id:'coop',x:COOP.x+2.4,y:COOP.y-1.4,s:'魚池鄉農會'},{id:'demo',x:DEMO.x+2.5,y:DEMO.y-.1,s:'農會示範田'}];
  FIELDS.forEach((q,n)=>{const k=fieldWho(n);if(!k)return;const o=farmOf(k);a.push({id:'field'+n,x:q.x+2.5,y:q.y-.1,s:k===me?'我的田':`${nick(k)}的田`});if(o.q>=8&&o.s)a.push({id:'scare'+n,x:q.x+5.8,y:q.y-1.5,s:o.s})});return a}
