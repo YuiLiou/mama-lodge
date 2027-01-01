@@ -39,7 +39,8 @@ async function questGive(i,need){if(farmOf(me).q!==i||!haveAll(need))return fals
 
 /* ───────── 廚房 ───────── 和攤子共用視窗（lake/stalls.js、snacks.js），只是付的是材料（FOODS 的 need），不是錢 */
 const KITCHEN={id:'kitchen',n:'農會廚房',food:Object.keys(FOODS).filter(t=>FOODS[t].need),say:['鍋子和鹽都在，材料要自己帶。','火已經生好了，想煮什麼？','煮好可以自己吃、送朋友，也能帶去派對。']};
-const openKitchen=()=>openStall(KITCHEN);
+/* 農會的人先說一句，聽完才打開 */
+const openKitchen=()=>{const s=lakeWord('kitchen');if(s)npcSay([[CLERK,'農會的人',s]],()=>openStall(KITCHEN));else openStall(KITCHEN)};
 const cookPoor=q=>{const{b}=farmOf(me),less=Object.entries(q.need).find(([c,n])=>b[c]<n);return farmOf(me).q<5?'農會的廚房還沒借你用':less?`${q.n}要${needText(q.need)}，你有 ${b[less[0]]} 份`:''};
 /* 煮這道菜要一起寫進雲端的東西；第一次煮就完成最後一個任務。別的食物是空的 */
 const cookMap=q=>q.need?{...spend(q.need),...(farmOf(me).q===7?{[mine4('q')]:8}:{})}:{};

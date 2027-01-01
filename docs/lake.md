@@ -110,6 +110,7 @@ f = 船號（0 或 1）＋ 碼頭（0–3，DOCKS 的順序）＋ 4 位 36 進�
 | 船名、顏色、停在哪 | `BOATS`。船號會寫進 `b`，只能是 0 和 1 |
 | 茶葉蛋價錢 | `EGG_P`，其他攤子見 [stalls.md](stalls.md) |
 | 船上對白、景點介紹、多近算到了 | `js/lake/lake-lines.js` |
+| 船家、櫃檯人員、攤子老闆開口說的話和頭像 | `js/lake/lake-life.js`。像鄰居聊天氣、聊湖，不是介紹店家 |
 | 湖和島的形狀、燈、湖邊的東西 | `js/lake/lake.js` 的輪廓、`LAMPS`、`LAKE_ART` |
 | 碼頭、上岸後走得到的地方 | `js/core/places.js`（[map.md](map.md)） |
 | 空船在對岸等多久、叫船時從多近出現 | `BOAT_STAY`、`BOAT_NEAR` |

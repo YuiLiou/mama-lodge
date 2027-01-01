@@ -26,9 +26,8 @@ const counterWord=()=>talking(STAFF)?'下一句':'買東西',counterUse=()=>{if(
 function counterNear(px,py){const m=counterMan();return Math.hypot(m.x-S.x,m.y-S.y)<26?{staff:true,word:counterWord(),use:counterUse,x:m.x,y:m.y-32,d:Math.hypot(m.x-px,m.y-py)-7}:null}
 /* 櫃檯這件家具也一樣能按；放在買不到東西的地方時（舊存檔），就只是普通的家具 */
 Object.defineProperties(F.reception,{word:{get:()=>counterMan().desk?counterWord():''},use:{get:()=>counterMan().desk?counterUse:null}});
-function counterMenu(){const desk=counterMan().desk,f=desk?F.reception:{n:'櫃檯人員',c:null},shut=run=>()=>{$('item').close();run()};
- itemPage(f,'家具、房間、畫畫、倉庫、藥水，都在這裡買。'+(desk?'搬動和換顏色，動的是這張櫃檯。':''),[],[itemBtn('買東西',shut(counterShop),'go'),itemBtn('聊聊',shut(counterChat)),itemBtn('搭車去打史萊姆',shut(()=>truckAsk('camp'))),...(desk?itemActs(f,talkTo):[])]);
- if(!desk)itemNow=null;$('itemName').textContent='櫃檯人員';$('itemClose').className='alt';$('itemActs').children[0].focus()}
+function counterMenu(){const desk=counterMan().desk,f=F.reception;
+ npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['搭車去打史萊姆',()=>truckAsk('camp')],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']],0)}
 /* 打開櫃檯，停在上次看的那一頁 */
 function counterShop(){if(C||landPlan||open())return;if(shopLand)tab=counterTab;shopLand=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
 

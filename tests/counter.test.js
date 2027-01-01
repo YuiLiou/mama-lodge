@@ -5,7 +5,7 @@ const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
 const MORE = `for(const k of KEYS)IMG[k]=FACE[k]=new Image;
   globalThis.go=(x,y,d=3)=>{S.b=null;S.x=x*T;S.y=y*T;S.dir=d;step(1)};globalThis.act=()=>$('act').textContent;globalThis.say0=()=>$('toast').textContent;
-  globalThis.buttons=()=>$('itemActs').children.map(b=>b.textContent).join();globalThis.tap=w=>{const b=$('itemActs').children.find(b=>b.textContent.startsWith(w));if(!b)throw Error('沒有按鈕 '+w+'：'+buttons());b.onclick()};
+  globalThis.buttons=()=>$('itemActs').children.map(b=>b.textContent).join();globalThis.tap=w=>{if(npcTalk)return npcChoose(w);const b=$('itemActs').children.find(b=>b.textContent.startsWith(w));if(!b)throw Error('沒有按鈕 '+w+'：'+buttons());b.onclick()};
   globalThis.man=()=>{const m=counterMan();return[Math.floor(m.x/T),Math.floor(m.y/T)].join()};
   globalThis.good=()=>{const m=counterMan(),x=m.x/T|0,y=m.y/T|0;return walk(x,y)&&!solid[at(x,y)]};
   globalThis.put1=(id,o)=>{W.items[id]={px:0,py:0,by:WHO.afu,at:srv(),...o};layout()};
@@ -20,10 +20,10 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
   { const { g, r, key } = start();
     t('櫃檯人員站在櫃檯後面', r('man()'), '17,22'); t('位置給地圖用', r('JSON.stringify(counterSpot())'), JSON.stringify({ x: 17.5 * 16, y: 23.5 * 16 }));
     r('go(21.5,24.6,0)'); t('太遠按不到', r('near'), null);
-    for (const [name, x, y, d] of [['櫃檯前面', 17.5, 24.6, 3], ['櫃檯左邊', 15.5, 23.8, 2], ['櫃檯人員旁邊', 16.2, 22.6, 2], ['櫃檯後面', 18.4, 22.9, 0]]) { r(`go(${x},${y},${d})`); t(name + '的按鈕', r('act()'), '買東西'); r('interact()'); t(name + '打開選單', r("$('item').open&&buttons()"), '買東西,聊聊,搭車去打史萊姆,搬動,換顏色'); r("$('item').close()"); }
+    for (const [name, x, y, d] of [['櫃檯前面', 17.5, 24.6, 3], ['櫃檯左邊', 15.5, 23.8, 2], ['櫃檯人員旁邊', 16.2, 22.6, 2], ['櫃檯後面', 18.4, 22.9, 0]]) { r(`go(${x},${y},${d})`); t(name + '的按鈕', r('act()'), '買東西'); r('interact()'); t(name + '打開選單', r("$('npcTalk').open&&npcOpts()"), '買東西,聊聊,搭車去打史萊姆,整理櫃檯,先不用'); r("npcChoose('整理櫃檯')"); t(name + '整理櫃檯能搬能換色', r("$('item').open&&buttons()"), '搬動,換顏色'); r("$('item').close()"); }
     /* 用鍵盤：空白鍵打開，再選第一個 */
-    r('go(17.5,24.6)'); g.writes.length = 0; key('Space'); t('空白鍵打開選單', r("$('item').open")); t('選單能用方向鍵', r("MENUS.includes('item')")); t('第一個是買東西', r("$('itemActs').children[0].textContent+$('itemActs').children[0].className"), '買東西go');
-    r("tap('買東西')"); t('打開櫃檯', r("!$('item').open&&$('shop').open&&$('shopTitle').textContent+tab"), '櫃檯goods'); t('賣七種', r('Object.values(TABS).join()'), '家具,專屬,房間,畫畫,寵物,倉庫,藥水'); t('分頁看得到', r("$('tabs').hidden"), false);
+    r('go(17.5,24.6)'); g.writes.length = 0; key('Space'); t('空白鍵就開口問', r("$('npcTalk').open&&npcTalk.all.every(l=>l.r===STAFF)&&npcHeard().endsWith('要買東西，還是聊聊天？')")); t('選單能用方向鍵', r("MENUS.includes('npcTalk')")); t('第一個是買東西，一開始就停在這裡', r("npcOpts().split(',')[0]+npcTalk.at"), '買東西0');
+    r("tap('買東西')"); t('打開櫃檯', r("!$('npcTalk').open&&$('shop').open&&$('shopTitle').textContent+tab"), '櫃檯goods'); t('賣七種', r('Object.values(TABS).join()'), '家具,專屬,房間,畫畫,寵物,倉庫,藥水'); t('分頁看得到', r("$('tabs').hidden"), false);
     t('走過去、打開都不寫雲端', g.writes.filter(([p]) => !p.startsWith('world/people/')).length, 0);
     r("$('shop').close()"); t('別的地方的商品不賣', r("GOODS.zzz={...GOODS.chair,n:'測試商品',only:'ita'};tab='goods';$('shelf').children=[];stock();JSON.stringify($('shelf').children.map(function f(e){return e.children?e.children.map(f):e})).includes('測試商品')"), false); t('原本的都還在', r("$('shelf').children.filter(e=>e.className==='goods').reduce((n,e)=>n+e.children.length,0)"), r("Object.values(GOODS).filter(q=>!q.own&&!q.only).length-1")); r('delete GOODS.zzz'); }
 
@@ -48,7 +48,7 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
   for (const [name, code] of [['收在倉庫', "put1('reception',{x:16,y:23,gone:true})"], ['放在空地上', "house(10,82,0,WHO.afu);put1('reception',{x:11,y:83})"], ['被家具圍住', `wallIn(${ringed})`]]) {
     const { r, wait } = start(), tag = name + '：'; r(code); t(tag + '櫃檯不能用', r('counterMan().desk'), false); t(tag + '站在玄關走得到的地方', r('good()&&canReach(counterMan().x/T|0,counterMan().y/T|0)&&look[at(counterMan().x/T|0,counterMan().y/T|0)]'), 5);
     t(tag + '地圖指向櫃檯人員', r('Math.abs(counterSpot().x-counterMan().x)<1&&Math.abs(counterSpot().y-counterMan().y)<16'));
-    r('go(counterMan().x/T+.9,counterMan().y/T,1)'); t(tag + '按鈕', r('act()'), '買東西'); r('interact()'); t(tag + '選單', r('buttons()'), '買東西,聊聊,搭車去打史萊姆'); r("layout()"); t(tag + '別人搬東西時選單不會關掉', r("$('item').open"));
+    r('go(counterMan().x/T+.9,counterMan().y/T,1)'); t(tag + '按鈕', r('act()'), '買東西'); r('interact()'); t(tag + '選單', r('npcOpts()'), '買東西,聊聊,搭車去打史萊姆,先不用'); r("layout()"); t(tag + '別人搬東西時選單不會關掉', r("$('npcTalk').open"));
     r("tap('買東西');tryOut('chair',1)"); t(tag + '拿在手上', r('!!C&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '買到了', r("Object.values(W.made).filter(o=>o.k===me&&o.t==='chair').length+' '+money"), `1 ${5000 - r('GOODS.chair.p')}`);
     if (name === '收在倉庫') { r('go(21.5,24.6);takeOut(F.reception)'); t(tag + '拿得出來', r('C&&C.f===F.reception&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '又回到櫃檯', r('counterMan().desk')); }
     if (name === '放在空地上') { r('go(12.5,84.9)'); t(tag + '那張只是家具', r('act()+buttons()').includes('買東西') && r("near.id==='reception'&&!!near.word"), false); } }

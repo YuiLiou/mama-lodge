@@ -22,7 +22,7 @@ const typing=e=>!!e.isComposing||e.keyCode===229||['INPUT','TEXTAREA','SELECT'].
 const isUse=e=>['Space','Enter','NumpadEnter','KeyE'].includes(e.code);
 /* ───────── 用方向鍵選選項 ───────── 只有按鈕的視窗才用，有文字要捲動的視窗維持原樣。
    左右照順序走，上下找隔壁那一排最近的，走到底就繞回另一頭。boxes 是每顆按鈕的位置，回傳要去第幾顆 */
-const MENUS=['item','goHome','boatMenu'];
+const MENUS=['item','goHome'];
 function menuNext(boxes,i,d){const n=boxes.length;if(i<0)return d==='u'||d==='l'?n-1:0;if(d==='l'||d==='r')return(i+(d==='r'?1:n-1))%n;
  const s=d==='d'?1:-1,mid=b=>b.left+b.width/2,a=boxes[i];let best=-1,score=1e9;boxes.forEach((b,j)=>{const y=(b.top-a.top)*s;if(y<a.height/2)return;const q=Math.round(y)*1e3+Math.abs(mid(b)-mid(a));if(q<score){score=q;best=j}});
  return best<0?(s>0?0:n-1):best}

@@ -22,10 +22,9 @@ function dockCall(d){const n=boatCall(d);if(n<0)return toast(boatWait(d));boatNo
 function dockHome(){if(!playing||S.b||S.z||C||landPlan)return;[S.x,S.y]=pierSpot(me);S.tx=S.ty=undefined;S.dir=0;S.walk=0;cam.x=S.x;cam.y=S.y;ui();beat(true);toast('船家划著小艇，把你載回民宿了')}
 /* 這個位置壞掉時，該從哪個碼頭開始：在對岸的陸地就是那邊的，其他都是民宿 */
 const dockFor=(x,y)=>{const x0=x/T|0,y0=y/T|0;return x0<0||y0<0||x0>=MW||y0>=MH||!walk(x0,y0)?0:Math.max(0,DOCK_LAND.findIndex(a=>a.includes(placeAt(x,y))))};
-function dockAsk(d){const n=boatCall(d),come=boatComing(d);if(!d&&(come||n<0))return toast(boatWait());
- $('boatTitle').textContent=DOCKS[d].n;$('boatText').textContent=come?`${come.n}快到了，等一下就能上船。`:n>=0?`這裡現在沒有空船。${BOATS[n].n}停在${DOCKS[BOATS[n].goal||0].n}，可以叫過來。`:'兩艘船都有人在用，現在叫不到。';
- $('boatSights').textContent=BOATS.map((b,i)=>b.crew.length?boatSay(i):'').filter(Boolean).join('　');
- $('boatActs').replaceChildren(...(come||n<0?[]:[itemBtn(`叫${BOATS[n].n}過來`,()=>{$('boatMenu').close();dockCall(d)},'go')]),...(d?[itemBtn('請船家載我回民宿',()=>{$('boatMenu').close();dockHome()},n<0||come?'go':'alt')]:[]),itemBtn('再等一下',()=>$('boatMenu').close()));show('boatMenu')}
+function dockAsk(d){const n=boatCall(d),come=boatComing(d),busy=BOATS.map((b,i)=>b.crew.length?boatSay(i)+'。':'').join('');if(!d&&(come||n<0))return lakeSay('boat',lakeWord('boat')+boatWait()+'。');
+ const text=come?`${come.n}快到了，等一下就能上船。`:n>=0?`這裡現在沒有空船。${BOATS[n].n}停在${DOCKS[BOATS[n].goal||0].n}，要叫過來嗎？`:`兩艘船都有人在用，現在叫不到。${busy}`;
+ lakeAsk('boat',text+(d&&(come||n<0)?'還是要我先載你回民宿？':''),[...(come||n<0?[]:[[`叫${BOATS[n].n}過來`,()=>dockCall(d)]]),...(d?[['請船家載我回民宿',dockHome]]:[]),['再等一下']])}
 
 /* ── 岸上的東西 ── */
 const shoreTimes={};let shoreAt=-9;

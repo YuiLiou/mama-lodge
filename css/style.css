@@ -190,7 +190,6 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #lakeWay span{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:1px 7px;background:#0b1320c4;color:var(--mute);font-size:.85rem;font-weight:700;line-height:1.5;white-space:nowrap}
 #lakeWay .new{color:var(--gold)}#lakeWay i{width:15px;height:12px;background:currentColor;clip-path:polygon(0 36%,50% 36%,50% 0,100% 50%,50% 100%,50% 64%,0 64%)}#lakeWay .here{color:var(--ink)}#lakeWay .here i{display:none}
 #tags span.boat{background:var(--gold);color:var(--dark)}
-#boatMenu button:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}
 @media(max-height:480px){#sight,#sight.low{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:calc(172px + env(safe-area-inset-left));right:calc(246px + env(safe-area-inset-right));transform:none;width:auto;max-width:400px;margin:auto}}
 /* 走到新地區：和景點介紹共用同一個框，這種是大字、不搶畫面的橫幅，幾秒後自己淡掉 */
 #sight.place{width:max-content;max-width:calc(100% - 32px);min-width:210px;padding:7px 30px 9px;border:0;background:linear-gradient(90deg,#0f1a2b00,#0f1a2be8 18%,#0f1a2be8 82%,#0f1a2b00);animation:placeIn var(--stay,2.5s) both}

@@ -48,8 +48,8 @@ async function alone() {
     r('for(const o of herd()){o.x=S.x;o.y=S.y;strike(o,999)}'); t(as + '打不到史萊姆', r('money+Object.keys(wounds).length'), 100);
     r('ready=[0,0,0];casts=0;cast()'); t(as + '不能放招', r('casts'), 0); r('hp=full()/2;globalThis.was=hp;step(30,false)'); t(as + '回血照戶外的速度', r('Math.abs((hp-was)/full()-.04)<.004'));
     /* 離碼頭太遠不能直接下船 */
-    r('BOATS[S.b.n].x=81*T;BOATS[S.b.n].y=49*T;step(2)'); t(as + '湖中央的按鈕', r("$('act').textContent+boatReady()"), '下船false'); r('interact()'); t(as + '跳出選單', r("$('boatMenu').open&&!!S.b"));
-    r("$('boatActs').children[0].onclick()"); t(as + '請船家載回去', r("!S.b&&onPier()&&!$('boatMenu').open"));
+    r('BOATS[S.b.n].x=81*T;BOATS[S.b.n].y=49*T;step(2)'); t(as + '湖中央的按鈕', r("$('act').textContent+boatReady()"), '下船false'); r('interact()'); t(as + '跳出選單', r("$('npcTalk').open&&!!S.b&&npcHeard().includes('離碼頭太遠')"));
+    r("npcChoose('請船家載我回民宿')"); t(as + '請船家載回去', r("!S.b&&onPier()&&!$('npcTalk').open"));
     r('step(30*40,false)'); t(as + '空船自己回來', r('BOATS.every(boatDocked)'));
     r('pier();step();interact();step(2)'); t(as + '靠碼頭可以下船', r("$('act').textContent+boatReady()"), '下船true'); r('interact()'); t(as + '下在碼頭上', r('!S.b&&onPier()&&!block(S.x,S.y)'));
     r('pier();boatBoard(1);S.z=true;deadAt=clock;step(2)'); t(as + '倒下就不在船上', r('!S.b')); r('step(170,false)'); t(as + '在玄關醒來', r('!S.z&&!lakeSpot(S.x,S.y)'));

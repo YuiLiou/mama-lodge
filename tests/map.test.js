@@ -5,7 +5,7 @@ const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
 const { WHO, HEAD, game, net } = require('./net'), Net = net(t);
 /* go 把人放到某一格；dock 是碼頭的代號 */
-const MORE = "globalThis.go=(x,y)=>{S.b=null;S.x=x*T;S.y=y*T;S.tx=S.ty=undefined;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)};globalThis.land=d=>{[S.x,S.y]=pierSpot(me,d);S.b=null;hurtAt=-99};globalThis.moor=(n,d)=>{const b=BOATS[n];[b.x,b.y]=DOCKS[d].berth[n]};globalThis.act=()=>$('act').textContent;globalThis.press1=w=>{const b=$('boatActs').children.find(b=>b.textContent.startsWith(w));b.onclick();return b.textContent};";
+const MORE = "globalThis.go=(x,y)=>{S.b=null;S.x=x*T;S.y=y*T;S.tx=S.ty=undefined;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)};globalThis.land=d=>{[S.x,S.y]=pierSpot(me,d);S.b=null;hurtAt=-99};globalThis.moor=(n,d)=>{const b=BOATS[n];[b.x,b.y]=DOCKS[d].berth[n]};globalThis.act=()=>$('act').textContent;globalThis.press1=w=>npcChoose(w);";
 const start = (k = 'mama', o) => { const g = game(k, o); g.run(MORE); return g; };
 
 const rest = async () => { for (let i = 0; i < 9; i++) await null; }; /* 等上一次存檔做完 */
@@ -54,9 +54,9 @@ async function alone() {
     /* 停留的時間到了，空船自己回民宿 */
     r(`go(${x},${y});step(30*150,false)`); t(name + '兩分半還在', r(`BOATS[0].goal`), d); r('step(30*110,false)'); t(name + '後來自己回民宿', r('BOATS.every(boatDocked)')); t(name + '字條過期就不傳了', r('"f" in self(true)'), false);
     /* 叫船 */
-    r(`land(${d});step(2)`); t(name + '沒有船就是叫船', r('act()'), '叫船'); r('interact()'); t(name + '選單', r("$('boatMenu').open&&$('boatTitle').textContent===DOCKS[" + d + "].n")); t(name + '選項', r("$('boatActs').children.map(b=>b.textContent).join()"), '叫花生號過來,請船家載我回民宿,再等一下');
+    r(`land(${d});step(2)`); t(name + '沒有船就是叫船', r('act()'), '叫船'); r('interact()'); t(name + '選單', r("$('npcTalk').open&&npcTalk.all.every(l=>l.name==='船家')")); t(name + '選項', r("npcOpts()"), '叫花生號過來,請船家載我回民宿,再等一下');
     r("press1('叫花生號');globalThis.at0=clock;while(clock-at0<30&&!(near&&near.boat===0&&BOATS[0].x===DOCKS[" + d + "].berth[0][0]))step(1,false);globalThis.took=clock-at0"); t(name + `船會自己開過來（${r('took').toFixed(1)} 秒）`, r('took>1&&took<12')); r('interact()'); t(name + '上得了船', r('!!S.b&&BOATS[0].crew[0]===me')); r("boatOff('')"); 
-    r("step(300,false);dockAsk(" + d + ");"); t(name + '船在旁邊還是能請船家載', r("$('boatActs').children.some(b=>b.textContent==='請船家載我回民宿')")); r("press1('請船家');step(2,false)"); t(name + '請船家載回民宿', r('onPier()&&dockHere()===0&&!S.b')); t(name + '那艘空船叫得回來', r('act()'), '坐船');
+    r("step(300,false);dockAsk(" + d + ");"); t(name + '船在旁邊還是能請船家載', r("npcOpts().includes('請船家載我回民宿')")); r("press1('請船家');step(2,false)"); t(name + '請船家載回民宿', r('onPier()&&dockHere()===0&&!S.b')); t(name + '那艘空船叫得回來', r('act()'), '坐船');
   }
   /* 奇怪的位置：在湖上、在樹林裡、在水裡，都回到碼頭；空地上被牆蓋住就到那邊的碼頭 */
   for (const [what, x, y, land, d] of [['湖中央', 1300, 780, {}, 0], ['對岸的樹林', 1960, 1500, {}, 0], ['地圖角落', 2240, 1856, {}, 0], ['湖景空地的牆裡', 118 * 16 + 8, 30 * 16 + 8, { '118_30': { x: 118, y: 30, t: 10, by: '@阿甫', at: 1 } }, 2]]) {
@@ -81,7 +81,7 @@ async function together() {
   w.add('alu').run(MORE); await w.tick(1); t('剛進來的人看到船停在伊達邵', w.on('alu', MOOR), '2:true,0:true');
   /* 岸上還有人，民宿的人不能把船叫走，只叫得到另一艘 */
   t('岸上有人就叫不走', w.on('gage', 'land(0);boatCall(1)'), 1); w.on('gage', 'land(1);step();dockCall(1)'); await w.tick(9); t('叫來的是烏雲號', w.same('叫船後', MOOR), '2:true,1:true'); w.close2('叫來的船位置一樣', 1);
-  t('兩艘都叫不到時說得出原因', w.on('alu', "land(3);step();dockAsk(3);$('boatActs').children.map(b=>b.textContent).join()+$('boatText').textContent"), '請船家載我回民宿,再等一下兩艘船都有人在用，現在叫不到。'); w.on('alu', "press1('請船家')");
+  t('兩艘都叫不到時說得出原因', w.on('alu', "land(3);step();dockAsk(3);npcOpts()+npcHeard().includes('兩艘船都有人在用，現在叫不到。')"), '請船家載我回民宿,再等一下true'); w.on('alu', "press1('請船家')");
   /* 一起回來 */
   w.on('afu', 'land(2);boatBoard(0)'); await w.tick(.6); w.on('mama', 'land(2);boatBoard(0)'); await w.tick(1); t('換人開回去', w.same('回程', CREW), 'afu+mama,'); w.on('afu', 'moor(0,0)'); await w.tick(1); w.on('afu', 'interact()'); w.on('mama', 'interact()'); await w.tick(8); t('回到民宿碼頭', w.see("['mama','afu'].every(k=>placeOf(WHO[k])==='pier')").every(Boolean)); t('船也停在民宿', w.same('回程的船', MOOR), '0:true,1:true');
   /* 岸上斷線、關網頁：人留在那裡，回來也在那裡 */

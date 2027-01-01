@@ -88,7 +88,8 @@ grep -n "partyNow" docs/shared.md
 | `partyOf(id)` | social/party.js | 這則頻道訊息是不是派對：是就回傳端了哪些食物，不是就回傳 `null` |
 | `skyStage` | core/sky.js | 只把自己畫面的天空固定成某個時段和天氣，`null` 是照平常的時間 |
 | `npcSay([[角色,名字,一段話],…],done)` | social/npc-talk.js | 畫面下方的對話框，一次說一句，按空白鍵或點畫面才換下一句。角色填 `null` 是旁白，填 `STAFF` 是櫃檯人員；`done` 全部聽完才執行，中途按 Esc 離開不會 |
-| `npcAsk([[角色,名字,一段話],…],[[選項,做什麼],…])`、`NPC_FACE` | social/npc-talk.js | 說完出現選項的對話，像 RPG。一開始停在最後一個選項，把「先不要」放最後。新的 NPC 在 `NPC_FACE` 加頭像函式 |
+| `lakeWord(誰)`、`lakeAsk(誰,正事,選項)`、`LAKE_FOLK` | lake/lake-life.js | 湖邊的人開口的第一句（看天氣和時段，剛說過就不再寒暄）、先寒暄再問、船家和老闆的名字與頭像 |
+| `npcAsk([[角色,名字,一段話],…],[[選項,做什麼],…])`、`NPC_FACE` | social/npc-talk.js | 說完出現選項的對話，像 RPG。一開始停在最後一個選項，把「先不要」放最後；選錯也沒關係的（打開商店）第三個參數填 0，就停在第一個。新的 NPC 在 `NPC_FACE` 加頭像函式 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |

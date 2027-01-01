@@ -45,6 +45,8 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
   if (!live) vm.runInContext('{let s=' + (20271231 + seed) + ';Math.random=()=>(s=s*16807%2147483647)/2147483647;let t=Date.UTC(2026,11,31,12)+' + seed * 36e5 + ';Date.now=()=>t;globalThis.pass=ms=>{t+=ms}}', ctx);
   for (const { f, code } of sources) vm.runInContext(cloud ? code.replace(/^const CLOUD=.*$/m, `const CLOUD={db:'${cloud}',key:'x'};`) : code, ctx, { filename: f });
   if (!live) vm.runInContext(`put=async(p,v)=>record(p,v);patchAt=async(p,m)=>{for(const k in m)record((p?p+'/':'')+k,m[k])};
+    /* NPC 的對話框：npcHeard 整段說了什麼、npcOpts 一直按到出現選項、npcChoose 選一個（開頭對就算） */
+    globalThis.npcHeard=()=>npcTalk?npcTalk.all.map(l=>l.text).join(''):'';globalThis.npcOpts=()=>{for(let i=0;i<40&&npcTalk&&!npcTalk.asked;i++)$('npcTalk').onclick();return npcTalk?$('npcActs').children.map(b=>b.textContent).join():''};globalThis.npcChoose=s=>{npcOpts();const b=npcTalk&&$('npcActs').children.find(b=>b.textContent.startsWith(s));if(!b)throw Error('沒有選項：'+s);b.onclick()};
     var WX=WILD.x*T,WY=WILD.y*T; /* 史萊姆荒地是以前的院子往東、往南搬過去的：S.x=336+WX;S.y=560+WY */
     var WHO={},LVL={},newcomer=false,farmer=false; /* farmer 是 true 時，從農會的第一個任務開始；平常當成都做完了、有自己的田 */ /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
     if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
