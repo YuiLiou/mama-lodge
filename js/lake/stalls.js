@@ -69,7 +69,7 @@ async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return 
  toast((q.need?`${q.n}煮好了。`:`買到${q.n}，花 ${q.p} 枚。`)+eatFood(id));return true}
 /* 真的吃下去：記一筆、補血、說話、讓別人看到。回傳接在提示後面的話。line 是第幾句，不填就輪流；2 以上是派對的台詞（social/party.js） */
 function eatFood(id,line=-1){const q=FOODS[id];ateAt=clock;if(sightHide)sightHide=clock;for(const d of['stall','giftBox'])if($(d).open)$(d).close(); /* 關掉視窗才看得到自己在吃 */
- const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});
+ const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});if(id==='egg'&&!was.egg)tripDone();
  let n=Object.keys(FOODS).reduce((s,i)=>s+(FOODS[i].kind===q.kind?mine[i]|0:0),0);if(id==='egg'){n=(store.get().eggs|0)+1;store.set({eggs:n})}
  if(Math.ceil(hp)<full())fx.push({text:'血補滿了',color:'#9ff0a0',x:S.x,y:S.y-54,vy:-10,life:1.4});hp=full();
  const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}

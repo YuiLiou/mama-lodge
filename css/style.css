@@ -312,3 +312,11 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .farmCard{display:grid;gap:10px;margin:14px 0}.farmCard:empty{display:none}.farmCard p{margin:0}.farmCard small{color:var(--mute);line-height:1.4}.farmStock{display:flex;flex-wrap:wrap;gap:4px 16px}.farmStock span{display:flex;align-items:center;gap:6px}
 .farmPick{display:flex;flex:1 1 100%;align-items:center;gap:12px;min-height:56px;text-align:left}.farmPick small{display:block;color:var(--mute);font-weight:400}.farmPick canvas{flex:none;width:32px;height:44px}
 .guests{display:grid;gap:8px;max-height:min(260px,36dvh);margin:0;padding:0;overflow:auto;overscroll-behavior:contain;list-style:none}.guests:empty{display:none}.guests li{display:flex;align-items:center;gap:10px;padding:8px;background:#1b2c42}.guests img{flex:none;width:36px;height:36px}.guests div{flex:1;min-width:0;overflow-wrap:anywhere}.guests span{display:block}.stamp{flex:none;padding:2px 5px;border:2px solid #e0685f;color:#ff9d97;font-style:normal;font-size:.85rem;font-weight:700;transform:rotate(-7deg)}
+/* 登入畫面上方的湖景（lake/arrive.js）：往下慢慢融進背景，字的後面壓暗一點。跟著內容一起捲 */
+#doorLake{position:absolute;top:0;left:0;width:100%;height:300px;pointer-events:none;-webkit-mask-image:linear-gradient(#000 45%,#0000);mask-image:linear-gradient(#000 45%,#0000)}
+#join>form,#join>p{position:relative}.doorPlace{margin:84px 0 0;font-weight:700;letter-spacing:.3em;margin-right:-.3em;color:#fff}
+.doorPlace,#join h1,#join .lead,.guideLink a,#join .ask,#join .askHint{text-shadow:0 0 6px #0b1320,0 0 12px #0b1320,0 2px 2px #0b1320}
+#sight.place.long b{font-size:1.5rem;letter-spacing:.06em;margin-right:-.06em}#sight.place.arrive{top:auto;bottom:20%}
+#form:has(#signIn[hidden]) .doorPlace{margin-top:0}#form:has(#signIn[hidden]) .lead{display:none}#join:has(#signIn[hidden]) #doorLake{height:200px}
+@media(max-height:700px){.doorPlace{margin-top:20px}#doorLake{height:220px}}
+@media(max-height:480px){.doorPlace{margin-top:0;font-size:.9rem}#doorLake{height:130px}#sight.place.arrive{bottom:calc(10px + env(safe-area-inset-bottom))}#sight.place.long b{font-size:1.3rem}}

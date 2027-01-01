@@ -58,8 +58,8 @@
 <dialog id="party" aria-labelledby="partyTitle"><header><h2 id="partyTitle"></h2><button class="alt" id="partyShut" type="button" data-close>關閉</button></header><p class="hint" id="partyText"></p><p id="partyNote" role="status"></p><div id="partyFood"></div><h3 id="partyWho"></h3><div id="partyFolk"></div><div class="row" id="partyActs"></div></dialog>
 <dialog id="npcTalk" aria-labelledby="npcName"><div class="npcBox"><img id="npcFace" class="px" alt=""><div><b id="npcName"></b><p aria-live="polite"><span id="npcText"></span><span id="npcRest"></span></p></div><button id="npcNext" type="button">▼</button><div id="npcActs" hidden></div></div></dialog>
 
-<div id="join"><p id="wait">載入中</p><form id="form" hidden novalidate>
- <h1>一起改造民宿</h1><p class="lead">打史萊姆賺錢，買家具、換地板、畫畫，大家住同一間。</p>
+<div id="join"><canvas id="doorLake" class="px" width="188" height="120" aria-hidden="true"></canvas><p id="wait">載入中</p><form id="form" hidden novalidate>
+ <p class="doorPlace">日月潭</p><h1>一起改造民宿</h1><p class="lead">住在日月潭邊，種田、遊湖、打史萊姆，和朋友把老民宿改成喜歡的樣子。</p>
  <p class="guideLink"><a href="guide.html">先看角色、職業和招式介紹</a></p>
  <section id="signIn" aria-labelledby="ask"><h2 class="ask" id="ask">登入</h2><p class="hint askHint">第一次來也填這裡，帳號和密碼自己取就好。</p>
   <div class="fields"><label>房間密碼<input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="codeHint"><span class="hint" id="codeHint">大家共用的那一組，問找你來玩的人</span></label>
@@ -124,6 +124,8 @@
 <script src="js/lake/lake-life.js?v=d5d902e9"></script>
 <script src="js/lake/snacks.js?v=128e4571"></script>
 <script src="js/lake/cafe.js?v=792ceefa"></script>
+<script src="js/lake/arrive.js?v=0"></script>
+<script src="js/lake/trip.js?v=0"></script>
 <script src="js/farm/truck.js?v=d7f0cbc1"></script>
 <script src="js/farm/farm-lines.js?v=74de90e0"></script>
 <script src="js/farm/crops.js?v=7ec1defa"></script>

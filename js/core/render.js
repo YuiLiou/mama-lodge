@@ -30,4 +30,4 @@ function render(){
  for(const k in P){const p=P[k],on=here(k);tag(k,p.x-cx,boatHead(k)-cy-(on?31:20),k===me?dozing()?'me doze':'me':on?'':'off',`${tagName(k)}${tagName(k).endsWith('）')?'':' '}Lv.${levelOf(k)}`+(on&&p.z?' 被打死了':'')+(k===me&&dozing()?' 發呆中':'')+(wandering(k)?' 閒晃中':'')+(!on&&nearWho()===k&&p.at?`，${ago(p.at)}離開`:'')+(on&&p.c&&F[p.c]?` 正在搬${F[p.c].n}`:''))}
  lakeTags(cx,cy);counterTag(cx,cy);petTag(cx,cy);spreadTags();plateTags(cx,cy);bubbles(cx,cy)}
 /* 先排好下一格再更新：某一格出錯時，遊戲才不會整個停住 */
-let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}}
+let last=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(S){update(dt);render()}else doorLake(dt)}

@@ -11,7 +11,7 @@ function update(dt){
  clock+=dt;const s=S;
  for(const k in P){if(k===me)continue;const p=P[k],dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>.5){const v=Math.min(d,Math.max(p.v,20)*dt);p.x+=dx*v/d;p.y+=dy*v/d;p.walk+=dt*8}else p.walk=0}
  if(!playing)return;
- let mx=0,my=0;if(!C&&!S.z&&!open()){mx=(keys.has('r')?1:0)-(keys.has('l')?1:0)+joy.x;my=(keys.has('d')?1:0)-(keys.has('u')?1:0)+joy.y}
+ let mx=0,my=0;if(!C&&!S.z&&!open()&&!arrive){mx=(keys.has('r')?1:0)-(keys.has('l')?1:0)+joy.x;my=(keys.has('d')?1:0)-(keys.has('u')?1:0)+joy.y}
  const auto=wanderTick(dt);if(auto)[mx,my]=auto; /* 閒晃（social/wander.js）：角色自己走 */
  const m=Math.hypot(mx,my);
  if(boatTick(dt,mx,my))s.walk=0;
@@ -36,5 +36,6 @@ function update(dt){
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
  else{const o=S.b?BOATS[S.b.n]:s,tx=C?(C.x+C.f.w/2)*T:o.x,ty=C?(C.y+C.f.d/2)*T+20:o.y;cam.x+=(tx-cam.x)*Math.min(1,dt*(C?5:10));cam.y+=(ty-cam.y)*Math.min(1,dt*(C?5:10))}
+ arriveCam(dt); /* 新帳號第一次進門先看湖（lake/arrive.js） */
  petTick(dt);landTick(dt);lines();fight(dt);magic(dt);pointTick();partyTick();npcTick(dt);farmTick(dt);tourTick(dt);skyTick();beat()}
 setInterval(()=>{if(playing)settle();roll()},3000);
