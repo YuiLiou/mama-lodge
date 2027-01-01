@@ -13,11 +13,11 @@ const truckNo=()=>S.z?'你倒下了，醒來再搭車':S.b?'先靠岸，下船�
 const TRUCK_SAY={camp:'到荒地入口了，往南走就有史萊姆',farm:'回到農村了，大門就在旁邊'};
 function truckGo(id){if(!playing)return false;const no=truckNo();if(no){toast(no);return false}
  endSpells(me);soon.length=0;held=false;near=null;const p=truckSpot(id);S.x=p.x+(whoNo(me)%5-2)*9;S.y=p.y; /* 一起搭車的人不要疊在一起 */S.tx=S.ty=undefined;S.dir=0;S.walk=0;cam.x=S.x;cam.y=S.y;ui();beat(true);toast(TRUCK_SAY[id]);return true}
-/* 上車前先說清楚會到哪裡，按「是」才出發（專案主人要求的）。車子、櫃檯、大地圖都走這裡；選單開著時被打到，truckGo 會再檢查一次。
-   一開始停在「先不要」，連按空白鍵才不會直接被載走 */
-const TRUCK_ASK={camp:['搭小貨車去打史萊姆','會把你傳送到「荒地入口」，在湖對岸的伊達邵南邊。入口很安全，再往南走就有史萊姆。要回來時，搭入口旁邊的小貨車。'],farm:['搭小貨車回農村','會把你傳送回「農村」，就在民宿大門外面，農會和田都在旁邊。']};
-function truckAsk(id){if(!playing)return;const no=truckNo();if(no)return toast(no);const[n,text]=TRUCK_ASK[id];
- itemPage({n,c:null},`${text}要出發嗎？`,[],[itemBtn('是，出發',()=>{$('item').close();truckGo(id)},'go')],'先不要');itemNow=null;$('itemClose').className='alt';$('itemClose').focus()}
+/* 上車前由司機問，說清楚會到哪裡，選「出發」才走（專案主人要求的）。車子、櫃檯、大地圖都走這裡；說到一半被打到，truckGo 會再檢查一次 */
+const DRIVER='~driver',TRUCK_ASK={ /* 最後一句要寫到哪裡，因為選項會和它一起出現 */camp:'要去打史萊姆啊？入口很安全，再往南走才有史萊姆，要回來就到入口找我。我載你到湖對岸的「荒地入口」，要出發嗎？',farm:'辛苦了。我載你回民宿大門外的「農村」，要出發嗎？'};
+let driverShot='';
+const driverFace=()=>{if(!driverShot){const[e,g]=mk(20,20),r=rect(g);r(5,5,10,11,INK);r(6,6,8,9,'#f0c39a');r(7,9,1,2,INK);r(12,9,1,2,INK);r(6,11,1,1,'#e89a86');r(13,11,1,1,'#e89a86');r(8,12,4,1,'#a9573f');r(5,2,10,5,INK);r(6,3,8,3,'#e8c873');r(6,5,8,1,'#c9573f');r(1,6,18,2,INK);r(2,6,16,1,'#f3dc96');r(3,15,14,5,INK);r(4,16,12,4,'#4b7fa8');r(8,15,4,2,'#fbf0d2');driverShot=e.toDataURL()}return driverShot};
+function truckAsk(id){if(!playing)return;const no=truckNo();if(no)return toast(no);npcAsk([[DRIVER,'小貨車司機',TRUCK_ASK[id]]],[['出發',()=>truckGo(id)],['先不要']])}
 /* 要去打史萊姆該往哪裡走：已經在小街那邊就直接走過去，在農村和民宿就是小貨車 */
 const truckWay=()=>['wild','camp','ita','lot3'].includes(placeOf(me))?{x:(WILD.x+21)*T,y:(WILD.y+35)*T+8}:truckSpot('farm');
 /* 目的地在湖的這一邊、人在小街或荒地時，先帶去搭車回來 */

@@ -1,13 +1,16 @@
 'use strict';
 /* ───────── 作物 ─────────
    n 名稱、gives 收成後是哪一種材料、min 幾分鐘長好、get 一壟收幾份、q 做完幾個任務才能種。
+   第一批（first 開頭）是任務專用的，幾分鐘就熟，新玩家才不用等：做完 till 個任務、或手上已經有 need 份，就不再給。
    代號會寫進 farms 的 b 和每一壟的 c，上線後不能改。雲端規則只檢查格式，加新作物不用重貼規則 */
 const CROPS={
- firstrice:{n:'第一批稻米',gives:'rice',min:3,get:4,q:2},
+ firstrice:{n:'第一批稻米',gives:'rice',min:3,get:4,q:2,till:5,need:2},
  greens:{n:'青菜',gives:'greens',min:30,get:4,q:5},
  rice:{n:'稻米',gives:'rice',min:240,get:6,q:5},
  yam:{n:'地瓜',gives:'yam',min:480,get:8,q:6},
- millet:{n:'小米',gives:'millet',min:1200,get:10,q:7}
+ millet:{n:'小米',gives:'millet',min:1200,get:10,q:7},
+ firstgreens:{n:'第一批青菜',gives:'greens',min:2,get:4,q:5,till:7,need:4},
+ firstyam:{n:'第一批地瓜',gives:'yam',min:3,get:4,q:6,till:7,need:4}
 };
 const CROP_MOST=99,CROP_WET=.1,CROP_WETS=3; /* 每種最多存幾份、澆一次快多少、一壟最多算幾次 */
 const cropOk=c=>typeof c==='string'&&Object.hasOwn(CROPS,c);
@@ -15,7 +18,7 @@ const needText=need=>Object.entries(need).map(([c,n])=>`${CROPS[c].n} ${n} 份`)
 
 /* ── 圖 ── 一格一株，四個階段：發芽、長葉、長高、熟了。底部對齊格子的下緣 */
 const cropPics={};
-function cropPic(c,s){if(c==='firstrice')c='rice';return cropPics[c+s]??=(()=>{const[e,g]=mk(16,22),r=rect(g),D='#2f6b3c',M='#4f9a4e',L='#8fd06a';
+function cropPic(c,s){c=CROPS[c].gives;return cropPics[c+s]??=(()=>{const[e,g]=mk(16,22),r=rect(g),D='#2f6b3c',M='#4f9a4e',L='#8fd06a';
  if(s===0){for(const x of[4,10]){r(x,17,2,4,D);r(x-2,15,3,2,M);r(x+1,14,3,2,L)}return e}
  if(c==='rice'){const h=[0,7,12,14][s],k=s===3?'#c9a23a':D,l=s===3?'#f0cf62':s===2?M:L;
   for(const x of[2,5,8,11,13]){r(x,21-h+(x%3),1,h-x%3,k);r(x+1,22-h+(x%2),1,h-2,l)}

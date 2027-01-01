@@ -50,8 +50,9 @@ async function fieldClaim(){if(fieldOf(me)>=0)return fieldOf(me);if(farmBusy)ret
  return-1}
 
 /* ───────── 每一壟做什麼 ───────── */
-const canSow=c=>{const{q,b}=farmOf(me);return c==='firstrice'?q>=2&&q<5&&b.rice<2&&[0,1,2].every(i=>!rowOf(me,i)):q>=CROPS[c].q};
-const sowList=()=>Object.keys(CROPS).filter(canSow);
+const canSow=c=>{const{q,b}=farmOf(me),o=CROPS[c];return q>=o.q&&(!o.till||q<o.till&&b[o.gives]<o.need&&[0,1,2].every(i=>obj(rowOf(me,i)).c!==c))};
+/* 第一批的排前面，這時候同一種慢的先不列，免得選錯 */
+const sowList=()=>{const a=Object.keys(CROPS).filter(canSow),first=a.filter(c=>CROPS[c].till);return[...first,...a.filter(c=>!CROPS[c].till&&!first.some(f=>CROPS[f].gives===c))]};
 async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false;const first=farmOf(me).q===2;
  if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...(first?{[mine4('q')]:3}:{})}))return false;
  farmPuff(me,i,'#8a6a48');if(first)questDone(2);else toast(`種下${CROPS[c].n}，${leftText(CROPS[c].min*6e4)}後可以收`);return true}
