@@ -14,6 +14,7 @@
     "rules11": { ".read": true },
     "rules12": { ".read": true },
     "rules13": { ".read": true },
+    "rules14": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists()",
@@ -261,7 +262,7 @@
           "n": { ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)" },
           "by": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
           "at": { ".validate": "newData.val() === now && (!data.exists() || now > data.val() + (data.parent().child('w').exists() ? data.parent().child('w').val() * 1000 - 5000 : 35000))" },
-          "t": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10 && newData.val() % 1 === 0" },
+          "t": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.val() % 1 === 0" },
           "w": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 39" },
           "$other": { ".validate": false }
         }
@@ -280,8 +281,8 @@
       "gifts": {
         "$to": {
           "$id": {
-            ".write": "auth !== null && root.child('members/' + auth.uid).exists() && (newData.exists() ? (!data.exists() && $to !== root.child('members/' + auth.uid + '/k').val() && root.child('world/names/' + $to).exists()) : (data.exists() && $to === root.child('members/' + auth.uid + '/k').val()))",
-            ".validate": "$id.matches(/^g1?[0-9]$/) && newData.hasChildren(['t', 'k', 'at'])",
+            ".write": "auth !== null && root.child('members/' + auth.uid).exists() && (newData.exists() ? (!data.exists() && $id.beginsWith('p') === ($to === root.child('members/' + auth.uid + '/k').val()) && root.child('world/names/' + $to).exists()) : (data.exists() && $to === root.child('members/' + auth.uid + '/k').val()))",
+            ".validate": "$id.matches(/^[gp]1?[0-9]$/) && newData.hasChildren(['t', 'k', 'at'])",
             "t": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length <= 12" },
             "k": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
             "at": { ".validate": "newData.val() === now" },

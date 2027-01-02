@@ -55,18 +55,18 @@ const yard = (o = {}) => { const g = load(), r = c => g.run(c);
   const old = "((i,n)=>{const v=chance(i*31+5,n);return v<.03?'gold':v<.38?'blue':'green'})";
   t('第 0 階和以前完全一樣', r(`(()=>{for(let i=0;i<12;i++)for(let n=0;n<500;n++)if(nameOfSort(slimeKind(i,n,0))!==${old}(i,n))return i+'_'+n;return'ok'})()`), 'ok');
   r('fell2()'); t('沒有 t 的舊資料', r('kinds()'), r(`HOMES.map((_,i)=>${old}(i,1)).join()`)); const plain = r('kinds()');
-  for (const bad of ['0', '11', "'1'", 'null', '{}', '1.5']) { r(`fell2(${bad})`); t(`t 是 ${bad} 就當成第 0 階`, r('kinds()'), plain); }
+  for (const bad of ['0', '11', '16', '21', '-1', "'1'", 'null', '{}', '1.5']) { r(`fell2(${bad})`); t(`t 是 ${bad} 就當成第 0 階`, r('kinds()'), plain); }
   const count = tier => JSON.parse(r(`(()=>{const c={};let most=0;for(let n=1;n<=2000;n++){let s=0;for(let i=0;i<12;i++){const q=slimeKind(i,n,${tier}),k=nameOfSort(q);c[k]=(c[k]||0)+1/24000;if(q.lv){s++;if(i%2)c.odd=1}else if(k!==${old}(i,n))c.other=1}most=Math.max(most,s)}return JSON.stringify({...c,most})})()`));
   const one = count(1), two = count(2);
   t('第 1 階：長角四分之一', Math.abs(one.horn - 1 / 4) < .01); t('第 1 階沒有岩漿', one.lava || 0, 0);
   t('第 2 階：長角、魔物兔、岩漿各約一成半', [two.horn - .15, two.hare - .15, two.lava - .125].every(d => Math.abs(d) < .01)); t('第 1 階沒有魔物兔和小惡魔', (one.hare || 0) + (one.imp || 0), 0);
-  t('小惡魔：那一隻每次重生有兩成', Math.abs(two.imp * 12 - .2) < .03);
+  t('沒有寫上去就不會有小惡魔', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some(q => count(q).imp), false);
   for (const [name, c] of [['第 1 階', one], ['第 2 階', two]]) { t(name + '同時最多 6 隻強的，至少一半是原本的', c.most, 6); t(name + '單數號不會變強', c.odd || 0, 0); t(name + '沒變強的和原本同一種', c.other || 0, 0); }
   /* 第 3–5 階：留一半給新手；第 6–10 階：每個人都 10 級以上，留 3 隻 */
   for (const [tier, top] of [[3, 'ice'], [4, 'bolt'], [5, 'dark']]) { const a = count(tier), b = count(tier + 5); t(`第 ${tier} 階同時最多 6 隻強的，單數號不變`, a.most + '_' + (a.odd || 0) + '_' + (a.other || 0), '6_0_0'); t(`第 ${tier} 階最強的是 ${top}`, Object.keys(SORTS).filter(k => a[k]).at(-1), top); t(`第 ${tier + 5} 階最多 9 隻，沒變強的和原本同一種`, b.most + '_' + (b.other || 0), '9_0'); t(`第 ${tier + 5} 階 ${top} 比較多`, b[top] > a[top] * 1.3); }
   t('大家都 10 級以上，1、5、9 號還是原本的', r('[6,7,8,9,10].every(q=>{for(let n=1;n<=500;n++)for(const i of[1,5,9])if(slimeKind(i,n,q).lv)return false;return true})'));
-  t('小惡魔只會是 6 號，所以同時最多一隻', r('[2,3,4,5,7,8,9,10].every(q=>{let had=false;for(let n=1;n<=500;n++)for(let i=0;i<12;i++)if(slimeKind(i,n,q).boss){if(i!==6)return false;had=true}return had})'));
-  t('小惡魔跟著階數變強，血量傳得出去', r("IMPS.length===4&&IMPS.every((q,i)=>q.boss&&q.n==='小惡魔'&&q.img===SORT.imp.img&&q.hp<=1295&&(!i||['hp','bite','pay','xp'].every(f=>q[f]>IMPS[i-1][f])))")); t('第 7 階和第 2 階是同一種小惡魔', r('(()=>{for(let n=1;;n++){const q=slimeKind(6,n,7);if(q.boss)return q===IMPS[0]&&slimeKind(6,n,10)===IMPS[3]}})()'));
+  t('t 超過 10 就是小惡魔，哪一號都可以', r('[12,13,14,15,17,18,19,20].every(q=>HOMES.every((_,i)=>slimeKind(i,3,q)===IMPS[(q-10)%5===0?3:(q-10)%5-2]))'));
+  t('小惡魔跟著階數變強，血量傳得出去', r("IMPS.length===4&&IMPS.every((q,i)=>q.boss&&q.n==='小惡魔'&&q.img===SORT.imp.img&&q.hp<=1295&&(!i||['hp','bite','pay','xp'].every(f=>q[f]>IMPS[i-1][f])))")); t('第 17 階和第 12 階是同一種小惡魔', r('slimeKind(6,1,17)===slimeKind(6,1,12)'));
   t('小惡魔的血、獎勵都比同時出現的史萊姆多', r("['lava','ice','bolt','dark'].every((k,i)=>IMPS[i].hp>SORT[k].hp&&IMPS[i].pay>SORT[k].pay*3&&IMPS[i].xp>SORT[k].xp*3)")); t('魔物兔撲得比較遠', r('SORT.hare.far>40&&SORT.hare.lv===10&&SORT.imp.lv===10'));
   t('一種比一種強', r("['horn','lava','ice','bolt','dark'].every((k,i,a)=>!i||['lv','hp','bite','pay','xp'].every(q=>SORT[k][q]>SORT[a[i-1]][q])&&SORT[k].img.width>=SORT[a[i-1]].img.width&&SORT[k].img.height>SORT[a[i-1]].img.height)")); t('綠色最弱，重生最快', r("Object.keys(SORT).every(k=>k==='green'||SORT[k].hp>SORT.green.hp*2&&SORT[k].bite>SORT.green.bite*2&&!SORT[k].quick)"));
   t('越強的血越多、咬越痛、經驗越多', r('SORT.blue.hp<SORT.horn.hp&&SORT.horn.hp<SORT.lava.hp&&SORT.blue.bite<SORT.horn.bite&&SORT.horn.bite<SORT.lava.bite&&SORT.blue.xp<SORT.horn.xp&&SORT.horn.xp<SORT.lava.xp'));
@@ -75,7 +75,7 @@ const yard = (o = {}) => { const g = load(), r = c => g.run(c);
   r("fell2()"); const was = r('kinds()'); r("lv('@朋友','afu',15);pal(300+WX,600+WY);step(60,false)"); t('走進荒地時現有的史萊姆不變', r('kinds()'), was); }
 
 /* ── 等級不夠的人 ── n 要挑一個第 2 階時真的有這一種的 */
-const TIER = { horn: 2, lava: 2, hare: 2, imp: 2, ice: 3, bolt: 4, dark: 5 }, FIND = kind => `(()=>{for(let n=1;;n++)for(let i=0;i<12;i+=2)if(nameOfSort(slimeKind(i,n,${TIER[kind]}))==='${kind}')return[i,n]})()`;
+const TIER = { horn: 2, lava: 2, hare: 2, imp: 12, ice: 3, bolt: 4, dark: 5 }, FIND = kind => `(()=>{for(let n=1;;n++)for(let i=0;i<12;i+=2)if(nameOfSort(slimeKind(i,n,${TIER[kind]}))==='${kind}')return[i,n]})()`;
 /* 只留一隻，人站在牠旁邊 30 點，看 sec 秒內牠有沒有咬到人。hit 是先打牠一下 */
 const meet = (kind, lv, hit, sec = 9) => { const { r } = yard({ lv }); r(`{const[i,n]=${FIND(kind)};globalThis.I=i;fell2(${TIER[kind]},REST+1000,n)}for(let i=0;i<12;i++)if(i!==I)W.slimes['s'+i].at=stime();
     globalThis.nips=[];hurt=o=>{safe=clock+.8;nips.push(o.sort.bite)};{const o=slime(I);S.x=o.x+30;S.y=o.y;safe=0;${hit ? 'strike(o,1)' : ''}}
@@ -118,7 +118,7 @@ for (const kind of ['green', 'blue']) t(`1 級：${kind} 和以前一樣會撲�
   q = near('blue', 3, 'strike(slime(I),999);globalThis.fall=()=>patch("slimes/s"+I,{...W.slimes["s"+I],at:stime()})'); t('自己打倒的，雲端傳回來不會再分一次', q.xp, 4);
   t('發呆沒有', near('blue', 3, 'stirredAt=clock-DOZE').xp, 0); t('倒下沒有', near('blue', 3, 'S.z=true').xp, 0); t('在船上沒有', near('blue', 3, 'S.b={n:0,t:1}').xp, 0);
   t('在荒地入口沒有', near('blue', 3, 'S.y=YARD*T+WY-8;path[I].stuck=[S.x,S.y+20];path[I].till=clock+9').xp, 0); t('同樣的距離，在荒地裡就有', near('blue', 3, 'S.y=YARD*T+WY+8;path[I].stuck=[S.x,S.y+20];path[I].till=clock+9').xp, 2);
-  t('滿級不再累積', near('blue', 3, '', 50).xp, 0); t('差 1 就滿級，只加 1', near('blue', 3, "W.levels['@阿明_lulu'].x=24499;globalThis.x0=24499").xp, 1);
+  t('滿級不再累積', near('blue', 3, '', 50).xp, 0); t('差 1 就滿級，只加 1', near('blue', 3, "W.farms[me].b={farmlv:5};W.levels['@阿明_lulu'].x=24499;globalThis.x0=24499").xp, 1);
   t('一次收到整包資料（登入、重新連線）不算', near('blue', 3, "patch('/',JSON.parse(JSON.stringify({...W,slimes:{...W.slimes,['s'+I]:{n:W.slimes['s'+I].n+1,by:'@朋友',at:stime()}}})));fall=()=>{}").xp, 0);
   t('看的是被打倒的那一種，不是重生後的', (() => { const { r } = near('lava', 3); return r('path[I].sort===SORT.lava'); })()); }
 
@@ -180,7 +180,17 @@ class Yard extends Net {
   console.log(`更強的史萊姆 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;
 })();
 
+/* 小惡魔什麼時候出現：每輪換位置、每輪最多一次、人越多越容易，每支手機看到的一樣 */
+{ const { g, r } = yard({ lv: 12 }); r("globalThis.crowdOf=n=>{for(let i=0;i<20;i++)delete P['@客'+i];for(let i=1;i<n;i++)P['@客'+i]={...P[me],r:'afu',on:true,at:srv()+9e9};for(let i=1;i<n;i++)W.levels[levelKey('@客'+i,'afu')]={x:xpFor(11),a:0,b:0,c:0}};globalThis.setNow=ms=>pass(ms-stime());globalThis.K0=Math.ceil(stime()/IMP.every)+1;");
+  /* 直接算很多輪：每一輪把 12 個位置都打倒幾次，記下誰變成小惡魔 */
+  r("globalThis.rounds=(n,many=400)=>{crowdOf(n);W.slimes={};const all=[];let most=0;K0=Math.ceil(stime()/IMP.every)+1;for(let k=K0;k<K0+many;k++)for(const sec of[5,20,50,70,95,130,170]){const NOWS=k*IMP.every+sec*1000;setNow(NOWS);for(let i=0;i<12;i++){const b=impNext(i,2);W.slimes['s'+i]={n:1,by:me,at:NOWS,t:b?12:2,w:5};if(b)all.push({k,i,at:NOWS})}most=Math.max(most,HOMES.filter((_,i)=>impAt(i)).length)}return{all,most}}");
+  const rate = n => JSON.parse(r(`(()=>{const q=rounds(${n});return JSON.stringify({rate:q.all.length/400,most:q.most,twice:q.all.some((o,i,a)=>i&&a[i-1].k===o.k),same:q.all.some((o,i,a)=>a.slice(0,i).some(p=>p.i===o.i&&o.at-p.at<30*6e4)),gap:Math.min(...q.all.map((o,i,a)=>i?o.at-a[i-1].at:9e9)),homes:new Set(q.all.map(o=>o.i)).size})})()`));
+  let last = 0; for (const [people, want] of [[1, .3], [2, .5], [3, .7], [5, .9], [8, 1]]) { const q = rate(people); t(`${people} 個人：大約 ${want * 100}% 的輪會出現（${q.rate}）`, Math.abs(q.rate - want) < .07); t(`${people} 個人：比人少的時候多`, q.rate > last); last = q.rate; t(`${people} 個人：同時最多一隻，一輪不會出現兩次`, q.most + ',' + q.twice, '1,false'); t(`${people} 個人：半小時內不會在同一個地方`, q.same, false); t(`${people} 個人：至少隔 80 秒`, q.gap >= 8e4); t(`${people} 個人：12 個地方都會出現`, q.homes, 12); }
+  r('crowdOf(8);W.slimes={}'); t('大家都不到 10 級就沒有', r('(()=>{K0=Math.ceil(stime()/IMP.every)+1;for(let k=K0;k<K0+50;k++){setNow(k*IMP.every+5);for(let i=0;i<12;i++)if(impNext(i,1)||impNext(i,6)||impNext(i,0))return true}return false})()'), false); r("globalThis.K=Math.ceil(stime()/IMP.every)+1;setNow(K*IMP.every+5);globalThis.J=(impHome(K)+1)%12;W.slimes['s'+J]={n:1,at:stime()-9e3,t:12,w:5}"); t('場上已經有一隻就不再出現', r('impNext(impHome(K),2)'), false); r("W.slimes['s'+J].at=0"); t('走了以後可以', r('impNext(impHome(K),2)'));
+  /* 真的打倒一次，寫進雲端 */
+  r("crowdOf(8);fell2(2,2*IMP.every);while(stime()%IMP.every>1000)pass(1000);step(1,false);stir();for(const i in W.slimes)W.slimes[i].at=stime()-IMP.every;{const o=slime(impHome(Math.floor(stime()/IMP.every)));globalThis.H=o.i;strike(o,9999)}"); const v = g.writes.filter(([p]) => p.startsWith('world/slimes/')).at(-1)[1]; t('打倒的人把 t 加 10 寫上去', v.t, 17); r("pass(W.slimes['s'+H].w*1000+50)"); t('重生出來就是小惡魔', r('slime(H).sort===IMPS[0]')); r('toastT=0;told=true;S.x=slime(H).x-200;S.y=slime(H).y;impCall()'); t('提示說在哪個方向', r("$('toast').textContent"), '小惡魔出現在你的右方！打倒牠有很多錢和經驗'); r("strike(slime(H),9999)"); t('打倒後，這一輪不會再出現', r("W.slimes['s'+H].t"), 7); }
+
 /* 小惡魔：出現時說一次，等級不到的人看不到；倒下的字不寫「小惡魔史萊姆」 */
-{ const call = lv => { const { r } = yard({ lv }); r("{let n=1;while(!slimeKind(6,n,2).boss)n++;globalThis.N=n;fell2(2,REST+1000,n)}$('toast').textContent='';toastT=0;told=true;step(1,false)"); return [r('slime(6).sort.boss'), r("$('toast').textContent").includes('小惡魔'), r]; };
+{ const call = lv => { const { r } = yard({ lv }); r("fell2(2,REST+1000,3);W.slimes.s6.t=12;$('toast').textContent='';toastT=0;told=true;step(1,false)"); return [r('slime(6).sort.boss'), r("$('toast').textContent").includes('小惡魔'), r]; };
   const [boss, said, r] = call(12); t('12 級：小惡魔出現會說', boss + ' ' + said, 'true true'); r("toastT=0;$('toast').textContent='';step(20,false)"); t('同一隻只說一次', r("$('toast').textContent").includes('小惡魔'), false);
   t('5 級：不說，牠也不會理人', call(5)[1], false); r("hp=1;safe=0;Math.random=()=>.999;hurt({x:S.x+5,y:S.y,sort:IMPS[1]})"); t('倒下的字', r("$('dead').firstElementChild.textContent"), '你被小惡魔打死了'); r("fell={by:SORT.hare.n,lost:0};showDead()"); t('魔物兔也是', r("$('dead').firstElementChild.textContent"), '你被魔物兔打死了'); r("fell={by:SORT.lava.n,lost:0};showDead()"); t('史萊姆照舊', r("$('dead').firstElementChild.textContent"), '你被岩漿史萊姆打死了'); }

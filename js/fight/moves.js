@@ -22,6 +22,8 @@ const glide=(vx,vy,far)=>{for(let i=0;i<far;i+=2){if(block(S.x+vx*2,S.y+vy*2))re
 const ifStill=(o,f)=>{const q=slime(o.i);if(q&&q.n===o.n)f(q)};
 const mark=(u,o,more)=>u.shots.push({x:o.x,y:o.y,t:clock,...more});
 
+/* 馬馬的遊覽車：三台並排往前開，撞得到上下各 half、左右各 reach 點。lanes 是每一台的位置，spells.js 照這個畫 */
+const BUS={half:64,reach:240,lanes:[-38,0,38]};
 const MOVE={
  kucha:[
   {r:90,need:true,go(p,u,mine){if(mine)for(const o of around(90)){freeze(o,1.2);smite(u,o,17+STR()*2)}}},
@@ -30,7 +32,7 @@ const MOVE={
  mama:[
   {r:115,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(115,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)smite(u,q,6+STR()*.6)}))}}},
   {r:90,need:true,aim:true,go(p,u,mine){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2});later(.45+i*.12,()=>ifStill(o,q=>{if(mine)smite(u,q,22+STR()*4)}))})}},
-  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,24+STR()*3)}}}],
+  {r:160,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*BUS.reach*(-1+(clock-u.t)/1.4*2);u.bus=x;for(const o of around(90,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>BUS.half)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,24+STR()*3)}}}],
  gage:[
   {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120).slice(0,3)){for(let i=0;i<5;i++)fx.push({c:'#fff',big:true,x:o.x+(i-2)*5,y:o.y-46-i*5,vx:0,vy:110,life:.4});smite(u,o,13+INT()*2)}}},
   {r:90,need:true,go(p,u){for(const o of around(90,p))freeze(o,4,o.x,o.y,'z')}},

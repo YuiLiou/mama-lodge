@@ -5,7 +5,7 @@ const load = require('./game'); let n = 0, bad = 0;
 const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } }, near = (a, b) => Math.abs(a - b) < 1e-6;
 /* who 扮演 role，在荒地裡，lv 是雲端的等級資料 */
 const play = (role, lv = '{x:2100,a:0,b:0,c:0}', who = '@阿明') => { const g = load(), r = c => g.run(c);
-  r(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('');W.levels[levelKey('${who}','${role}')]=${lv};join('${role}','${who}');S.x=336+WX;S.y=560+WY;safe=clock+99;step(1,false)`); return { g, r }; };
+  r(`for(const k of KEYS)IMG[k]=FACE[k]=new Image;globalThis.text=e=>typeof e==='string'?e:(e.textContent||'')+(e.children||[]).map(text).join('');W.levels[levelKey('${who}','${role}')]=${lv};join('${role}','${who}');W.farms[me].b={farmlv:5,decotea:1};S.x=336+WX;S.y=560+WY;safe=clock+99;step(1,false)`); return { g, r }; };
 const lv = r => r('[0,1,2].map(i=>trained(me,i)).join()');
 
 (async () => {

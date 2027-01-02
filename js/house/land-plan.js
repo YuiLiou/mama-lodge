@@ -162,7 +162,7 @@ function landCamera(dt){const p=landPlan,k=p.stroke;
  if(k&&k.e){const{clientX:x,clientY:y}=k.e,q=52,v=170*dt,ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+64?-1:y>innerHeight-q-p.foot?1:0;if(ex||ey){landPan(-ex*v,-ey*v);landMove(k.e)}}
  else if(!landFingers.size){cam.x+=(p.tx-cam.x)*Math.min(1,dt*6);cam.y+=(p.ty-cam.y)*Math.min(1,dt*6)}}
 let landCheckAt=0,landLost=0; /* 下次檢查的時間、連續幾次走不到大門口 */
-function landTick(){landButton();if(landPlan&&clock>=landPlan.next)landRefresh();
+function landTick(){landButton();bagButton();if(landPlan&&clock>=landPlan.next)landRefresh();
  /* 兩個人同時蓋，可能剛好把人圍住：走不到大門口超過一秒，就讓他直接回去 */
  if(clock<landCheckAt)return;landCheckAt=clock+.5;landLost=!S.z&&!S.b&&!canReach(S.x/T|0,S.y/T|0)?landLost+1:0;if(landLost)$('landOut').textContent=placeAt(S.x,S.y)==='lot3'?'回到空地入口':'回到大門口';$('landOut').hidden=landLost<3||!!C||!!landPlan||open()}
 $('landOut').onclick=()=>{if(!playing||S.z||C||landPlan)return;if(S.x>=LODGE*T&&placeAt(S.x,S.y)==='lot3'){S.x=109*T;S.y=46.5*T;S.dir=0;cam.x=S.x;cam.y=S.y;landLost=0;$('landOut').hidden=true;beat(true);return toast('你回到空地的入口了')}S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;landLost=0;$('landOut').hidden=true;beat(true);toast('你回到大門口了')};

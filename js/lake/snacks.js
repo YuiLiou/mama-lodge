@@ -35,12 +35,12 @@ function foodPage(){const{pick:t,way}=stallNow,q=FOODS[t],poor=stallPoor(q),btn=
  const pad=el('canvas',{width:16,height:16,className:'px'});pad.getContext('2d').drawImage(q.img,0,0);pad.style.width='112px';const pic=el('div',{className:'giftPad'},pad);
  if(way==='to'){const all=friends();$('stallText').textContent=`${q.n}要送給誰？`;$('stallMore').textContent=all.length?'不在線上也可以送，下次進來就會收到。':'還沒有別的帳號。等有人來玩，就可以送禮了。';
   $('stallGoods').replaceChildren(el('div',{className:'friends'},...all.map(k=>el('button',{type:'button',onclick:()=>foodWay(k)},rolePic(roleOf(k)),el('span',{},el('b',{textContent:nick(k)}),el('small',{textContent:here(k)?'在線上':'不在線上'}))))));
-  $('stallActs').replaceChildren(btn('回上一步',()=>foodWay('',1)));return}
+  $('stallActs').replaceChildren(btn('回上一步',()=>foodWay('',2)));return}
  $('stallGoods').replaceChildren(pic);
  if(way){const full=!giftSlots(way).length;$('stallText').textContent=`送一份${q.n}給${nick(way)}`;$('stallMore').textContent=poor||(full?`${nick(way)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送。`:'送出去就不能拿回來了。');
   $('stallActs').replaceChildren(btn(`送出，${foodCost(q)}`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>foodWay('to')));return}
  const ways=mailWays(t,GOODS[t].hue),why=mailWhy(ways,'帶回');$('stallText').textContent=(q.need?`${q.n}，要用${foodCost(q)}`:`${q.n}，一份 ${foodCost(q)}`)+`，飽足度 +${fillOf(t)}`;$('stallMore').textContent=poor||why||(ways.length>1?'帶回去之後可以搬、可以吃掉，退掉不會退錢。':`帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。${MAIL_TIP}`);
- $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('送給好友',()=>foodWay('to'),true,poor),...ways.map(([z,n,no])=>btn(`帶回${n}`,()=>foodHome(t,z),true,poor||no)),stallOne()?btn('不買了',()=>$('stall').close()):btn('看別的',()=>stallTurn('',t)))}
+ $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('放進背包',()=>foodBag(t),true,poor||mealWhy()),btn('送給好友',()=>foodWay('to'),true,poor),...ways.map(([z,n,no])=>btn(`帶回${n}`,()=>foodHome(t,z),true,poor||no)),stallOne()?btn('不買了',()=>$('stall').close()):btn('看別的',()=>stallTurn('',t)))}
 async function foodHome(t,z=-1){if(!playing||S.z||stallBusy)return false;const q=FOODS[t],poor=stallPoor(q);if(poor){stallTell(poor);return false}
  const room=await mailHome(t,GOODS[t].hue,q.p,{},(_,map)=>foodPay(q,map),z);if(!room)return false;tourDid('buy');stallBack(t);stallTell(`${q.n}寄到${room}了，回去可以搬到喜歡的地方`);return true}
 
@@ -50,21 +50,23 @@ let giftWho='',giftKnown=new Set();
 const giftSeen=()=>+obj(store.get().giftSeen)[me]||0;
 /* 雲端的禮物有變（net.js 呼叫）。剛登入時只更新按鈕，玩到一半收到才跳提示 */
 function giftsIn(){if(!me)return;const all=giftsTo(me),news=all.filter(o=>!giftKnown.has(o.id+o.at));if(giftWho===me&&playing&&news.length)toast(`${nick(news[0].k)}送你一份${FOODS[news[0].t].n}`);
- giftWho=me;giftKnown=new Set(all.map(o=>o.id+o.at));giftBadge();if($('giftBox').open)giftPages()}
+ giftWho=me;giftKnown=new Set(all.map(o=>o.id+o.at));giftBadge();if($('giftBox').open)giftPages();if($('bagBox').open)bagPage()}
 function giftBadge(){const all=giftsTo(me),fresh=all.some(o=>o.at>giftSeen()),b=$('giftBtn');b.hidden=!all.length;b.className=fresh?'go':'alt';b.textContent=fresh?`收到 ${all.length} 份禮物`:`禮物 ${all.length} 份`}
 function openGifts(){if(!playing||C||landPlan||S.z||open())return;$('giftNote').textContent='';giftPages();show('giftBox');giftFocus(0)}$('giftBtn').onclick=openGifts;
 const giftKeys=()=>[...$('giftList').querySelectorAll('button')],giftFocus=i=>{const a=giftKeys(),b=a[Math.min(i,a.length-1)]||$('giftKeep');b.focus()};
+/* 一份食物一列：圖、誰送的、可以怎麼做。背包視窗（house/bag-box.js）也用這個，自己放進去的 o.k 是自己 */
+function giftRow(o){const q=FOODS[o.t],c=el('canvas',{width:16,height:16,className:'px'});c.getContext('2d').drawImage(q.img,0,0);
+ return el('li',{},c,el('div',{},el('b',{textContent:q.n}),el('small',{textContent:(o.k===me?'':`${nick(o.k)}送的，${ago(o.at)}，`)+`飽足度 +${fillOf(o.t)}`})),el('div',{className:'giftDo'},itemBtn('吃掉',()=>eatGift(o),'go'),itemBtn('帶回民宿',()=>placeGift(o)),...mailHomes().map(([z,n])=>itemBtn(`帶回${n}`,()=>placeGift(o,z)))))}
 function giftPages(){const all=giftsTo(me),i=giftKeys().indexOf(document.activeElement);if(all.length)store.set({giftSeen:{...store.get().giftSeen,[me]:Math.max(giftSeen(),all[0].at)}});giftBadge();
  $('giftText').textContent=all.length?`最多留 ${GIFT_MOST} 份。吃掉會把血補滿、也會飽，還可以帶回民宿${mailHomes().length?'或自己的家':''}。`:'禮物都打開了。';$('giftKeep').textContent=all.length?'先留著':'關閉';
- $('giftList').replaceChildren(...all.map(o=>{const q=FOODS[o.t],c=el('canvas',{width:16,height:16,className:'px'});c.getContext('2d').drawImage(q.img,0,0);
-  return el('li',{},c,el('div',{},el('b',{textContent:q.n}),el('small',{textContent:`${nick(o.k)}送的，${ago(o.at)}，飽足度 +${fillOf(o.t)}`})),el('div',{className:'giftDo'},itemBtn('吃掉',()=>eatGift(o),'go'),itemBtn('帶回民宿',()=>placeGift(o)),...mailHomes().map(([z,n])=>itemBtn(`帶回${n}`,()=>placeGift(o,z)))))}));
+ $('giftList').replaceChildren(...all.map(giftRow));
  if($('giftBox').open&&i>=0)giftFocus(i)}
 /* 這份禮物還在不在。編號會重複使用，所以時間也要一樣 */
 const giftStill=o=>obj(obj(W.gifts[me])[o.id]).at===o.at,giftGone=o=>{if(giftStill(o))delete W.gifts[me][o.id];giftsIn()};
 async function eatGift(o){if(!playing||S.z||stallBusy||!giftStill(o))return false;
  if(outdoors()){stallTell('這裡有史萊姆，先到安全的地方再吃');return false}if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
  stallBusy=true;try{await commit({[`gifts/${me}/${o.id}`]:null})}catch{stallTell('沒有成功，請再試一次');return false}finally{stallBusy=false}
- giftGone(o);if(playing)toast(`吃了${nick(o.k)}送的${FOODS[o.t].n}。`+eatFood(o.t));return true}
+ giftGone(o);if(playing){const s=`吃了${o.k===me?'背包裡的':nick(o.k)+'送的'}${FOODS[o.t].n}。`+eatFood(o.t);toast(s);if($('bagBox').open)$('bagNote').textContent=s}return true}
 async function placeGift(o,z=-1){if(!playing||S.z||stallBusy||!giftStill(o))return false;const room=await mailHome(o.t,GOODS[o.t].hue,0,{[`gifts/${me}/${o.id}`]:null},pay,z);if(!room)return false;
  giftGone(o);stallTell(`${FOODS[o.t].n}寄到${room}了`);return true}
 

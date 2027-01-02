@@ -26,7 +26,7 @@ function bagHold(id){const b=bagOpen(bagMine()[id]);if(!b)toast('這棟房子已
 /* 手上這棟還在不在背包裡（可能在別的地方蓋掉了） */
 const bagThere=h=>{const b=bagOpen(bagMine()[h.bag]);return!!b&&b.c===h.c&&b.f===h.f};
 /* 雲端的背包變了，由 core/net.js 呼叫 */
-function bagSync(k){if(k!==undefined&&k!==me)return;if(landPlan)landPlan.next=0;if($('shop').open&&tab==='land'){const e=$('shelf'),y=e.scrollTop;stock();e.scrollTop=y}}
+function bagSync(k){if(k!==undefined&&k!==me)return;if(landPlan)landPlan.next=0;if($('bagBox').open)bagPage();if($('shop').open&&tab==='land'){const e=$('shelf'),y=e.scrollTop;stock();e.scrollTop=y}}
 
 /* ───────── 選單 ───────── go 會關掉選單再開始，見 land.js 的 landShelf */
 const packStart=(go,tool)=>()=>landMine()?go(tool):toast('你還沒有蓋房子');

@@ -55,8 +55,8 @@ grep -n "partyNow" docs/shared.md
 | `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
 | `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（荒地裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
-| `farmHeld()`、`farmStuck()`、`farmHow()` | fight/levels.js | 還不是正式農夫而被擋在 15 級了嗎、經驗也滿了嗎、還差什麼的說明 |
-| `IMP`、`IMPS`、`SORT.x.beast`、`boss` | fight/slimes.js | 小惡魔出現的位置和機率、四種強度；`beast` 是不叫史萊姆的魔物，`boss` 會寫名字、血條比較長 |
+| `farmHeld()`、`farmStuck()`、`farmHow()` | fight/levels.js | 農夫資格不夠，被擋在 15、25、35、45 級了嗎（`FARM_GATES`）、經驗也滿了嗎、還差什麼的說明 |
+| `IMP`、`IMPS`、`SORT.x.beast`、`boss` | fight/slimes.js | 小惡魔多久換位置、幾個人時的機率（`impNext`、`impAt(i)`）、四種強度；`beast` 是不叫史萊姆的魔物，`boss` 會寫名字、血條比較長 |
 | `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 荒地裡的等級算第幾階（0–10）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
 | `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |
@@ -79,6 +79,8 @@ grep -n "partyNow" docs/shared.md
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |
 | `paintTap(x,y)`、`landButton()`、`landPick`、`landAsk(種類)`、`landBegin(工具)` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑樣式再開始蓋、從選單開始蓋（會先挑樣式；`landStart` 不會） |
+| `openBag()`、`mealsOf()`、`mealIn(t,send)`、`foodBag(t)`、`dishBag(f)` | house/bag-box.js | 打開背包、背包裡自己放的食物、和付錢或拿走家具一起放進去、買了放進背包、擺出來的收進背包 |
+| `petStarving()`、`petTummy(t)` | house/pet.js | 跟著自己的寵物是不是太餓（不幫忙打）、某一種的飽足度 |
 | `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
 | `plateText(o)`、`plateCut(字)` | house/plate.js | `W.land` 某一格的門牌（不是門或沒寫就是空白）、把字整理成最多 10 個字。改門那一格的資料時要用 `plateKeep(新的,原本的)` 把門牌帶著 |
 | `nameAsk({title,text,label,value,acts})` | house/plate.js | 有一格可以打字的小視窗，已經處理中文輸入法的 Enter。沒有 `label` 就是只有按鈕的確認視窗 |

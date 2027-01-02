@@ -12,7 +12,7 @@ const starving=()=>belly<=HUNGER.low,fillOf=id=>FILL[FOODS[id].kind];
 function eatFill(id){belly=Math.min(100,belly+fillOf(id));bellyTold=starving()?2:belly<=HUNGER.warn?1:0;bellyLost=0;bellyBar();return`飽足度 ${Math.round(belly)}%`}
 const bellyCast=slot=>{belly=Math.max(0,belly-HUNGER.cast[slot])};
 /* 去哪裡吃：手邊有的先說 */
-const foodHint=()=>giftsTo(me).length?'打開收到的禮物就有得吃':FURN.some(myDish)?'你帶回去的食物還在，走過去就能吃':farmOf(me).q>=5?'去農會的廚房煮，或坐船到對岸買':money<FOODS.egg.p?'先打史萊姆賺一點錢，再坐船到對岸買':'從水社碼頭坐船，對岸有很多好吃的';
+const foodHint=()=>giftsTo(me).length?'打開收到的禮物就有得吃':mealsOf().length?'背包裡有食物可以吃':FURN.some(myDish)?'你帶回去的食物還在，走過去就能吃':farmOf(me).q>=5?'去農會的廚房煮，或坐船到對岸買':money<FOODS.egg.p?'先打史萊姆賺一點錢，再坐船到對岸買':'從水社碼頭坐船，對岸有很多好吃的';
 const bellyRest=()=>!!S.z||wandering(me)||!!bedOf(S)||clock-bellyAt>=HUNGER.still;
 function bellyTick(dt){bellyBar();const pos=`${S.x|0}_${S.y|0}`;if(stirring()||open()||pos!==bellyPos){bellyAt=clock;bellyPos=pos}if(bellyRest())return;belly=Math.max(0,belly-dt*100/HUNGER.last);
  if(starving()&&hp>1){const was=hp;hp=Math.max(1,hp-full()*HUNGER.drain*dt);bellyLost+=was-hp;const n=Math.floor(bellyLost);if(n>=Math.max(1,full()*HUNGER.drain*5)){bellyLost-=n;fx.push({text:`肚子餓 -${n}`,color:'#ffb27a',x:S.x,y:S.y-54,vy:-10,life:1.4})}}

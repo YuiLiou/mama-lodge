@@ -113,6 +113,9 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
   for (const [w, h] of [[812, 375], [1100, 800]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅沒有超出畫面`, g.run('cutTop()>VH/2&&cutTop()+38<VH')); } }
 /* 安哥只有「宵夜時間」會補血（專案主人要求的），火鍋是純攻擊 */
 { const g = load(); g.run(`join('ange')`); t('會補血的招式只有一招', g.run("MOVE.ange.map(m=>Object.values(m).join().includes('heal(')?1:0).join('')"), '100'); t('火鍋和老闆買單的範圍', g.run('MOVE.ange[2].r>100&&MOVE.mama[0].r>=115')); t('花醬三招的範圍都比以前大', g.run('MOVE.huajiang[0].r>75&&MOVE.huajiang[1].r>110&&MOVE.huajiang[2].r>85')); }
+/* 遊覽車進站：三台並排，看得到的和撞得到的一樣寬 */
+{ const g = load(), r = g.run; r("join('mama');W.levels[LVL.mama]={x:9999};S.dir=2;globalThis.bump=(dx,dy)=>{for(const i in wounds)delete wounds[i];S.x=20*T+WX;S.y=36*T+WY;slime(2);path[2]={...path[2],stuck:[S.x+dx,S.y+dy],till:clock+99};slime(2);strike(slime(2),1);wounds[2].sort={...SORT.green,hp:900};wounds[2].hp=900;ready=[0,0,0];safe=clock+99;const u0=clock;cast(2);for(let i=0;i<50;i++){stir();step(1,false)}return wounds[2].hp<900}");
+  t('馬路和車子蓋住打得到的地方', r('BUS.lanes.length===3&&BUS.lanes.at(-1)+32>=BUS.half&&BUS.half>=60&&BUS.reach>=230')); t('前面近的', r('bump(60,0)')); for (const y of [-55, 55]) t('旁邊那一台也撞得到 ' + y, r(`bump(60,${y})`)); t('太遠的撞不到', r('bump(60,95)'), false); }
 /* 隊友的效果只給附近的人 */
 for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
   g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336+WX;S.y=600+WY;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far}+WX,y:600+WY,tx:336+${far}+WX,ty:600+WY,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);
@@ -127,10 +130,10 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['zirou', 1, 'might()>1'], [
     go(); press(code); t(code + ' 放招', used(), want);
     for (const [why, more] of [['在輸入框', { target: { tagName: 'INPUT' } }], ['在文字框', { target: { tagName: 'TEXTAREA' } }], ['選字中', { isComposing: true }], ['按著 Ctrl', { ctrlKey: true }], ['按著 Cmd', { metaKey: true }], ['按著 Alt', { altKey: true }], ['一直按著', { repeat: true }]]) { go(); press(code, more); t(`${code} ${why}不放招`, used(), '000'); }
   }
-  for (const [code, id] of [['KeyB', 'shop'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
+  for (const [code, id] of [['KeyB', 'shop'], ['KeyI', 'bagBox'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
     const isOpen = () => g.run(`$('${id}').open`), box = { target: { tagName: 'INPUT' } };
     press(code, box); press(code, { metaKey: true }); t(code + ' 打字時不開視窗', isOpen(), false);
-    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(code === 'KeyB' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
+    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(code === 'KeyB' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop bagBox write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
     go(); press('Digit1'); t(code + ' 開著時不放招', used(), '000'); press(code); t(code + ' 再按一次關掉', isOpen(), false);
   }
   press('Slash', { key: '?' }); t('? 打開說明', g.run("$('help').open")); press('Slash', { key: '?' }); t('? 關掉說明', g.run("$('help').open"), false);

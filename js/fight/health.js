@@ -19,7 +19,7 @@ const wastedPoints=()=>[0,1].reduce((n,i)=>n+(pointGain(i)?0:gained(me,i)),0);
 function growth(){const left=spare(me),lost=wastedPoints(),{n,top,got,need,v}=xpStep(),
   bar=el('i',{className:'xp'});bar.style.setProperty('--v',v+'%');bar.setAttribute('role','img');bar.setAttribute('aria-label',top?'已經滿級':`經驗 ${got}／${need}`);
  const back=el('button',{type:'button',className:'alt takeBack',textContent:'重新分配',disabled:!used(me),onclick(){if(takeBack()){teamList(0);toast('點數全部收回來了，可以重新加')}}});
- return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':farmStuck()?`升上正式農夫才能再升級。${farmHow()}`:`再 ${need-got} 經驗升級`})),bar,
+ return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':farmStuck()?`升上${farmNeedName()}才能再升級。${farmHow()}`:`再 ${need-got} 經驗升級`})),bar,
   el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),el('p',{className:'gift',textContent:`每升 1 級，體力和靈巧會自動 +1${n>1?`（已經 +${n-1}）`:''}`}),...(lost?[el('p',{className:'wasted',textContent:`有 ${lost} 點加在沒有效果的能力上，可以免費重新分配`})]:[]),
   bars(me,BAR_TOP,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||(i===3?`迴避率最高 ${GROW.dodge.most}%，再加沒有效果`:'對你沒有效果，不用加');e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${myJob().hit}傷害 ${+power().toFixed(1)}，血量上限 ${full()}，迴避率 ${dodgeRate(me)}%`),back]}

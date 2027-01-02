@@ -5,7 +5,9 @@ function down(i){const w=wounds[i],o=W.slimes['s'+i],p=path[i],fresh=!!(o&&p&&p.
  fx.push({text:'+'+gain,x:w.x,y:w.y-12,vy:-16,life:1.1});for(let k=0;k<Math.min(6,Math.ceil(gain/5));k++)fx.push({coin:true,x:w.x,y:w.y-6,vx:(Math.random()-.5)*90,vy:-50-Math.random()*40,life:.7})}
 /* 小惡魔出現時說一次，10 級以上的人才說（低等級的人牠不會理）。每支手機自己算，同一隻只說一次 */
 let impTold='';
-function impCall(){const o=HOMES[IMP.home]&&slime(IMP.home);if(!o||!o.sort.boss||levelOf(me)<o.sort.lv||toastT)return;const id=`${me}_${o.n}`;if(id===impTold)return;impTold=id;toast('小惡魔出現了！打倒牠有很多錢和經驗')}
+function impCall(){if(toastT)return;const i=HOMES.findIndex((_,j)=>impAt(j)),o=i>=0&&slime(i);if(!o||!o.sort.boss||levelOf(me)<o.sort.lv)return;const id=`${me}_${i}_${o.n}`;if(id===impTold)return;impTold=id;toast(`小惡魔出現在${impWay(o)}！打倒牠有很多錢和經驗`)}
+/* 每次出現的地方都不一樣，所以說一下在哪個方向 */
+const impWay=o=>{const x=o.x-S.x,y=o.y-S.y;if(Math.hypot(x,y)<4*T)return'你旁邊';const a=Math.abs(x),b=Math.abs(y);return'你的'+(a>b*.45?x<0?'左':'右':'')+(b>a*.45?y<0?'上':'下':'')+'方'}
 /* 旁邊的人分到的經驗：離牠 far 格以內，拿 part 倍（小數進位）。只有經驗，沒有錢，也不算新手目標。發呆、倒下、不在荒地都沒有 */
 const NEARBY={far:6,part:.5};
 function nearXp(i,sort){if(!playing||S.z||!outdoors()||dozing())return;const[x,y]=spotOf(i);if(Math.hypot(x-S.x,y-S.y)>NEARBY.far*T)return;

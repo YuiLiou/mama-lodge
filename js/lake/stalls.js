@@ -61,7 +61,7 @@ function stallNear(px,py){const a=STALLS.map(s=>({s,d:Math.hypot(px-s.at[0],py-s
 const tasted=()=>obj(obj(store.get().tasted)[me]),tasteSum=()=>`吃過 ${Object.keys(FOODS).filter(id=>tasted()[id]).length}／${Object.keys(FOODS).length} 種`;
 let ateAt=-9,stallBusy=false;
 /* 開著視窗時 toast 會被蓋住，所以寫在視窗裡 */
-const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':'';if(e)$(e).textContent=m;else toast(m)};
+const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':$('bagBox').open?'bagNote':'';if(e)$(e).textContent=m;else toast(m)};
 const stallPoor=q=>q.need?cookPoor(q):money<q.p?`${q.n}要 ${q.p} 枚，還差 ${q.p-money} 枚`:'',STALL_FAIL='沒有成功，一枚都沒有少，請再試一次';
 async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return false;
  if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
@@ -117,7 +117,7 @@ function stallPage(last=''){const{s,pick}=stallNow,on=$('stall').open;$('stallTi
  if(pick&&FOODS[pick]){foodPage();if(on)stallFocus(0);return}if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
  const food=s.food||[],gifts=giftsOf(s),both=food.length&&gifts.length,shelf=(name,all)=>all.length?[...(both?[el('h3',{textContent:name})]:[]),el('div',{className:'goods'},...all)]:[];
  $('stallText').textContent=stallNow.say;$('stallActs').replaceChildren();
- $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、送給好友，帶回民宿或自己的家。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿或自己的家。':''].join('');
+ $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、放進背包、送給好友，帶回民宿或自己的家。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿或自己的家。':''].join('');
  $('stallGoods').replaceChildren(...shelf('吃的喝的',food.map(foodTile)),...shelf('紀念品',gifts.map(giftTile)));if(on)stallFocus(Math.max(0,[...food,...gifts].indexOf(last)))}
 function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.need?foodCost(q):q.p,()=>stallTurn(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
 const giftTile=t=>tile(goodsPic(t,GOODS[t].hue),GOODS[t].n,GOODS[t].p,()=>{stallNow.c=GOODS[t].hue;stallTurn(t)});

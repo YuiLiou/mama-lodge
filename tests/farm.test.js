@@ -126,7 +126,7 @@ async function ranks() {
     r("has({});Object.assign(W.farms[me].b,{farmlv:5,decopot:2,decomill:3,decobird:4});rankWait=0;rankShines=[];$('toast').className='';step(70)"); await rest(); t(m('已經是老師傅的人也拿得到，擺滿了先收著'), r("decoOf(me,'decotea')+$('toast').textContent").startsWith('1農會送你老師傅的茶桌，先幫你收著')); await r("decoMove('decotea',0)"); t(m('可以換位置'), r('decoRow(me).join()'), 'decotea,decomill,decobird');
     /* 說明 */
     r("farmJot({rankSaid:5,rankNews:null});toCoop();interact()"); t(m('早就升級的人會聽到一次新東西'), ['趕麻雀', '紅茶', '茶桌'].every(w => r(`npcHeard().includes('${w}')`))); t(m('說完接著原本的事'), r('npcOpts()').includes('接小工作')); r('bye();interact()'); t(m('只說一次'), r("npcHeard().includes('新東西')"), false); r('bye()');
-    lv(3, 70); r('farmerPage()'); t(m('農夫證寫下一級有什麼'), r("(function f(e){return typeof e==='string'?e:[e.textContent||'',...[...(e.children||[])].map(f)].join('|')})(coopCard)").includes('下一級：可以種紅茶，做紅茶凍')); r("$('item').close()"); }
+    lv(3, 70); r('farmerPage()'); t(m('農夫證寫下一級有什麼'), r("(function f(e){return typeof e==='string'?e:[e.textContent||'',...[...(e.children||[])].map(f)].join('|')})(coopCard)").includes('下一級：戰鬥可以升過 35 級，可以種紅茶，做紅茶凍')); r("$('item').close()"); }
   const { r } = start(); t('三群麻雀都走得到', r("CHORE_FLOCKS.every((_,a)=>{const q=choreFlock(a);return canReach(q.x/T|0,q.y/T|0)&&!block(q.x,q.y)})")); t('每一級都寫了多什麼', r("RANK_GIFT.length===RANKS.length&&RANK_GIFT.slice(1).every(Boolean)"));
 }
 
@@ -140,6 +140,12 @@ function gate() {
     r("W.levels[levelKey(me,'alu')]={x:xpFor(14),a:0,b:0,c:0};S.r='alu'"); for (let i = 0; i < 12; i++) r(kill); t(m('換別的角色也一樣'), r('levelOf(me)'), 15);
     r("W.levels[levelKey(me,'afu')]={x:xpFor(22)+7,a:0,b:0,c:0};S.r='afu'"); t(m('已經 23 級的不降級'), r('levelOf(me)'), 23); for (let i = 0; i < 20; i++) r(kill); t(m('但停在 23 級'), r('levelOf(me)+" "+(xpFor(23)-xpOf(me))'), '23 1');
     r("W.farms[me].b={farmlv:2};gainXp({sort:SORT.green,x:S.x,y:S.y})"); t(m('升上正式農夫，打一隻就接著升'), r('levelOf(me)+" "+farmHeld()'), '24 false'); r("W.levels[levelKey(me,'gage')]={x:xpFor(GROW.most),a:0,b:0,c:0};S.r='gage';W.farms[me].b={farmlv:1}"); t(m('滿級的人還是寫滿級'), bar(), 'Lv.50　已經滿級'); }
+  for (const [role, who] of [['mama'], ['lulu', '@阿明']]) { const { r } = start(role, who, { fresh: false, before: 'rankless=true' }), m = s => `${who || role}：${s}`, kill = "stir();gainXp({sort:SORT.dark,x:S.x,y:S.y})", bar = () => { r('levelTick()'); return r("$('xpBar').lastElementChild.textContent"); };
+    for (const [lv, rank, name, need] of [[15, 2, '正式農夫', 20], [25, 3, '熟練農夫', 60], [35, 4, '種田達人', 150], [45, 5, '農會老師傅', 300]]) {
+      r(`W.farms[me].b={farmlv:${rank - 1}};W.farms[me].x=${need - 3};W.levels[levelKey(me,roleOf(me))]={x:xpFor(${lv - 1})-5,a:0,b:0,c:0};mine().more=0`); r(kill); t(m(`升得到 ${lv} 級，也說要先升什麼`), r('levelOf(me)') + ',' + r("$('toast').textContent").includes('得先升上' + name), lv + ',true'); for (let i = 0; i < 90; i++) r(kill);
+      t(m(`農夫第 ${rank - 1} 級停在 ${lv} 級`), r('levelOf(me)+" "+farmStuck()'), lv + ' true'); t(m(`${lv} 級的經驗條`), bar(), `Lv.${lv}　先升${name}`); t(m(`${lv} 級說差幾點`), r('farmHow()'), `農會點數再 3 點升上${name}`); r(`W.farms[me].b.farmlv=${rank}`); for (let i = 0; i < 3; i++) r(kill); t(m(`升上${name}就接著升`), r(`levelOf(me)>${lv}&&!farmHeld()`)); }
+    r("W.farms[me].b={farmlv:2};W.farms[me].x=30;W.levels[levelKey(me,roleOf(me))]={x:xpFor(37)+3,a:0,b:0,c:0};mine().more=0"); for (let i = 0; i < 90; i++) r(kill); t(m('已經 38 級的不降級，停在 38，說要種田達人'), r('levelOf(me)+farmHow()'), '38農會點數再 120 點升上種田達人');
+    r("W.farms[me].b={farmlv:5};W.levels[levelKey(me,roleOf(me))]={x:xpFor(GROW.most)-5,a:0,b:0,c:0};mine().more=0"); r(kill); t(m('老師傅升得到 50 級'), r('levelOf(me)+" "+farmHeld()'), '50 false'); }
 }
 gate();
 /* ── 農夫登記、升級 ── */
