@@ -27,7 +27,7 @@ function counterNear(px,py){const m=counterMan();return Math.hypot(m.x-S.x,m.y-S
 /* 櫃檯這件家具也一樣能按；放在買不到東西的地方時（舊存檔），就只是普通的家具 */
 Object.defineProperties(F.reception,{word:{get:()=>counterMan().desk?counterWord():''},use:{get:()=>counterMan().desk?counterUse:null}});
 function counterMenu(){const desk=counterMan().desk,f=F.reception;
- npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['搭車去打史萊姆',()=>truckAsk('camp')],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']])}
+ npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['叫計程車',()=>taxiCall()],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']])}
 /* 打開櫃檯，停在上次看的那一頁 */
 function counterShop(){if(C||landPlan||open())return;if(shopLand||shopMall)tab=counterTab;shopLand=shopMall=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
 

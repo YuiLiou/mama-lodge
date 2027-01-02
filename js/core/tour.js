@@ -7,13 +7,13 @@ const TOUR_KILLS=3,TOUR_OLD=4;
 const pierMid=()=>({x:(PIER.x+PIER.w/2)*T,y:(PIER.y+PIER.h/2)*T});
 const cheapest=()=>Math.min(...Object.values(GOODS).filter(q=>!q.own&&!q.only).map(q=>q.p));
 /* t 目標、spot 要去哪裡（不用走路就是 null）、how 一句怎麼做。要坐船的用 way 現問（lake/trip.js），回傳 spot、how 那些 */
-const wildHow=()=>near&&near.truck==='farm'?`按${touch?'「搭車去打怪」':'空白鍵'}`:placeOf(me)==='camp'?'往南走進荒地':placeOf(me)==='lodge'?touch?'拖曳畫面，往南出大門':'方向鍵走路，往南出大門':'跟著箭頭，搭小貨車過去';
+const wildHow=()=>near&&near.taxi==='farm'?`按${touch?'「搭計程車」':'空白鍵'}，去打史萊姆`:placeOf(me)==='camp'?'往南走進荒地':placeOf(me)==='lodge'?touch?'拖曳畫面，往南出大門':'方向鍵走路，往南出大門':'跟著箭頭，搭計程車過去';
 const skillHow=()=>`靠近史萊姆，按${touch?'右下角的':' 1 放'}「${SKILL[roleOf(me)][0][0]}」`; /* 第一招一開始就會 */
 const TOUR=[
- {id:'slime',t:`打倒 ${TOUR_KILLS} 隻史萊姆`,spot:truckWay,how:()=>!outdoors()?wildHow():tourMine().kills?skillHow():`靠近牠，按住${touch?'圓鈕':'空白鍵'}`},
- {id:'skill',t:'放一次特殊技能',spot:truckWay,how:()=>outdoors()?skillHow():wildHow()},
- {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?truckWay():counterSpot(),how:()=>money<cheapest()?'錢不夠，先打史萊姆':near&&near.word==='買東西'?`按${touch?'「買東西」':'空白鍵'}，挑一件`:'跟著箭頭，找玄關的櫃檯'},
- {id:'point',t:'用掉第一個加點',spot:()=>spare(me)?null:truckWay(),how(){if(spare(me))return touch?'按上面的黃色按鈕':'按 C，或上面的黃色按鈕';const{got,need}=xpStep();return`打史萊姆，還差 ${need-got} 經驗`}},
+ {id:'slime',t:`打倒 ${TOUR_KILLS} 隻史萊姆`,spot:taxiWay,how:()=>!outdoors()?wildHow():tourMine().kills?skillHow():`靠近牠，按住${touch?'圓鈕':'空白鍵'}`},
+ {id:'skill',t:'放一次特殊技能',spot:taxiWay,how:()=>outdoors()?skillHow():wildHow()},
+ {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?taxiWay():counterSpot(),how:()=>money<cheapest()?'錢不夠，先打史萊姆':near&&near.word==='買東西'?`按${touch?'「買東西」':'空白鍵'}，挑一件`:'跟著箭頭，找玄關的櫃檯'},
+ {id:'point',t:'用掉第一個加點',spot:()=>spare(me)?null:taxiWay(),how(){if(spare(me))return touch?'按上面的黃色按鈕':'按 C，或上面的黃色按鈕';const{got,need}=xpStep();return`打史萊姆，還差 ${need-got} 經驗`}},
  {id:'boat',t:'坐一次船',spot:pierMid,how:()=>onPier()?`走到船邊，按${touch?'「坐船」':'空白鍵'}`:'跟著箭頭，到水社碼頭'},
  {id:'ita',t:ITA_GO,sail:true,way:()=>itaWay()}
 ];
@@ -38,7 +38,7 @@ function tourParty(t,end){tourCheer={t,end,left:end?5:2.6};
 /* 打倒一隻（combat.js 的 down）。沒有輪到這個目標時也算 */
 function tourKill(){const b=tourMine();if(b.did.slime)return;b.kills++;if(b.kills>=TOUR_KILLS)tourDid('slime');else tourSave()}
 /* 給小地圖用：現在的目標在地圖上的哪裡（和 S.x、S.y 同單位），沒有要去的地方就是 null */
-function guideSpot(){if(!playing||!S||!tourOn())return null;const q=tourGoal();return q?truckVia(q.spot()):null}
+function guideSpot(){if(!playing||!S||!tourOn())return null;const q=tourGoal();return q?taxiVia(q.spot()):null}
 /* 按掉、再打開 */
 const tourHidden=()=>playing&&!tourOn()&&!!tourGoal();
 function tourShow(on){tourMine().off=tourMine().farmOff=!on;tourCheer=null;tourSave();if(on){for(const d of['team','help'])if($(d).open)$(d).close()}else toast(touch?'要再看，按左上角的「線上」':'要再看，按 H 打開說明')}
@@ -66,7 +66,7 @@ function tourTick(dt){if(S.b)tourDid('boat');if(SLOTS.some((_,i)=>aura[auraId(me
  const b=tourMine(),q=tourGoal(),busy=open()||!!C||!!landPlan||!!S.z,shy=!busy&&sideShy();if(shy!==sideSeen){sideSeen=shy;$('leftSide').classList.toggle('shy',shy)}
  if(tourCheer&&!busy&&!shy&&(tourCheer.left-=dt)<=0)tourCheer=null;
  const on=!S.z&&(!!tourCheer||!!q&&tourOn()&&(!S.b||!!q.sail));$('tour').hidden=!on;if(!on||busy)return;
- const c=tourCheer,to=c?null:truckVia(q.spot()),turn=!to||(q.still?q.still():q.id==='boat'?onPier():outdoors()&&wildAt(to.x,to.y))?null:S.b?tripTurn(q.to):tourTurn(to),text=c?c.end||`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:!c&&q.chore?`${q.chore.n}／${q.chore.all}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':to&&to.back?'跟著箭頭，搭小貨車回農村':q.how(),key=[text,count,how,turn].join();
+ const c=tourCheer,to=c?null:taxiVia(q.spot()),turn=!to||(q.still?q.still():q.id==='boat'?onPier():outdoors()&&wildAt(to.x,to.y))?null:S.b?tripTurn(q.to):tourTurn(to),text=c?c.end||`完成：${c.t}`:q.t,count=!c&&q.id==='slime'?`${b.kills}／${TOUR_KILLS}`:!c&&q.chore?`${q.chore.n}／${q.chore.all}`:'',how=c?c.end?'自由玩吧，南邊還能蓋房子':'做得好！':to&&to.back?'跟著箭頭，搭計程車回民宿':q.how(),key=[text,count,how,turn].join();
  if(key===tourSeen)return;tourSeen=key;$('tourText').textContent=text;$('tourHow').textContent=how;$('tour').classList.toggle('yes',!!c);$('tourOff').hidden=!!c;
  const a=$('tourArrow');a.hidden=turn===null;if(turn!==null)a.style.transform=`rotate(${turn}deg)`;
  $('tourPips').replaceChildren(...((c||q).chore||(c||q).errand?[]:q&&q.farm!==undefined?QUESTS.map((_,i)=>el('i',{className:i<q.farm?'on':i===q.farm?'now':''})):TOUR.map(g=>el('i',{className:b.did[g.id]?'on':q&&g.id===q.id?'now':''}))),count)}

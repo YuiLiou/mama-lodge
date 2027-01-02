@@ -136,7 +136,7 @@ grep -n "partyNow" docs/shared.md
 | `DECOS`、`decoOf(k,鍵)`、`decoSpare()` | farm/decor.js | 田邊的裝飾、某個人有沒有和擺在哪、自己還能用幾點 |
 | `questDone(i)`、`farmGoal()` | farm/quests.js | 慶祝任務完成、現在該做的農會任務（給新手引導） |
 | `foodPay(q,map)` | farm/coop.js | 付一份食物：錢和材料在同一次寫入。買、送、帶回家都用它 |
-| `truckAsk(id)`、`truckGo(id)`、`truckVia(p)` | farm/truck.js | 司機用對話框問要不要搭小貨車（按鈕都用這個）、直接出發、要去湖的這一邊時先指向小貨車 |
+| `taxiCall()`、`taxiAsk(id)`、`taxiRide(id)`、`taxiGo(id)`、`taxiVia(p)`、`taxiHomes()` | farm/taxi.js | 叫計程車（按鈕都用這個）、司機說會到哪裡、放轉場再過去、直接換位置、要去湖的這一邊時先指向計程車、自己有門的房子 |
 
 ## 湖、對岸、地圖（js/lake/、js/core/places.js、minimap.js）
 

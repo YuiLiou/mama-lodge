@@ -14,7 +14,7 @@ const GACHA=[
 /* a、b 是 0 到 1 的亂數：a 決定哪一種，b 決定哪一樣 */
 function gachaRoll(a,b){let n=a*100;const q=GACHA.find(q=>(n-=q.rate)<0)||GACHA[GACHA.length-1];return{kind:q.id,t:q.list.length?q.list[Math.floor(b*q.list.length)]:''}}
 /* 現在不能轉的原因：抽中才說放不下就太掃興，所以先檢查 */
-const gachaWhy=()=>money<GACHA_P?`還差 ${GACHA_P-money} 枚，搭小貨車去打史萊姆賺錢吧`:mealWhy()?`${mealWhy()}，先吃掉幾份再來轉`:mineCount()>=LIMIT?`你的家具已經有 ${LIMIT} 件了，先退掉幾件再來轉`:'';
+const gachaWhy=()=>money<GACHA_P?`還差 ${GACHA_P-money} 枚，搭計程車去打史萊姆賺錢吧`:mealWhy()?`${mealWhy()}，先吃掉幾份再來轉`:mineCount()>=LIMIT?`你的家具已經有 ${LIMIT} 件了，先退掉幾件再來轉`:'';
 
 let gachaBusy=false,gachaAt=0;
 /* 扭蛋殼：half 是打開、裡面空的 */

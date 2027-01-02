@@ -28,7 +28,7 @@ function update(dt){
   for(const id in W.notes){const n=W.notes[id];if(isWho(n.k))test({note:id,x:(n.x+.5)*T,y:(n.y+.6)*T},(n.x+.5)*T,(n.y+.6)*T,5)}
   for(const k in P)if(k!==me&&Math.hypot(P[k].x-s.x,P[k].y-s.y)<26)test({k,x:P[k].x,y:P[k].y},P[k].x,P[k].y,7);
   const q=counterNear(s.x+fx,s.y+fy);if(q&&q.d<best){best=q.d;near=q}
-  const v=truckNear(s.x,s.y);if(v&&v.d<best){best=v.d;near=v}
+  const v=taxiNear(s.x,s.y);if(v&&v.d<best){best=v.d;near=v}
   const m=farmNear(s.x,s.y);if(m&&m.d<best){best=m.d;near=m}
   const b=boatNear();if(b&&b.d<best)near=b;
   if(!near)near=petNear();
@@ -38,6 +38,6 @@ function update(dt){
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
  else{const o=S.b?BOATS[S.b.n]:s,tx=C?(C.x+C.f.w/2)*T:o.x,ty=C?(C.y+C.f.d/2)*T+20:o.y;cam.x+=(tx-cam.x)*Math.min(1,dt*(C?5:10));cam.y+=(ty-cam.y)*Math.min(1,dt*(C?5:10))}
- arriveCam(dt); /* 新帳號第一次進門先看湖（lake/arrive.js） */
+ taxiTick(dt);arriveCam(dt); /* 新帳號第一次進門先看湖（lake/arrive.js） */
  petTick(dt);landTick(dt);lines();fight(dt);bellyTick(dt);magic(dt);pointTick();partyTick();npcTick(dt);farmTick(dt);tourTick(dt);coachTick();skyTick();beat()}
 setInterval(()=>{if(playing)settle();roll()},3000);

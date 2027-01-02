@@ -67,7 +67,7 @@ function showMap(){if(!playing||S.z||C||landPlan||open())return;mapDraw();const 
  $('mapWho').replaceChildren(...[me,...crew().filter(k=>k!==me&&here(k))].map(row));
  $('mapLeft').textContent=left.length?`還沒去過：${left.join('、')}`:'每個地方都去過了，厲害！';
  $('mapMine').textContent=mine?`金色的格子是你蓋的房子，一共 ${mine} 格：${PLOTS.map((p,i)=>[p.n,landMine(i)]).filter(q=>q[1]).map(q=>`${q[0]} ${q[1]} 格`).join('、')}。`:'你還沒有蓋房子。兩塊空地都可以蓋，人不用過去。';
- $('mapSeals').textContent=`集章本 ${sealCount()}／${sealAll()}`;truckMap();show('map')}
+ $('mapSeals').textContent=`集章本 ${sealCount()}／${sealAll()}`;taxiMap();show('map')}
 $('mini').onclick=()=>{$('mini').blur();showMap()};
 WINDOWS.KeyM=WINDOWS.KeyG=['map',showMap];
 GUIDE.splice(GUIDE.findIndex(([k])=>k[0]==='H'),2,[['M','G'],'大地圖，看大家在哪裡'],[['H','Esc'],'這個說明、關掉視窗']);

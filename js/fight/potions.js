@@ -44,5 +44,5 @@ function potionShelf(e){potionNote=el('p',{className:'potionNote',textContent:to
  e.append(potionNote,...potionCards.map(c=>c.e));potionStock()}
 function potionStock(){for(const{k,n,b}of potionCards){const top=flaskSum(k)>=FLASKS,q=POTION[k];n.textContent=`你有 ${flask[k]} 瓶，最多帶 ${FLASKS} 瓶`;b.disabled=top;b.classList.toggle('poor',money<q.p);b.textContent=top?'帶滿了':`買 1 瓶，${q.p} 枚`}}
 async function buyPotion(k){const q=POTION[k];if(!playing||S.z||C)return false;if(flaskSum(k)>=FLASKS){potionSay(`${q.n}最多帶 ${FLASKS} 瓶`);return false}
- if(money<q.p){potionSay(`還差 ${q.p-money} 枚，搭小貨車去打史萊姆賺錢吧`);return false}
+ if(money<q.p){potionSay(`還差 ${q.p-money} 枚，搭計程車去打史萊姆賺錢吧`);return false}
  const wait=pay(q.p,{},k);potionStock();const ok=await wait;potionStock();potionSay(ok?`買到${q.n}了，現在有 ${flask[k]} 瓶`:'沒有成功，錢已經還給你，請再試一次');return ok}

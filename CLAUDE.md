@@ -15,7 +15,7 @@
 | 民宿組 | `js/house/` | 商品、櫃檯（買東西的地方）、蓋房子、搬家具、房間與家具的圖、寵物（[docs/pets.md](docs/pets.md)） |
 | 社交組 | `js/social/` | 固定對白、對話泡泡、公共頻道、跟物品聊天 |
 | 地圖組 | `js/lake/`、`js/core/places.js`、`js/core/minimap.js` | 日月潭：湖的形狀和畫面、船、景點、船上對白（[docs/lake.md](docs/lake.md)）；空地、對岸、地名提示、小地圖（[docs/map.md](docs/map.md)） |
-| 農村組 | `js/farm/` | 小貨車、田、作物、農會的任務和廚房、訂單、留言和稻草人（[docs/farm.md](docs/farm.md)） |
+| 農村組 | `js/farm/` | 計程車、田、作物、農會的任務和廚房、訂單、留言和稻草人（[docs/farm.md](docs/farm.md)） |
 | 音樂組 | `js/sound/` | 音樂，用程式產生，不放音檔 |
 | 介紹頁 | `guide.html`、`js/guide/`、`css/guide.css` | 給朋友看的角色、職業、招式介紹，不用登入 |
 
@@ -142,7 +142,7 @@
 | 扭蛋機（含獎品平均不能比花的錢多） | `gacha.test.js` |
 | 寵物 | `pet.test.js` |
 | 拆整棟、背包、門牌、換顏色、地板樣式、躺床（後半會連到自己開的本機伺服器） | `house.test.js` |
-| 農村：小貨車、種田、任務、留言、偷菜（最後連到自己開的本機伺服器） | `farm.test.js` |
+| 農村：計程車、種田、任務、留言、偷菜（最後連到自己開的本機伺服器） | `farm.test.js` |
 | 坐船、多人同步 | `boat.test.js` |
 | 登入畫面的湖、第一次進門的鏡頭和對話、等米時去坐船 | `arrive.test.js` |
 | 上岸、空地、地名、小地圖 | `map.test.js` |

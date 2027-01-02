@@ -9,7 +9,7 @@ const TRIP_SAY='水澆得真好！米還要一會兒才會熟，站著等多無�
 const ITA_GO='逛逛伊達邵碼頭',ITA_SAY='吃飽了吧？那別急著回去，往東邊開就是伊達邵碼頭。上岸後沿著街走，整條都是燈籠，去逛逛吧。';
 const ITA=DOCKS.findIndex(d=>d.id==='ita'),ITA_STREET=['mushroom','tea','giftstreet'];
 const TEMPLE=DOCKS.findIndex(d=>d.id==='temple'),dockMid=d=>{const{x,y,w,h}=DOCKS[d].deck;return{x:(x+w/2)*T,y:(y+h/2)*T}};
-/* 在船上，或在坐船才到得了的岸上。荒地那邊有小貨車，不算 */
+/* 在船上，或在坐船才到得了的岸上。荒地那邊有計程車，不算 */
 const TRIP_SHORE={temple:1,ita:2,lalu:3},tripOut=()=>!!S.b||Object.hasOwn(TRIP_SHORE,placeOf(me));
 /* 現在該往哪裡、怎麼做：走路、坐船都算。to 是要去第幾個碼頭，或只能在船上看的景點代號；已經在那一邊的岸上就照 spot、how。
    still 是不用箭頭的時候。home 是還在民宿這邊時說的話，from 是現在在哪個碼頭的岸上。跑腿（errand.js）也用 */

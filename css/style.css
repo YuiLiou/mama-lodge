@@ -357,3 +357,8 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .bagTreat{display:grid;justify-items:center;gap:4px;padding:10px 6px;background:#1d2b42;text-align:center;line-height:1.3}.bagTreat canvas{width:40px;height:36px}.bagTreat.none{opacity:.55}#bagPet .goods{grid-template-columns:repeat(4,1fr)}@media(max-width:480px){#bagPet .goods{grid-template-columns:repeat(2,1fr)}}
 /* 扭蛋機（js/house/gacha.js） */
 .gachaCard{justify-content:center;min-height:116px}.gachaCard canvas{width:auto;height:auto;background:none}.gachaSay{margin:0 0 8px;text-align:center;font-weight:700;color:var(--gold)}.turning canvas{animation:gachaTurn .3s linear infinite}@keyframes gachaTurn{25%{transform:translate(-5px,2px) rotate(-16deg)}75%{transform:translate(5px,2px) rotate(16deg)}}@media(prefers-reduced-motion:reduce){.turning canvas{animation:none}}
+/* 坐計程車的轉場（farm/taxi.js）：蓋住整個畫面，先收成一個圓，再打開 */
+#ride{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:hidden;cursor:pointer}#ride::backdrop{background:none}
+#ridePic{position:absolute;left:0;top:0;display:block}
+#rideText{position:absolute;left:50%;top:max(12%,calc(20px + env(safe-area-inset-top)));transform:translateX(-50%);margin:0;padding:10px 20px;width:max-content;max-width:calc(100% - 48px);box-sizing:border-box;border:3px solid #f2f7fc;outline:3px solid #1d5c42;background:#1d5c42;color:#fff;font-size:1.25rem;font-weight:800;text-align:center;overflow-wrap:anywhere}
+#rideSkip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 3px #000}#ride:not(.on) p,#ride:not(.on) small{visibility:hidden}

@@ -142,10 +142,10 @@ function treatAsk(k){if(petBusy)return;if(treatMax(k)<1||!Object.keys(petsOf(me)
 function treatPage(k,n){const q=TREATS[k],top=treatMax(k);n=clamp(n,1,Math.max(1,top));const btn=(text,to,label,on)=>{const b=itemBtn(text,()=>treatPage(k,to),on?'go':'alt');b.disabled=to<1||to>top;b.setAttribute('aria-label',label);return b};
  petAskPage(`${q.n} ${n} 份`,q.p*n,treatPic(k),[el('div',{className:'lots',role:'group'},btn('－',n-1,'少一份'),el('b',{textContent:`${n} 份`}),btn('＋',n+1,'多一份')),el('div',{className:'lots'},...[1,5,10].map(i=>btn(`${i} 份`,i,`買 ${i} 份`,i===n)))],()=>buyTreat(k,n));
  if(document.activeElement&&document.activeElement.disabled||document.activeElement===document.body)$('itemActs').children[0].focus()}
-async function buyPet(t){const p=PETS[t].p;if(petBusy||Object.hasOwn(petsOf(me).p,t))return false;if(money<p){petSay(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);return false}
+async function buyPet(t){const p=PETS[t].p;if(petBusy||Object.hasOwn(petsOf(me).p,t))return false;if(money<p){petSay(`還差 ${p-money} 枚，搭計程車去打史萊姆賺錢吧`);return false}
  const ok=await petSave(v=>{v.p[t]=0;v.o=t},p);if(ok)delete petAt[me];petSay(ok?`${PETS[t].n}跟你回家了！走到旁邊可以摸摸、取名字`:'沒有成功，錢已經還給你，請再試一次');return ok}
 async function buyTreat(k,n=1){const q=TREATS[k],o=petsOf(me),p=q.p*n;if(petBusy)return false;if(!Object.keys(o.p).length){petSay('先帶一隻寵物回家，再買零食');return false}
- if(o.s[k]+n>TREAT_MOST){petSay(`${q.n}最多帶 ${TREAT_MOST} 份`);return false}if(money<p){petSay(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);return false}
+ if(o.s[k]+n>TREAT_MOST){petSay(`${q.n}最多帶 ${TREAT_MOST} 份`);return false}if(money<p){petSay(`還差 ${p-money} 枚，搭計程車去打史萊姆賺錢吧`);return false}
  const ok=await petSave(v=>{v.s[k]+=n},p);petSay(ok?`買了 ${n} 份${q.n}，現在有 ${petsOf(me).s[k]} 份`:'沒有成功，錢已經還給你，請再試一次');return ok}
 const petTreats={},petTreat=k=>petTreats[k]??=treatPic(k); /* 泡泡裡的圖，每種只畫一次 */
 function treatPic(k){const[c,g]=mk(20,18),r=rect(g);if(k==='a'){r(3,3,14,12,INK);r(4,4,12,10,'#d99a55');r(4,4,12,2,'#f0c080');for(const[x,y]of[[6,7],[11,6],[8,11],[13,10]])r(x,y,2,2,'#7a4522')}

@@ -6,7 +6,7 @@ const CHORE_PAY=2,CHORE_FROM=5;
 /* t 左上角的目標、say 農會的人怎麼說、all 要做幾份 */
 const CHORES={
  weed:{t:'幫農會除草',all:4,say:()=>'農會西南邊的空地又長草了，幫我拔 4 把。'},
- carry:{t:'幫農會搬米袋',all:2,say:()=>'小貨車載了 2 袋米來，放在車子旁邊，幫我抱回農會門口。'},
+ carry:{t:'幫農會搬米袋',all:2,say:()=>'碾米廠送來 2 袋米，放在計程車旁邊，幫我抱回農會門口。'},
  water:{t:'幫鄰居澆水',all:2,say:o=>`有幾塊田看起來乾乾的，幫忙澆 ${o.all} 次水吧。示範田也算。`},
  send:{t:'送東西到湖邊',all:1,say:o=>`${CHORE_GIFT[o.to]}，麻煩送去給${PLACES[choreStall(o).place].n}的${LAKE_FOLK[o.to].n}。坐船吹吹風，不急。`},
  birds:{t:'幫農會趕麻雀',all:3,lv:3,say:()=>'示範田停了 3 群麻雀，正在偷吃。你走過去，牠們就會飛走。'} /* lv 是農夫第幾級才會輪到 */
@@ -50,7 +50,7 @@ const CHORE_BAGS=[[30.2,33.7],[31.2,34.3]],choreBag=i=>({x:CHORE_BAGS[i][0]*T,y:
 const nearSpot=a=>a.map(q=>({...q,d:Math.hypot(q.x-S.x,q.y-S.y)})).sort((p,q)=>p.d-q.d)[0];
 function choreSpot(o){if(o.ready)return coopDoor();if(o.kind==='weed')return nearSpot(choreWeeds(o).map(choreWeed))||coopDoor();if(o.kind==='birds')return nearSpot(choreFlocks(o).map(choreFlock))||coopDoor();if(o.kind==='carry')return o.hold?coopDoor():choreBag(Math.min(o.n,1));
  if(o.kind==='water')return nearSpot(choreDry())||coopDoor();const s=choreStall(o);return shoreFrom()||S.b?{x:s.at[0]*T,y:s.at[1]*T}:pierMid()}
-function choreHow(o){if(o.ready)return'回農會領點數';if(o.kind==='weed')return`還有 ${choreWeeds(o).length} 把，在農會西南邊`;if(o.kind==='birds')return`還有 ${choreFlocks(o).length} 群，走過去就飛走`;if(o.kind==='carry')return o.hold?'抱到農會門口放下':`還有 ${o.all-o.n} 袋，在小貨車旁邊`;
+function choreHow(o){if(o.ready)return'回農會領點數';if(o.kind==='weed')return`還有 ${choreWeeds(o).length} 把，在農會西南邊`;if(o.kind==='birds')return`還有 ${choreFlocks(o).length} 群，走過去就飛走`;if(o.kind==='carry')return o.hold?'抱到農會門口放下':`還有 ${o.all-o.n} 袋，在計程車旁邊`;
  if(o.kind==='water')return choreDry().length?`還要澆 ${o.all-o.n} 次，示範田也算`:'現在沒有田要澆，回農會換一件';return`${shoreFrom()||S.b?'':'坐船去'}${PLACES[choreStall(o).place].n}找${LAKE_FOLK[o.to].n}`}
 function choreGoal(){const o=choreNow();return o&&!o.hide?{id:'chore',t:CHORES[o.kind].t,chore:o,spot:()=>choreSpot(o),how:()=>farmJob?jobHow():choreHow(o)}:null}
 

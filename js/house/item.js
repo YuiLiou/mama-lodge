@@ -31,10 +31,10 @@ function dyePage(f,c=f.c){if(!mayDye(f)||!freeNow(f))return;
  pad.getContext('2d').drawImage(img,0,0);pad.style.width=img.width*z+'px';pad.setAttribute('aria-label','換色後的樣子');
  const more=[el('div',{className:'dyed'},pad),hues(c,i=>dyePage(f,i),()=>{})];
  if(!f.made&&f.c!==null)more.push(pressed(itemBtn('原本的顏色',()=>dyePage(f,null),'alt was'),c===null));
- itemPage(f,!same&&poor>0?`還差 ${poor} 枚，搭小貨車去打史萊姆賺錢吧`:`換一次 ${DYE_P} 枚`+(f.made?'':'，恢復原色免費'),more,
+ itemPage(f,!same&&poor>0?`還差 ${poor} 枚，搭計程車去打史萊姆賺錢吧`:`換一次 ${DYE_P} 枚`+(f.made?'':'，恢復原色免費'),more,
   [Object.assign(itemBtn(same?'選一個新顏色':c===null?'恢復原色，免費':`換成${COLORS[c][0]}，${DYE_P} 枚`,()=>{$('item').close();dye(f,c)},'go'),{disabled:same||poor>0})],'不換了');
  itemNow.dye=true}
-async function dye(f,c){const p=c===null?0:DYE_P;if(c===f.c||!mayDye(f)||!freeNow(f))return;if(money<p)return toast(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);
+async function dye(f,c){const p=c===null?0:DYE_P;if(c===f.c||!mayDye(f)||!freeNow(f))return;if(money<p)return toast(`還差 ${p-money} 枚，搭計程車去打史萊姆賺錢吧`);
  const v={...(f.made?W.made[f.id]:{x:f.x,y:f.y}),px:DYED,py:DYED,by:me,at:srv(),...(p?{c}:{})};
  if(await saveItem(f,v,p))toast(p?`${f.n}換成${COLORS[c][0]}了`:`${f.n}恢復原色了`)}
 

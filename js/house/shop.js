@@ -2,7 +2,7 @@
 /* ───────── 櫃檯賣的東西 ───────── 找櫃檯人員打開（counter.js）。蓋房子也用這個視窗，內容在 land.js，上面的分頁一樣能買家具 */
 const mineCount=()=>Object.values(W.made).filter(o=>o.k===me).length;
 /* 先拿在手上擺擺看，放下時才付錢 */
-function tryOut(t,c,art=''){if(boatBusy())return;const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
+function tryOut(t,c,art=''){if(boatBusy())return;const p=GOODS[t].p;if(money<p)return toast(`還差 ${p-money} 枚，搭計程車去打史萊姆賺錢吧`);if(mineCount()>=LIMIT)return toast(`每個人最多放 ${LIMIT} 件，先退掉幾件吧`);
  const f=goods(t,c,art,'new');f.k=me;placeAsk(f,z=>{$('shop').close();const[x,y]=roomFor(f,z);C={f,x,y,why:'',fresh:true};hold()})}
 async function buy(f,x,y){const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t:f.t,c:f.c,k:me,x,y,px:x,py:y,by:me,at:srv(),...(f.art?{art:f.art}:{})};W.made[id]=v;layout();
  if(await pay(f.p,{['made/'+id]:{...v,at:NOW}})){toast(`${f.n}擺好了`);tourDid('buy')}else if(W.made[id]===v){delete W.made[id];layout()}}
@@ -47,7 +47,7 @@ function stock(){[...$('tabs').children].forEach((b,i)=>{const k=TAB_IDS[i];b.se
  else if(tab==='potion')potionShelf(e);
  else if(tab==='pet')petShelf(e);
  else studio(e)}
-async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，搭小貨車去打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
+async function restyle(i,f,w,p){if(money<p)return toast(`還差 ${p-money} 枚，搭計程車去打史萊姆賺錢吧`);const id='r'+i,old=W.styles[id],v={f,w,by:me,at:srv()};W.styles[id]=v;paint();$('shop').close();pickF=pickW=-1;
  if(await pay(p,{['styles/'+id]:{...v,at:NOW}}))toast(`${ROOMS[i][0]}換新樣子了`);else if(W.styles[id]===v){if(old)W.styles[id]=old;else delete W.styles[id];paint()}}
 /* 畫畫：16×16 的像素畫，草稿留在這支手機 */
 let bucket=false;

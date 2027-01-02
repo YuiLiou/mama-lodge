@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=ac5e3228">
+<link rel="stylesheet" href="css/style.css?v=a477fe41">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -63,6 +63,7 @@
 <dialog id="bagBox" aria-labelledby="bagTitle"><header><h2 id="bagTitle">背包</h2><button class="alt" id="bagShut" type="button" data-close>關閉</button></header><p class="hint" id="bagText"></p><p id="bagNote" role="status"></p><ul id="bagFood"></ul><div id="bagPet"></div><div id="bagHouse"></div></dialog>
 <dialog id="giftBox" aria-labelledby="giftTitle"><header><h2 id="giftTitle">收到的禮物</h2><button class="alt" id="giftKeep" type="button" data-close>先留著</button></header><p class="hint" id="giftText"></p><p id="giftNote" role="status"></p><ul id="giftList"></ul></dialog>
 <dialog id="party" aria-labelledby="partyTitle"><header><h2 id="partyTitle"></h2><button class="alt" id="partyShut" type="button" data-close>關閉</button></header><p class="hint" id="partyText"></p><p id="partyNote" role="status"></p><div id="partyFood"></div><h3 id="partyWho"></h3><div id="partyFolk"></div><div class="row" id="partyActs"></div></dialog>
+<dialog id="ride" aria-labelledby="rideText"><canvas id="ridePic" class="px" aria-hidden="true"></canvas><p id="rideText"></p><small id="rideSkip">點一下跳過</small></dialog>
 <dialog id="npcTalk" aria-labelledby="npcName"><div class="npcBox"><img id="npcFace" class="px" alt=""><div><b id="npcName"></b><p aria-live="polite"><span id="npcText"></span><span id="npcRest"></span></p></div><button id="npcNext" type="button">▼</button><div id="npcActs" hidden></div></div></dialog>
 
 <div id="join"><canvas id="doorLake" class="px" width="188" height="120" aria-hidden="true"></canvas><p id="wait">載入中</p><form id="form" hidden novalidate>
@@ -81,7 +82,7 @@
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
 <script src="js/core/base.js?v=732e0f9a"></script>
-<script src="js/core/map.js?v=0785f18a"></script>
+<script src="js/core/map.js?v=3a5f541b"></script>
 <script src="js/core/places.js?v=051b62da"></script>
 <script src="js/house/goods.js?v=46709e59"></script>
 <script src="js/house/art.js?v=24c8bdc7"></script>
@@ -94,7 +95,7 @@
 <script src="js/social/skit.js?v=ebd5f10f"></script>
 <script src="js/social/chat.js?v=1eca9aac"></script>
 <script src="js/house/carry.js?v=7b89f4d2"></script>
-<script src="js/house/item.js?v=cd573a83"></script>
+<script src="js/house/item.js?v=502822bf"></script>
 <script src="js/house/land.js?v=aaeae945"></script>
 <script src="js/social/thing-lines.js?v=1d57cdfa"></script>
 <script src="js/social/things.js?v=6665da5e"></script>
@@ -109,23 +110,23 @@
 <script src="js/fight/moves.js?v=d68e2e84"></script>
 <script src="js/fight/roles.js?v=dbcf23c1"></script>
 <script src="js/fight/combat.js?v=b6b5a28c"></script>
-<script src="js/fight/potions.js?v=58257732"></script>
+<script src="js/fight/potions.js?v=65676863"></script>
 <script src="js/fight/idle.js?v=3071c42c"></script>
 <script src="js/fight/hunger.js?v=444305e9"></script>
 <script src="js/fight/point-hint.js?v=916b9b5b"></script>
-<script src="js/house/shop.js?v=22f81e71"></script>
+<script src="js/house/shop.js?v=4885d197"></script>
 <script src="js/house/counter-lines.js?v=f0e4dd67"></script>
-<script src="js/house/counter.js?v=67c1cd8a"></script>
+<script src="js/house/counter.js?v=3ed67aff"></script>
 <script src="js/core/input.js?v=872d38cd"></script>
 <script src="js/house/land-plan.js?v=e1029cd4"></script>
 <script src="js/house/plate.js?v=33d91295"></script>
 <script src="js/house/pack.js?v=5901d008"></script>
 <script src="js/house/pet-art.js?v=e824d92c"></script>
-<script src="js/house/pet.js?v=b0f2cd53"></script>
+<script src="js/house/pet.js?v=a47eafb6"></script>
 <script src="js/house/bag-box.js?v=d606aea7"></script>
 <script src="js/house/paint.js?v=3c9e71e9"></script>
 <script src="js/house/bed.js?v=204ce7fa"></script>
-<script src="js/house/gacha.js?v=bdb8f8b4"></script>
+<script src="js/house/gacha.js?v=76590d84"></script>
 <script src="js/lake/lake-lines.js?v=7cd8c963"></script>
 <script src="js/lake/lake.js?v=8bb07a65"></script>
 <script src="js/lake/mood.js?v=d57d0a99"></script>
@@ -138,10 +139,10 @@
 <script src="js/lake/snacks.js?v=3449ceb8"></script>
 <script src="js/lake/cafe.js?v=792ceefa"></script>
 <script src="js/lake/arrive.js?v=5129efc6"></script>
-<script src="js/lake/trip.js?v=f8fd20aa"></script>
+<script src="js/lake/trip.js?v=104604dc"></script>
 <script src="js/lake/errand.js?v=ea0ed34a"></script>
 <script src="js/lake/seals.js?v=b7930371"></script>
-<script src="js/farm/truck.js?v=d7f0cbc1"></script>
+<script src="js/farm/taxi.js?v=1faa8002"></script>
 <script src="js/farm/farm-lines.js?v=5b6b0cfb"></script>
 <script src="js/farm/crops.js?v=b75c8b11"></script>
 <script src="js/farm/field.js?v=83f35888"></script>
@@ -149,11 +150,11 @@
 <script src="js/farm/coop.js?v=644d88cc"></script>
 <script src="js/farm/quests.js?v=9de42346"></script>
 <script src="js/farm/visit.js?v=94410b3d"></script>
-<script src="js/farm/chores.js?v=e4cea779"></script>
+<script src="js/farm/chores.js?v=ee257791"></script>
 <script src="js/farm/decor.js?v=ca2158b1"></script>
 <script src="js/farm/farmer.js?v=ac5ebd71"></script>
-<script src="js/core/minimap.js?v=05632962"></script>
-<script src="js/core/tour.js?v=5fcfa815"></script>
+<script src="js/core/minimap.js?v=98acee7d"></script>
+<script src="js/core/tour.js?v=d9366f17"></script>
 <script src="js/core/coach.js?v=db1dce78"></script>
 <script src="js/social/wander.js?v=29e90a07"></script>
 <script src="js/social/party-lines.js?v=3d5a71c8"></script>
@@ -161,11 +162,11 @@
 <script src="js/social/npc-talk.js?v=6672e315"></script>
 <script src="js/core/sky-lines.js?v=9dfd60b5"></script>
 <script src="js/core/sky.js?v=1db0e6f7"></script>
-<script src="js/core/update.js?v=4f64f55c"></script>
+<script src="js/core/update.js?v=5f67215d"></script>
 <script src="js/core/scene.js?v=59ff6b80"></script>
 <script src="js/fight/art.js?v=a767ce1d"></script>
 <script src="js/fight/spells.js?v=e4321135"></script>
-<script src="js/core/render.js?v=4f1f932b"></script>
+<script src="js/core/render.js?v=5bba1102"></script>
 <script src="js/sound/songs.js?v=a9b0b4bf"></script>
 <script src="js/sound/synth.js?v=0620b6f2"></script>
 <script src="js/sound/music.js?v=f56f8e1f"></script>

@@ -36,7 +36,7 @@ const MORE = `setTimeout=f=>{f();return 0};globalThis.dice=[];globalThis.realRan
     /* 轉到一半關掉：用提示說結果 */
     r("globalThis.go0=spin('food','latte');$('item').close()"); await rest(); t(m('關掉也說得出抽到什麼'), r("$('item').open+$('toast').textContent"), 'false抽到熱拿鐵！放進背包了');
     /* 不能轉的時候 */
-    r('money=39;gachaPage(M())'); t(m('錢不夠'), r("turn0().disabled+$('itemText').textContent"), 'true你有 39 枚。還差 1 枚，搭小貨車去打史萊姆賺錢吧'); t(m('錢不夠硬轉也不行'), await spin('food', 'egg') === false && r('money'), 39);
+    r('money=39;gachaPage(M())'); t(m('錢不夠'), r("turn0().disabled+$('itemText').textContent"), 'true你有 39 枚。還差 1 枚，搭計程車去打史萊姆賺錢吧'); t(m('錢不夠硬轉也不行'), await spin('food', 'egg') === false && r('money'), 39);
     r("money=500;W.gifts[me]=Object.fromEntries(Array.from({length:20},(_,i)=>['p'+i,{t:'egg',k:me,at:i+1}]));gachaPage(M())"); t(m('背包滿了先說'), r("turn0().disabled&&$('itemText').textContent.includes('背包的食物滿了')")); t(m('背包滿了不收錢'), await spin('food', 'egg') === false && r('money'), 500); r('W.gifts={}');
     r("globalThis.realPlan=mailPlan;mailPlan=()=>({why:'沒有空位了'})"); t(m('家具沒地方放'), await spin('big', 'piano'), false); t(m('沒地方放不收錢'), r("money+says()"), '500卡住了：沒有空位了。這次沒有收錢'); r('mailPlan=realPlan');
     r("for(let i=mineCount();i<LIMIT;i++)W.made['mz'+i]={t:'photo',c:0,k:me,x:3,y:4,px:0,py:0,by:me,at:1};layout();gachaPage(M())"); t(m('家具滿了先說'), r("turn0().disabled&&$('itemText').textContent.includes('先退掉幾件')"));

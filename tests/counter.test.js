@@ -20,7 +20,7 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
   { const { g, r, key } = start();
     t('櫃檯人員站在櫃檯後面', r('man()'), '17,22'); t('位置給地圖用', r('JSON.stringify(counterSpot())'), JSON.stringify({ x: 17.5 * 16, y: 23.5 * 16 }));
     r('go(21.5,24.6,0)'); t('太遠按不到', r('near'), null);
-    for (const [name, x, y, d] of [['櫃檯前面', 17.5, 24.6, 3], ['櫃檯左邊', 15.5, 23.8, 2], ['櫃檯人員旁邊', 16.2, 22.6, 2], ['櫃檯後面', 18.4, 22.9, 0]]) { r(`go(${x},${y},${d})`); t(name + '的按鈕', r('act()'), '買東西'); r('interact()'); t(name + '打開選單', r("$('npcTalk').open&&npcOpts()"), '買東西,聊聊,搭車去打史萊姆,整理櫃檯,先不用'); r("npcChoose('整理櫃檯')"); t(name + '整理櫃檯能搬能換色', r("$('item').open&&buttons()"), '搬動,換顏色'); r("$('item').close()"); }
+    for (const [name, x, y, d] of [['櫃檯前面', 17.5, 24.6, 3], ['櫃檯左邊', 15.5, 23.8, 2], ['櫃檯人員旁邊', 16.2, 22.6, 2], ['櫃檯後面', 18.4, 22.9, 0]]) { r(`go(${x},${y},${d})`); t(name + '的按鈕', r('act()'), '買東西'); r('interact()'); t(name + '打開選單', r("$('npcTalk').open&&npcOpts()"), '買東西,聊聊,叫計程車,整理櫃檯,先不用'); r("npcChoose('整理櫃檯')"); t(name + '整理櫃檯能搬能換色', r("$('item').open&&buttons()"), '搬動,換顏色'); r("$('item').close()"); }
     /* 用鍵盤：空白鍵打開，再選第一個 */
     r('go(17.5,24.6)'); g.writes.length = 0; key('Space'); t('空白鍵就開口問', r("$('npcTalk').open&&npcTalk.all.every(l=>l.r===STAFF)&&npcHeard().endsWith('要買東西，還是聊聊天？')")); t('選單能用方向鍵', r("MENUS.includes('npcTalk')")); t('第一個是買東西，一開始就停在這裡', r("npcOpts().split(',')[0]+document.activeElement.textContent"), '買東西買東西');
     r("tap('買東西')"); t('打開櫃檯', r("!$('npcTalk').open&&$('shop').open&&$('shopTitle').textContent+tab"), '櫃檯goods'); t('賣七種', r('Object.values(TABS).join()'), '家具,專屬,房間,畫畫,寵物,倉庫,藥水'); t('分頁看得到', r("$('tabs').hidden"), false);
@@ -48,7 +48,7 @@ const ringed = '[[15,23],[19,23],...[16,17,18].flatMap(x=>[[x,22],[x,24]])]'; /*
   for (const [name, code] of [['收在倉庫', "put1('reception',{x:16,y:23,gone:true})"], ['放在空地上', "house(10,82,0,WHO.afu);put1('reception',{x:11,y:83})"], ['被家具圍住', `wallIn(${ringed})`]]) {
     const { r, wait } = start(), tag = name + '：'; r(code); t(tag + '櫃檯不能用', r('counterMan().desk'), false); t(tag + '站在玄關走得到的地方', r('good()&&canReach(counterMan().x/T|0,counterMan().y/T|0)&&look[at(counterMan().x/T|0,counterMan().y/T|0)]'), 5);
     t(tag + '地圖指向櫃檯人員', r('Math.abs(counterSpot().x-counterMan().x)<1&&Math.abs(counterSpot().y-counterMan().y)<16'));
-    r('go(counterMan().x/T+.9,counterMan().y/T,1)'); t(tag + '按鈕', r('act()'), '買東西'); r('interact()'); t(tag + '選單', r('npcOpts()'), '買東西,聊聊,搭車去打史萊姆,先不用'); r("layout()"); t(tag + '別人搬東西時選單不會關掉', r("$('npcTalk').open"));
+    r('go(counterMan().x/T+.9,counterMan().y/T,1)'); t(tag + '按鈕', r('act()'), '買東西'); r('interact()'); t(tag + '選單', r('npcOpts()'), '買東西,聊聊,叫計程車,先不用'); r("layout()"); t(tag + '別人搬東西時選單不會關掉', r("$('npcTalk').open"));
     r("tap('買東西');tryOut('chair',1)"); t(tag + '拿在手上', r('!!C&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '買到了', r("Object.values(W.made).filter(o=>o.k===me&&o.t==='chair').length+' '+money"), `1 ${5000 - r('GOODS.chair.p')}`);
     if (name === '收在倉庫') { r('go(21.5,24.6);takeOut(F.reception)'); t(tag + '拿得出來', r('C&&C.f===F.reception&&C.why'), ''); r('put_down(true)'); await wait(''); t(tag + '又回到櫃檯', r('counterMan().desk')); }
     if (name === '放在空地上') { r('go(12.5,84.9)'); t(tag + '那張只是家具', r('act()+buttons()').includes('買東西') && r("near.id==='reception'&&!!near.word"), false); } }
