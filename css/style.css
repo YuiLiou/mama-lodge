@@ -321,3 +321,9 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #form:has(#signIn[hidden]) .doorPlace{margin-top:0}#form:has(#signIn[hidden]) .lead{display:none}#join:has(#signIn[hidden]) #doorLake{height:200px}
 @media(max-height:700px){.doorPlace{margin-top:20px}#doorLake{height:220px}}
 @media(max-height:480px){.doorPlace{margin-top:0;font-size:.9rem}#doorLake{height:130px}#sight.place.arrive{bottom:calc(10px + env(safe-area-inset-bottom))}#sight.place.long b{font-size:1.3rem}}
+
+/* 環湖集章本 */
+#seals{width:min(560px,calc(100% - 24px))}#seals header{display:flex;align-items:center;gap:12px;margin:0 0 10px}#seals h2{margin:0}#sealSum{margin-right:auto;color:var(--gold);font-weight:700}#seals header button,#mapSeals{min-height:44px;padding:0 14px}#mapSeals{margin-top:10px}
+#sealCard{display:block;width:100%;height:auto}#sealText{margin:8px 0 0;line-height:1.5;text-wrap:pretty}#sealList p{margin:0 0 10px;line-height:1.5;color:#a9b9cb}#sealList h3{margin:16px 0 8px;font-size:1.05rem;color:var(--gold)}
+.seals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}.seals li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0}.seals canvas{width:56px;height:56px}.seals .got canvas{rotate:-4deg}.seals .got:nth-child(even) canvas{rotate:3deg}.seals b{font-size:.95rem;line-height:1.3}.seals li:not(.got) b{color:#8fa2b8}.seals small{font-size:.85rem;line-height:1.4;color:#a9b9cb;text-wrap:balance}.seals small:empty{display:none}
+@media(max-height:480px){#seals{padding:12px 18px}#sealCard{width:min(100%,340px);margin:auto}#sealText{text-align:center}.seals{grid-template-columns:repeat(4,1fr)}}

@@ -61,7 +61,7 @@ async function alone() {
   /* 景點：第一次有紀錄，只存在這支裝置，每個人分開記 */
   const g = game(), r = g.run; r('boatBoard(0)');
   for (const id of r('SIGHTS.map(s=>s.id).join()').split(',')) { r(`{const s=SIGHTS.find(s=>s.id==='${id}'),b=BOATS[0];let best=99;for(let y=0;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=Math.hypot(x+.5-s.at[0],y+.5-s.at[1]);if(boatWay(0,0)[at(x,y)]<65535&&d<best){best=d;b.x=(x+.5)*T;b.y=(y+.5)*T}}}step(2)`); t('介紹 ' + id, r(`$('sightName').textContent===SIGHTS.find(s=>s.id==='${id}').n&&!$('sight').hidden&&!!sightsSeen()['${id}']`)); }
-  t('全部逛完', r("$('sightNew').textContent===SIGHTS_DONE")); t('紀錄不會傳到雲端', g.writes.some(([p, v]) => JSON.stringify([p, v]).includes('sights')), false); t('換人就重新算', r("(()=>{const k=me;me=WHO.afu;const n=Object.keys(sightsSeen()).length;me=k;return n})()"), 0);
+  t('只在船上看過，碼頭要下船才有章', r("SEAL_SPOTS.filter(spotSealed).map(q=>q.id).join()"), 'pier,frogs,stars'); t('船上會說下船就能蓋章', r("$('sightNew').textContent"), '下船走走，就能蓋章'); t('紀錄不會傳到雲端', g.writes.some(([p, v]) => JSON.stringify([p, v]).includes('sights')), false); t('換人就重新算', r("(()=>{const k=me;me=WHO.afu;const n=Object.keys(sightsSeen()).length;me=k;return n})()"), 0);
   r('step(300,false)'); t('介紹會自己收起來', r("$('sight').hidden"));
   /* 茶葉蛋 */
   r('BOATS[0].x=62.3*T;BOATS[0].y=58.4*T;money=12;step(2)'); const egg = async () => { r("boatUse();globalThis.eat=$('stallActs').children.find(b=>b.textContent==='自己吃');if(!eat.disabled)eat.onclick();else $('stall').close()"); await r('line'); await null; await null; }; t('蛋攤的按鈕', r("$('act').textContent"), '買茶葉蛋'); await egg(); t('花五枚', r('money'), 7); t('別人看得到', r("/^~egg\\.[01][a-z0-9]{3}$/.test(talked)")); r('step(120,false)'); await egg(); r('step(120,false)'); await egg(); t('錢不夠買不了', r('money'), 2);

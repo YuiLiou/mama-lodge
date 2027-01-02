@@ -60,7 +60,7 @@ function lakeUnder(g,r,cx,cy,t){VX=cx;VY=cy;const x0=Math.max(0,Math.floor(cx/T)
  if(x1<28)return;const sky=skyNow();
  for(let j=Math.floor(y0*T/PLOT);j<=Math.floor(y1*T/PLOT);j++)for(let i=Math.floor(Math.max(28,x0)*T/PLOT);i<=Math.floor(x1*T/PLOT);i++){const X=i*PLOT-cx,Y=j*PLOT-cy;if(sky.day<1)g.drawImage(lakePlot(i,j),X,Y);if(sky.day>0){g.globalAlpha=sky.day;g.drawImage(lakePlot(i,j,true),X,Y);g.globalAlpha=1}snowed(g,()=>g.drawImage(lakeSnow(i,j),X,Y))}
  /* 水波、星星的倒影；晴朗的白天是一閃一閃的陽光 */
- const wave=[mixHue('#2f5b80','#3e8fb0',sky.day),mixHue('#3f7096','#6db9cd',sky.day),mixHue('#6fa9b8','#a8dde4',sky.day)];
+ const gold=lakeGold(sky),wave=[mixHue('#2f5b80','#3e8fb0',sky.day),mixHue(mixHue('#3f7096','#6db9cd',sky.day),'#f0a868',gold*.75),mixHue(mixHue('#6fa9b8','#a8dde4',sky.day),'#ffd08a',gold)];
  for(let y=y0;y<=y1;y++)for(let x=Math.max(28,x0);x<=x1;x++){if(floor[at(x,y)]!==6)continue;const q=lakeDice(x,y),deep=lakeDeep[at(x,y)],X=x*T-cx,Y=y*T-cy;
   if(q<.5&&deep>1){const s=Math.sin(t*1.1+q*40),w=Math.round(5+q*8+s*2);r(X+q*18+Math.sin(t*.5+q*9)*3|0,Y+(q*97%13|0),w,1,wave[+(s>.2)])}
   else if(deep<2&&q<.8){const s=Math.sin(t*1.4+x*.9+y*1.3);if(s>0)r(X+3+s*4|0,Y+5+(q*7|0),6,1,wave[2])}
@@ -71,6 +71,7 @@ function lakeUnder(g,r,cx,cy,t){VX=cx;VY=cy;const x0=Math.max(0,Math.floor(cx/T)
  if(sky.moon>.03){const X=Math.round(VW*.72-(cx/(MW*T)-.4)*VW*.35),Y=Math.round(VH*.24);g.globalAlpha=sky.moon;for(let i=0;i<22;i++){const h=Math.sqrt(Math.max(0,121-(i-10.5)**2)),gap=i===13||i===17||i===20,dx=Math.round(Math.sin(t*1.5+i*.8)*(i>11?1.4:.6));if(!gap&&lakeWet((X+cx)/T|0,(Y+i+cy)/T|0))r(X-Math.round(h)+dx,Y+i,Math.round(h)*2,1,i>14?'#e9dfae':'#f8f2d6')}
   for(const[a,b,w]of[[-5,5,4],[2,8,3],[-2,11,5]])if(lakeWet((X+cx)/T|0,(Y+b+cy)/T|0))r(X+a,Y+b,w,2,'#e0d7ae');
   g.globalAlpha=.75*sky.moon;lakeGlint(r,X,Y+25,'#e9dfae',13,20,t,0,1);g.globalAlpha=1}
+ goldDraw(g,r,cx,cy,t);meteorDraw(g,r,cx,cy);fishDraw(g,r,cx,cy); /* 會變的湖：lake/mood.js */
  for(const[x,y,c,kind,off]of LAMPS)if(kind!=='bulb'||off){const X=x-cx,Y=y-cy;if(X>-20&&X<VW+20&&Y>-50&&Y<VH+10)lakeGlint(r,X,Y+(kind==='post'?6:off),c,kind==='bulb'?6:9,kind==='bulb'?6:9,t,x)}
  boatWakes(g,r,cx,cy,t);
  const rail=c=>g.drawImage(c,28*T,22*T,12*T,T,28*T-cx,22*T-cy,12*T,T);rail(bgC);snowed(g,()=>rail(bgC.snow)); /* 露台欄杆蓋在水上 */
@@ -88,7 +89,7 @@ function lakeDeck(g,r,d,cx,cy){const home=d===PIER,x=d.x*T-cx,y=d.y*T-cy-(home?1
 const lakeArt=(w,h,f)=>{const[c,g]=mk(w,h);f(snowArt(c,g));return c}; /* 用到 SNOW 的顏色就會畫在積雪那一層 */
 const LAKE_ART=[
  /* 水蛙頭：九隻青蛙疊羅漢 */
- {at:[FROG[0]*T+8,FROG[1]*T+16],img:lakeArt(34,76,r=>{
+ {at:[FROG[0]*T+8,FROG[1]*T+16],frogs:true,img:lakeArt(34,76,r=>{
   r(3,70,28,5,'#0f2438');r(1,67,32,5,INK);r(2,67,30,4,'#7f8b96');r(4,67,26,1,'#b6c2cc');
   for(let i=0;i<9;i++){const w=[26,24,22,20,18,17,15,14,12][i],x=17-(w>>1),h=9-(i>3?1:0)-(i>6?1:0),y=[59,52,45,38,32,26,20,14,8][i],a=i%2?'#6f9c5a':'#5b8a50',b=i%2?'#93bd78':'#7dab68';
    r(x-1,y+1,w+2,h-1,INK);r(x+1,y,w-2,h,INK);r(x,y+2,w,h-3,a);r(x+2,y+1,w-4,2,b);
@@ -120,9 +121,9 @@ const LAKE_ART=[
 /* 樹：湖岸兩三格寬的一排，再往裡面稀疏一點；路和空地外面也圍一圈。樹比人高，種在路的南邊會蓋住路，所以留兩格 */
 const nearPave=(x,y,n)=>{for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(walk(x+a,y+b)&&x+a>40&&floor[at(x+a,y+b)]!==10)return true;return false};
 const LAKE_TREES=[];for(let y=2;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=lakeInland[at(x,y)],q=lakeDice(x,y,9);if(floor[at(x,y)]||[1,2].some(n=>walk(x,y-n))||walk(x-1,y-1)||walk(x+1,y-1))continue;const wood=x>55&&nearPave(x,y,5)&&q<.42;if(lakeBank(x,y)&&!onDeck(x,y)&&!(x>55&&x<77&&y>63&&y<77)&&!(x>96&&x<130&&y>40&&y<54)&&Math.hypot(x-FROG[0],y-FROG[1]-1)>3.6&&(Math.hypot(x-70,y-36)<5?q<.6&&y<36:wood||d>0&&d<8&&q<(d<4?.3:.16)&&(x>43||y<3)))LAKE_TREES.push([x,y])}
-function lakeItems(g,r,cx,cy,t){const list=boatItems(g,r,cx,cy,t);if(cx+VW<41*T)return list;
+function lakeItems(g,r,cx,cy,t){const list=boatItems(g,r,cx,cy,t);if(cx+VW<41*T)return list;egretItems(g,cx,cy,t,list);
  for(const[x,y]of LAKE_TREES){const X=x*T-7-cx,Y=(y+1)*T-44-cy;if(X<-30||Y<-44||X>VW||Y>VH)continue;list.push({y:(y+.8)*T,d(){g.globalAlpha=.3;r(X+6,Y+41,18,3,'#000');g.globalAlpha=1;drawSnowy(g,treeC,X,Y)}})}
- for(const a of LAKE_ART){const X=a.at[0]-(a.img.width>>1)-cx,Y=a.at[1]-a.img.height-cy;if(X<-a.img.width||Y<-a.img.height||X>VW||Y>VH)continue;list.push({y:a.at[1],d(){drawSnowy(g,a.img,X,Y);if(a.stall)for(let i=0;i<4;i++){const q=REDUCED?i/4:(t*.5+i/4)%1;g.globalAlpha=.7*(1-q);r(X+34+Math.sin(q*6+i)*3|0,Y+20-q*20|0,3,3,'#eef4fa');g.globalAlpha=1}}})}
+ for(const a of LAKE_ART){const X=a.at[0]-(a.img.width>>1)-cx,Y=a.at[1]-a.img.height-cy;if(X<-a.img.width||Y<-a.img.height||X>VW||Y>VH)continue;list.push({y:a.at[1],d(){if(a.frogs)return frogDraw(g,r,a.img,X,Y,t);drawSnowy(g,a.img,X,Y);if(a.stall)for(let i=0;i<4;i++){const q=REDUCED?i/4:(t*.5+i/4)%1;g.globalAlpha=.7*(1-q);r(X+34+Math.sin(q*6+i)*3|0,Y+20-q*20|0,3,3,'#eef4fa');g.globalAlpha=1}}})}
  return list}
 /* 燈和光暈，畫在最上面。所有的光暈都從 lakeGlow 畫，白天會自己收掉；燈泡的顏色用 lampHue */
 const glowC=(()=>{const[c,g]=mk(64,64),q=g.createRadialGradient(32,32,1,32,32,32);q.addColorStop(0,'rgba(255,218,130,.42)');q.addColorStop(.35,'rgba(255,205,110,.17)');q.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return c})();
@@ -133,7 +134,7 @@ function lakeSky(g,r,cx,cy,t){if(cx+VW<28*T)return;
   if(kind==='bulb'){r(X-1,Y-1,3,4,INK);r(X,Y,1,2,lampHue(c));r(X-1,Y,3,1,lampHue(c));lakeGlow(g,X,Y,22)}
   else{if(kind==='post'){r(X-1,Y-17,4,24,INK);r(X,Y-16,2,22,'#5d6875')}else r(X,Y-15,1,6,INK);r(X-3,Y-23,8,9,INK);r(X-2,Y-22,6,7,lampHue(c));r(X-1,Y-21,4,3,lampHue('#fff3cf'));snowed(g,()=>r(X-3,Y-24,8,2,'#f2f7fc'));lakeGlow(g,X+1,Y-18)}}
  for(const[x,y,z]of[[1602,741,70],[1595,797,70],[1679,853,70],[1791,853,70],[1851,851,70],[1911,853,70],[1971,851,70],[1120,1210,110],[957,1062,70]])if(x-cx>-60&&y-cy>-60&&x-cx<VW+60&&y-cy<VH+60)lakeGlow(g,x-cx,y-cy,z);
- boatLights(g,cx,cy)}
+ boatLights(g,cx,cy);fogDraw(g,cx,cy,t);errandMarks(g,r,cx,cy,t)}
 
 /* ───────── 路標 ───────── 畫面只看得到附近，所以在邊緣指出碼頭和最近的兩個景點。右上角讓給小地圖 */
 const wayTags={};
@@ -159,5 +160,5 @@ function sightTick(b){if(sightHide&&clock>sightHide){sightHide=0;$('sight').hidd
  const s=SIGHTS.find(s=>away(s)<s.far);if(!s||s.id===sightNow||open()||clock<partyCard)return;sightNow=s.id;sightAt[s.id]=clock;
  const seen=sightsSeen(),first=!seen[s.id],n=sightTimes[s.id]=(sightTimes[s.id]||0)+1;
  if(first){seen[s.id]=srv();store.set({sights:{...store.get().sights,[me]:seen}})}
- const got=SIGHTS.filter(q=>seen[q.id]).length;$('sightName').textContent=s.n;$('sightText').textContent=first?s.first:s.again[n%s.again.length];$('sightNew').textContent=first?got===SIGHTS.length?SIGHTS_DONE:`第一次到，逛過 ${got}／${SIGHTS.length} 個地方`:'';
+ $('sightName').textContent=s.n;$('sightText').textContent=s.id==='frogs'&&frogsUp()<9?FROGS_LOW[first?0:1]:first?s.first:s.again[n%s.again.length];$('sightNew').textContent=first?spotNote(s.id)||'下船走走，就能蓋章':'';
  $('sight').className=s.at[1]*T<b.y-24?'low':'';$('sight').hidden=false;sightHide=clock+(first?7:4.5)}
