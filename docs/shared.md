@@ -74,7 +74,7 @@ grep -n "partyNow" docs/shared.md
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |
-| `paintTap(x,y)`、`landButton()`、`landPick`、`floorAsk()` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑地板再開始鋪 |
+| `paintTap(x,y)`、`landButton()`、`landPick`、`landAsk(種類)`、`landBegin(工具)` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑樣式再開始蓋、從選單開始蓋（會先挑樣式；`landStart` 不會） |
 | `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
 | `plateText(o)`、`plateCut(字)` | house/plate.js | `W.land` 某一格的門牌（不是門或沒寫就是空白）、把字整理成最多 10 個字。改門那一格的資料時要用 `plateKeep(新的,原本的)` 把門牌帶著 |
 | `nameAsk({title,text,label,value,acts})` | house/plate.js | 有一格可以打字的小視窗，已經處理中文輸入法的 Enter。沒有 `label` 就是只有按鈕的確認視窗 |
