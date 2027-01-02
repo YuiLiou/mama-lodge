@@ -54,7 +54,7 @@ const canSow=c=>{const{q,b}=farmOf(me),o=CROPS[c];return q>=o.q&&(!o.till||q<o.t
 /* 第一批的排前面，這時候同一種慢的先不列，免得選錯 */
 const sowList=()=>{const a=Object.keys(CROPS).filter(canSow),first=a.filter(c=>CROPS[c].till);return[...first,...a.filter(c=>!CROPS[c].till&&!first.some(f=>CROPS[f].gives===c))]};
 async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false;const first=farmOf(me).q===2;
- if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...(first?{[mine4('q')]:3}:{})}))return false;
+ if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...tallyMore('sow'),...(first?{[mine4('q')]:3}:{})}))return false;
  farmPuff(me,i,'#8a6a48');if(first)questDone(2);else toast(`種下${CROPS[c].n}，${leftText(CROPS[c].min*6e4)}後可以收`);return true}
 function sowPage(i){const all=sowList();if(!all.length){toast('現在沒有種子，先到農會看看');return}if(all.length===1)return sow(i,all[0]);
  itemPage({n:'播種',c:null},'一塊田分成三區，這一區 10 格會種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'alt farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
@@ -68,7 +68,7 @@ const farmNames=a=>a.slice(0,3).map(nick).join('、')+(a.length>3?`等 ${a.lengt
 function canWet(k,i,row=rowOf(k,i)){if(!row||rowLeft(k,i,row)<=0)return false;if(k==='demo')return farmOf(me).q===3||obj(farmNote().demo)['r'+i]!==row.at;const w=rowWet(k,i,row);return!w.includes(me)&&w.length<CROP_WETS}
 async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;const{q,x}=farmOf(me),quest=q===3&&k!==me;
  if(k==='demo'){if(quest&&!await farmSave({[mine4('q')]:4}))return false;farmJot({demo:{...obj(farmNote().demo),['r'+i]:row.at}})}
- else if(!await farmSave({[`water/${k}/r${i}/${me}`]:row.at,...(k!==me?{[mine4('x')]:x+1}:{}),...(quest?{[mine4('q')]:4}:{})}))return false;
+ else if(!await farmSave({[`water/${k}/r${i}/${me}`]:row.at,...(k!==me?{[mine4('x')]:x+1,...tallyMore('aid')}:{}),...(quest?{[mine4('q')]:4}:{})}))return false;
  farmPuff(k,i,'#8fd0ff');if(quest){questDone(3);tripTell()}else toast(k==='demo'?'幫示範田澆了水，農會的人說謝謝':k===me?'澆好了，長得更快了':`幫${nick(k)}澆了水，拿到 1 點`);if(k!==me)await choreStep('water');return true}
 /* 灑水、翻土的小點點 */
 function farmPuff(k,i,c){if(REDUCED)return;const n=k==='demo'?DEMO:FIELDS[fieldOf(k)];if(!n)return;for(let a=0;a<24;a++)fx.push({c:a%3?c:'#eef6ff',x:(n.x+i*2+.2+(a*.17)%1.6)*T,y:(n.y+.6+a%5)*T,vx:(a%5-2)*9,vy:-26-a%4*7,g:95,life:.5+a%4*.1})}
@@ -112,7 +112,8 @@ function clearNear(px,py){if(farmOf(me).q!==5)return null;const x=px/T,y=py/T,i=
 /* ───────── 每一格 ───────── */
 let farmSince=0,farmLook=0,farmMoved=false;
 function farmTick(dt){if(farmJob){const j=farmJob;if(Math.hypot(S.x-j.x,S.y-j.y)>6||S.z||S.b||C||landPlan||open()||(j.rest-=dt)<=0){farmJob=null;toast(`停下來了，要連續${touch?'點畫面':'按空白鍵'}才會完成`)}}
- if((farmLook-=dt)>0)return;farmLook=1;if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
+ rankShineTick();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
+ if(rankFor(farmOf(me).x)>farmerLv(me)&&farmerLv(me))return void rankCheck();if(farmerLv(me)&&farmNote().rankSaid===undefined)farmJot({rankSaid:farmerLv(me)});
  /* 太久沒來，田讓給別人了：換一塊空的。作物和進度都在 */
  if(farmOf(me).q>0&&fieldOf(me)<0&&!farmMoved){farmMoved=true;if(fieldFull())return toast('你太久沒來，田先讓給別人了。現在都滿了，有空田會再幫你安排');return void fieldClaim().then(n=>{farmMoved=n<0;if(n>=0)toast('你太久沒來，田讓給別人了。幫你換到新的一塊，作物和進度都還在')})}
  farmHello()}
@@ -148,7 +149,7 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
 /* 連續按的時候，頭上的進度 */
-function farmOver(g,r,cx,cy){decoGlow(g,cx,cy);choreOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
+function farmOver(g,r,cx,cy){decoGlow(g,cx,cy);choreOver(g,cx,cy);rankOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
 /* 農會和每塊田的名字，和門牌一起顯示（house/plate.js 的 plateTags） */
 function farmPlates(){if(cam.x>46*T||cam.y<22*T||cam.y>82*T)return[];const a=[{id:'coop',x:COOP.x+2.4,y:COOP.y-1.4,s:'魚池鄉農會'},{id:'demo',x:DEMO.x+2.5,y:DEMO.y-.1,s:'農會示範田'}];
- FIELDS.forEach((q,n)=>{const k=fieldWho(n);if(!k)return;const o=farmOf(k);a.push({id:'field'+n,x:q.x+2.5,y:q.y-.1,s:k===me?'我的田':`${nick(k)}的田`});if(o.q>=8&&o.s)a.push({id:'scare'+n,x:q.x+5.8,y:q.y-1.5,s:o.s})});return a}
+ FIELDS.forEach((q,n)=>{const k=fieldWho(n);if(!k)return;const o=farmOf(k);a.push({id:'field'+n,x:q.x+2.5,y:q.y-.1,s:(k===me?'我的田':`${nick(k)}的田`)+farmerSignText(k)});if(o.q>=8&&o.s)a.push({id:'scare'+n,x:q.x+5.8,y:q.y-1.5,s:o.s})});return a}

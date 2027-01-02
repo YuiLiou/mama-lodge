@@ -33,7 +33,7 @@ const sealBook=()=>obj(obj(store.get().seals)[me]);
 const spotSealed=q=>!!(q.sight?sightsSeen():obj(obj(store.get().places)[me]))[q.id];
 const folkSeal=id=>'by_'+id; /* 幫過的人的章：前面加字，星巴克的店和店員才不會是同一個 */
 const sealIds=()=>[...MOMENTS.map(q=>q.id),...Object.keys(ERRANDS).map(folkSeal)];
-const cardFree=()=>$('sight').hidden&&!open()&&!S.z&&!C&&!landPlan&&!arrive&&clock>=partyCard&&placeNow===placeAt(S.x,S.y,!!S.b); /* 可以跳卡片：沒有別的卡片，地名也說過了 */
+const cardFree=()=>$('sight').hidden&&!open()&&!S.z&&!C&&!landPlan&&!arrive&&clock>=partyCard&&!rankBusy(me)&&placeNow===placeAt(S.x,S.y,!!S.b); /* 可以跳卡片：沒有別的卡片，地名也說過了，也沒有在放升級的白光 */
 const spotCount=()=>SEAL_SPOTS.filter(spotSealed).length,sealAll=()=>SEAL_SPOTS.length+sealIds().length,sealCount=()=>spotCount()+sealIds().filter(id=>sealBook()[id]).length;
 /* 蓋一個碰到的湖或幫過的人的章，已經有了就是 false */
 function sealAdd(id){const was=sealBook();if(was[id])return false;store.set({seals:{...store.get().seals,[me]:{...was,[id]:srv()}}});return true}
