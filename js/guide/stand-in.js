@@ -9,7 +9,7 @@ let cv=null,VW=170,VH=112;const cutTop=()=>6;const cam={x:0,y:0};
 const NOW=0,here=k=>!!P[k],crew=()=>Object.keys(P),placeOf=()=>'wild',roleOf=k=>k,nick=k=>CAST[k].n,open=()=>false,dozing=()=>false,block=()=>false,onLand=()=>false;
 function put(){return Promise.resolve()}
 function toast(){}function say(){}function ui(){}function beat(){}function save(){}function cash(){}function stickOff(){}function show(){}
-function dozeTick(){}function tourKill(){}
+const starving=()=>false;function dozeTick(){}function tourKill(){}
 function potionButtons(){}function brewMark(){}
 /* 和 core/purse.js 的錢幣同一個樣子 */
 function coin(g,x,y){const r=rect(g);r(x+5,y+1,6,14,INK);r(x+3,y+2,10,12,INK);r(x+2,y+4,12,8,INK);r(x+5,y+2,6,12,'#f0c96d');r(x+4,y+3,8,10,'#f0c96d');r(x+3,y+5,10,6,'#f0c96d');r(x+5,y+3,5,1,'#fff1b0');r(x+4,y+4,1,5,'#fff1b0');r(x+7,y+5,2,6,'#9a6f1f')}

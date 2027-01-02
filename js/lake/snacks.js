@@ -39,7 +39,7 @@ function foodPage(){const{pick:t,way}=stallNow,q=FOODS[t],poor=stallPoor(q),btn=
  $('stallGoods').replaceChildren(pic);
  if(way){const full=!giftSlots(way).length;$('stallText').textContent=`送一份${q.n}給${nick(way)}`;$('stallMore').textContent=poor||(full?`${nick(way)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送。`:'送出去就不能拿回來了。');
   $('stallActs').replaceChildren(btn(`送出，${foodCost(q)}`,()=>sendGift(t,way),true,poor||full),btn('換一個人',()=>foodWay('to')));return}
- const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=q.need?`${q.n}，要用${foodCost(q)}`:`${q.n}，一份 ${foodCost(q)}`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
+ const why=mailPlan(t,GOODS[t].hue).why;$('stallText').textContent=(q.need?`${q.n}，要用${foodCost(q)}`:`${q.n}，一份 ${foodCost(q)}`)+`，飽足度 +${fillOf(t)}`;$('stallMore').textContent=poor||(why?`不能帶回民宿：${why}`:'帶回民宿會先放在玄關附近，之後可以搬、可以吃掉，退掉不會退錢。');
  $('stallActs').replaceChildren(btn('自己吃',()=>buyFood(t),true,poor),btn('送給好友',()=>foodWay('to'),true,poor),btn('帶回民宿',()=>foodHome(t),true,poor||why),stallOne()?btn('不買了',()=>$('stall').close()):btn('看別的',()=>stallTurn('',t)))}
 async function foodHome(t){if(!playing||S.z||stallBusy)return false;const q=FOODS[t],poor=stallPoor(q);if(poor){stallTell(poor);return false}
  const room=await mailHome(t,GOODS[t].hue,q.p,{},(_,map)=>foodPay(q,map));if(!room)return false;tourDid('buy');stallBack(t);stallTell(`${q.n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
@@ -55,9 +55,9 @@ function giftBadge(){const all=giftsTo(me),fresh=all.some(o=>o.at>giftSeen()),b=
 function openGifts(){if(!playing||C||landPlan||S.z||open())return;$('giftNote').textContent='';giftPages();show('giftBox');giftFocus(0)}$('giftBtn').onclick=openGifts;
 const giftKeys=()=>[...$('giftList').querySelectorAll('button')],giftFocus=i=>{const a=giftKeys(),b=a[Math.min(i,a.length-1)]||$('giftKeep');b.focus()};
 function giftPages(){const all=giftsTo(me),i=giftKeys().indexOf(document.activeElement);if(all.length)store.set({giftSeen:{...store.get().giftSeen,[me]:Math.max(giftSeen(),all[0].at)}});giftBadge();
- $('giftText').textContent=all.length?`最多留 ${GIFT_MOST} 份。吃掉會把血補滿，也可以帶回民宿。`:'禮物都打開了。';$('giftKeep').textContent=all.length?'先留著':'關閉';
+ $('giftText').textContent=all.length?`最多留 ${GIFT_MOST} 份。吃掉會把血補滿、也會飽，還可以帶回民宿。`:'禮物都打開了。';$('giftKeep').textContent=all.length?'先留著':'關閉';
  $('giftList').replaceChildren(...all.map(o=>{const q=FOODS[o.t],c=el('canvas',{width:16,height:16,className:'px'});c.getContext('2d').drawImage(q.img,0,0);
-  return el('li',{},c,el('div',{},el('b',{textContent:q.n}),el('small',{textContent:`${nick(o.k)}送的，${ago(o.at)}`})),el('div',{className:'giftDo'},itemBtn('吃掉',()=>eatGift(o),'go'),itemBtn('帶回民宿',()=>placeGift(o))))}));
+  return el('li',{},c,el('div',{},el('b',{textContent:q.n}),el('small',{textContent:`${nick(o.k)}送的，${ago(o.at)}，飽足度 +${fillOf(o.t)}`})),el('div',{className:'giftDo'},itemBtn('吃掉',()=>eatGift(o),'go'),itemBtn('帶回民宿',()=>placeGift(o))))}));
  if($('giftBox').open&&i>=0)giftFocus(i)}
 /* 這份禮物還在不在。編號會重複使用，所以時間也要一樣 */
 const giftStill=o=>obj(obj(W.gifts[me])[o.id]).at===o.at,giftGone=o=>{if(giftStill(o))delete W.gifts[me][o.id];giftsIn()};

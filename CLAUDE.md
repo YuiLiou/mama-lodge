@@ -147,6 +147,7 @@
 | 上岸、空地、地名、小地圖 | `map.test.js` |
 | 會變的湖、集章本、湖邊的跑腿 | `seals.test.js` |
 | 攤子、小吃、送禮 | `stalls.test.js` |
+| 飽足度 | `hunger.test.js` |
 | 閒晃 | `wander.test.js` |
 | 派對（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端） | `party.test.js` |
 | 雲端規則 | `rules.test.js` |

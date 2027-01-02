@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=1aa943db">
+<link rel="stylesheet" href="css/style.css?v=f3a57211">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -21,6 +21,7 @@
 <div id="sight" role="status" hidden><b id="sightName"></b><p id="sightText"></p><small id="sightNew"></small></div>
 <div id="xpBar" role="img" hidden><i></i><b></b></div>
 <div id="farmBar" role="img" hidden><i></i><b></b></div>
+<div id="foodBar" role="img" hidden><i></i><b></b></div>
 <div id="leftSide" hidden><button id="partyBtn" type="button" hidden></button><button id="pointBtn" class="go" type="button" hidden></button><button id="giftBtn" class="go" type="button" hidden></button><section id="tour" aria-label="新手目標" aria-live="polite" hidden><i id="tourArrow" hidden></i><div><b id="tourText"></b><span id="tourPips" aria-hidden="true"></span><small id="tourHow"></small></div><button id="tourOff" type="button" aria-label="不看新手目標">✕</button></section><button id="wanderBtn" class="alt" type="button" title="按 L 也可以" hidden>自動閒晃</button><p id="wanderBar" role="status" hidden><b>閒晃中，動一下就停止</b><small>螢幕亮著才會繼續</small></p></div>
 <div id="stick" class="idle" hidden><b></b></div>
 <button id="act" type="button" hidden>靠近家具</button>
@@ -87,7 +88,7 @@
 <script src="js/core/people.js?v=87e9e047"></script>
 <script src="js/core/ui.js?v=f8f1e18a"></script>
 <script src="js/social/lines.js?v=fa8124e0"></script>
-<script src="js/social/skit.js?v=8e558ea2"></script>
+<script src="js/social/skit.js?v=09f7ea5c"></script>
 <script src="js/social/chat.js?v=1eca9aac"></script>
 <script src="js/house/carry.js?v=6466d4f2"></script>
 <script src="js/house/item.js?v=cd573a83"></script>
@@ -98,20 +99,21 @@
 <script src="js/fight/abilities.js?v=fa7cea64"></script>
 <script src="js/fight/jobs.js?v=fcd3d52d"></script>
 <script src="js/fight/levels.js?v=4ddbea31"></script>
-<script src="js/fight/health.js?v=67a29f51"></script>
+<script src="js/fight/health.js?v=18863d8e"></script>
 <script src="js/fight/slimes.js?v=0d53309c"></script>
 <script src="js/fight/hits.js?v=e3244c11"></script>
 <script src="js/fight/skills.js?v=44904672"></script>
 <script src="js/fight/moves.js?v=3b8bea93"></script>
 <script src="js/fight/roles.js?v=dbcf23c1"></script>
-<script src="js/fight/combat.js?v=a8818c6e"></script>
+<script src="js/fight/combat.js?v=545878ae"></script>
 <script src="js/fight/potions.js?v=66cb0b33"></script>
 <script src="js/fight/idle.js?v=3071c42c"></script>
+<script src="js/fight/hunger.js?v=8b87d48d"></script>
 <script src="js/fight/point-hint.js?v=916b9b5b"></script>
 <script src="js/house/shop.js?v=02885362"></script>
 <script src="js/house/counter-lines.js?v=f0e4dd67"></script>
 <script src="js/house/counter.js?v=d750433f"></script>
-<script src="js/core/input.js?v=0d0c8030"></script>
+<script src="js/core/input.js?v=e15e1382"></script>
 <script src="js/house/land-plan.js?v=26f0faef"></script>
 <script src="js/house/plate.js?v=0b16c87a"></script>
 <script src="js/house/pack.js?v=c6f875f6"></script>
@@ -126,9 +128,9 @@
 <script src="js/lake/shore-lines.js?v=cc9465bf"></script>
 <script src="js/lake/shore.js?v=d3e3dd5e"></script>
 <script src="js/lake/stall-lines.js?v=1acd9b78"></script>
-<script src="js/lake/stalls.js?v=86e0702b"></script>
+<script src="js/lake/stalls.js?v=af476243"></script>
 <script src="js/lake/lake-life.js?v=0d825614"></script>
-<script src="js/lake/snacks.js?v=128e4571"></script>
+<script src="js/lake/snacks.js?v=2b72056b"></script>
 <script src="js/lake/cafe.js?v=792ceefa"></script>
 <script src="js/lake/arrive.js?v=5129efc6"></script>
 <script src="js/lake/trip.js?v=f8fd20aa"></script>
@@ -154,7 +156,7 @@
 <script src="js/social/npc-talk.js?v=6672e315"></script>
 <script src="js/core/sky-lines.js?v=9dfd60b5"></script>
 <script src="js/core/sky.js?v=aca63ab1"></script>
-<script src="js/core/update.js?v=073c208f"></script>
+<script src="js/core/update.js?v=e8744be5"></script>
 <script src="js/core/scene.js?v=59ff6b80"></script>
 <script src="js/fight/art.js?v=7fd6a660"></script>
 <script src="js/fight/spells.js?v=f957ac1b"></script>
@@ -162,7 +164,7 @@
 <script src="js/sound/songs.js?v=a9b0b4bf"></script>
 <script src="js/sound/synth.js?v=0620b6f2"></script>
 <script src="js/sound/music.js?v=f56f8e1f"></script>
-<script src="js/core/home.js?v=a965a52f"></script>
+<script src="js/core/home.js?v=b64a8eec"></script>
 <script src="js/core/enter.js?v=12e48b69"></script>
 <script src="unstick.js?v=729eaffa" data-taps="play" defer></script>
 <!-- Cloudflare 網站統計：只算瀏覽次數，不用 cookie -->

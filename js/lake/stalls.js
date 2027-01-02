@@ -73,7 +73,7 @@ function eatFood(id,line=-1){const q=FOODS[id];ateAt=clock;if(sightHide)sightHid
  const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});if(id==='egg'&&!was.egg)tripDone();
  let n=Object.keys(FOODS).reduce((s,i)=>s+(FOODS[i].kind===q.kind?mine[i]|0:0),0);if(id==='egg'){n=(store.get().eggs|0)+1;store.set({eggs:n})}
  if(Math.ceil(hp)<full())fx.push({text:'血補滿了',color:'#9ff0a0',x:S.x,y:S.y-54,vy:-10,life:1.4});hp=full();
- const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}
+ const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return eatFill(id)+'，'+(id==='egg'?`這是第 ${n} 顆`:tasteSum())}
 /* 某個人吃東西：說一句話，手上的食物一口一口變少。別人吃的時候由 people.js、shore.js 叫 */
 const bites={},BITE=.55; /* 幾秒咬一口，四口吃完 */
 function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(v>1?PARTY_TALK.eat:id==='egg'?EGG_TALK:FOOD_TALK[id]||FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
