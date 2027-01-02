@@ -2,10 +2,10 @@
 /* ───────── 搬家具 ───────── */
 const mover=id=>crew().find(k=>k!==me&&here(k)&&P[k].c===id);
 function lift(f){if(boatBusy()||f.gone||f.made&&!F[f.id])return;const w=mover(f.id);if(w)return toast(`${nick(w)}正在搬${f.n}`);C={f,x:f.x,y:f.y,why:''};hold()}
-/* C.fresh 是還沒付錢的新家具，C.out 是剛從倉庫拿出來的原有家具 */
-function hold(){keys.clear();stickOff();$('undo').textContent=C.fresh?'不買了':C.out?'放回倉庫':'放回原位';$('sell').hidden=!(C.f.made&&!C.fresh&&C.f.k===me);$('sell').textContent=back(C.f)?`退 ${back(C.f)}`:'收走';$('drop').textContent=C.fresh?`買 ${C.f.p}`:'放在這裡';$('sell').setAttribute('aria-label',`退掉，拿回 ${back(C.f)} 枚`);$('drop').setAttribute('aria-label',C.fresh?`放在這裡，花 ${C.f.p} 枚買下`:'放在這裡');ui();aim(C.x,C.y);beat()}
+/* C.fresh 是還沒付錢的新家具，C.out 是剛從倉庫拿出來的原有家具，C.bag 是從背包拿出來的（也算 fresh，但是不用錢，見 bag-box.js） */
+function hold(){keys.clear();stickOff();$('undo').textContent=C.bag?'放回背包':C.fresh?'不買了':C.out?'放回倉庫':'放回原位';$('sell').hidden=!(C.f.made&&!C.fresh&&C.f.k===me);$('sell').textContent=back(C.f)?`退 ${back(C.f)}`:'收走';$('drop').textContent=C.fresh&&!C.bag?`買 ${C.f.p}`:'放在這裡';$('sell').setAttribute('aria-label',`退掉，拿回 ${back(C.f)} 枚`);$('drop').setAttribute('aria-label',C.fresh&&!C.bag?`放在這裡，花 ${C.f.p} 枚買下`:'放在這裡');ui();aim(C.x,C.y);beat()}
 function aim(x,y){const f=C.f;C.x=clamp(x,0,MW-f.w);C.y=clamp(y,0,MH-f.d);C.why=problem(f,C.x,C.y);const e=$('carryText');e.textContent=C.why||(touch?`拖曳${f.n}到想放的地方`:`用方向鍵或滑鼠移動${f.n}`);e.classList.toggle('bad',!!C.why);$('drop').disabled=!!C.why}
-function put_down(ok){if(!C)return;const{f,x,y,fresh,out}=C;if(ok){C.why=problem(f,x,y);if(C.why)return aim(x,y)}C=null;ui();if(fresh)return ok?buy(f,x,y):showShop();if(ok&&(out||x!==f.x||y!==f.y))place(f,x,y)}
+function put_down(ok){if(!C)return;const{f,x,y,fresh,out,bag}=C;if(ok){C.why=problem(f,x,y);if(C.why)return aim(x,y)}C=null;ui();if(bag)return ok?bagSet(f,x,y,bag):openBag();if(fresh)return ok?buy(f,x,y):showShop();if(ok&&(out||x!==f.x||y!==f.y))place(f,x,y)}
 /* 離自己最近、放得下的位置；人在戶外時從大門口找，在蓋好的房子裡就從腳邊找；沒鋪地板也能放的東西，站在空地上就從腳邊找。home 是選了擺在自己房子的第幾塊空地（house/counter.js），-2 是一定從民宿大門口找 */
 function roomFor(f,home=-1){if(home>=0)return homeRoom(f,home);const[a,b]=home===-2||(S.y>=(YARD-2)*T||S.x>=LODGE*T)&&(isCounter(f)||!(f.yard?onLand():landInside()))?DOOR:[S.x/T|0,S.y/T|0];let best=[a,b],bd=1e9;
  for(let y=b-5;y<=b+5;y++)for(let x=a-6;x<=a+6;x++){const d=Math.hypot(x+f.w/2-a-.5,y+f.d/2-b-1.5);if(d<bd&&!problem(f,x,y)){bd=d;best=[x,y]}}

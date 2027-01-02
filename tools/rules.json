@@ -15,6 +15,7 @@
     "rules12": { ".read": true },
     "rules13": { ".read": true },
     "rules14": { ".read": true },
+    "rules15": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists()",
@@ -281,8 +282,10 @@
       "gifts": {
         "$to": {
           "$id": {
-            ".write": "auth !== null && root.child('members/' + auth.uid).exists() && (newData.exists() ? (!data.exists() && $id.beginsWith('p') === ($to === root.child('members/' + auth.uid + '/k').val()) && root.child('world/names/' + $to).exists()) : (data.exists() && $to === root.child('members/' + auth.uid + '/k').val()))",
-            ".validate": "$id.matches(/^[gp]1?[0-9]$/) && newData.hasChildren(['t', 'k', 'at'])",
+            ".write": "auth !== null && root.child('members/' + auth.uid).exists() && (newData.exists() ? (!data.exists() && ($id.beginsWith('p') || $id.beginsWith('f')) === ($to === root.child('members/' + auth.uid + '/k').val()) && root.child('world/names/' + $to).exists()) : (data.exists() && $to === root.child('members/' + auth.uid + '/k').val()))",
+            ".validate": "($id.matches(/^[gp]1?[0-9]$/) || $id.matches(/^f[0-9]$/)) && newData.hasChildren(['t', 'k', 'at']) && $id.beginsWith('f') === newData.child('c').exists()",
+            "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 8 && newData.val() % 1 === 0" },
+            "art": { ".validate": "$id.beginsWith('f') && newData.isString() && newData.val().length === 256 && newData.val().matches(/^[0-9a-f]+$/)" },
             "t": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length <= 12" },
             "k": { ".validate": "newData.val() === root.child('members/' + auth.uid + '/k').val()" },
             "at": { ".validate": "newData.val() === now" },

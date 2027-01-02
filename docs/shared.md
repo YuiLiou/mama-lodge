@@ -79,6 +79,7 @@ grep -n "partyNow" docs/shared.md
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |
 | `paintTap(x,y)`、`landButton()`、`landPick`、`landAsk(種類)`、`landBegin(工具)` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑樣式再開始蓋、從選單開始蓋（會先挑樣式；`landStart` 不會） |
+| `furnsOf()`、`furnBag(f)`、`furnOut(o)` | house/bag-box.js | 背包裡的家具、把自己的家具收進背包、拿出來擺。最多 `FURN_BAG` 件；正在擺的時候 `C.bag` 是哪一格 |
 | `openBag()`、`mealsOf()`、`mealIn(t,send)`、`foodBag(t)`、`dishBag(f)` | house/bag-box.js | 打開背包、背包裡自己放的食物、和付錢或拿走家具一起放進去、買了放進背包、擺出來的收進背包 |
 | `petStarving()`、`petTummy(t)` | house/pet.js | 跟著自己的寵物是不是太餓（不幫忙打）、某一種的飽足度 |
 | `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
