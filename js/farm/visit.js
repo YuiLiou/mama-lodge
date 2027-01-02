@@ -29,7 +29,7 @@ function farmHello(){if(fieldOf(me)<0||!$('toast')||$('toast').className==='on')
  for(let i=0;i<ROWS;i++){const row=rowOf(me,i);for(const k of rowWet(me,i,row)){if(k===me)continue;const id=`${i}${k}${row.at}`;wet.push(id);if(!had.includes(id))who.add(k)}
   for(const k of lootBy(me,i,row)){const id=`${i}${k}${row.at}`;took.push(id);if(!hadLoot.includes(id))thief.add(k)}}
  const all=guestsOf(me).filter(o=>o.k!==me),last=+seen.guest||0,said=all.filter(o=>o.at>last).map(o=>o.k);if(!who.size&&!said.length&&!thief.size)return;
- farmJot({wet,loot:took,guest:Math.max(last,all.length?all[0].at:0)});toast([who.size?`${farmNames([...who])}幫你的田澆了水`:'',thief.size?`${farmNames([...thief])}偷了你田裡的菜`:'',said.length?`${farmNames(said)}在你的田邊留言`:''].filter(Boolean).join('，'))}
+ farmJot({wet,loot:took,guest:Math.max(last,all.length?all[0].at:0)});toast([who.size?`${farmNames([...who])}幫你的田澆了水`:'',thief.size?`${farmNames([...thief])}來偷菜，你的沒有少`:'',said.length?`${farmNames(said)}在你的田邊留言`:''].filter(Boolean).join('，'))}
 
 /* ───────── 稻草人 ───────── 長得像田主現在的角色，插在木樁上。還沒有的時候只有一根木樁 */
 const postArt=lakeArt(5,16,r=>{r(0,0,5,16,INK);r(1,1,3,14,'#a9764a');r(1,1,3,2,'#f2f7fc')});

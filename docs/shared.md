@@ -55,6 +55,8 @@ grep -n "partyNow" docs/shared.md
 | `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
 | `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（荒地裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
+| `farmHeld()`、`farmStuck()`、`farmHow()` | fight/levels.js | 還不是正式農夫而被擋在 15 級了嗎、經驗也滿了嗎、還差什麼的說明 |
+| `IMP`、`IMPS`、`SORT.x.beast`、`boss` | fight/slimes.js | 小惡魔出現的位置和機率、四種強度；`beast` 是不叫史萊姆的魔物，`boss` 會寫名字、血條比較長 |
 | `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 荒地裡的等級算第幾階（0–10）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
 | `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |

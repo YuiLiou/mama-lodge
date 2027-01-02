@@ -10,16 +10,20 @@ const SORT={green:{n:'綠色',hp:20,bite:4,quick:.5,pay:2,xp:2,c:['#6fcf6a','#a9
  /* quick 是重生時間再乘幾倍：綠色最弱，但是最快回來（專案主人要求的）
     更強的五種。rest 是每跳幾下就在原地喘口氣一次，越強的喘得越少。lv 是荒地裡要有幾級的人才會出現；自己還沒到 lv 級的人：沒打過牠就不會被撲，打了牠會還手，但只咬 GENTLE 倍 */
  horn:{n:'長角',lv:5,rest:2,hp:90,bite:10,pay:4,xp:8,c:['#a679e6','#dcc4ff','#6a45a8']},lava:{n:'岩漿',lv:10,rest:2,hp:160,bite:20,pay:5,xp:14,c:['#e8573f','#ffb27a','#96281f']},
+ /* 魔物兔：撲得比史萊姆遠（far），三跳才喘一次。小惡魔（小魔王，boss）：見下面的 IMPS */
+ hare:{n:'魔物兔',lv:10,rest:3,far:58,beast:true,hp:130,bite:17,pay:5,xp:13,c:['#8d7bb0','#cfc2e8','#57497a']},imp:{n:'小惡魔',lv:10,rest:3,far:50,beast:true,boss:true,hp:500,bite:26,pay:36,xp:80,c:['#c9384e','#ff8f8a','#7a1c33']},
  ice:{n:'冰晶',lv:20,rest:2,hp:260,bite:35,pay:7,xp:24,c:['#58c9dc','#d2f8ff','#2b7f99']},bolt:{n:'雷電',lv:30,rest:3,hp:400,bite:44,pay:9,xp:38,c:['#4a5fd0','#a9bcff','#28327f']},dark:{n:'暗影',lv:40,rest:4,hp:600,bite:54,pay:12,xp:60,c:['#4b3a5e','#8f74b5','#271b36']}};
 /* 第幾階會出現哪些強的：[種類, 累計比例]，剩下的是原本的綠、藍、金。階數越高，弱的越少 */
-const TIERS=[[],[['horn',1/2]],[['horn',1/2],['lava',5/6]],[['horn',.2],['lava',.5],['ice',.9]],[['lava',.25],['ice',.55],['bolt',.92]],[['ice',.25],['bolt',.55],['dark',.95]]];
-const STRONG=Object.keys(SORT).filter(k=>SORT[k].lv);
+const TIERS=[[],[['horn',1/2]],[['horn',.3],['hare',.6],['lava',.85]],[['horn',.1],['hare',.3],['lava',.55],['ice',.9]],[['hare',.15],['lava',.35],['ice',.62],['bolt',.92]],[['hare',.1],['ice',.3],['bolt',.58],['dark',.95]]],TIER_LV=[5,10,20,30,40];
+/* 小惡魔（專案主人：「10等以後會開始遭遇魔物兔、小惡魔（小魔王）」）：第 2 階起，只有 home 號那一隻會變成牠，所以同時最多一隻；rate 是每次重生的機率。
+   IMPS 是第 2–5 階的 [血量, 咬一口, 錢, 經驗]，荒地裡等級越高的越強。血量不能超過 1295，別人打了多少只傳得到這麼多（hits.js） */
+const IMP={home:6,rate:.2},IMPS=[[500,26,36,80],[750,42,46,130],[1000,54,58,200],[1250,64,72,300]].map(([hp,bite,pay,xp],i)=>i?{...SORT.imp,hp,bite,pay,xp}:SORT.imp); /* 圖在 art.js 一起放 */
 const chance=(a,b)=>{let h=(Math.imul(a+1,374761393)+Math.imul(b+7,668265263))|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 /* 荒地裡（在線上、不在屋裡也不在船上）等級最高的人決定第幾階：5、10、20、30、40 級起各是 1、2、3、4、5。
    荒地裡每個人都 HARD 級以上時再加 5：強的會多一半，留給新手的只剩 3 隻（專案主人說難度太低） */
 const HARD=10;
 const yardFolk=()=>crew().filter(k=>here(k)&&placeOf(k)==='wild');
-function yardTier(){const a=yardFolk().map(k=>levelOf(k)),n=Math.max(0,...a),t=STRONG.filter(k=>n>=SORT[k].lv).length;return t&&Math.min(...a)>=HARD?t+5:t}
+function yardTier(){const a=yardFolk().map(k=>levelOf(k)),n=Math.max(0,...a),t=TIER_LV.filter(v=>n>=v).length;return t&&Math.min(...a)>=HARD?t+5:t}
 /* 倒下後幾秒重生：PACE 是 [荒地裡至少幾個人, 秒數]，再看 ups：荒地裡每個人升過的級數全部加起來。
    任何一個人升一級，離 least 秒就再近 each 倍，所以每次有人升級都會更快（專案主人要的：「場上每次都有人升級就要再加快」）。
    規則只收 2–39，least 不能更小；改了要跑 balance-duo.js crowd 和 npm run usage */
@@ -30,7 +34,8 @@ const yardUps=()=>yardFolk().reduce((n,k)=>n+levelOf(k)-1,0),yardRest=(sort={})=
 const restOf=o=>Number.isFinite(o.w)&&o.w>=2&&o.w<=39?o.w*1000:REST;
 /* 第 i 隻的第 n 次是哪一種，只看編號和第幾階 t。平常只有偶數號會變強，荒地裡一定有一半是原本的綠、藍、金；
    t 超過 5（每個人都 HARD 級以上）時，只有 1、5、9 號一定是原本的 */
-function slimeKind(i,n,t){const v=chance(i*31+5,n),u=t&&(i%2===0||t>5&&i%4===3)?chance(i*31+11,n):1,q=TIERS[t>5?t-5:t].find(q=>u<q[1]);return SORT[q?q[0]:v<.03?'gold':v<.38?'blue':'green']}
+function slimeKind(i,n,t){const s=t>5?t-5:t;if(s>1&&i===IMP.home&&chance(i*31+17,n)<IMP.rate)return IMPS[s-2];
+ const v=chance(i*31+5,n),u=t&&(i%2===0||t>5&&i%4===3)?chance(i*31+11,n):1,q=TIERS[s].find(q=>u<q[1]);return SORT[q?q[0]:v<.03?'gold':v<.38?'blue':'green']}
 /* 強的史萊姆重生後 LINGER 毫秒沒有被打倒，就變回原本的；正在打的（HOLD 秒內打中過）等打完再變 */
 const LINGER=300000,HOLD=10,GENTLE=.5;
 /* 強的史萊姆比較重：撲幾次（SORT 的 rest），就在原地喘口氣，這時候不會咬人。h 是第幾跳 */
@@ -45,8 +50,8 @@ const stime=()=>Date.now()+tick;
 const wildKeep=(x,y)=>{x=clamp(x,(WILD.x+1.6)*T,(WILD.x+40.4)*T);return[x,clamp(y,(WILD.y+(x>(WILD.x+27.5)*T?30.6:29.7))*T,(WILD.y+44.6)*T)]};
 const path={},LEAP=520,SIGHT=72;
 const prey=()=>playing&&!C&&!landPlan&&!S.z&&outdoors()&&clock>safe-.8&&!open()&&!glow('zirou')&&!dozing();
-/* 起跳時決定落點：看得到人就撲過去（一次最多 40；rest 是在原地喘口氣），不然沿原路，跑遠了就慢慢跳回來 */
-function leap(a,p,home,on,tame,rest){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(!tame&&prey()&&d<SIGHT){if(rest)return[...a];const k=Math.min(1,40/(d||1));return wildKeep(a[0]+(S.x-a[0])*k,a[1]+(S.y-a[1])*k)}
+/* 起跳時決定落點：看得到人就撲過去（一次最多 far；rest 是在原地喘口氣），不然沿原路，跑遠了就慢慢跳回來 */
+function leap(a,p,home,on,tame,rest,far=40){const d=Math.hypot(S.x-a[0],S.y-a[1]);if(!tame&&prey()&&d<SIGHT){if(rest)return[...a];const k=Math.min(1,far/(d||1));return wildKeep(a[0]+(S.x-a[0])*k,a[1]+(S.y-a[1])*k)}
  const h=Math.hypot(home[0]-a[0],home[1]-a[1]);return on||h<=64?home:[a[0]+(home[0]-a[0])*64/h,a[1]+(home[1]-a[1])*64/h]}
 function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.at-restOf(o):9e9;if(age<0)return null;
  let w=wounds[i]&&wounds[i].n===n?wounds[i]:null,sort=slimeKind(i,n,age<LINGER&&Number.isInteger(o.t)&&o.t>0&&o.t<=10?o.t:0);
@@ -55,7 +60,7 @@ function slime(i){const o=obj(W.slimes['s'+i]),n=o.n|0,now=stime(),age=n?now-o.a
  const to=h=>[(HOMES[i][0]+.5+(chance(i,h)-.5)*4)*T,(HOMES[i][1]+.6+(chance(h,i+50)-.5)*2.4)*T];
  let p=path[i];if(p&&p.n===n&&p.stuck){const[x,y]=p.stuck;p.sort=sort;if(clock<p.till)return{i,n,sort,w,low,tame,p,ms:LEAP*2,hit:w?Math.max(0,1-(clock-w.t)/.25):0,x,y,z:0,q:1,grow:1};p=path[i]={n,h,a:[x,y],b:[x,y],on:false}}
  if(!p||p.n!==n||h>p.h+1||h<p.h-1)p=path[i]={n,h,a:to(h-1),b:to(h),on:true};
- else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on,tame,puff(sort,h));p=path[i]={n,h,a:p.b,b,on:b===home}}
+ else if(h===p.h+1){const home=to(h),b=leap(p.b,p,home,p.on,tame,puff(sort,h),sort.far);p=path[i]={n,h,a:p.b,b,on:b===home}}
  p.sort=sort;const ms=Math.max(0,(u-p.h)*HOP),q=Math.min(1,ms/LEAP),k=w?Math.max(0,1-(clock-w.t)/.25):0;
  return{i,n,sort,w,low,tame,p,ms,hit:k,x:p.a[0]+(p.b[0]-p.a[0])*q+(w?w.dx*k*(w.push||TAP.push):0),y:p.a[1]+(p.b[1]-p.a[1])*q+(w?w.dy*k*(w.push||TAP.push):0),z:Math.sin(Math.PI*q)*(p.on?9:13),q,grow:Math.min(1,age/400)}}
 /* 牠現在（或剛被打倒時）在哪裡，不含被打中的晃動。每支手機會差一點，因為牠會撲向不同的人 */

@@ -3,6 +3,9 @@
    path[i] 是這支手機最後看到的那一隻，算過就記 told；自己打倒的消息會再從雲端傳回來一次，才不會多算 */
 function down(i){const w=wounds[i],o=W.slimes['s'+i],p=path[i],fresh=!!(o&&p&&p.sort&&p.n===o.n-1&&!p.told);if(fresh)p.told=true;if(!w||!o||o.n!==w.n+1){if(fresh)nearXp(i,p.sort);return}delete wounds[i];tourKill();const gain=Math.round(w.sort.pay*smart());gainXp(w);money=Math.min(99999,money+gain);cash(true);save();splat(w,12);
  fx.push({text:'+'+gain,x:w.x,y:w.y-12,vy:-16,life:1.1});for(let k=0;k<Math.min(6,Math.ceil(gain/5));k++)fx.push({coin:true,x:w.x,y:w.y-6,vx:(Math.random()-.5)*90,vy:-50-Math.random()*40,life:.7})}
+/* 小惡魔出現時說一次，10 級以上的人才說（低等級的人牠不會理）。每支手機自己算，同一隻只說一次 */
+let impTold='';
+function impCall(){const o=HOMES[IMP.home]&&slime(IMP.home);if(!o||!o.sort.boss||levelOf(me)<o.sort.lv||toastT)return;const id=`${me}_${o.n}`;if(id===impTold)return;impTold=id;toast('小惡魔出現了！打倒牠有很多錢和經驗')}
 /* 旁邊的人分到的經驗：離牠 far 格以內，拿 part 倍（小數進位）。只有經驗，沒有錢，也不算新手目標。發呆、倒下、不在荒地都沒有 */
 const NEARBY={far:6,part:.5};
 function nearXp(i,sort){if(!playing||S.z||!outdoors()||dozing())return;const[x,y]=spotOf(i);if(Math.hypot(x-S.x,y-S.y)>NEARBY.far*T)return;
@@ -16,5 +19,5 @@ function fight(dt){const d=skew-tick;tick=Math.abs(d)>1500?skew:tick+d*Math.min(
  levelTick();dozeTick();if(S.z){const n=Math.ceil(WAKE-(clock-deadAt)),e=$('wake'),m=`${$('dead').dataset.lost}${n} 秒後在玄關醒來`;if(n<=0)return wake();if(e.textContent!==m)e.textContent=m;return}
  if(hp<full()&&!starving()&&(!wild()||clock-hurtAt>CALM))hp=Math.min(full(),hp+mend()*dt);
  if(!outdoors()){held=false;return}if(!told){told=true;toast(touch?'按住按鈕攻擊，史萊姆撲過來要躲開':'按住空白鍵攻擊，史萊姆撲過來要躲開')}
- if(prey())for(const o of herd())if(!o.tame&&!puff(o.sort,o.p.h)&&o.ms>LEAP*.6&&o.ms<LEAP*1.15&&!o.p.hit&&Math.hypot(o.x-S.x,o.y-S.y)<14){o.p.hit=true;hurt(o.low?{...o,sort:{...o.sort,bite:o.sort.bite*GENTLE}}:o)}
+ impCall();if(prey())for(const o of herd())if(!o.tame&&!puff(o.sort,o.p.h)&&o.ms>LEAP*.6&&o.ms<LEAP*1.15&&!o.p.hit&&Math.hypot(o.x-S.x,o.y-S.y)<14){o.p.hit=true;hurt(o.low?{...o,sort:{...o.sort,bite:o.sort.bite*GENTLE}}:o)}
  if(held&&!open())swing()}

@@ -19,7 +19,7 @@ const wastedPoints=()=>[0,1].reduce((n,i)=>n+(pointGain(i)?0:gained(me,i)),0);
 function growth(){const left=spare(me),lost=wastedPoints(),{n,top,got,need,v}=xpStep(),
   bar=el('i',{className:'xp'});bar.style.setProperty('--v',v+'%');bar.setAttribute('role','img');bar.setAttribute('aria-label',top?'已經滿級':`經驗 ${got}／${need}`);
  const back=el('button',{type:'button',className:'alt takeBack',textContent:'重新分配',disabled:!used(me),onclick(){if(takeBack()){teamList(0);toast('點數全部收回來了，可以重新加')}}});
- return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':`再 ${need-got} 經驗升級`})),bar,
+ return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':farmStuck()?`升上正式農夫才能再升級。${farmHow()}`:`再 ${need-got} 經驗升級`})),bar,
   el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),el('p',{className:'gift',textContent:`每升 1 級，體力和靈巧會自動 +1${n>1?`（已經 +${n-1}）`:''}`}),...(lost?[el('p',{className:'wasted',textContent:`有 ${lost} 點加在沒有效果的能力上，可以免費重新分配`})]:[]),
   bars(me,BAR_TOP,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||(i===3?`迴避率最高 ${GROW.dodge.most}%，再加沒有效果`:'對你沒有效果，不用加');e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${myJob().hit}傷害 ${+power().toFixed(1)}，血量上限 ${full()}，迴避率 ${dodgeRate(me)}%`),back]}
@@ -43,5 +43,5 @@ function hurt(o){if(clock<safe||S.z||afloat()||dozing())return;if(Math.random()*
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */
  hp=0;S.z=true;S.walk=0;deadAt=clock;held=false;keys.clear();stickOff();cues=cues.filter(q=>q.k!==me&&q.o!==me);const lost=Math.min(50,Math.floor(money*.1));if(lost){money-=lost;cash();save()}
  fell={by:o.sort.n,lost};showDead();beat(true)}
-function showDead(){const{by,lost}=fell;$('dead').firstElementChild.textContent=`你被${by}史萊姆打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui()}
+function showDead(){const{by,lost}=fell;$('dead').firstElementChild.textContent=`你被${by}${Object.values(SORT).some(q=>q.beast&&q.n===by)?'':'史萊姆'}打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui()}
 function wake(){S.z=false;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;hp=full();belly=Math.max(belly,HUNGER.wake);bellyTold=0;safe=clock+2;$('dead').hidden=true;ui();beat(true);toast('你在玄關醒來了')}

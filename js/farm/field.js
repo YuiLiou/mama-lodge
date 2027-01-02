@@ -58,11 +58,11 @@ async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false
  farmPuff(me,i,'#8a6a48');if(first)questDone(2);else toast(`種下${CROPS[c].n}，${leftText(CROPS[c].min*6e4)}後可以收`);return true}
 function sowPage(i){const all=sowList();if(!all.length){toast('現在沒有種子，先到農會看看');return}if(all.length===1)return sow(i,all[0]);
  itemPage({n:'播種',c:null},'一塊田分成三區，這一區 10 格會種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'alt farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
-async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],gone=lootBy(me,i,row),now=Math.min(CROP_MOST,had+get-gone.length),help=rowWet(me,i,row).filter(k=>k!==me);
+async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],gone=lootBy(me,i,row),now=Math.min(CROP_MOST,had+get),help=rowWet(me,i,row).filter(k=>k!==me);
  if(had>=CROP_MOST){toast(`${cropStock(gives)}已經有 ${CROP_MOST} 份了，先用掉一些再收`);return false}
  if(!await farmSave({[mine4('r'+i)]:null,[mine4('b',gives)]:now,[`water/${me}/r${i}`]:null,...lootClear(i)}))return false;
  farmPuff(me,i,'#f0cf62');fx.push({text:`+${now-had} ${cropStock(gives)}`,color:'#fff1b0',x:S.x,y:S.y-50,vy:-12,life:1.8});say(me,HARVEST_TALK[roleOf(me)],4);
- toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:'')+(gone.length?`，${farmNames(gone)}偷走 ${gone.length} 份`:''));return true}
+ toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:'')+(gone.length?`，${farmNames(gone)}也來偷過，你的沒有少`:''));return true}
 const farmNames=a=>a.slice(0,3).map(nick).join('、')+(a.length>3?`等 ${a.length} 人`:'');
 /* 還能不能澆：正在長、自己沒澆過、還沒滿三次。做「幫忙澆一次水」的人在示範田隨時都能澆，熟了也可以，不然箭頭帶到那裡卻沒事做 */
 const demoTask=k=>k==='demo'&&farmOf(me).q===3;
@@ -149,8 +149,8 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
  for(const[n,q]of[[-1,DEMO],...FIELDS.entries()]){if((q.x-1)*T-cx>VW||(q.x+7)*T<cx||(q.y-1)*T-cy>VH||(q.y+6)*T<cy)continue;const k=n<0?'demo':fieldWho(n),open=k==='demo'?ROWS:k?rowsOpen(k):0;if(k&&k!=='demo')decoItems(put,q,n,k,t);
   put(fieldSign,(q.x-1)*T-1,(q.y+5)*T-22,(q.y+5)*T-4);if(k&&k!=='demo'&&farmOf(k).q>=8){const e=scareArt(roleOf(k),farmOf(k).h);put(e,(q.x+6)*T-10,(q.y+1)*T-e.height+(REDUCED?0:Math.sin(t*1.5+n)>.6?1:0),(q.y+1)*T-4)}else if(k!=='demo')put(postArt,(q.x+6)*T+5,(q.y+1)*T-16,(q.y+1)*T-4);
   const job=k===me?farmJob||farmBusy&&jobLast:null,done=w=>job&&job.field===w?job.n/job.taps:0; /* 拔草、收成時一把一把變少 */
-  for(let i=0;i<3;i++){const row=i<ROWS&&k?rowOf(k,i):null,s=row?rowStage(k,i,row):0,gone=row&&lootBy(k,i,row).length?lootBy(k,i,row).length/CROPS[row.c].get:0;for(let a=0;a<10;a++){const c=i*2+a%2,j=a>>1,x=(q.x+c)*T,y=(q.y+1+j)*T;
-    if(row&&a*7%10<Math.max(done('r'+i),gone)*10)continue;if(row)put(cropPic(row.c,s),x+(REDUCED||s<2?0:Math.round(Math.sin(t*1.7+a+i*2)*.6)),y-23,y-5);else if(i>=open&&(j*6+c)*7%30>=done('weed')*30)put(weedArt,x,y-15,y-5)}
+  for(let i=0;i<3;i++){const row=i<ROWS&&k?rowOf(k,i):null,s=row?rowStage(k,i,row):0;for(let a=0;a<10;a++){const c=i*2+a%2,j=a>>1,x=(q.x+c)*T,y=(q.y+1+j)*T;
+    if(row&&a*7%10<done('r'+i)*10)continue;if(row)put(cropPic(row.c,s),x+(REDUCED||s<2?0:Math.round(Math.sin(t*1.7+a+i*2)*.6)),y-23,y-5);else if(i>=open&&(j*6+c)*7%30>=done('weed')*30)put(weedArt,x,y-15,y-5)}
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
 /* 做到一半的時候，頭上的進度 */

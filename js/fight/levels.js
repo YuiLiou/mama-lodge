@@ -36,10 +36,20 @@ const skillCool=(k,slot,r=roleOf(k))=>SKILL[r][slot][1]*(1-trainUp(r,slot,'cool'
 /* 存到雲端的那一筆 */
 const levelNote=(k,r)=>{const d=gained(k,3,r);return{x:xpOf(k,r),a:gained(k,0,r),b:gained(k,1,r),c:gained(k,2,r),...(d?{d}:{}),...(trainUsed(k,r)?{e:trained(k,0,r),f:trained(k,1,r),g:trained(k,2,r)}:{})}};
 
+/* 還沒升上正式農夫，戰鬥等級就停在 15 級（專案主人：「戰鬥升級到15級 如果還是見習農夫 就不能繼續往上升」），每個角色都一樣。
+   經驗停在差 1 點就升級的地方。已經超過 15 級的人不降級，只是停在現在這一級。還沒登記的人也算還沒升上 */
+const FARM_GATE={lv:15,rank:2};
+const farmHeld=()=>levelOf(me)>=FARM_GATE.lv&&levelOf(me)<=GROW.most&&farmerLv(me)<FARM_GATE.rank;
+const xpMost=()=>farmHeld()?xpFor(levelOf(me))-1:farmerLv(me)<FARM_GATE.rank?xpFor(FARM_GATE.lv)-1:xpFor(GROW.most);
+const farmStuck=()=>farmHeld()&&xpOf(me)>=xpMost();
+const farmHow=()=>farmerLv(me)?`農會點數${rankNext(farmOf(me).x)}`:`先到農會登記成農夫，再存到 ${RANKS[FARM_GATE.rank-1][1]} 點`;
+let stuckAt=-999;
 /* 打倒史萊姆得到經驗，數字飄在金錢數字的下面。note 是加在前面的字（旁邊的人分到的）。滿級就不再累積，少傳一點資料 */
-function gainXp(w,note=''){const m=mine(),was=levelOf(me),life=full(),n=Math.min(w.sort.xp,xpFor(GROW.most)-xpOf(me));if(n<=0)return;
+function gainXp(w,note=''){const m=mine(),was=levelOf(me),life=full(),n=Math.min(w.sort.xp,xpMost()-xpOf(me));
+ if(farmStuck()){fx.push({text:'先升上正式農夫',color:'#ffe28a',x:w.x,y:w.y+3,vy:-16,life:1.1});if(clock-stuckAt>120){stuckAt=clock;toast(`升上正式農夫，戰鬥才能再升級。${farmHow()}`)}}
+ if(n<=0)return;
  if(!unsaved())m.at=Math.max(m.at,clock+4);m.more+=n;fx.push({text:`${note}EXP +${n}`,color:'#9fd8ff',x:w.x,y:w.y+3,vy:note?-3:-16,life:1.1});if(levelOf(me)>was){if(!S.z)hp+=full()-life;levelUp()}}
-function levelUp(){const n=levelOf(me);const i=UNLOCK.indexOf(n);toast(`升到 ${n} 級！體力、靈巧、技能點 +1`+(i>0?`，學會第 ${i+1} 招「${SKILL[roleOf(me)][i][0]}」`:''));fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
+function levelUp(){const n=levelOf(me);const i=UNLOCK.indexOf(n);toast(`升到 ${n} 級！體力、靈巧、技能點 +1`+(i>0?`，學會第 ${i+1} 招「${SKILL[roleOf(me)][i][0]}」`:'')+(farmHeld()?'。要再往上，得先升上正式農夫':''));fx.push({text:`升級！Lv.${n}`,color:'#fff1b0',x:S.x,y:S.y-46,vy:-9,life:2.2});
  if(!REDUCED){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fx.push({c:i%2?'#f0c96d':'#fff6d0',x:S.x+Math.cos(a)*8,y:S.y-10+Math.sin(a)*6,vx:Math.cos(a)*75,vy:Math.sin(a)*58,life:.7})}
   for(let i=0;i<18;i++)fx.push({c:['#f0c96d','#fff6d0','#9fd8ff'][i%3],x:S.x-15+i*11%30,y:S.y+4-i%8,vx:0,vy:-24-i*17%42,life:.8+i*7%9/10})}
  if($('team').open)teamList()}
@@ -68,6 +78,6 @@ function saveAllLevels(now){for(const id in growing){const{k,r,at}=growing[id];i
 function xpStep(){const n=levelOf(me),x=xpOf(me),top=n>GROW.most,a=xpFor(n-1),need=xpFor(n)-a;return{n,top,got:x-a,need,v:top?100:(x-a)/need*100}}
 /* 畫面上方的經驗條，有變才更新 */
 let xpSeen='';
-function xpBar(){const{n,top,got,need,v}=xpStep(),e=$('xpBar'),text=top?`Lv.${n}　已經滿級`:`Lv.${n}　經驗 ${got}／${need}`;if(text===xpSeen)return;xpSeen=text;e.firstElementChild.style.width=v+'%';e.lastElementChild.textContent=text;e.setAttribute('aria-label',text)}
+function xpBar(){const{n,top,got,need,v}=xpStep(),e=$('xpBar'),text=top?`Lv.${n}　已經滿級`:farmStuck()?`Lv.${n}　先升正式農夫`:`Lv.${n}　經驗 ${got}／${need}`;if(text===xpSeen)return;xpSeen=text;e.firstElementChild.style.width=v+'%';e.lastElementChild.textContent=text;e.setAttribute('aria-label',text)}
 /* 每一格都會跑：時間到了就存、更新經驗條。有點數沒加的提醒在 point-hint.js */
 function levelTick(){xpBar();if(bloodOwed&&hp>=full())bloodOwed=0;saveAllLevels()}
