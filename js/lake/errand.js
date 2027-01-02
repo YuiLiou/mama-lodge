@@ -1,8 +1,9 @@
 'use strict';
 /* ───────── 湖邊的人請你跑腿 ─────────
    攤子的老闆頭上有「！」就是有事要幫忙。和農會的小工作（farm/chores.js）不一樣：這裡是去看、去數、去問，再回來告訴對方。
-   一次一件，每個人一天一件；做完請你吃一樣東西（當場吃掉，不是錢也不是點數），第一次會在集章本蓋章。
-   全部記在這支裝置（store 的 errand，每個帳號分開）：{now 正在做的, day 哪一天, done 今天做過誰的}。
+   一次一件，每個人一天一件；做完請你吃一樣東西（當場吃掉，不是錢），再給 CHORE_PAY 點（專案主人要求的，和農會的小工作一樣多），第一次會在集章本蓋章。
+   點數記在 farms 的 x，規則要有田才收，所以還沒領田的人只有吃的。
+   其他的都記在這支裝置（store 的 errand，每個帳號分開）：{now 正在做的, day 哪一天, done 今天做過誰的}。
    now 是 {id 誰的, a 今天的答案是第幾個, saw 看到幾隻／問到了／放好了, first 左上角先顯示這一件, hide 按掉了} */
 /* kind：bring 帶東西來、count 去數、ask 去問 to、put 放到某個地方。
    ask 怎麼拜託、back 回來時怎麼問、thanks 道謝、treat 請吃什麼。每句最多 40 字，不推測性別，不寫價錢 */
@@ -40,14 +41,17 @@ const errandTell=o=>{const a=ERRANDS[o.id].tell;return a[(o.a|0)%a.length]};
 /* 回來要怎麼回答：[說的話, 對不對]。數東西的時候給三個連著的數字，對的那個不會都在中間 */
 function errandReplies(o){const q=ERRANDS[o.id];if(q.kind==='bring')return[['給阿嬤一份米',true]];if(q.kind==='put')return[['放在長椅上了',true]];
  if(q.kind==='ask')return q.tell.map((t,i)=>[t[0],i===(o.a|0)%q.tell.length]);const from=Math.max(1,o.saw-(o.a|0)%3);return[0,1,2].map(i=>[`${from+i} 隻`,from+i===o.saw])}
+const errandPay=()=>farmOf(me).q>0?CHORE_PAY:0;
 function errandOffer(id){lakeAsk(id,ERRANDS[id].say,[['好，我去',()=>errandTake(id)],['下次吧']])}
-function errandTake(id){if(!errandFree(id))return;errandSave({now:{id,a:chance(farmDay()*9+Object.keys(ERRANDS).indexOf(id),whoNo(me)+211)*3|0,first:1}});errandCard=-9;toast(`${ERRANDS[id].t}，跟著左上角的目標走`)}
+function errandTake(id){if(!errandFree(id))return;errandSave({now:{id,a:chance(farmDay()*9+Object.keys(ERRANDS).indexOf(id),whoNo(me)+211)*3|0,first:1}});errandCard=-9;toast(`${ERRANDS[id].t}，${errandPay()?`做完有 ${errandPay()} 點。`:''}跟著左上角的目標走`)}
 function errandMiss(id){errandJot({saw:0});lakeSay(id,ERRAND_MISS)}
 let errandBusy=false;
 async function errandEnd(id){const o=errandNow(),q=ERRANDS[id];if(errandBusy||!o||o.id!==id||!errandReady(o))return false;
- if(q.kind==='bring'){errandBusy=true;const ok=await farmSave(spend({rice:1}));errandBusy=false;if(!ok)return false}
+ /* 點數和米同一次寫入，沒存到就還在手上 */
+ const pay=errandPay(),map={...(q.kind==='bring'?spend({rice:1}):{}),...(pay?{[mine4('x')]:farmOf(me).x+pay}:{})};
+ if(Object.keys(map).length){errandBusy=true;const ok=await farmSave(map);errandBusy=false;if(!ok)return false}
  errandSave({now:null,day:farmDay(),done:{...(errandNote().day===farmDay()?obj(errandNote().done):{}),[id]:1}});const first=sealAdd(folkSeal(id));tourParty(q.t,'');tourCheer.chore=1;
- npcSay([['~'+id,LAKE_FOLK[id].n,q.thanks]],()=>{if(playing&&!S.z)toast(`吃了${FOODS[q.treat].n}。`+eatFood(q.treat)+(first?`，${sealNote()}`:''))});return true}
+ npcSay([['~'+id,LAKE_FOLK[id].n,q.thanks]],()=>{if(playing&&!S.z)toast((pay?`拿到 ${pay} 點！`:'')+`吃了${FOODS[q.treat].n}。`+eatFood(q.treat)+(first?`，${sealNote()}`:''))});return true}
 
 /* ── 走到了 ── 每一格由 boat.js 的 boatTick 呼叫。數的時候一直記最後看到的數量，漲水了也不會說錯 */
 const errandHere=(o,q=ERRANDS[o.id])=>q.kind==='count'?sightNow===q.at||placeOf(me)===q.at:q.kind==='put'&&!S.b&&Math.hypot(S.x/T-q.at[0],S.y/T-q.at[1])<1.9;

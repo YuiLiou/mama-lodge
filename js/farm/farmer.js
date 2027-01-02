@@ -25,7 +25,7 @@ let signAsked=false; /* 這次進遊戲說過「先做別的事」 */
 const signAsk=()=>coopTell('你的米種得不錯，要不要登記成農夫？幫農會做事存點數，就能一級一級升上去。要登記嗎？',[['登記成農夫',farmerSign],['做別的事',()=>{signAsked=true;coopPage()}]]);
 async function farmerSign(){const f=farmOf(me);if(farmerLv(me)||f.q<CHORE_FROM)return false;const n=rankFor(f.x);
  if(!await farmSave({[mine4('b','farmlv')]:n,...tallyPut('regd',clamp(farmDay()-REG_DAY0,0,9999))}))return false;farmJot({rankSaid:n});rankSeen[me]=n;
- rankShine(me,'登記成功！',n,()=>coopTell(`登記好了，這是你的農夫證。${nick(me)}，從今天起你就是${RANKS[n-1][0]}！`+(n>1?'之前存的點數都算進去了。':'')+`訂單、小工作和幫鄰居澆水都有點數，${rankNext(f.x)}。`));return true}
+ rankShine(me,'登記成功！',n,()=>coopTell(`登記好了，這是你的農夫證。${nick(me)}，從今天起你就是${RANKS[n-1][0]}！`+(n>1?'之前存的點數都算進去了。':'')+`訂單、小工作、幫鄰居澆水和湖邊跑腿都有點數，${rankNext(f.x)}。`));return true}
 /* 農會的人先說的：還沒登記就問，剛升級就恭喜。有話要說就回傳 true */
 function farmerGreet(){const n=farmerLv(me),said=farmNote().rankSaid;if(farmOf(me).q<CHORE_FROM)return false;if(!n){if(signAsked)return false;signAsk();return true}
  if(!(said<n))return false;farmJot({rankSaid:n});npcSay([[CLERK,'農會的人',RANK_CHEER[n-1]]],()=>coopPage());return true}
