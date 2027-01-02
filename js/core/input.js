@@ -49,7 +49,6 @@ function stickOff(){joy.id=null;joy.x=joy.y=0;drag=null;stickHome()}
 const view=$('view'),spot=e=>[(e.clientX/scale+VX)/T,(e.clientY/scale+VY)/T];
 view.addEventListener('pointerdown',e=>{if(!playing||open()||landPlan)return;if(e.pointerType!=='mouse'&&!touch){touch=true;ui()}
  if(C){if(drag)return;try{view.setPointerCapture(e.pointerId)}catch{}const[a,b]=spot(e),f=C.f,on=a>=C.x-.5&&a<=C.x+f.w+.5&&b>=C.y-1.5&&b<=C.y+f.d+.5;drag={id:e.pointerId,e,dx:on?a-C.x:f.w/2,dy:on?b-C.y:f.d/2};return dragTo(e)}
- if(e.pointerType!=='mouse')farmTap(); /* 拔草時點畫面哪裡都算 */
  if(e.pointerType==='mouse'||joy.id!==null)return;joy.id=e.pointerId;joy.bx=e.clientX;joy.by=e.clientY;try{view.setPointerCapture(e.pointerId)}catch{}const s=$('stick');s.classList.remove('idle');s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'});
 function dragTo(e){drag.e={clientX:e.clientX,clientY:e.clientY};const[a,b]=spot(e),x=Math.round(a-drag.dx),y=Math.round(b-drag.dy);if(x!==C.x||y!==C.y)aim(x,y)}
 view.addEventListener('pointermove',e=>{if(C&&drag&&e.pointerId===drag.id)return dragTo(e);if(e.pointerId!==joy.id)return;let x=e.clientX-joy.bx,y=e.clientY-joy.by;const d=Math.hypot(x,y),m=44;if(d>m){x*=m/d;y*=m/d}$('stick').firstElementChild.style.transform=`translate(${x}px,${y}px)`;joy.x=d<8?0:x/m;joy.y=d<8?0:y/m});
