@@ -23,7 +23,7 @@ const SCENES={
  gage:[{still:.2},{pal:true,still:1.9},{foes:AHEAD,still:1.05}],
  alu:[{still:.2},{pal:true,chase:true,still:1.4},{still:1.42}],
  zirou:[{foes:CLOSE,swing:true,still:.8},{foes:CLOSE,swing:true,pal:true,still:.7},{still:2.2}],
- ange:[{pal:true,hp:.3,still:.4},{foes:[[40,-4],[-44,20]],still:.45},{pal:true,hp:.3,still:2.4}],
+ ange:[{pal:true,hp:.3,still:.4},{foes:[[40,-4],[-44,20]],still:.45},{foes:CLOSE,still:2.4}],
  huajiang:[{foes:CLOSE,swing:true,still:1},{foes:AHEAD,still:1.2},{foes:CLOSE,swing:true,pal:true,still:1.8}],
  lulu:[{still:.22},{foes:CLOSE,chase:true,still:.75},{foes:AHEAD,still:1.5}],
  guagua:[{still:2.36},{foes:[[34,0],[58,4],[80,-3],[-30,22]],still:.35},{foes:AHEAD,still:1.14}],

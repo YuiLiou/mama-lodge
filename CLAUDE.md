@@ -94,11 +94,11 @@
 - **櫃檯**：`reception` 是大家買東西的地方，不能收進倉庫，也不能搬出民宿。商品加上 `only` 就不會出現在櫃檯。
 - **存檔代號**：商品、角色、房間的代號會寫進存檔，上線後不要改名。
 - **人和角色**：用之前先想清楚是哪一種（見上面「人和角色是兩回事」）。`KEYS` 的順序會寫進對話的代號裡，不能改。
-- **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。房間密碼和密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
+- **密碼**：`js/core/pin.js` 的鹽、次數和整理方式改了，大家都會登入不了。密碼不能寫進網址、`store`、console 或錯誤訊息，也不能把 `pinOf` 改成直接回傳原本的密碼。帳號的格式在 `core/account.js` 和 `tools/rules.json` 各檢查一次，要一起改。
 - **派對的食物代號**：`PARTY_CODE`（social/party.js）一種食物一個字，會寫進頻道訊息的代號，上線後不能改也不能重排。新增食物要配一個還沒用過的字。
 - **房子的代號**：`W.land` 的 `t`（0–39）對照表寫在 house/land.js 開頭，上線後不能改號。背包用 `BAG_CODE`（house/pack.js）把代號存成字，順序也不能改。
 - **寵物的代號**：`PETS`、`TREATS`（house/pet.js）的鍵會寫進存檔，上線後不能改。寵物只能打主人打過的史萊姆，不能掛著讓寵物自己賺錢。
-- **田的編號和作物代號**：`FIELDS` 的順序（core/places.js）、`CROPS` 的鍵、`STAMPS` 的順序會寫進存檔，上線後不能改，只能往後加。作物不能賣錢。收成、煮菜、交東西都要和扣掉的材料同一次寫入（`farmSave`、`foodPay`）。
+- **田的編號和作物代號**：`FIELDS` 的順序（core/places.js）、`CROPS` 的鍵、`STAMPS` 的順序會寫進存檔，上線後不能改，只能往後加。作物不能賣錢。偷菜不會讓主人的收成變少，但每壟能偷的份數有限（`lootMost`）。收成、煮菜、交東西都要和扣掉的材料同一次寫入（`farmSave`、`foodPay`）。
 - **雲端用量**：Firebase 免費版每天只能下載 360 MB、同時 100 個連線。能由伺服器時間算出來的東西（例如史萊姆的位置）就不要傳。位置每秒最多傳 3 次，人越多越慢（`gap()`）。`people` 的 `x` 平常是整數，多 0.5 代表在閒晃，不要拿去做別的用途。每次寫入都要再花約 330 bytes 的回應，能合併的寫入就合併；改到傳輸時跑 `npm run usage`。
 - **新的雲端欄位**：一定要同時改 `tools/rules.json` 和 `tests/rules.test.js`，由 PM 處理。上線時**先請專案主人重貼規則，再放新網頁**。
 - **別人寫的字**：留言、字條、頻道一律用 `textContent`，不能用 `innerHTML`。
@@ -131,20 +131,24 @@
 
 | 內容 | 檔案（`tests/`） |
 |---|---|
+| 發亮的框（`core/coach.js`） | `newbie.test.js` |
+| 看得到別人打了多少（`fight/hits.js`） | `slimes.test.js` |
 | 打怪、招式、加點、買賣，其他沒有專用檔案的 | `play.test.js` |
 | 技能點、強化招式 | `train.test.js` |
 | 站著被圍住會不會打不死 | `tough.test.js` |
 | 更強的史萊姆、重生、旁邊的人分經驗 | `slimes.test.js` |
 | 新手目標、發呆、加點提示 | `newbie.test.js` |
 | 櫃檯、「擺在哪裡」、家具分類、東西放在桌上 | `counter.test.js` |
+| 扭蛋機（含獎品平均不能比花的錢多） | `gacha.test.js` |
 | 寵物 | `pet.test.js` |
-| 拆整棟、背包、門牌（後半會連到自己開的本機伺服器） | `house.test.js` |
-| 農村：小貨車、種田、任務、留言（最後連到自己開的本機伺服器） | `farm.test.js` |
+| 拆整棟、背包、門牌、換顏色、地板樣式、躺床（後半會連到自己開的本機伺服器） | `house.test.js` |
+| 農村：小貨車、種田、任務、留言、偷菜（最後連到自己開的本機伺服器） | `farm.test.js` |
 | 坐船、多人同步 | `boat.test.js` |
 | 登入畫面的湖、第一次進門的鏡頭和對話、等米時去坐船 | `arrive.test.js` |
 | 上岸、空地、地名、小地圖 | `map.test.js` |
 | 會變的湖、集章本、湖邊的跑腿 | `seals.test.js` |
 | 攤子、小吃、送禮 | `stalls.test.js` |
+| 飽足度 | `hunger.test.js` |
 | 閒晃 | `wander.test.js` |
 | 派對（裡面的 `Cloud` 是有頻道和家具、會照規則檢查的假雲端） | `party.test.js` |
 | 雲端規則 | `rules.test.js` |

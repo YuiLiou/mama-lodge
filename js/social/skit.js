@@ -49,7 +49,7 @@ function bubbleSpot(x,y,w,h,tags,left,right,up=6,must=false){const l0=clamp(x-w/
  return must?null:[l0,y]}
 /* 畫面上固定的東西，泡泡要避開：經驗條、左上角那一欄、右上角。橫拿手機很矮，常常避不開，這時蓋到的先淡出，說完再回來：
    左上角由 tour.js 的 sideShy 收，其他的由 bubbleClear 收 */
-const BUB_CLEAR=['xpBar','farmBar','mini','homeBtn','musicBtn','chatBtn'];let bubHud=[],bubHudAt=-9;
+const BUB_CLEAR=['xpBar','foodBar','farmBar','mini','homeBtn','musicBtn','chatBtn','landBtn','bagBtn','mallBtn'];let bubHud=[],bubHudAt=-9;
 function bubbleHud(){if(clock<bubHudAt||clock-bubHudAt>.25){bubHudAt=clock;bubHud=[...BUB_CLEAR,...SIDE_OWN].map(id=>$(id)).filter(e=>e&&!e.hidden).map(e=>e.getBoundingClientRect()).filter(q=>q.width).map(q=>({x:(q.left+q.right)/2,y:q.bottom,w:q.width,h:q.height}))}return bubHud}
 function bubbleClear(on){for(const id of BUB_CLEAR){const e=$(id),q=on.length&&!e.hidden&&e.getBoundingClientRect(),hit=!!q&&on.some(a=>a.l<q.right+3&&a.l+a.w>q.left-3&&a.t<q.bottom+3&&a.t+a.h>q.top-3);if(!!e.aside!==hit){e.aside=hit;e.classList.toggle('aside',hit)}}}
 function bubbles(cx,cy){const on=[];for(const k in BUB){const b=BUB[k],f=standing(k),p=f||speaker(k);if(!p||b.until<clock||open()||rankBusy(k)){b.e.hidden=true;if(k[0]==='#'&&!f){b.e.remove();delete BUB[k]}continue}

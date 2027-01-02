@@ -1,6 +1,6 @@
 /* 檢查 Firebase 有沒有設定好：讀 js/core/base.js 裡的 CLOUD，實際連過去試試看。
      npm run cloud
-   只會建立一個匿名身分，不會改到民宿的資料，也不需要房間密碼。 */
+   只會建立一個匿名身分，不會改到民宿的資料。 */
 'use strict';
 const fs = require('fs'), path = require('path');
 const code = fs.readFileSync(path.join(__dirname, '../js/core/base.js'), 'utf8').match(/^const CLOUD=(\{.*?\});/m);
@@ -36,10 +36,17 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules9')).s === 200, '規則有寵物', '後台的規則還不能買寵物。' + fix);
   /* rules10 是有田的這一版才開放的。沒貼的話，領不了田，也種不了東西 */
   say((await get('rules10')).s === 200, '規則有種田', '後台的規則還不能種田。' + fix);
-  say((await get('world')).s === 401, '沒有房間密碼的人看不到民宿', fix);
-  say((await get('secret')).s === 401, '房間密碼不會被讀到', fix);
+  /* rules11 是不用房間密碼的這一版才開放的。沒貼就放新網頁，新登入的人都進不去 */
+  say((await get('rules11')).s === 200, '規則不用房間密碼', '後台的規則還要房間密碼，先不要放新網頁。' + fix);
+  /* rules12 是 50 級、更強的史萊姆、看得到別人打多少、伊達邵空地加大的這一版才開放的。沒貼就放新網頁，打倒強的史萊姆、21 級以上、站在新空地都存不進去 */
+  say((await get('rules12')).s === 200, '規則有 50 級、新史萊姆、大的伊達邵空地', '後台的規則還是舊的，先不要放新網頁。' + fix);
+  /* rules13 是地板可以鋪在圍籬、牆底下的這一版才開放的。沒貼就放新網頁，在圍籬上鋪地板會失敗並退錢，其他都照常 */
+  say((await get('rules13')).s === 200, '規則有圍籬底下的地板', '後台的規則還是舊的，先不要放新網頁。' + fix);
+  /* rules14 是食物可以放進背包的這一版才開放的。沒貼就放新網頁，放進背包會失敗並退錢，其他都照常 */
+  say((await get('rules14')).s === 200, '規則有背包裡的食物', '後台的規則還是舊的，先不要放新網頁。' + fix);
+  say((await get('world')).s === 401, '沒有登入帳號的人看不到民宿', fix);
+  say((await get('secret')).s === 401, '以前的房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);
-  say((await get('world/names/' + encodeURIComponent('@試試看'))).s === 401, '沒有房間密碼的人查不到帳號', fix);
-  const wrong = '不是這個 ' + Math.random();
-  say((await put('members/' + me, { code: wrong, k: '@試試看', pin: '0'.repeat(64) })).s === 401 && (await put('doors/' + me, wrong)).s === 401, '亂猜房間密碼進不去', fix);
-})().then(() => { console.log(bad ? '還沒好，先處理上面打 ✗ 的' : '都設定好了。最後用正確的房間密碼登入一次遊戲，就能確認規則貼對了'); process.exitCode = bad ? 1 : 0; });
+  say((await get('world/names/' + encodeURIComponent('@試試看'))).s === 200, '查得到帳號有沒有人用', fix);
+  say((await put('members/' + me, { k: '@試試看', pin: '0'.repeat(64) })).s === 401, '密碼不對就登入不了', fix);
+})().then(() => { console.log(bad ? '還沒好，先處理上面打 ✗ 的' : '都設定好了。最後用自己的帳號登入一次遊戲，就能確認規則貼對了'); process.exitCode = bad ? 1 : 0; });

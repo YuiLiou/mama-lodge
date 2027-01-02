@@ -1,10 +1,10 @@
 'use strict';
 /* ───────── 攤子、咖啡店和紀念品店 ─────────
    玄光寺、伊達邵和二區東邊可以買東西的地方，共用一個視窗（#stall）。船上的「買茶葉蛋」也開這個視窗，只賣蛋。
-   ・吃的（FOODS）：每一樣都可以自己吃、送給好友、帶回民宿，見 snacks.js。hue 是帶回民宿時盤子的顏色
+   ・吃的（FOODS）：每一樣都可以自己吃、送給好友、帶回民宿或自己的家，見 snacks.js。hue 是帶回民宿時盤子的顏色
      自己吃：血補滿、說一句話，沒有戰鬥加成。別人看得到，用 people 原本的 e 傳
      「~食物代號.第幾句＋兩個亂碼＋角色」，和看風景一樣，不會多傳一次。代號只能小寫英文，不能和 SHORE_TALK 的地區同名
-   ・紀念品（GOODS 裡有 only 的）：買了直接寄回民宿，放在玄關附近的空位；沒有地方放就不能買
+   ・紀念品（GOODS 裡有 only 的）：買了直接寄回民宿（玄關附近）或自己在空地蓋的房子；沒有地方放就不能買
    吃過哪些只存在這支裝置（store 的 tasted），每個帳號分開記；eggs 是這支裝置一共買過幾顆蛋，照舊累計。
    店面的圖：紀念品店在這個檔案最後，咖啡店在 cafe.js，小吃攤在 snacks.js。
    食物代號也是家具和禮物的代號，上線後不能改 */
@@ -61,7 +61,7 @@ function stallNear(px,py){const a=STALLS.map(s=>({s,d:Math.hypot(px-s.at[0],py-s
 const tasted=()=>obj(obj(store.get().tasted)[me]),tasteSum=()=>`吃過 ${Object.keys(FOODS).filter(id=>tasted()[id]).length}／${Object.keys(FOODS).length} 種`;
 let ateAt=-9,stallBusy=false;
 /* 開著視窗時 toast 會被蓋住，所以寫在視窗裡 */
-const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':'';if(e)$(e).textContent=m;else toast(m)};
+const stallTell=m=>{const e=$('stall').open?'stallNote':$('giftBox').open?'giftNote':$('bagBox').open?'bagNote':'';if(e)$(e).textContent=m;else toast(m)};
 const stallPoor=q=>q.need?cookPoor(q):money<q.p?`${q.n}要 ${q.p} 枚，還差 ${q.p-money} 枚`:'',STALL_FAIL='沒有成功，一枚都沒有少，請再試一次';
 async function buyFood(id){const q=FOODS[id];if(!playing||S.z||stallBusy)return false;
  if(clock-ateAt<3){stallTell('嘴巴還是滿的，先吞下去');return false}
@@ -73,7 +73,7 @@ function eatFood(id,line=-1){const q=FOODS[id];ateAt=clock;if(sightHide)sightHid
  const was=tasted(),mine={...was,[id]:(was[id]|0)+1};store.set({tasted:{...store.get().tasted,[me]:mine}});if(id==='egg'&&!was.egg)tripDone();
  let n=Object.keys(FOODS).reduce((s,i)=>s+(FOODS[i].kind===q.kind?mine[i]|0:0),0);if(id==='egg'){n=(store.get().eggs|0)+1;store.set({eggs:n})}
  if(Math.ceil(hp)<full())fx.push({text:'血補滿了',color:'#9ff0a0',x:S.x,y:S.y-54,vy:-10,life:1.4});hp=full();
- const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return id==='egg'?`這是第 ${n} 顆`:tasteSum()}
+ const v=line<0?n%2:line;talked=`~${id}.${v}${Math.random().toString(36).slice(2,4).padEnd(2,'0')}${roleMark(me)}`;foodSay(me,id,v);beat();return eatFill(id)+'，'+(id==='egg'?`這是第 ${n} 顆`:tasteSum())}
 /* 某個人吃東西：說一句話，手上的食物一口一口變少。別人吃的時候由 people.js、shore.js 叫 */
 const bites={},BITE=.55; /* 幾秒咬一口，四口吃完 */
 function foodSay(k,id,v,r=roleOf(k)){const q=FOODS[id],p=P[k],a=(v>1?PARTY_TALK.eat:id==='egg'?EGG_TALK:FOOD_TALK[id]||FOOD_TALK[q.kind])[r];if(!a||!p||!here(k))return;
@@ -84,24 +84,30 @@ function biteItems(g,cx,cy){for(const k in bites){const b=bites[k],p=P[k],n=Math
   const near=!REDUCED&&(clock-b.t)%BITE<BITE*.35?2:0;g.drawImage(b.img,0,eaten,16,16-eaten,Math.round(p.x-cx)+7-near,Math.round(p.y-cy)-24+eaten,16,16-eaten)}}
 
 /* ───────── 買紀念品 ───────── */
-/* 寄一件東西回民宿會怎樣：不能寄就是 {why}，可以就是 {f 家具, x, y 寄到哪一格}。位置和買家具一樣找玄關附近的空位 */
-function mailPlan(t,c){if(mineCount()>=LIMIT)return{why:`每個人最多放 ${LIMIT} 件家具，先回民宿退掉幾件吧`};
- const f=goods(t,c,'','new');f.k=me;const[x,y]=roomFor(f);return problem(f,x,y)?{why:'玄關附近沒有空位了，先回民宿把東西搬開一點'}:{f,x,y}}
-/* 真的寄：花 cost 枚，extra 是要一起寫進雲端的東西。成功回傳寄到哪個房間，失敗就當作沒寄 */
-async function mailHome(t,c,cost,extra={},by=pay){const{why,f,x,y}=mailPlan(t,c);if(why){stallTell(why);return false}
+/* 可以寄到哪些自己的家：[[第幾塊空地, 怎麼稱呼]]，有蓋房子就算，沒鋪地板也可以（專案主人：「買紀念品 食物 新增選項 可以放在自己的家」）。兩塊都有房子才寫是哪一塊 */
+const mailHomes=()=>{const a=landHomes({yard:true});return a.map(z=>[z,a.length>1?`我的家（${PLOTS[z].n}）`:'我的家'])};
+/* 每個地方現在寄不寄得到：[第幾塊, 稱呼, 不行的原因]，民宿排第一。mailWhy 把原因接成一段，原因都一樣就只說一次 */
+const mailWays=(t,c)=>[[-1,'民宿'],...mailHomes()].map(([z,n])=>[z,n,mailPlan(t,c,z).why||'']);
+const mailWhy=(ways,verb)=>{const a=ways.filter(w=>w[2]);return a.length===ways.length&&a.every(w=>w[2]===a[0][2])?a[0][2]:a.map(w=>`不能${verb}${w[1]}：${w[2]}。`).join('')};
+const MAIL_TIP='在空地蓋了自己的房子，就能直接寄到自己的家。';
+/* 寄一件東西回去會怎樣：不能寄就是 {why}，可以就是 {f 家具, x, y 寄到哪一格}。位置和買家具一樣：z 是 -1 就找民宿玄關附近的空位，不然是第幾塊空地的家 */
+function mailPlan(t,c,z=-1){if(mineCount()>=LIMIT)return{why:`每個人最多放 ${LIMIT} 件家具，先回去退掉幾件吧`};const f=goods(t,c,'','new');f.k=me;if(z>=0&&!homeCells(z,f).length)return{why:'那裡沒有你蓋的房子'};
+ const[x,y]=roomFor(f,z<0&&onLand()?-2:z);return problem(f,x,y)?{why:z<0?'玄關附近沒有空位了，先回民宿把東西搬開一點':'你的家沒有空位了，先回家把東西搬開一點'}:{f,x,y}}
+/* 真的寄：花 cost 枚，extra 是要一起寫進雲端的東西。成功回傳寄到哪裡，失敗就當作沒寄 */
+async function mailHome(t,c,cost,extra={},by=pay,z=-1){const{why,f,x,y}=mailPlan(t,c,z);if(why){stallTell(why);return false}
  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={t,c,k:me,x,y,px:x,py:y,by:me,at:srv()};
  stallBusy=true;W.made[id]=v;layout();const ok=await by(cost,{...extra,['made/'+id]:{...v,at:NOW}});stallBusy=false;
  if(!ok){if(W.made[id]===v){delete W.made[id];layout()}stallTell(STALL_FAIL);return false}
- return ROOMS[look[at(x,y)]]?.[0]||'大門口'}
-async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t].dish)return false;const poor=stallPoor(GOODS[t]);if(poor){stallTell(poor);return false}
- const room=await mailHome(t,c,GOODS[t].p);if(!room)return false;
- tourDid('buy');if($('stall').open){stallNow.pick='';stallPage(t)}stallTell(`${GOODS[t].n}寄到民宿的${room}了，回去可以搬到喜歡的地方`);return true}
+ return z<0?'民宿的'+(ROOMS[look[at(x,y)]]?.[0]||'大門口'):`你在${PLOTS[z].n}的家`}
+async function buyGift(t,c,z=-1){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t].dish)return false;const poor=stallPoor(GOODS[t]);if(poor){stallTell(poor);return false}
+ const room=await mailHome(t,c,GOODS[t].p,{},pay,z);if(!room)return false;
+ tourDid('buy');if($('stall').open){stallNow.pick='';stallPage(t)}stallTell(`${GOODS[t].n}寄到${room}了，回去可以搬到喜歡的地方`);return true}
 
 /* ───────── 視窗 ───────── stallNow：在哪一攤、正在看哪一件紀念品、選了什麼顏色 */
 let stallNow=null;const stallTimes={};
 MENUS.push('stall');
 /* 老闆先招呼，選了才打開商品（專案主人要求的 RPG 對話） */
-function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;if(choreFor(s.id))return lakeAsk(s.id,'這是農會要給我的嗎？',[['交給老闆',()=>choreGive(s.id)],[s.word,()=>openStall(s)],['先不用']],0);const more=errandActs(s);if(more)lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],...more,['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']],0)}
+function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;if(choreFor(s.id))return lakeAsk(s.id,'這是農會要給我的嗎？',[['交給老闆',()=>choreGive(s.id)],[s.word,()=>openStall(s)],['先不用']]);const more=errandActs(s);if(more)lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],...more,['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']])}
 /* pick：直接打開某一樣（船上買蛋） */
 function openStall(s,pick=''){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick,c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
 const stallFocus=i=>{const a=$('stallGoods').querySelectorAll('button'),b=a.length?a[i]:$('stallActs').querySelectorAll('button:not([disabled])')[i];if(b)b.focus()};
@@ -111,16 +117,16 @@ function stallPage(last=''){const{s,pick}=stallNow,on=$('stall').open;$('stallTi
  if(pick&&FOODS[pick]){foodPage();if(on)stallFocus(0);return}if(pick){giftPage();if(on)stallFocus(stallNow.c);return}
  const food=s.food||[],gifts=giftsOf(s),both=food.length&&gifts.length,shelf=(name,all)=>all.length?[...(both?[el('h3',{textContent:name})]:[]),el('div',{className:'goods'},...all)]:[];
  $('stallText').textContent=stallNow.say;$('stallActs').replaceChildren();
- $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、送給好友，或帶回民宿。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿。':''].join('');
+ $('stallMore').textContent=[food.length?`吃的喝的可以自己吃、放進背包、送給好友，帶回民宿或自己的家。${tasteSum()}。`:'',gifts.length?'紀念品只有這裡買得到，買了直接寄回民宿或自己的家。':''].join('');
  $('stallGoods').replaceChildren(...shelf('吃的喝的',food.map(foodTile)),...shelf('紀念品',gifts.map(giftTile)));if(on)stallFocus(Math.max(0,[...food,...gifts].indexOf(last)))}
 function foodTile(id){const q=FOODS[id],b=tile(q.img,q.n,q.need?foodCost(q):q.p,()=>stallTurn(id));b.firstElementChild.style.width='48px';b.append(el('small',{textContent:tasted()[id]?'吃過了':'還沒吃過'}));return b}
 const giftTile=t=>tile(goodsPic(t,GOODS[t].hue),GOODS[t].n,GOODS[t].p,()=>{stallNow.c=GOODS[t].hue;stallTurn(t)});
 /* 看一件紀念品：大圖、選顏色、買 */
-function giftPage(){const{pick:t,c}=stallNow,q=GOODS[t],img=goodsPic(t,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),why=stallPoor(q)||mailPlan(t,c).why;
+function giftPage(){const{pick:t,c}=stallNow,q=GOODS[t],img=goodsPic(t,c),pad=el('canvas',{width:img.width,height:img.height,className:'px'}),poor=stallPoor(q),ways=mailWays(t,c),home=ways.length>1,why=poor||mailWhy(ways,'寄到');
  pad.getContext('2d').drawImage(img,0,0);pad.style.width=img.width*3+'px';pad.setAttribute('aria-label',`${COLORS[c][0]}的${q.n}`);
- $('stallText').textContent=`${q.n}，${COLORS[c][0]}`;$('stallMore').textContent=why||`買了會寄到民宿的玄關附近。退掉可以拿回 ${back(q)} 枚。`;
+ $('stallText').textContent=`${q.n}，${COLORS[c][0]}`;$('stallMore').textContent=why||(home?`一件 ${q.p} 枚，選要寄到哪裡。寄到了可以再搬。退掉可以拿回 ${back(q)} 枚。`:`買了會寄到民宿的玄關附近。退掉可以拿回 ${back(q)} 枚。${MAIL_TIP}`);
  $('stallGoods').replaceChildren(el('div',{className:'giftPad'},pad),hues(c,i=>{stallNow.c=i},()=>stallTurn(t)));
- $('stallActs').replaceChildren(Object.assign(itemBtn(`買下來，${q.p} 枚`,()=>buyGift(t,stallNow.c),'go'),{disabled:!!why}),itemBtn('看別的',()=>stallTurn('',t)))}
+ $('stallActs').replaceChildren(...ways.map(([z,n,no])=>Object.assign(itemBtn(home?`寄到${n}`:`買下來，${q.p} 枚`,()=>buyGift(t,stallNow.c,z),z<0?'go':'alt'),{disabled:!!(poor||no)})),itemBtn('看別的',()=>stallTurn('',t)))}
 
 /* ───────── 紀念品店的店面 ───────── 底部對齊路的北邊，擋住的格子原本就不能走，所以不會有人被關在裡面。
    招牌上畫禮物，窗裡一排排商品；c 棚子、dark 屋頂的暗色 */

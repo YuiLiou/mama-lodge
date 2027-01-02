@@ -11,8 +11,8 @@ const NOTE = {
   gage: [['', '每隻，最多 3 隻'], ['', ''], ['再暈 2 秒', '每隻']],
   alu: [['打飛並暈 1 秒', '每隻'], ['', ''], ['', '每隻']],
   zirou: [['只有普通攻擊變成 1.4 倍，招式不會', ''], ['自己和隊友的普通攻擊、招式都算', ''], ['打最近的 3 隻', '每下，共 12 下']],
-  ange: [['24%', ''], ['', '一隻'], ['朋友每秒回 6% 的血', '每秒，共 8 次']],
-  huajiang: [['只有自己打的傷害會加倍', ''], ['第三罐會炸到旁邊的史萊姆', '前兩罐各', '第三罐'], ['隊友大約快 30%', '每下，共 3 下，不會變強']],
+  ange: [['24%', ''], ['', '一隻'], ['', '每秒，共 8 次']],
+  huajiang: [['只有自己打的傷害會加倍', '每隻'], ['每一罐都會炸到旁邊的史萊姆，第三罐炸得更遠', '前兩罐各', '第三罐'], ['隊友大約快 30%', '每下，共 3 下']],
   lulu: [['', '每隻'], ['瞬移約 4.5 格，1 秒內不會受傷', '每隻'], ['吸 2.5 秒', '每隻']],
   guagua: [['有 12% 機率改劈到自己，扣 2 滴血', '每次，共約 5 次'], ['約 1 秒不會受傷', '每隻'], ['只打前方，吹飛並暈 2.2 秒', '每隻']],
   jincheng: [['鈴鐺再暈 0.7 秒', '大拇指和訂閱鈕各', '小鈴鐺'], ['', ''], ['再暈 2 秒', '每隻']],
@@ -28,10 +28,10 @@ function build() {
   if (as('lulu', none, 'roleOf(me)') !== 'lulu' || as('mama', none, 'full()') === as('lulu', none, 'full()')) throw Error('換不成別的角色，數字會算錯');
   const jobs = r('Object.keys(JOB)'), J = (id, f) => r(`JOB['${id}'].${f}`), whoOf = id => KEYS.filter(k => r(`ROLE_JOB['${k}'][0]`) === id), jobOf = k => r(`ROLE_JOB['${k}'][0]`);
   const SORTS = r('Object.keys(SORT)'), O = (s, f) => r(`SORT['${s}'].${f}`), slimes = SORTS.map(s => O(s, 'n')).join('／');
-  const PACE = r('PACE.map(a=>a[0])'), LVS = [1, 5, 10, 15, 20], UNLOCK = r('UNLOCK.slice()');
+  const PACE = r('PACE.map(a=>a[0])'), LVS = [1, 5, 10, 20, 30, 50], UNLOCK = r('UNLOCK.slice()');
 
   /* 招式的傷害：從 MOVE 的程式裡找「幾＋能力×幾」那一段來算 */
-  const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*\d+)?/, damage = (k, s) => {
+  const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*[\d.]+)?/, damage = (k, s) => {
     const boost = r(`BOOST['${k}'][${s}]`), unit = NOTE[k][s][1], src = r(`Object.values(MOVE['${k}'][${s}]).map(String).join('\\n')`);
     const m = src.match(FIND);
     if (!m) { if (boost !== '-') throw Error(`${name(k)} 第 ${s + 1} 招找不到傷害`); const flat = src.match(/smite\(u,o,(\d+)\)/); return ['—', flat ? `${flat[1]}（${unit}）` : '—']; }
@@ -40,7 +40,7 @@ function build() {
     return [NAMES[+boost], m[0].includes('big') ? `${unit} ${pair(false)}，${NOTE[k][s][2]} ${pair(true)}` : `${pair(false)}（${unit}）`];
   };
   const skills = KEYS.flatMap(k => [0, 1, 2].map(s => { const [n, cool, , info] = r(`SKILL['${k}'][${s}]`), more = NOTE[k][s][0], [who, hit] = damage(k, s);
-    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit, r(`trainRule('${k}',${s})`), r(`trainText('${k}',${s},TRAIN.most)`)]; }));
+    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit, r(`trainRule('${k}',${s})`), r(`trainText('${k}',${s},trainMost('${k}',${s}))`)]; }));
   const hits = k => { const one = as(k, none, 'power()'); return [name(k), J(jobOf(k), 'n'), n1(one), SORTS.map(s => Math.ceil(O(s, 'hp') / one)).join('／'), Math.round(one / J(jobOf(k), 'wait'))]; };
   const top = (k, i, code) => as(k, add(i), code), use = k => J(jobOf(k), 'use');
   const useless = k => [0, 1].filter(i => J(jobOf(k), 'use') !== i && !r(`BOOST['${k}']`).includes(String(i))).map(i => NAMES[i]).join('、') || '—';
@@ -52,6 +52,10 @@ function build() {
 ## 史萊姆
 
 ${table(['史萊姆', '幾級以上才會主動撲', '血量', '咬一口', '經驗', '旁邊的人分到的經驗', '錢（再乘智力加成）'], SORTS.map(s => [O(s, 'n'), O(s, 'lv') || '—', O(s, 'hp'), O(s, 'bite'), O(s, 'xp'), Math.ceil(O(s, 'xp') * r('NEARBY.part')), O(s, 'pay')]))}
+
+小惡魔（小魔王）跟著荒地裡等級最高的人變強。有人 10 級以上，每 ${r('IMP.every') / 6e4} 分鐘換一個位置、最多出現一次，同時最多一隻。出現的機率看荒地裡有幾個人：${JSON.parse(r('JSON.stringify(IMP.rate)')).map(([k, v]) => `${k} 人 ${Math.round(v * 100)}%`).join('、')}（人數是「至少」）：
+
+${table(['荒地裡最高等級', '血量', '咬一口', '錢（再乘智力加成）', '經驗'], ['10～19 級', '20～29 級', '30～39 級', '40 級以上'].map((s, i) => [s, ...['hp', 'bite', 'pay', 'xp'].map(f => r(`IMPS[${i}].${f}`))]))}
 
 倒下後幾秒重生，看打倒的那一刻荒地裡有幾個人、每個人升過幾級（加起來算，只要有人升級就會再快一點）：
 
@@ -89,7 +93,7 @@ ${table(['角色', '職業', ...NAMES, '1 級', '滿級，全加攻擊', '滿級
 
 照第一、二、三招的順序。傷害左邊是 1 級，右邊是滿級、那項能力加滿 ${MOST} 點；「—」是加點不會改變這一招，或這一招不會痛。傷害都還沒算技能點的強化，最後兩欄是每一級和練滿時多了什麼。
 
-${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害', '技能點', `強化 ${r('TRAIN.most')} 級`], skills)}
+${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害', '技能點', `練滿（加傷害 ${r('TRAIN.most')} 級，其他 ${r('TRAIN.few')} 級）`], skills)}
 `;
 }
 module.exports = { build, OUT };

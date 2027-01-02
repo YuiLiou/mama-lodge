@@ -25,7 +25,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     addEventListener(k, f) { (this.on[k] ??= []).push(f); }
     querySelector() { return this.kid ??= new El('canvas'); } querySelectorAll() { return []; } closest() { return new El('dialog'); }
     toDataURL() { return 'data:,'; } getContext() { return this.pen ??= pen(); } getBoundingClientRect() { return { left: 0, top: 0, right: width, bottom: height, width, height }; }
-    showModal() { this.open = true; } close() { this.open = false; } focus() {} blur() {} remove() {} scrollIntoView() {} setPointerCapture() {}
+    showModal() { this.open = true; } close() { this.open = false; } focus() { document.activeElement = this; } blur() { if (document.activeElement === this) document.activeElement = null; } remove() {} scrollIntoView() {} setPointerCapture() {}
   }
   const document = { hidden: false, activeElement: null, documentElement: new El(), getElementById: id => ids[id] ??= new El(), createElement: t => new El(t),
     querySelectorAll: () => [], querySelector: q => { if (q === 'dialog[open]') for (const k in ids) if (ids[k].open) return ids[k]; return null; }, addEventListener() {} };
@@ -48,10 +48,15 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     /* NPC 的對話框：npcHeard 整段說了什麼、npcOpts 一直按到出現選項、npcChoose 選一個（開頭對就算） */
     globalThis.npcHeard=()=>npcTalk?npcTalk.all.map(l=>l.text).join(''):'';globalThis.npcOpts=()=>{for(let i=0;i<40&&npcTalk&&!npcTalk.asked;i++)$('npcTalk').onclick();return npcTalk?$('npcActs').children.map(b=>b.textContent).join():''};globalThis.npcChoose=s=>{npcOpts();const b=npcTalk&&$('npcActs').children.find(b=>b.textContent.startsWith(s));if(!b)throw Error('沒有選項：'+s);b.onclick()};
     var WX=WILD.x*T,WY=WILD.y*T; /* 史萊姆荒地是以前的院子往東、往南搬過去的：S.x=336+WX;S.y=560+WY */
-    var WHO={},LVL={},newcomer=false,farmer=false; /* farmer 是 true 時，從農會的第一個任務開始；平常當成都做完了、有自己的田 */ /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
+    var WHO={},LVL={},newcomer=false,farmer=false,rankless=false; /* rankless 是 true 時還沒登記成農夫；平常當成已經是正式農夫，戰鬥才能升過 15 級 */ /* farmer 是 true 時，從農會的第一個任務開始；平常當成都做完了、有自己的田 */ /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
     if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
-    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});if(typeof farmIn==='function'&&!farmer){const p=KEYS.indexOf(r);W.plots['f'+p]??=k;W.farms[k]??={p:W.plots['f'+p]===k?p:19,q:8,x:0};if(p>=0&&W.plots['f'+p]!==k)W.plots.f19=k}playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
+    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});if(typeof farmIn==='function'&&!farmer){const p=KEYS.indexOf(r);W.plots['f'+p]??=k;W.farms[k]??={p:W.plots['f'+p]===k?p:19,q:8,x:0,...(rankless?{}:{b:{farmlv:2}})};if(p>=0&&W.plots['f'+p]!==k)W.plots.f19=k}playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
     function step(n=1,draw=true){for(let i=0;i<n;i++){pass(1000/30);update(1/30);if(draw)render()}}`, ctx);
+  vm.runInContext(`/* 蓋房子的測試用的三種現成房子。landHouse 回傳 [橫, 直, 代號]；draftHouse 畫成草稿（不寫位置就找放得下的地方），回傳左上角；bagHouse 放一棟到背包 */
+    var TEST_HOUSES=[[5,5,[[1,1],[3,1]]],[7,6,[[1,1],[5,1],[2,0],[4,0]]],[9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];
+    function landHouse(i,look,ground){const[w,h,wins]=TEST_HOUSES[i],a=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)a.push([x,y,x&&y&&x<w-1&&y<h-1?ground:y===h-1&&x===w>>1?20+look:wins.some(([c,front])=>c===x&&y===(front?h-1:0))?30+look:10+look]);return a}
+    function draftHouse(i,x,y){if(!landPlan)landStart('wall');const[w,h]=TEST_HOUSES[i],cells=landHouse(i,0,0);if(x===undefined)[x,y]=landRoom({w,h,cells});for(const[a,b,t]of cells)if(landSpot(x+a,y+b))landPlan.cells.set(landId(x+a,y+b),{x:x+a,y:y+b,t});landRefresh();return[x,y]}
+    function bagHouse(i,id='b0'){(W.bags[me]??={})[id]={o:'5_90',at:1,...bagWrap(landHouse(i,0,0))}}`, ctx);
   return { run: code => vm.runInContext(code, ctx), writes, ids, events, picture: () => digest.copy().digest('hex'), phone: saved, close() { for (const e of [...open]) e.close(); timers.forEach(clearTimeout); } };
 };
 module.exports.scripts = scripts;

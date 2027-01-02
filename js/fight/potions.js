@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 藥水 ─────────
-   民宿櫃檯買、戰鬥中喝。瓶數在錢包裡（core/purse.js 的 flask），h 是補藥、p 是攻擊藥，代號會寫進存檔，不要改。
+   民宿櫃檯或右下角的商城買、戰鬥中喝。瓶數在錢包裡（core/purse.js 的 flask），h 是補藥、p 是攻擊藥，代號會寫進存檔，不要改。
    效果只有自己看得到：補藥直接回血，攻擊藥記在 perk.brew，傷害在 skills.js 的 might() 一起算。
    改了價錢或效果要跑 npm run balance -- potions，一直喝藥不能比不喝還賺 */
 const POTION={
@@ -14,7 +14,7 @@ const flaskPic=(k,z)=>{const{img}=POTION[k],c=el('canvas',{width:img.width,heigh
 /* 喝：sipAt 是補藥幾時能再喝，gulpAt 是上次喝攻擊藥的時間（手機連點兩下只算一瓶） */
 let sipAt=0,gulpAt=-9;
 function drink(k){if(!playing||S.z||C||open())return false;const q=POTION[k];
- if(!flask[k]){toast(`沒有${q.n}，到民宿的櫃檯買`);return false}
+ if(!flask[k]){toast(`沒有${q.n}，${outdoors()?'離開荒地後，':''}${touch?'按「商城」':'按 K 打開商城'}就能買`);return false}
  if(k==='h'){if(clock<sipAt)return false;if(Math.ceil(hp)>=full()){toast('血量是滿的');return false}sipAt=clock+q.wait;heal(q.part)}
  else{if(clock-gulpAt<.6)return false;gulpAt=clock;perk.brew=clock+q.last;fx.push({text:'傷害 1.5 倍',color:'#ffb09a',x:S.x,y:S.y-54,vy:-10,life:1.2})}
  flask[k]--;save();

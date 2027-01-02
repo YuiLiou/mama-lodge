@@ -10,7 +10,7 @@ function mapHue(x,y){const i=at(x,y),f=floor[i],b=built[i],p=plotAt(x,y);
  if(solidTree.has(i))return'#24493f';
  if(f===6)return['#4f8ea6','#3b7694','#2c5f82','#235072'][Math.min(3,lakeDeep[i]>>1)];
  if(p>=0)return mixHue('#dfe8f2',PLOTS[p].c,(x+y)%2?.42:.34);
- if(f===10)return'#c98f56';if(f===13||f===9)return'#a58a68';if(f===11||f===12)return'#b9a9ae';if(f===7)return'#8f9aa8';
+ if(f===10||f===14)return'#c98f56';if(f===13||f===9)return'#a58a68';if(f===11||f===12)return'#b9a9ae';if(f===7)return'#8f9aa8';
  const d=x<LODGE&&y>=48&&y<74?FIELDS.findIndex(q=>x>=q.x&&x<q.x+6&&y>=q.y&&y<q.y+5):-1;if(d>=0)return fieldWho(d)===me?'#ffd15a':fieldWho(d)?'#8a6a48':'#a98a62';
  if(x>=COOP.x&&x<COOP.x+6&&y>=COOP.y&&y<COOP.y+3)return'#4b8a66';
  if(f===8&&wildAt((x+.5)*T,(y+.5)*T))return'#8a80b0'; /* 史萊姆荒地 */

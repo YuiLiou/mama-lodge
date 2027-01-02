@@ -24,7 +24,7 @@ function doorLake(dt){const c=$('doorLake');if(!me&&$('join').hidden)return;door
 
 /* ── 鏡頭 ── */
 const ARRIVE_STAY=1.5,ARRIVE_GO=3; /* 在湖上停幾秒、滑回來幾秒 */
-const ARRIVE_WAY=[[69.5,40],[41,27],null]; /* 經過的地方（格），最後一個是自己 */
+const ARRIVE_WAY=[[69.5,40],[50,37],null]; /* 經過的地方（格），最後一個是自己 */
 let arrive=null; /* {t 過了幾秒, done 看完要做的事}，沒有在看就是 null */
 function lakeArrive(done){arrive={t:0,done};arriveCam(0);keys.clear();stickOff();ui();placeCard('日月潭','湖邊的這間老民宿，就是你的新家','點一下跳過','place first arrive',ARRIVE_STAY+1.6)}
 /* 每一格由 update.js 呼叫，蓋過平常跟著人的鏡頭 */
@@ -48,7 +48,7 @@ const ARRIVE_TALK={
   ['想把老房子變漂亮','太好了！牆壁、地板、家具都可以換，你慢慢弄。'],
   ['先住幾天再說','剛來的人都這樣說，後來都在這裡種起田了。']],
  go:'行李我先幫你收著。農會留了一塊田給你，出大門往南走就到，去打聲招呼吧。收成第一批米之後，農會會幫你登記成農夫，從見習農夫一路升到老師傅。',
- full:'行李我先幫你收著。你先到處走走，碼頭就在外面，認識一下這座湖。等農會有空的田，種出米就能登記成農夫。' /* 田都有人了 */
+ full:'行李我先幫你收著。你先到處走走，沿著湖走就是水社碼頭，認識一下這座湖。等農會有空的田，種出米就能登記成農夫。' /* 田都有人了 */
 };
 const arriveSay=s=>[STAFF,'櫃檯人員',s];
-function arriveTalk(){if(!playing||open())return;const a=ARRIVE_TALK;npcAsk([a.hello(me),a.who,a.ask].map(arriveSay),a.why.map(([s,re])=>[s,()=>npcSay([re,fieldFull()?a.full:a.go].map(arriveSay))]),0)}
+function arriveTalk(){if(!playing||open())return;const a=ARRIVE_TALK;npcAsk([a.hello(me),a.who,a.ask].map(arriveSay),a.why.map(([s,re])=>[s,()=>npcSay([re,fieldFull()?a.full:a.go].map(arriveSay))]))}

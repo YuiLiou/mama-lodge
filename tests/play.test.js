@@ -100,7 +100,7 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
     g.run('step(1)'); t(`${name} 圓鈕倒數`, g.run(`SLOTS[${i}].t.textContent`), String(cool)); g.run(`ready[${i}]=clock+.01;step(1)`); t(`${name} 數完就能再放`, g.run(`SLOTS[${i}].t.textContent`), name);
   });
   /* 站著被圍會不會打不死在 tough.test.js */
-  const left = "const left=(k,i)=>SKILL[k][i][1]*(1-trainUp(k,i,'cool',TRAIN.most))/Math.max(SKILL[k][i][2],...[...SKILL[k][i][3].matchAll(/(\\d+) 秒/g)].map(m=>+m[1]));", FREE = "const FREE=['戰鬥妝','烏雲打雷','無人機出動'];";
+  const left = "const left=(k,i)=>SKILL[k][i][1]*(1-trainUp(k,i,'cool',trainMost(k,i)))/Math.max(SKILL[k][i][2],...[...SKILL[k][i][3].matchAll(/(\\d+) 秒/g)].map(m=>+m[1]));", FREE = "const FREE=['戰鬥妝','烏雲打雷','無人機出動'];";
   t('練滿之後，能保護自己或定住史萊姆的招，冷卻至少是效果的 1.5 倍', g.run(`(()=>{${left}${FREE}return KEYS.flatMap(k=>SKILL[k].filter((q,i)=>!FREE.includes(q[0])&&left(k,i)<1.5)).map(q=>q[0]).join()})()`), '');
   t('只有攻擊的三招，練滿之後也不會一直開著', g.run(`(()=>{${left}${FREE}return KEYS.flatMap(k=>SKILL[k].filter((q,i)=>FREE.includes(q[0])&&left(k,i)>=1.2)).length})()`), 3);
 }
@@ -111,8 +111,13 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
 /* 第三招的橫幅在角色腳下，不會疊到上面的欄位和小地圖（最低到 246）、右下的第三招圓鈕（從下面算 214） */
 { const g = load(); for (const [w, h] of [[375, 812], [375, 667], [390, 844]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅的位置`, g.run('cutTop()*scale>246&&(cutTop()+38)*scale<=innerHeight-214')); }
   for (const [w, h] of [[812, 375], [1100, 800]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅沒有超出畫面`, g.run('cutTop()>VH/2&&cutTop()+38<VH')); } }
+/* 安哥只有「宵夜時間」會補血（專案主人要求的），火鍋是純攻擊 */
+{ const g = load(); g.run(`join('ange')`); t('會補血的招式只有一招', g.run("MOVE.ange.map(m=>Object.values(m).join().includes('heal(')?1:0).join('')"), '100'); t('火鍋和老闆買單的範圍', g.run('MOVE.ange[2].r>100&&MOVE.mama[0].r>=115')); t('花醬三招的範圍都比以前大', g.run('MOVE.huajiang[0].r>75&&MOVE.huajiang[1].r>110&&MOVE.huajiang[2].r>85')); }
+/* 遊覽車進站：三台並排，看得到的和撞得到的一樣寬 */
+{ const g = load(), r = g.run; r("join('mama');W.levels[LVL.mama]={x:9999};S.dir=2;globalThis.bump=(dx,dy)=>{for(const i in wounds)delete wounds[i];S.x=20*T+WX;S.y=36*T+WY;slime(2);path[2]={...path[2],stuck:[S.x+dx,S.y+dy],till:clock+99};slime(2);strike(slime(2),1);wounds[2].sort={...SORT.green,hp:900};wounds[2].hp=900;ready=[0,0,0];safe=clock+99;const u0=clock;cast(2);for(let i=0;i<50;i++){stir();step(1,false)}return wounds[2].hp<900}");
+  t('馬路和車子蓋住打得到的地方', r('BUS.lanes.length===3&&BUS.lanes.at(-1)+32>=BUS.half&&BUS.half>=60&&BUS.reach>=230')); t('前面近的', r('bump(60,0)')); for (const y of [-55, 55]) t('旁邊那一台也撞得到 ' + y, r(`bump(60,${y})`)); t('太遠的撞不到', r('bump(60,95)'), false); }
 /* 隊友的效果只給附近的人 */
-for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
+for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
   g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336+WX;S.y=600+WY;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far}+WX,y:600+WY,tx:336+${far}+WX,ty:600+WY,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);
   t(`${k} 第 ${slot + 1} 招${ok ? '幫到' : '幫不到'}${far} 遠的隊友`, g.run(want), ok);
 }
@@ -125,10 +130,11 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['ange', 2, 'hp>1'], ['zirou
     go(); press(code); t(code + ' 放招', used(), want);
     for (const [why, more] of [['在輸入框', { target: { tagName: 'INPUT' } }], ['在文字框', { target: { tagName: 'TEXTAREA' } }], ['選字中', { isComposing: true }], ['按著 Ctrl', { ctrlKey: true }], ['按著 Cmd', { metaKey: true }], ['按著 Alt', { altKey: true }], ['一直按著', { repeat: true }]]) { go(); press(code, more); t(`${code} ${why}不放招`, used(), '000'); }
   }
-  for (const [code, id] of [['KeyB', 'shop'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
+  for (const [code, id] of [['KeyB', 'shop'], ['KeyI', 'bagBox'], ['KeyK', 'shop'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
     const isOpen = () => g.run(`$('${id}').open`), box = { target: { tagName: 'INPUT' } };
+    g.run('S.x=21.5*T;S.y=13.5*T');
     press(code, box); press(code, { metaKey: true }); t(code + ' 打字時不開視窗', isOpen(), false);
-    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(code === 'KeyB' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
+    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(id === 'shop' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop bagBox write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
     go(); press('Digit1'); t(code + ' 開著時不放招', used(), '000'); press(code); t(code + ' 再按一次關掉', isOpen(), false);
   }
   press('Slash', { key: '?' }); t('? 打開說明', g.run("$('help').open")); press('Slash', { key: '?' }); t('? 關掉說明', g.run("$('help').open"), false);
@@ -249,20 +255,20 @@ async function levels() {
   r('step()'); t('左上角提醒加點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false升級了！能力 1 點、技能 1 點'); t('名字有等級', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2');
   r('S.z=true;deadAt=clock;render()'); t('被打死的後綴', r('TAG[WHO.kucha].textContent'), '茶哥 Lv.2 被打死了'); r('S.z=false');
   const top = r('full()'); r('hp=full()-7'); t('加體力', r('addPoint(2)')); t('血量上限變多', r('full()') > top); t('目前血量補上差額', r('full()-hp'), 7); t('點數用完不能再加', r('addPoint(1)'), false); r('step()'); t('剩技能點', r("$('pointBtn').hidden+$('pointBtn').textContent"), 'false技能點還有 1 點'); t('用技能點', r('trainSkill(0)')); r('step()'); t('提醒消失', r("$('pointBtn').hidden"));
-  t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:3800,a:10,b:0,c:9};mine().pick=null;smart()===n}"));
-  t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '20 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 3800);
+  t('賺錢加成不變', r("{const n=smart();W.levels[LVL.kucha]={x:24500,a:25,b:0,c:24};mine().pick=null;smart()===n}"));
+  t('加的智力有算進去', r('stat(me,0)>ABILITY[roleOf(me)][0]')); t('滿級', r('levelOf(me)+" "+spare(me)'), '50 0'); r('mine().more=0'); kill('gold'); t('滿級不再累積', r('xpOf(me)'), 24500);
   for (const [lv, slot] of [[3, 1], [6, 2]]) { r(`mine().more=0;W.levels[LVL.kucha]={x:xpFor(${lv - 1})-1,a:0,b:0,c:0}`); kill('green'); t(lv + ' 級提示學會新招', r("$('toast').textContent"), `升到 ${lv} 級！體力、靈巧、技能點 +1，學會第 ${slot + 1} 招「${r(`SKILL.kucha[${slot}][0]`)}」`); }
-  r('mine().more=0;W.levels[LVL.kucha]={x:3800,a:10,b:0,c:9}');
+  r('mine().more=0;W.levels[LVL.kucha]={x:24500,a:40,b:0,c:9}');
   /* 加點說明要和 moves.js 真正用到的能力一致 */
   t('招式看哪項能力', r("KEYS.filter(k=>MOVE[k].some((m,s)=>{const code=Object.values(m).join();return['INT()','STR()','VIT()'].some((f,i)=>code.includes(f)!==(BOOST[k][s]===String(i)))})).join()"), '');
   t('晉丞只要點力量', r("BOOST.jincheng+jobOf('jincheng').use"), '1-11');
-  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.45，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3，「深夜火鍋」（6 級學會）更痛'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.28，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.53，「打一針」（3 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.5，「老闆買單」「跟著旗子走」（3 級學會）「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
+  for (const [k, i, want] of [['alu', 0, ''], ['lulu', 1, ''], ['alu', 1, '揮劍傷害 +0.45，「請你出畫面」「對齊，刪掉」（6 級學會）更痛'], ['lulu', 0, '魔法彈傷害 +0.3，「闇影新星」「影遁」（3 級學會）「永夜黑洞」（6 級學會）更痛'], ['ange', 2, '血量上限 +3'], ['gage', 0, '魔法彈傷害 +0.3，「公文轟炸」「無異議通過」（6 級學會）更痛'], ['gage', 1, ''], ['kucha', 1, '射箭傷害 +0.25，「閃光燈」「最後一張」「曝光三小時」更痛'], ['kucha', 0, ''], ['afu', 1, '射箭傷害 +0.25，「無人機出動」「呼叫衛星」（6 級學會）更痛'], ['afu', 0, ''], ['zirou', 1, '匕首傷害 +0.28，「哪個才是我」（6 級學會）更痛'], ['zirou', 0, ''], ['ange', 1, '大針筒傷害 +0.72，「打一針」（3 級學會）「深夜火鍋」（6 級學會）更痛'], ['mama', 1, '彎刀傷害 +0.5，「老闆買單」「跟著旗子走」（3 級學會）「遊覽車進站」（6 級學會）更痛'], ['mama', 0, '']]) t(`${k} 加點說明 ${i}`, r(`join('${k}');pointGain(${i})`), want);
   oneStat(); grows(); broadHits();
   r("me=WHO.kucha");
   t('名單是畫面上的每個人', r("teamList();$('folk').children.length===crew().length"));
-  r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '19 0'); t('最少留 1 滴血', r('hp'), 1);
+  r('hp=5'); t('重新分配', r('takeBack()')); t('點數全部回來', r('spare(me)+" "+used(me)'), '49 0'); t('最少留 1 滴血', r('hp'), 1);
   r('for(let i=0;i<9;i++)addPoint(2)'); t('重新分配不能補血', r('hp'), 5);
-  r('addPoint(2)'); t('加到 10 點還可以再加', r('gained(me,2)+" "+addPoint(2)'), '10 true'); r('for(let i=0;i<9;i++)addPoint(1)'); t('總共最多 19 點', r('used(me)+" "+gained(me,1)'), '19 8'); r('takeBack();for(let i=0;i<20;i++)addPoint(1)'); t('可以全部加在同一項', r('gained(me,1)+" "+spare(me)+" "+addPoint(1)'), '19 0 false');
+  r('addPoint(2)'); t('加到 10 點還可以再加', r('gained(me,2)+" "+addPoint(2)'), '10 true'); r('for(let i=0;i<39;i++)addPoint(1)'); t('總共最多 49 點', r('used(me)+" "+gained(me,1)'), '49 38'); r('takeBack();for(let i=0;i<50;i++)addPoint(1)'); t('可以全部加在同一項', r('gained(me,1)+" "+spare(me)+" "+addPoint(1)'), '49 0 false');
   /* 存檔 */
   r("mine().fly=null;mine().more=0;mine().pick=null;W.levels={};join('kucha');S.x=336+WX;S.y=560+WY"); g.writes.length = 0;
   kill('gold'); kill('gold'); r('addPoint(0)'); t('先合併再存', saved().length, 0); r('step(150)'); await r('0'); t('幾秒後存一筆', JSON.stringify(saved()), '[{"x":30,"a":1,"b":0,"c":0}]'); t('存好後不重複算', r('xpOf(me)+" "+unsaved()'), '30 false');
@@ -272,7 +278,7 @@ async function levels() {
   kill('green'); g.writes.length = 0; r("auth.token='x';away()"); t('離開頁面前送出', saved()[0]?.x, 504);
   /* 送出途中先收到雲端的回音，經驗不能算兩次 */
   r("W.levels[LVL.kucha]={x:504,a:1,b:0,c:0}"); t('回音不重複算', r('xpOf(me)'), 504);
-  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.jincheng]={x:3800,a:0,b:0,c:19};bars('jincheng');bars('jincheng',BAR_TOP);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
+  t('能力條不超出', r("{const wide=[],real=document.createElement;document.createElement=t=>{const e=real(t);e.style={setProperty(k,v){if(k==='--v')wide.push(parseFloat(v))}};return e};W.levels[LVL.jincheng]={x:24500,a:0,b:0,c:49};bars('jincheng');bars('jincheng',BAR_TOP);document.createElement=real;wide.length===8&&wide.every(v=>v<=100)}"));
   const door = load(); t('選角色畫面正常', door.run("KEYS.every(k=>{choose(k);return levelOf(me,k)===1&&shown(me,0,k)===ABILITY[k][0]&&$('mine').children[1].textContent===ABILITY[k][4]&&$('mine').children[2].children.length===12})"));
 }
 /* 升級自動加體力和靈巧：不用存、不占點數、別人也看得到，換角色分開算 */
@@ -281,9 +287,9 @@ function grows() {
     const base = r('JSON.stringify([full(),dodgeRate(me),power(),stat(me,0)])'), [life, dodge, hit, wit] = JSON.parse(base); r('hp=full()-20');
     r('gainXp({sort:{xp:xpFor(1)},x:S.x,y:S.y})'); t(n('升一級'), r('levelOf(me)+" "+spare(me)+" "+used(me)'), '2 1 0'); t(n('血量上限變多'), r('full()'), life + 3); t(n('目前的血也補上差額'), r('full()-hp'), 20); t(n('迴避率變高'), r('dodgeRate(me)'), dodge + 1); t(n('攻擊不會自動變強'), r('power()===' + hit + '&&stat(me,0)===' + wit)); t(n('有提示'), r("$('toast').textContent"), '升到 2 級！體力、靈巧、技能點 +1');
     r('S.z=true;hp=0;mine().more=0;gainXp({sort:{xp:xpFor(4)},x:S.x,y:S.y})'); t(n('倒下時升級不會補血'), r('hp'), 0);
-    r('S.z=false;mine().more=0;W.levels[levelKey(me,"kucha")]={x:3800,a:0,b:19,c:0}'); t(n('滿級'), r("shown(me,2,'kucha')-ABILITY.kucha[2]+' '+(shown(me,3,'kucha')-ABILITY.kucha[3])+' '+(full()-LIFE.base-LIFE.each*ABILITY.kucha[2])+' '+gained(me,2)"), '19 19 57 0');
-    t(n('重新分配收不走'), r("takeBack()+' '+shown(me,2,'kucha')+' '+spare(me)"), r("true+' '+(ABILITY.kucha[2]+19)+' 19'")); t(n('沒練過的角色沒有'), r("shown(me,2,'lulu')===ABILITY.lulu[2]")); writes.length = 0; r('step(60)'); t(n('不用多存欄位'), Object.keys((writes.find(w => w[0].startsWith('world/levels/')) || [, {}])[1]).join(), 'x,a,b,c');
-    t(n('畫面有寫'), r("growth().some(e=>e.textContent==='每升 1 級，體力和靈巧會自動 +1（已經 +19）')")); }
+    r('S.z=false;mine().more=0;W.levels[levelKey(me,"kucha")]={x:24500,a:0,b:49,c:0}'); t(n('滿級'), r("shown(me,2,'kucha')-ABILITY.kucha[2]+' '+(shown(me,3,'kucha')-ABILITY.kucha[3])+' '+(full()-LIFE.base-LIFE.each*ABILITY.kucha[2])+' '+gained(me,2)"), '49 49 147 0');
+    t(n('重新分配收不走'), r("takeBack()+' '+shown(me,2,'kucha')+' '+spare(me)"), r("true+' '+(ABILITY.kucha[2]+49)+' 49'")); t(n('沒練過的角色沒有'), r("shown(me,2,'lulu')===ABILITY.lulu[2]")); writes.length = 0; r('step(60)'); t(n('不用多存欄位'), Object.keys((writes.find(w => w[0].startsWith('world/levels/')) || [, {}])[1]).join(), 'x,a,b,c');
+    t(n('畫面有寫'), r("growth().some(e=>e.textContent==='每升 1 級，體力和靈巧會自動 +1（已經 +49）')")); }
 }
 /* 一個角色只要點一種攻擊能力：力量和智力只有一種有用，另一種會提醒可以重新分配 */
 function oneStat() {
@@ -294,7 +300,7 @@ function oneStat() {
   /* 真的放一次招，量史萊姆每一下扣多少血：沒加點和以前一樣，力量加滿變強，智力加滿不變 */
   const hits = (k, s, who, v) => { const q = fresh(k, who); q(`for(const q in SORT)SORT[q].hp=1e6;give(${v});S.x=336+WX;S.y=560+WY;S.dir=2;safe=clock+99;globalThis.alone=()=>{for(const q of herd())if(q.i!==foe)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()}};{const o=herd()[0];globalThis.foe=o.i;freeze(o,99,366+WX,560+WY);path[foe].till=clock+99}alone();globalThis.all=[];globalThis.sum=0;cast(${s})`);
     q('for(let i=0;i<330;i++){safe=clock+9;stir();alone();step(1,false);const h=wounds[foe]?1e6-wounds[foe].hp:0;if(h!==sum){all.push(Math.round((h-sum)*1e3)/1e3);sum=h}}'); return q('[...new Set(all)].join()+"×"+all.length'); };
-  for (const [k, s, low, high, times] of [['kucha', 0, 25, 31, 1], ['kucha', 1, 8, 11, 5], ['kucha', 2, 28, 37, 1], ['mama', 0, 12, 15, 3], ['mama', 1, 34, 46, 1], ['mama', 2, 33, 42, 1], ['zirou', 2, 11, 14, 12], ['afu', 0, 14, 17, 8], ['afu', 2, 30, 36, 6]]) for (const who of ['', '@阿明']) { const name = `${who}${k} 第 ${s + 1} 招`;
+  for (const [k, s, low, high, times] of [['kucha', 0, 25, 31, 1], ['kucha', 1, 8, 11, 5], ['kucha', 2, 28, 37, 1], ['mama', 0, 8.4, 10.2, 3], ['mama', 1, 38, 50, 1], ['mama', 2, 36, 45, 1], ['ange', 2, 18, 24, 8], ['huajiang', 0, 18, 22.5, 1], ['huajiang', 2, 16, 22, 3], ['zirou', 2, 11, 14, 12], ['afu', 0, 14, 17, 8], ['afu', 2, 30, 36, 6]]) for (const who of ['', '@阿明']) { const name = `${who}${k} 第 ${s + 1} 招`;
     t(name + '沒加點的傷害不變', hits(k, s, who, '{}'), `${low}×${times}`); t(name + '加力量更痛', hits(k, s, who, '{b:10}'), `${high}×${times}`); t(name + '加智力沒有用', hits(k, s, who, '{a:10}'), `${low}×${times}`); }
   /* 加點畫面：力量寫出普通攻擊和招式，智力寫不用加；有浪費的點數才提醒 */
   for (const [k, who, hit, move] of [['kucha', '@阿明', '射箭', '閃光燈'], ['mama', '', '彎刀', '遊覽車進站'], ['zirou', '@阿明', '匕首', '哪個才是我'], ['afu', '', '射箭', '無人機出動']]) { const q = fresh(k, who), tip = i => q(`(()=>{give({});const e=growth().find(e=>e.className==='abil plus').children.filter(e=>String(e.className).startsWith('gain'))[${i}];return e.className+'｜'+e.textContent})()`);
@@ -316,18 +322,18 @@ async function land() {
   /* 地圖 */
   t('舊地圖不變、往南加長', r('MH===116&&LAND===46&&YARD===29&&DOOR.join()==="21,24"')); t('從大門走得到空地', r('canReach(30,78)&&canReach(1,78)&&canReach(40,114)'));
   t('代號對照沒有變', r("LAND_OF.map(k=>k[0]||'-').join('')"), 'ffffffffffwwwwwwww--dddddddd--wwwwwwwwfp'); t('樣式名稱沒有變', r('[...LAND_FLOORS,...LAND_LOOKS.map(c=>c[0])].join()'), '木地板,磁磚,紅地毯,藍地毯,木棧板,榻榻米,黑白格,草地,粉紅地毯,石板,木牆,白牆,藍牆,粉牆,綠牆,夜色,磚牆,石牆');
-  t('可以蓋的格子夠多', r('{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);n}'), 2140); t('可以蓋的都在規則範圍內', r('{let ok=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&!(x>=1&&x<=40&&y>=78&&y<=114||x>=110&&x<=135&&y>=20&&y<=45))ok=false;ok}'));
+  t('可以蓋的格子夠多', r('{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)n+=landSpot(x,y);n}'), 3304); t('可以蓋的都在規則範圍內', r('{let ok=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&!(x>=1&&x<=40&&y>=78&&y<=114||x>=110&&x<=151&&y>=2&&y<=45))ok=false;ok}'));
   t('價錢', r("['floor','wall','window','door'].map(k=>LAND_KINDS[k].p).join()"), '5,8,10,30');
 
-  /* 一鍵小屋：人在屋裡就能開始蓋 */
-  r("landStart('house',0);step(60)"); t('鏡頭移到空地，人沒動', r('cam.y>LAND*T&&S.y<YARD*T&&!block(S.x,S.y)')); t('看得到總價', text().startsWith('共 25 格，199 枚')); t('有地方放', r('landPlan.why'), '');
-  r("landHold(10,82);landRefresh()"); g.writes.length = 0; await go('await landBuild()');
+  /* 畫一間小屋：人在屋裡就能開始蓋 */
+  r("draftHouse(0);step(60)"); t('鏡頭移到空地，人沒動', r('cam.y>LAND*T&&S.y<YARD*T&&!block(S.x,S.y)')); t('看得到總價', text().startsWith('共 25 格，199 枚')); t('有地方放', r('landPlan.why'), '');
+  r("landPlan.cells.clear();draftHouse(0,10,82)"); g.writes.length = 0; await go('await landBuild()');
   t('扣錢', r('money'), 1801); t('一次寫入', g.writes.length + ' ' + g.writes.filter(w => /^world\/land\/\d+_\d+$/.test(w[0])).length, '26 25'); t('寫入的欄位', JSON.stringify(g.writes.find(w => w[0] === 'world/land/10_82')[1]), '{"x":10,"y":82,"t":10,"by":"@馬馬","at":{".sv":"timestamp"}}');
   t('牆擋路，門和地板可以走', r('solid[at(10,82)]+","+solid[at(12,86)]+","+solid[at(12,84)]+","+solid[at(11,86)]'), '1,0,0,1'); t('屋裡走得到', r('canReach(12,84)')); r('landStop()');
   r('for(let i=0;i<9;i++)step(30)'); t('畫得出來', r('landItems(cv,rect(cv),8*T,80*T).length>10'));
 
   /* 屋裡：沒有史萊姆、不能打、按鈕是互動 */
-  r('S.x=12.5*T;S.y=84.8*T;near=null;step(2)'); t('屋裡不算戶外', r('outdoors()'), false); t('屋裡不攻擊', r('armed()'), false); t('屋裡沒人時按鈕是蓋房子', r("$('act').textContent"), '蓋房子'); t('按下去開蓋房子分頁', r("interact();$('shop').open&&tab==='land'")); r("$('shop').close();$('shelf').children=[];tab='room';stock()");
+  r('S.x=12.5*T;S.y=84.8*T;near=null;step(2)'); t('屋裡不算戶外', r('outdoors()'), false); t('屋裡不攻擊', r('armed()'), false); t('屋裡沒人時大按鈕不是蓋房子，右下角有自己的圓按鈕', r("$('act').textContent+$('landBtn').hidden"), '靠近家具false'); t('按下去開蓋房子分頁', r("interact();const was=$('shop').open;$('landBtn').onclick();!was&&$('shop').open&&tab==='land'".replace('const was','globalThis.was').replace('!was','!was'))); t('開著選單就收起來', r("step();$('landBtn').hidden")); r("$('shop').close();$('shelf').children=[];tab='room';stock()");
   t('換地板分頁有說明', r("$('shelf').children.some(e=>e.textContent.includes('自己蓋的房子'))")); r("tab='goods'");
   r('S.y=55.9*T;step()'); t('空地的草地上也沒有史萊姆', r('outdoors()+","+prey()'), 'false,false'); r('S.x=21*T+WX;S.y=29.2*T+WY;safe=0;step()'); t('入口裡面就是荒地', r('outdoors()'));
   t('史萊姆不到入口前的空地', r('{let near=1e9;S.y=28*T+WY;S.x=21*T+WX;hp=full();for(let i=0;i<900;i++){step(1,false);for(const o of herd())near=Math.min(near,o.y)}near>=29.7*T+WY&&hp===full()&&!outdoors()}'));
@@ -337,7 +343,7 @@ async function land() {
 
   /* 不能蓋的地方 */
   const why = (x, y, k) => r(`landWhy(${x},${y},${k})`);
-  t('院子不能蓋', why(12, 40, 0), '只能蓋在空地的草地上'); t('路不能蓋', why(30, 77, 0), '只能蓋在空地的草地上'); t('以前的一區是田，不能蓋', why(30, 60, 0) + why(5, 50, 10), '只能蓋在空地的草地上只能蓋在空地的草地上'); t('荒地不能蓋', why(110, 80, 0), '只能蓋在空地的草地上'); t('樹上不能蓋', why(15, 87, 0), '這裡有樹'); t('地圖外不能蓋', why(41, 92, 0) !== '' && why(5, 75, 0) !== '');
+  t('院子不能蓋', why(12, 40, 0), '只能蓋在空地的草地上'); t('路不能蓋', why(30, 77, 0), '只能蓋在空地的草地上'); t('以前的一區是田，不能蓋', why(30, 60, 0) + why(5, 50, 10), '只能蓋在空地的草地上只能蓋在空地的草地上'); t('荒地不能蓋', why(110, 80, 0), '只能蓋在空地的草地上'); t('樹上不能蓋', why(15, 87, 10) + why(15, 87, 38), '這裡有樹這裡有樹'); t('樹下可以鋪地板', why(15, 87, 0), ''); t('地圖外不能蓋', why(41, 92, 0) !== '' && why(5, 75, 0) !== '');
   put(20, 92, 25); t('別人的不能蓋', why(20, 92, 10), '這是阿甫蓋的'); t('別人的門口不能擋', why(20, 93, 10), '會擋住阿甫的門口'); t('別人的門口可以鋪地板', why(20, 93, 0), '');
   r('S.x=25.5*T;S.y=92.8*T'); t('自己站著不能蓋牆', why(25, 92, 10), '你站在這裡'); t('身體碰到的格子也不行', r('S.x=25.05*T;landWhy(24,92,10)'), '你站在這裡'); t('腳下可以鋪地板', why(25, 92, 0), '');
   r('P[WHO.afu]={r:"afu",x:28.5*T,y:92.5*T,tx:0,ty:0,dir:0,walk:0,on:false,at:0,v:0};W.notes.n1={k:WHO.afu,text:"嗨",x:29,y:94,at:srv()}'); t('睡著的人也不能壓', why(28, 92, 10), '阿甫在這裡'); t('字條上不能蓋牆', why(29, 94, 10), '這裡貼了字條'); t('字條上可以鋪地板', why(29, 94, 0), ''); r('delete P[WHO.afu];W.notes={}');
@@ -371,7 +377,11 @@ async function land() {
 
   /* 家具和字條 */
   r("S.x=12.5*T;S.y=84.6*T;step();tryOut('chair',1)"); t('在自己蓋的房子裡，家具放腳邊', r('C.why===""&&C.y>82&&C.y<86')); r('aim(11,83);put_down(true)'); await go('await line'); t('家具放在蓋好的地板上', r("FURN.some(f=>f.t==='chair'&&f.x===11&&f.y===83)"));
-  const at = (x, y, f = 'F.sofa') => r(`problem(${f},${x},${y})`); t('不能放草地', at(20, 97), '要放在蓋好的地板上'); t('不能放院子', at(10, 40), '家具要放在屋裡'); t('不能放門上', at(12, 86, 'F.umb'), '門口要留空'); t('不能擋門口', at(12, 85, 'F.umb'), '會擋住門口'); t('牆上不能放', at(10, 84, 'F.umb') !== ''); t('地墊也不能放草地', r("problem(goods('seat',0,'','x'),20,97)"), '要放在蓋好的地板上'); t('地墊可以放屋裡', r("problem(goods('seat',0,'','x'),12,85)"), '');
+  const at = (x, y, f = 'F.sofa') => r(`problem(${f},${x},${y})`); t('不能放草地', at(20, 97), '要放在蓋好的地板上'); {
+    const yard = (k, x, y) => r(`problem(goods('${k}',GOODS.${k}.hue||0,'','new'),${x},${y})`); t('紀念品、雕像、植物、小擺飾可以直接放草地', ['boss', 'owl', 'frogtower', 'lakescreen', 'vase', 'snowman', 'tree', 'flower', 'guabao', 'drone'].map(k => yard(k, 20, 97)).join(''), ''); t('沙發、床、電器還是要地板', ['couch', 'bed', 'icebox', 'chair', 'table'].every(k => yard(k, 20, 97) === '要放在蓋好的地板上'));
+    t('外面的店買的都可以', r("Object.keys(GOODS).filter(k=>GOODS[k].only&&!goods(k,0,'','new').yard).join()"), ''); t('清單沒有打錯字', r('YARD_GOODS.filter(k=>!Object.hasOwn(GOODS,k)).join()'), ''); t('院子和路上還是不行', yard('boss', 10, 40) + yard('boss', 30, 77), '要放在屋裡或空地上要放在屋裡或空地上'); t('門上不行', yard('boss', 12, 86), '門口要留空'); t('樹上不行', yard('owl', 15, 87) !== '');
+    r("W.made.ya={t:'boss',c:5,k:me,x:20,y:97,px:0,py:0,by:me,at:1};layout()"); t('放了會擋路', r('solid[at(20,97)]'), 1); t('底下可以再鋪地板，不能蓋牆', r("landWhy(20,97,0)+landWhy(20,97,10)"), '這裡放著老闆的金像'); r("W.land['20_97']={x:20,y:97,t:0,by:me,at:1};landSync('20_97')"); t('底下的地板也能拆掉', r('landHeld(20,97)'), ''); r("delete W.land['20_97'];landSync('20_97')");
+    r("for(const[x,y]of[[19,96],[20,96],[21,96],[19,97],[21,97],[19,98],[21,98]])W.land[landId(x,y)]={x,y,t:38,by:me,at:1};delete W.made.ya;layout();landSync()"); t('不能堵住草地上的出口', yard('boss', 20, 98), '這樣會把路堵住'); t('裡面可以放', yard('boss', 20, 97), ''); r("for(const[x,y]of[[19,96],[20,96],[21,96],[19,97],[21,97],[19,98],[21,98]])delete W.land[landId(x,y)];landSync()"); } t('不能放院子', at(10, 40), '家具要放在屋裡'); t('不能放門上', at(12, 86, 'F.umb'), '門口要留空'); t('不能擋門口', at(12, 85, 'F.umb'), '會擋住門口'); t('牆上不能放', at(10, 84, 'F.umb') !== ''); t('地墊也不能放草地', r("problem(goods('seat',0,'','x'),20,97)"), '要放在蓋好的地板上'); t('地墊可以放屋裡', r("problem(goods('seat',0,'','x'),12,85)"), '');
   t('有家具的地板不能拆', r("landStart('drop');landPlan.stroke={x:11,y:83};landLine(11,83);landPlan.drops.size+' '+landPlan.hint"), '0 上面有椅子，要先搬走'); r("landPlan.drops.add('11_83');landRefresh()"); t('硬塞也不能拆', r('landPlan.why'), '上面有椅子，要先搬走'); r('landStop()');
   t('有家具可以換地板', why(11, 83, 6), ''); t('有家具不能改成牆', why(11, 83, 10), '這裡放著椅子');
   r("$('noteText').value='我家'"); g.writes.length = 0; await go("await $('stickNote').onclick()"); t('字條貼得到空地', g.writes[0][1].y > 78 && g.writes[0][1].y < 108);
@@ -381,7 +391,7 @@ async function land() {
   r("$('landOut').onclick();step(2)"); t('回到大門口', r('Math.floor(S.x/T)+","+Math.floor(S.y/T)+" "+canReach(21,24)+" "+$("landOut").hidden'), '21,24 true true'); r('step(120)'); t('平常沒有按鈕', r("$('landOut').hidden"));
 
   /* 雲端資料：壞掉的跳過、別人改了馬上看到、斷線重連 */
-  r(`patch('/',{people:{},land:{'5_82':{x:5,y:82,t:11,by:WHO.afu,at:1},'6_82':{x:7,y:82,t:11,by:WHO.afu,at:1},'7_83':{x:7,y:83,t:18,by:WHO.afu,at:1},'8_83':{x:8,y:83,t:'1',by:WHO.afu,at:1},'9_83':{x:9,y:83,t:1,by:'nobody',at:1},'30_77':{x:30,y:77,t:10,by:WHO.afu,at:1},'20_60':{x:20,y:60,t:10,by:WHO.afu,at:1},'15_87':{x:15,y:87,t:0,by:WHO.afu,at:1},'5_40':{x:5,y:40,t:10,by:WHO.afu,at:1},x:3,'10_83':null,constructor:7}})`);
+  r(`patch('/',{people:{},land:{'5_82':{x:5,y:82,t:11,by:WHO.afu,at:1},'6_82':{x:7,y:82,t:11,by:WHO.afu,at:1},'7_83':{x:7,y:83,t:18,by:WHO.afu,at:1},'8_83':{x:8,y:83,t:'1',by:WHO.afu,at:1},'9_83':{x:9,y:83,t:1,by:'nobody',at:1},'30_77':{x:30,y:77,t:10,by:WHO.afu,at:1},'20_60':{x:20,y:60,t:10,by:WHO.afu,at:1},'15_87':{x:15,y:87,t:10,by:WHO.afu,at:1},'5_40':{x:5,y:40,t:10,by:WHO.afu,at:1},x:3,'10_83':null,constructor:7}})`);
   t('壞掉的格子跳過', r("[...built].filter(Boolean).length+' '+landAt(5,82)"), '1 11'); t('重連後舊的不見', r('landAt(12,86)+" "+solid[at(10,82)]'), '-1 0'); r('step(3);landDeeds()');
   r("patch('/land/5_82',{x:5,y:82,t:0,by:WHO.afu,at:2})"); t('別人換掉馬上更新', r('landAt(5,82)+" "+solid[at(5,82)]'), '0 0'); r("patch('//land/5_82',null)"); t('別人拆掉馬上更新', r('landAt(5,82)'), -1);
   r("patch('/',{people:{}})"); t('沒有 land 的舊存檔照常', r('[...built].every(v=>!v)&&FURN.length===28')); r('step(3)');
@@ -398,11 +408,11 @@ async function land() {
   q("landUse('floor')"); ev('pointerdown', 1, 27.5, 87.5); ev('pointermove', 1, 28.5, 87.5); const was = q('cam.x'); ev('pointerdown', 2, 30.5, 87.5); t('第二根手指取消這一筆', q('landPlan.n'), 6); ev('pointermove', 2, 32.5, 87.5); t('兩指移動畫面', q('cam.x') < was); ev('pointerup', 1, 0, 0); ev('pointerup', 2, 0, 0);
   q("landStop();landStart('path');landPlan.x=20;landPlan.y=87"); key('Space'); key('ArrowRight'); key('KeyD'); key('Space', 'keyup'); key('ArrowRight'); t('鍵盤邊走邊畫', q('[...landPlan.cells.keys()].join()'), '20_87,21_87,22_87'); t('人沒有跟著走', q('keys.size'), 0); key('Digit1'); key('KeyB'); t('蓋房子時不開別的', q("$('shop').open"), false);
   key('Enter'); await k.run('Promise.resolve().then(()=>line)'); t('Enter 蓋好', q('landAt(21,87)'), 39); key('Escape'); t('Esc 離開', q('landPlan'), null);
-  q("landStart('house',1)"); const hx = q('landPlan.house.x'); key('ArrowLeft'); t('方向鍵移動小屋', q('landPlan.house.x'), hx - 1); q("landUse('window')"); t('小屋可以變成草稿再改', q('landPlan.house===null&&landPlan.cells.size'), 42); q('landStop()');
-  q("shopLand=true;tab='land';stock()"); t('蓋房子的內容', q("!TABS.land&&!$('tabs').hidden&&$('shopTitle').textContent==='蓋房子'&&$('shelf').children.length>8")); q("landStart('wall');landStyles()"); t('蓋到一半可以換樣式', q("$('landPick').open&&!!landPlan")); q("$('landPick').close();landStop()");
+  q("bagHouse(1);landStart('bag','b0')"); const hx = q('landPlan.house.x'); key('ArrowLeft'); t('方向鍵移動小屋', q('landPlan.house.x'), hx - 1); q("landUse('window')"); t('換工具就放回背包', q("(landPlan.house===null)+' '+landPlan.cells.size+bagIds()"), 'true 0b0'); q('landStop()');
+  q("shopLand=true;tab='land';stock()"); t('蓋房子的內容', q("!TABS.land&&!$('tabs').hidden&&$('shopTitle').textContent==='蓋房子'&&$('shelf').children.length>5&&$('shelf').children.some(e=>e.children.length===Object.keys(LAND_KINDS).length)&&!$('shelf').children.some(e=>e.textContent==='一鍵小屋')")); q("landStart('wall');landKeys.wall.onclick();$('landPickList').children[1].children[6].onclick();$('landPickOk').onclick()"); t('蓋到一半可以換樣式', q("landPlan.tool+landTile('wall')+$('landPick').open"), 'wall16false'); q('landStop()');
   q("S.z=true;landStart('wall')"); t('倒下時不能蓋', q('landPlan'), null); q("S.z=false;landStart('wall');leave()"); t('被踢下線會收掉', q('landPlan'), null);
   /* 一次最多畫很多格也不能卡：600 格的空地，算一次草稿要在一格畫面的時間內 */
-  const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=80+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:WHO[KEYS[2+hx]],at:1};c++}}landSync();landStart('house',2)}");
+  const big = fresh(); big.run("{let c=0;for(let hy=0;hy<4;hy++)for(let hx=0;hx<7;hx++)for(const[a,b,k]of landHouse(0,hx,hy)){const x=2+hx*5+a,y=80+hy*6+b;if(c<600&&landSpot(x,y)){W.land[landId(x,y)]={x,y,t:k,by:WHO[KEYS[2+hx]],at:1};c++}}landSync();bagHouse(2);landStart('bag','b0')}");
   const t0 = process.hrtime.bigint(); big.run('for(let i=0;i<50;i++){landPlan.house.x=1+i%30;landRefresh()}'); t('600 格時不卡', Number(process.hrtime.bigint() - t0) / 5e7 < 8);
 }
 /* 藥水：買、喝、冷卻、存檔，不能把藥或錢弄丟 */
@@ -429,7 +439,7 @@ async function potions() {
   r('hp=5'); press('Digit4'); t('冷卻中不能喝', r("hp+' '+flask.h"), '5 2'); r('step(60)'); t('圓鈕倒數', r('SIPS[0].t.textContent'), 13);
   r('step(30*13+2);hp=5'); press('Numpad4'); t('15 秒後可以再喝', r('flask.h'), 1);
   r('sipAt=0;hp=full()'); press('Digit4'); t('滿血不浪費', r('flask.h+" "+(sipAt>clock)'), '1 false'); t('說血是滿的', say(), '血量是滿的'); r('hp=full()-1'); press('Digit4'); t('最多補到滿', r('hp===full()&&flask.h===0'));
-  r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去櫃檯', say().includes('櫃檯')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
+  r('hp=5;sipAt=0'); press('Digit4'); t('沒有藥', r('hp'), 5); t('提示去商城買', say().includes('商城')); r('step()'); t('沒有藥不顯示按鈕', r('SIPS.map(e=>e.b.hidden).join()'), 'true,false');
   /* 喝攻擊藥 */
   const hit = () => r(`${clear}stir();{const o=${near};o.sort={...o.sort,hp:1e6};strike(o,100);Math.round(1e6-wounds[o.i].hp)}`); r('hp=full();safe=clock+999;S.x=336+WX;S.y=560+WY;step()'); t('平常的傷害', hit(), 100);
   press('Digit5'); t('按 5 喝攻擊藥', r('flask.p'), 2); t('傷害 1.5 倍', hit(), 150); press('Digit5'); t('連點兩下只算一瓶', r('flask.p'), 2);
@@ -461,8 +471,8 @@ function jobs() {
   t('六種職業都有人', r('new Set(KEYS.map(jobOf)).size===6&&Object.keys(JOB).length===6')); t('每個職業 2～3 類，都用得到', r("Object.keys(JOB).every(j=>{const a=Object.keys(JOB[j].kinds);return a.length>=2&&a.length<=3&&a.every(q=>KEYS.some(k=>ROLE_JOB[k][0]===j&&ROLE_JOB[k].slice(1,4).includes(q)))})"));
   t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
   /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
-  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336+WX;S.y=560+WY;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx}+WX,560+${dy}+WY);path[o.i].till=clock+99;globalThis.foe=o.i;globalThis.foeX=slime(o.i).x}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
-  const one = { lulu: 14, gage: 12, zirou: 8 * .95, alu: 10 * 1.5, jincheng: 7 * 1.5, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 1.75, mama: 8 * 1.68, huajiang: 9 * 1.68, guagua: 13 * 1.68 };
+  const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}for(const q in SORT)SORT[q].hp=Math.max(SORT[q].hp,30);bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336+WX;S.y=560+WY;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx}+WX,560+${dy}+WY);path[o.i].till=clock+99;globalThis.foe=o.i;globalThis.foeX=slime(o.i).x}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
+  const one = { lulu: 14, gage: 12, zirou: 8 * .95, alu: 10 * 1.5, jincheng: 7 * 1.5, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 2.4, mama: 9 * 1.68, huajiang: 9 * 1.68, guagua: 13 * 1.68 };
   /* 每個角色都測兩次：本人，和別人扮成這個角色 */
   for (const k of KEYS) for (const who of [k, k === 'lulu' ? 'mama' : 'lulu']) { const name = who === k ? k : `${who} 扮 ${k}`, at = (dx, dy) => setup(k, dx, dy, 2, who);
     at(18, 0); r('swing();step(12,false)'); t(name + ' 一下的傷害', near2(lost(), one[k]), true);
@@ -485,7 +495,7 @@ function jobs() {
   }
   t('大家的能力都有職業', r("join('mama');teamList();$('folk').children.every(e=>Object.values(JOB).some(j=>text(e).includes(j.n)))"));
   /* 近戰的寬窄：海盜打得到正旁邊，劍士打不到，背後大家都打不到 */
-  for (const [k, dx, dy, ok] of [['mama', 0, 28, true], ['alu', 0, 28, false], ['ange', 0, 28, false], ['mama', -30, 0, false], ['zirou', -24, 0, false]]) { setup(k, dx, dy); r('S.walk=1;swing()'); t(`${k} 面向右打 ${dx},${dy}`, lost() > 0, ok); }
+  for (const [k, dx, dy, ok] of [['mama', 0, 28, true], ['alu', 0, 28, true], ['alu', -28, 0, false], ['ange', 0, 28, false], ['mama', -30, 0, false], ['zirou', -24, 0, false]]) { setup(k, dx, dy); r('S.walk=1;swing()'); t(`${k} 面向右打 ${dx},${dy}`, lost() > 0, ok); }
   punches(setup, r, lost);
   /* 箭：不進屋、不過湖、不進空地、不出地圖；玩家蓋的牆在空地上，所以也不會穿 */
   for (const k of ['kucha', 'lulu', 'gage']) for (const [x, y, dir, name] of [[344, 480, 3, '屋裡'], [560, 500, 3, '湖上'], [496, 710, 0, '空地'], [30, 560, 1, '左邊外面'], [640, 560, 2, '右邊外面']]) {
@@ -637,10 +647,10 @@ async function homes() {
     const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'true@呱呱');
 
     /* 換別的帳號登入：前一個人的東西都不在 */
-    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();door();token=async()=>'t';auth.uid='u1';pinOf=async()=>'算好的';$('code').value='2027';$('account').value=' ＬｕLu ';$('pin').value='secret'`); await d.go("globalThis.done=$('form').onsubmit({preventDefault(){}});await rest()");
+    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();door();token=async()=>'t';auth.uid='u1';pinOf=async()=>'算好的';$('account').value=' ＬｕLu ';$('pin').value='secret'`); await d.go("globalThis.done=$('form').onsubmit({preventDefault(){}});await rest()");
     t('新帳號先選角色', e("[doorStep,playing,$('roleTitle').textContent,$('enter').disabled].join()"), 'role,false,LuLu，選一個角色開始玩,true'); await d.go("choose('lulu');$('form').onsubmit({preventDefault(){}});await done");
     t('換成LuLu', e("[me,playing,store.get().k,store.get().n,store.get().as,store.get().home===undefined].join()"), '@lulu,true,@lulu,LuLu,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.values(growing).some(m=>m.more||m.fly||m.pick)].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,false'); t('不會寫到前一個人', d.g.writes.every(([p]) => !p.includes('呱呱')));
-    t('進去以後不留著密碼', e("$('code').value+$('pin').value+$('pinAgain').value+(pending===null)"), 'true'); t('這支裝置記的東西沒有密碼', /secret|2027|算好的/.test(e("localStorage.getItem('lodge')")), false);
+    t('進去以後不留著密碼', e("$('pin').value+$('pinAgain').value+(pending===null)"), 'true'); t('這支裝置記的東西沒有密碼', /secret|2027|算好的/.test(e("localStorage.getItem('lodge')")), false);
     const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue(WHO.guagua);await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/重新登入才能用「呱呱」/.test(homeSay.textContent)+$('account').value+' '+homeOn.disabled"), 'false true呱呱 false');
     f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue(WHO.guagua);await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
 
@@ -712,7 +722,7 @@ function punches(setup, r, lost) {
 async function bars() {
   const g = load(), r = c => g.run(c), bar = () => r("$('xpBar').lastElementChild.textContent+' '+$('xpBar').firstElementChild.style.width"); r("join('guagua');step()");
   t('經驗條看得到', r("$('xpBar').hidden"), false); t('一開始是空的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=5;step()'); t('打到經驗就變長', bar(), 'Lv.1　經驗 5／20 25%'); r('mine().more=40;step()'); t('升級後重新算', bar(), 'Lv.2　經驗 25／40 62.5%');
-  r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.20　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
+  r("changeRole('lulu');step()"); t('換角色就換成那個角色的', bar(), 'Lv.1　經驗 0／20 0%'); r('mine().more=xpFor(GROW.most);step()'); t('滿級', bar(), 'Lv.50　已經滿級 100%'); r("openItem(F.sofa);ui()"); t('開視窗時收起來', r("$('xpBar').hidden"));
   t('每個人都挨得住藍色史萊姆 6 下', r("KEYS.filter(k=>{me=WHO[k];S=P[me]={x:0,y:0,dir:0,walk:0,c:'',r:k};return full()<=SORT.blue.bite*6}).join()"), '');
 }
 /* 選單用方向鍵：第一排四顆，第二排一顆「關閉」在中間 */

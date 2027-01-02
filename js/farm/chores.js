@@ -34,7 +34,8 @@ async function chorePay(){const o=choreNow();if(!o||o.n<o.all)return false;
  farmJot({chore:null,choreLast:o.kind});tourParty(CHORES[o.kind].t,'');tourCheer.chore=1;toast(`做好了，拿到 ${CHORE_PAY} 點！農會還有別的工作`);return true}
 /* 農會的人：現在這件做到哪裡，和選單要多哪一個選項 */
 function choreTalk(){const o=choreNow();return!o?`農會還有小工作可以做，做完一件有 ${CHORE_PAY} 點。`:o.ready?'剛剛那件工作做得很好，點數還沒給你。':`你手上的工作是${CHORES[o.kind].t}，${choreHow(o)}。`}
-const choreActs=()=>{const o=choreNow();return[!o?['接小工作',choreTake]:o.ready?['領點數',chorePay]:['換一件工作',choreTake]]};
+/* 農會的選項，last 是排在最後面的：換工作會丟掉做到一半的，不能放在一開始停的第一個 */
+const choreActs=last=>{const o=choreNow();return last?o&&!o.ready?[['換一件工作',choreTake]]:[]:!o?[['接小工作',choreTake]]:o.ready?[['領點數',chorePay]]:[]};
 
 /* ── 要去哪裡、怎麼做 ── 左上角的目標和小地圖用 */
 const CHORE_WEEDS=[[.9,1.2],[3.1,1.6],[4.9,1.1],[2.2,3.2]],choreWeed=a=>({x:(CLEARS[0].x+CHORE_WEEDS[a][0])*T,y:(CLEARS[0].y+CHORE_WEEDS[a][1])*T});
@@ -48,17 +49,17 @@ function choreBirds(){choreFled=choreFled.filter(q=>clock-q.at<1.4);const o=chor
 const CHORE_BAGS=[[30.2,33.7],[31.2,34.3]],choreBag=i=>({x:CHORE_BAGS[i][0]*T,y:CHORE_BAGS[i][1]*T});
 const nearSpot=a=>a.map(q=>({...q,d:Math.hypot(q.x-S.x,q.y-S.y)})).sort((p,q)=>p.d-q.d)[0];
 function choreSpot(o){if(o.ready)return coopDoor();if(o.kind==='weed')return nearSpot(choreWeeds(o).map(choreWeed))||coopDoor();if(o.kind==='birds')return nearSpot(choreFlocks(o).map(choreFlock))||coopDoor();if(o.kind==='carry')return o.hold?coopDoor():choreBag(Math.min(o.n,1));
- if(o.kind==='water')return nearSpot(choreDry())||coopDoor();const s=choreStall(o);return S.x<LODGE*T?pierMid():{x:s.at[0]*T,y:s.at[1]*T}}
+ if(o.kind==='water')return nearSpot(choreDry())||coopDoor();const s=choreStall(o);return shoreFrom()||S.b?{x:s.at[0]*T,y:s.at[1]*T}:pierMid()}
 function choreHow(o){if(o.ready)return'回農會領點數';if(o.kind==='weed')return`還有 ${choreWeeds(o).length} 把，在農會西南邊`;if(o.kind==='birds')return`還有 ${choreFlocks(o).length} 群，走過去就飛走`;if(o.kind==='carry')return o.hold?'抱到農會門口放下':`還有 ${o.all-o.n} 袋，在小貨車旁邊`;
- if(o.kind==='water')return choreDry().length?`還要澆 ${o.all-o.n} 次，示範田也算`:'現在沒有田要澆，回農會換一件';return`${S.x<LODGE*T?'坐船去':''}${PLACES[choreStall(o).place].n}找${LAKE_FOLK[o.to].n}`}
-function choreGoal(){const o=choreNow();return o&&!o.hide?{id:'chore',t:CHORES[o.kind].t,chore:o,spot:()=>choreSpot(o),how:()=>farmJob?tapHow():choreHow(o)}:null}
+ if(o.kind==='water')return choreDry().length?`還要澆 ${o.all-o.n} 次，示範田也算`:'現在沒有田要澆，回農會換一件';return`${shoreFrom()||S.b?'':'坐船去'}${PLACES[choreStall(o).place].n}找${LAKE_FOLK[o.to].n}`}
+function choreGoal(){const o=choreNow();return o&&!o.hide?{id:'chore',t:CHORES[o.kind].t,chore:o,spot:()=>choreSpot(o),how:()=>farmJob?jobHow():choreHow(o)}:null}
 
 /* ── 走過去做 ── field.js 的 farmNear 會問 */
 function choreNear(px,py){const o=choreNow();if(!o||o.ready)return null;
- if(o.kind==='weed'){const q=choreWeeds(o).map(a=>({a,...choreWeed(a)})).map(q=>({...q,d:Math.hypot(q.x-px,q.y-py)})).sort((a,b)=>a.d-b.d)[0];if(!q||q.d>1.5*T)return null;return{farm:1,word:'除草',use:()=>farmWork('除草',PART_TAPS,()=>choreStep('weed',{done:{...obj(o.done),[q.a]:1}}),'chore'+q.a),x:q.x,y:q.y-14,d:-40}}
+ if(o.kind==='weed'){const q=choreWeeds(o).map(a=>({a,...choreWeed(a)})).map(q=>({...q,d:Math.hypot(q.x-px,q.y-py)})).sort((a,b)=>a.d-b.d)[0];if(!q||q.d>1.5*T)return null;return{farm:1,word:'除草',use:()=>farmWork('除草',PART_SEC,()=>choreStep('weed',{done:{...obj(o.done),[q.a]:1}}),'chore'+q.a),x:q.x,y:q.y-14,d:-40}}
  if(o.kind!=='carry')return null;
  if(o.hold)return coopNear(px,py)?{farm:1,word:'放下米袋',use:()=>choreStep('carry',{hold:0}),x:(COOP.x+3)*T,y:(COOP.y+1.6)*T,d:-40}:null;
- const q=choreBag(Math.min(o.n,1));return Math.hypot(q.x-px,q.y-py)<1.4*T?{farm:1,word:'搬米袋',use:()=>farmWork('搬米袋',PART_TAPS,()=>{if(choreNow())choreJot({hold:1});toast('抱好了，拿到農會門口')},'chorebag'),x:q.x,y:q.y-16,d:-40}:null}
+ const q=choreBag(Math.min(o.n,1));return Math.hypot(q.x-px,q.y-py)<1.4*T?{farm:1,word:'搬米袋',use:()=>farmWork('搬米袋',PART_SEC,()=>{if(choreNow())choreJot({hold:1});toast('抱好了，拿到農會門口')},'chorebag'),x:q.x,y:q.y-16,d:-40}:null}
 /* 攤子老闆等的就是這個（lake/stalls.js 的 stallNear、stallGreet 會問） */
 const choreFor=id=>{const o=choreNow();return!!o&&!o.ready&&o.kind==='send'&&o.to===id};
 async function choreGive(id){if(!choreFor(id))return false;const ok=await choreStep('send');lakeSay(id,CHORE_THANKS[id]);return ok}

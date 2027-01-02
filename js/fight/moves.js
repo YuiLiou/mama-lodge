@@ -22,15 +22,17 @@ const glide=(vx,vy,far)=>{for(let i=0;i<far;i+=2){if(block(S.x+vx*2,S.y+vy*2))re
 const ifStill=(o,f)=>{const q=slime(o.i);if(q&&q.n===o.n)f(q)};
 const mark=(u,o,more)=>u.shots.push({x:o.x,y:o.y,t:clock,...more});
 
+/* 馬馬的遊覽車：三台並排往前開，撞得到上下各 half、左右各 reach 點。lanes 是每一台的位置，spells.js 照這個畫 */
+const BUS={half:64,reach:240,lanes:[-38,0,38]};
 const MOVE={
  kucha:[
   {r:90,need:true,go(p,u,mine){if(mine)for(const o of around(90)){freeze(o,1.2);smite(u,o,17+STR()*2)}}},
   {r:100,need:true,every:.5,first:0,tick(p,u,mine){const o=around(100,p)[0];if(!o)return;mark(u,o);if(mine)smite(u,o,4+STR())}},
   {r:100,need:true,go(p,u){for(const o of around(100,p))freeze(o,4.3)},end(p,u,mine){if(mine)hitAll(u,around(100,u),16+STR()*3)}}],
  mama:[
-  {r:95,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(95,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)smite(u,q,9+STR())}))}}},
+  {r:115,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;for(const o of around(115,p)){mark(u,o);later(.22,()=>ifStill(o,q=>{if(mine)smite(u,q,6+STR()*.6)}))}}},
   {r:90,need:true,aim:true,go(p,u,mine){const s=u.dir===1?-1:1;around(90,p).slice(0,8).forEach((o,i)=>{const x=p.x+s*(24+i*22);freeze(o,2,x,p.y+2);mark(u,{x,y:p.y+2});later(.45+i*.12,()=>ifStill(o,q=>{if(mine)smite(u,q,22+STR()*4)}))})}},
-  {r:130,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*(-190+(clock-u.t)/1.4*380);u.bus=x;for(const o of around(60,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>32)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,24+STR()*3)}}}],
+  {r:160,aim:true,frame(p,u,mine){const s=u.dir===1?-1:1,x=u.x+s*BUS.reach*(-1+(clock-u.t)/1.4*2);u.bus=x;for(const o of around(90,{x,y:u.y})){const id=o.i+'.'+o.n;if(u.hit[id]||Math.abs(o.x-x)>34||Math.abs(o.y-u.y)>BUS.half)continue;u.hit[id]=true;freeze(o,1,o.x+s*46,o.y+(o.y<u.y?-22:22));if(mine)smite(u,o,24+STR()*3)}}}],
  gage:[
   {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120).slice(0,3)){for(let i=0;i<5;i++)fx.push({c:'#fff',big:true,x:o.x+(i-2)*5,y:o.y-46-i*5,vx:0,vy:110,life:.4});smite(u,o,13+INT()*2)}}},
   {r:90,need:true,go(p,u){for(const o of around(90,p))freeze(o,4,o.x,o.y,'z')}},
@@ -48,12 +50,12 @@ const MOVE={
  ange:[
   {r:80,go(p,u,mine){if(mine||besideMe(p,80))heal(.24+(mine?0:trainUp('ange',0,'heal',u.lv)))}},
   {r:70,need:true,aim:true,go(p,u,mine){const o=around(70,p)[0];if(!o)return;mark(u,o);freeze(o,6,o.x,o.y,'z');later(.3,()=>ifStill(o,q=>{if(mine)smite(u,q,22+STR()*5)}))}},
-  {r:75,every:1,first:.6,tick(p,u,mine){if(besideMe(u,75))heal(.06);if(mine)hitAll(u,around(75,u),5+VIT())}}],
+  {r:115,every:1,first:.6,tick(p,u,mine){if(mine)hitAll(u,around(115,u),10+STR()*2)}}],
  huajiang:[
-  {r:75,need:true,go(p,u,mine){if(mine)for(const o of around(75*u.wide)){freeze(o,4);path[o.i].weak=clock+4}}},
-  {r:110,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;const a=around(110,p),o=a[u.n%Math.min(2,a.length||1)],big=u.n===2;if(!o)return;mark(u,o,{big,fx:p.x,fy:p.y});
-   later(.3,()=>ifStill(o,q=>{freeze(q,big?.8:.3);if(mine)hitAll(u,big?around(30,q):[q],(big?8:2)+STR())}))}},
-  {r:85,every:1,first:.1,tick(p,u,mine){for(const o of around(85,p)){freeze(o,u.n%2?.2:.5,o.x,o.y,'dance');if(mine&&u.n%2)smite(u,o,2)}if(besideMe(p,85))perk.haste=clock+1.2}}],
+  {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120)){freeze(o,3);smite(u,o,12+STR()*1.5);if(path[o.i])path[o.i].weak=clock+3}}},
+  {r:140,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;const a=around(140,p),o=a[u.n%Math.min(2,a.length||1)],big=u.n===2;if(!o)return;mark(u,o,{big,fx:p.x,fy:p.y});
+   later(.3,()=>ifStill(o,q=>{freeze(q,big?.8:.3);if(mine)hitAll(u,around(big?60:30,q),(big?20:10)+STR()*2)}))}},
+  {r:115,every:1,first:.1,tick(p,u,mine){for(const o of around(115,p)){freeze(o,u.n%2?.2:.5,o.x,o.y,'dance');if(mine&&u.n%2)smite(u,o,8+STR()*2)}if(besideMe(p,115))perk.haste=clock+1.2}}],
  lulu:[
   {r:90,need:true,go(p,u,mine){if(mine)hitAll(u,around(90),13+INT()*3)}},
   {r:46,go(p,u,mine){if(mine){const k=Math.hypot(joy.x,joy.y),x=(keys.has('r')?1:0)-(keys.has('l')?1:0),y=(keys.has('d')?1:0)-(keys.has('u')?1:0),d=Math.hypot(x,y),[a,b]=k>.2?[joy.x/k,joy.y/k]:d?[x/d,y/d]:FACES[S.dir];glide(a,b,72);safe=Math.max(safe,clock+1)}},

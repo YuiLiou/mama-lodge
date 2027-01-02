@@ -31,7 +31,7 @@ const share = phones => { const slimes = {}, queue = []; return n => {
 /* 好幾個人一起打。team 是每個人的 {k 角色, lv 等級, dodge 躲開的機率}，點數先加攻擊再加體力。回傳每個人的結果 */
 async function together({ team, seed }) {
   const phones = team.map((q, i) => { const g = load({ seed }); g.run(`${process.env.TUNE || ''};${BOT}for(let i=0;i<${i * 7};i++)Math.random();
-      globalThis.TEAM=${JSON.stringify(team)};TEAM.forEach((q,i)=>{P['@人'+i]={r:q.k,x:336,y:528,tx:336,ty:528,dir:0,walk:0,on:true,at:srv(),v:20};const v={x:xpFor(q.lv-1),a:0,b:0,c:0};let left=q.lv-1;for(const j of[jobOf(q.k).use,2]){const n=Math.min(left,GROW.each);v['abc'[j]]=n;left-=n}left=q.lv-1;for(const s of[0,2,1])if(q.lv>=UNLOCK[s]){const n=Math.min(left,TRAIN.most);v['efg'[s]]=n;left-=n}W.levels['@人'+i+'_'+q.k]=v});
+      globalThis.TEAM=${JSON.stringify(team)};TEAM.forEach((q,i)=>{P['@人'+i]={r:q.k,x:336,y:528,tx:336,ty:528,dir:0,walk:0,on:true,at:srv(),v:20};const v={x:xpFor(q.lv-1),a:0,b:0,c:0};let left=q.lv-1;for(const j of[jobOf(q.k).use,2]){const n=Math.min(left,GROW.each);v['abc'[j]]=n;left-=n}left=q.lv-1;for(const s of[0,2,1])if(q.lv>=UNLOCK[s]){const n=Math.min(left,trainMost(q.k,s));v['efg'[s]]=n;left-=n}W.levels['@人'+i+'_'+q.k]=v});
       globalThis.pals=a=>a.forEach((q,i)=>{const p=P['@人'+i];if(p!==S){Object.assign(p,q,{on:true,at:srv()});const v=W.levels['@人'+i+'_'+TEAM[i].k];if(v)v.x=q.xp}});
       join('${q.k}','@人${i}');${PET ? `W.pets[me]={o:'${PET[0]}',p:{${PET[0]}:petNeed(${+PET[1] || 1})}};` : ''}S.x=${200 + i * 29}+WILD.x*T;S.y=528+WILD.y*T;money=0;globalThis.had=xpOf(me)`); return { g, read: 0 }; }), sync = share(phones);
   for (let n = 0; n < MIN * 60 * 30; n++) { phones.forEach((p, i) => p.g.run(`step(1,false);bot(${n},${team[i].dodge})`)); sync(n);

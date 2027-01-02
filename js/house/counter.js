@@ -27,22 +27,25 @@ function counterNear(px,py){const m=counterMan();return Math.hypot(m.x-S.x,m.y-S
 /* 櫃檯這件家具也一樣能按；放在買不到東西的地方時（舊存檔），就只是普通的家具 */
 Object.defineProperties(F.reception,{word:{get:()=>counterMan().desk?counterWord():''},use:{get:()=>counterMan().desk?counterUse:null}});
 function counterMenu(){const desk=counterMan().desk,f=F.reception;
- npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['搭車去打史萊姆',()=>truckAsk('camp')],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']],0)}
+ npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['搭車去打史萊姆',()=>truckAsk('camp')],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']])}
 /* 打開櫃檯，停在上次看的那一頁 */
-function counterShop(){if(C||landPlan||open())return;if(shopLand)tab=counterTab;shopLand=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
+function counterShop(){if(C||landPlan||open())return;if(shopLand||shopMall)tab=counterTab;shopLand=shopMall=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
 
 /* ───────── 要擺在哪裡 ─────────
    人在玄關，所以在空地上有房子的人，拿到家具時先問要從哪裡開始擺；沒有房子就直接擺，不多一步。
-   go(z)：z 是第幾塊空地，-1 是民宿 */
-const landHomes=()=>PLOTS.map((_,z)=>z).filter(z=>homeCells(z).length);
-const homeCells=z=>Object.keys(W.land).filter(id=>obj(W.land[id]).by===me&&LAND_OF[landRead(id)]==='floor'&&plotAt(W.land[id].x,W.land[id].y)===z).map(id=>[W.land[id].x,W.land[id].y]);
+   go(z)：z 是第幾塊空地，-1 是民宿（-2 是人站在空地上、但是要放民宿）。
+   沒鋪地板也能放的東西（f.yard），有蓋牆、門、窗或圍籬就算有家 */
+const landHomes=f=>PLOTS.map((_,z)=>z).filter(z=>homeCells(z,f).length);
+const homeCells=(z,f)=>Object.keys(W.land).filter(id=>obj(W.land[id]).by===me&&(f&&f.yard?packCell(id):LAND_OF[landRead(id)]==='floor')&&plotAt(W.land[id].x,W.land[id].y)===z).map(id=>[W.land[id].x,W.land[id].y]);
 let placeLast=null; /* 上次選哪裡，下次先選好。還沒選過時，從「蓋房子」買的先選自己的房子 */
-function placeAsk(f,go){const homes=landInside()||isCounter(f)?[]:landHomes();if(!homes.length)return go(-1);
- const a=[-1,...homes],now=placeLast===null&&shopLand?1:Math.max(0,a.indexOf(placeLast)),acts=a.map((z,i)=>itemBtn(z<0?'擺在民宿':`擺在我的房子（${PLOTS[z].n}）`,()=>{$('item').close();placeLast=z;go(z)},i===now?'go':'alt'));
+function placeAsk(f,go){const homes=landInside()||isCounter(f)?[]:landHomes(f);if(!homes.length)return go(-1);
+ const a=[-1,...homes],now=placeLast===null&&shopLand?1:Math.max(0,a.indexOf(placeLast)),acts=a.map((z,i)=>itemBtn(z<0?'擺在民宿':`擺在我的房子（${PLOTS[z].n}）`,()=>{$('item').close();placeLast=z;go(z<0&&onLand()?-2:z)},i===now?'go':'alt'));
  itemPage(f,'選好就從那裡開始擺，人不用過去。',[],acts,'先不要');itemNow=null;$('itemClose').className='alt';acts[now].focus()}
-/* 自己的房子裡放得下的位置，從房子中間往外找；都放不下就停在中間，讓玩家自己移 */
-function homeRoom(f,z){const a=homeCells(z),mx=a.reduce((n,q)=>n+q[0],0)/a.length,my=a.reduce((n,q)=>n+q[1],0)/a.length,far=([x,y])=>Math.hypot(x+(f.w-1)/2-mx,y+(f.d-1)/2-my);
- a.sort((p,q)=>far(p)-far(q));return a.find(([x,y])=>tiles(f,x,y).every(([i,j])=>landFloor(i,j)&&(f.flat||!solid[at(i,j)]))&&!problem(f,x,y))||a[0]}
+/* 自己的房子裡放得下的位置，從房子中間往外找，地板先找，再找房子裡和旁邊的草地（f.yard）；都放不下就停在中間，讓玩家自己移 */
+function homeRoom(f,z){const a=homeCells(z,f),mx=a.reduce((n,q)=>n+q[0],0)/a.length,my=a.reduce((n,q)=>n+q[1],0)/a.length,far=([x,y])=>Math.hypot(x+(f.w-1)/2-mx,y+(f.d-1)/2-my);
+ const near=l=>l.sort((p,q)=>far(p)-far(q)),fits=([x,y])=>!problem(f,x,y),spot=near(a).find(([x,y])=>tiles(f,x,y).every(([i,j])=>landFloor(i,j)&&(f.flat||!solid[at(i,j)]||f.tiny&&!!deskAt(i,j,f)))&&fits([x,y]));if(spot||!f.yard)return spot||a[0];
+ const grass=new Map();for(const[x,y]of a)for(let j=y-2;j<=y+2;j++)for(let i=x-2;i<=x+2;i++)if(plotAt(i,j)===z&&landAt(i,j)<0&&!solid[at(i,j)])grass.set(at(i,j),[i,j]);
+ return near([...grass.values()]).slice(0,80).find(fits)||a[0]}
 
 /* ───────── 聊聊 ───────── 第一次先打招呼，說這個角色專屬的那一段；之後輪流說共用的。登記櫃檯原本的台詞也由櫃檯人員來說 */
 const counterTold={};let counterHi=0;

@@ -35,7 +35,7 @@ function plateAsk(id){const now=plateText(W.land[id]);
   acts:[[now?'換上':'掛上門牌',v=>plateSet(id,v),'go'],...(now?[['拿掉門牌',()=>plateSet(id,'')]]:[])]})}
 /* 整格重寫，字是空的就拿掉。沒存成功就還原，這段時間又被改過的話以後來的為準 */
 async function plateSet(id,text){const o=W.land[id];if(landRead(id)<0||o.by!==me||LAND_OF[o.t]!=='door')return toast('這扇門已經不在了');if(plateText(o)===text)return;
- const v={x:o.x,y:o.y,t:o.t,by:me,at:srv(),...(text?{s:text}:{})};W.land[id]=v;landSync(id);
+ const v={x:o.x,y:o.y,...landJoin(landParts(o)),by:me,at:srv(),...(text?{s:text}:{})};W.land[id]=v;landSync(id);
  if(await queue(()=>put('world/land/'+id,{...v,at:NOW})).then(()=>true,()=>false))return toast(text?`門牌掛好了：${text}`:'門牌拿掉了');
  if(W.land[id]===v){W.land[id]=o;landSync(id)}toast('門牌沒有存到，請再試一次')}
 

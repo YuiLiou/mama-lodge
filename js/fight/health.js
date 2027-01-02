@@ -4,7 +4,7 @@
 const LIFE={base:50,each:6};
 const NAMES=[['智力','#7fb4f0'],['力量','#e8804f'],['體力','#6fcf6a'],['靈巧','#c79bf0']];
 /* 能力條：top 是滿格代表多少，超過就停在滿格；升級自動加的和自己加的那一段是金色。BAR_TOP 是練到滿級也放得下的長度。more(i) 可以在每一項後面多放一些東西，r 是角色 */
-const BAR_TOP=50,bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
+const BAR_TOP=110,bars=(k,top=10,more,r=roleOf(k))=>el('div',{className:more?'abil plus':'abil'},...NAMES.flatMap(([n,c],i)=>{const v=shown(k,i,r),b=el('i');b.style.setProperty('--v',Math.min(100,v/top*100)+'%');b.style.setProperty('--own',ABILITY[r][i]/v*100+'%');b.style.setProperty('--c',c);return[el('span',{textContent:n}),b,el('b',{textContent:v}),...(more?more(i):[])]}));
 const smart=()=>1+ABILITY[roleOf(me)][0]*.05,myJob=()=>jobOf(roleOf(me)),power=()=>(5+stat(me,myJob().use))*myJob().dmg*(glow('zirou')?1.4+trainUp('zirou',0,'might',trained(me,0)):1),full=()=>LIFE.base+stat(me,2)*LIFE.each;
 /* 被咬一口實際扣多少：guardOf（jobs.js，近戰比較耐打）再乘上新手保護。NOVICE 是 1、2、3 級的倍率，4 級起照原本的算。
    扣血有小數，血量照實扣，畫面上四捨五入 */
@@ -19,16 +19,16 @@ const wastedPoints=()=>[0,1].reduce((n,i)=>n+(pointGain(i)?0:gained(me,i)),0);
 function growth(){const left=spare(me),lost=wastedPoints(),{n,top,got,need,v}=xpStep(),
   bar=el('i',{className:'xp'});bar.style.setProperty('--v',v+'%');bar.setAttribute('role','img');bar.setAttribute('aria-label',top?'已經滿級':`經驗 ${got}／${need}`);
  const back=el('button',{type:'button',className:'alt takeBack',textContent:'重新分配',disabled:!used(me),onclick(){if(takeBack()){teamList(0);toast('點數全部收回來了，可以重新加')}}});
- return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':`再 ${need-got} 經驗升級`})),bar,
+ return[el('p',{className:'xpText'},el('b',{textContent:`${n} 級`}),el('small',{textContent:top?'已經滿級':farmStuck()?`升上${farmNeedName()}才能再升級。${farmHow()}`:`再 ${need-got} 經驗升級`})),bar,
   el('p',{className:left?'left':'',textContent:left?`還有 ${left} 點可以加`:top?'點數都加完了':'升級就會得到 1 點'}),el('p',{className:'gift',textContent:`每升 1 級，體力和靈巧會自動 +1${n>1?`（已經 +${n-1}）`:''}`}),...(lost?[el('p',{className:'wasted',textContent:`有 ${lost} 點加在沒有效果的能力上，可以免費重新分配`})]:[]),
   bars(me,BAR_TOP,i=>{const e=el('button',{type:'button',textContent:'+',disabled:!left||gained(me,i)>=GROW.each,onclick(){if(addPoint(i))teamList(i)}});e.dataset.add=i;const gain=pointGain(i),tip=gain||(i===3?`迴避率最高 ${GROW.dodge.most}%，再加沒有效果`:'對你沒有效果，不用加');e.className=gain?'':'none';e.setAttribute('aria-label',`${NAMES[i][0]}加 1 點：${tip}`);return[e,el('small',{className:gain?'gain':'gain none',textContent:tip})]}),
   el('p',{className:'now'},`${myJob().hit}傷害 ${+power().toFixed(1)}，血量上限 ${full()}，迴避率 ${dodgeRate(me)}%`),back]}
 /* 自己那一列的三招：強化幾級、下一級多什麼、+ 按鈕。還沒學會的不能加 */
 function training(r){const left=trainSpare(me),lv=levelOf(me);
  return[el('p',{className:'trainHead'+(left?' left':''),textContent:left?`技能點還有 ${left} 點，選一招強化`:lv>GROW.most?'技能點都用完了':'技能點：升級就會得到 1 點'}),
-  ...moveList(r).map((e,i)=>{const n=trained(me,i),lock=lv<UNLOCK[i],top=n>=TRAIN.most,name=SKILL[r][i][0],tip=lock?`${UNLOCK[i]} 級學會後才能強化`:top?`已經練滿：${trainText(r,i,n)}`:n?`現在${trainText(r,i,n)}；下一級${trainText(r,i,n+1)}`:trainRule(r,i);
+  ...moveList(r).map((e,i)=>{const n=trained(me,i),lock=lv<UNLOCK[i],most=trainMost(r,i),top=n>=most,name=SKILL[r][i][0],tip=lock?`${UNLOCK[i]} 級學會後才能強化`:top?`已經練滿：${trainText(r,i,n)}`:n?`現在${trainText(r,i,n)}；下一級${trainText(r,i,n+1)}`:trainRule(r,i);
    const b=el('button',{type:'button',textContent:'+',disabled:!left||lock||top,onclick(){if(trainSkill(i))teamList(4+i)}});b.dataset.add=4+i;b.setAttribute('aria-label',`強化「${name}」：${tip}`);
-   e.className='move train';return el('div',{className:'trainRow'},e,b,el('small',{className:'trainTip'},el('b',{textContent:`強化 ${n}／${TRAIN.most}`}),'　'+tip))}),
+   e.className='move train';return el('div',{className:'trainRow'},e,b,el('small',{className:'trainTip'},el('b',{textContent:`強化 ${n}／${most}`}),'　'+tip))}),
   el('button',{type:'button',className:'alt takeBack trainBack',textContent:'重新分配技能點',disabled:!trainUsed(me),onclick(){if(trainBack()){teamList(4);toast('技能點全部收回來了，可以重新選')}}})]}
 /* 重畫名單；focus 是剛剛按的那一項（4 以上是三招），畫完把焦點放回去。同一組都不能按了就放到「重新分配」，不會跳去另一組 */
 function teamList(focus){const all=crew(),away=Object.keys(W.names).filter(k=>isAccount(k)&&!P[k]).length;
@@ -43,5 +43,5 @@ function hurt(o){if(clock<safe||S.z||afloat()||dozing())return;if(Math.random()*
  /* 被打死：掉一成的錢（最多 50 枚），五秒後在玄關醒來 */
  hp=0;S.z=true;S.walk=0;deadAt=clock;held=false;keys.clear();stickOff();cues=cues.filter(q=>q.k!==me&&q.o!==me);const lost=Math.min(50,Math.floor(money*.1));if(lost){money-=lost;cash();save()}
  fell={by:o.sort.n,lost};showDead();beat(true)}
-function showDead(){const{by,lost}=fell;$('dead').firstElementChild.textContent=`你被${by}史萊姆打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui()}
-function wake(){S.z=false;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;hp=full();safe=clock+2;$('dead').hidden=true;ui();beat(true);toast('你在玄關醒來了')}
+function showDead(){const{by,lost}=fell;$('dead').firstElementChild.textContent=`你被${by}${Object.values(SORT).some(q=>q.beast&&q.n===by)?'':'史萊姆'}打死了`;$('lastWord').textContent=`「${LAST[roleOf(me)]}」`;$('dead').dataset.lost=lost?`掉了 ${lost} 枚，`:'';$('dead').hidden=false;ui()}
+function wake(){S.z=false;S.x=DOOR[0]*T+8;S.y=DOOR[1]*T+10;S.dir=0;cam.x=S.x;cam.y=S.y;hp=full();belly=Math.max(belly,HUNGER.wake);bellyTold=0;safe=clock+2;$('dead').hidden=true;ui();beat(true);toast('你在玄關醒來了')}

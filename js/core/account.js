@@ -18,15 +18,14 @@ const nickFrom=(k,n)=>typeof n==='string'&&'@'+n.toLowerCase()===k?n:k.slice(1);
 const nick=k=>isAccount(k)?nickFrom(k,Object.hasOwn(W.names,k)?W.names[k]:''):isOldWho(k)?CAST[k].n:'有人';
 
 /* ───────── 登入 ─────────
-   pins/帳號 是密碼算出來的結果，誰都讀不到；members/這支裝置 寫著「我是哪個帳號」，要房間密碼和密碼都對，規則才讓它寫進去。
-   所以先直接登入，不行再查原因：doors/這支裝置 只要房間密碼對就寫得進去，寫進去之後才能問某個帳號有沒有人用。
+   pins/帳號 是密碼算出來的結果，誰都讀不到；members/這支裝置 寫著「我是哪個帳號」，要密碼對，規則才讓它寫進去。
+   所以先直接登入，不行再問這個帳號有沒有人用。大家都在同一個房間，沒有房間密碼（2027-01-02 拿掉的，規則裡的 doors 和 code 只留給還沒重新整理的舊網頁）。
    登入失敗不會動到 members，原本登入的帳號還能繼續用。
-   回傳：in 登入了、room 房間密碼不對、new 還沒有這個帳號、pin 有這個帳號但密碼不對。連不上會丟出錯誤 */
+   回傳：in 登入了、new 還沒有這個帳號、pin 有這個帳號但密碼不對。連不上會丟出錯誤 */
 const doorNo=e=>{if(e.status!==401)throw e;return false};
-async function knock(code,k,pin){await token();
- if(await put('members/'+auth.uid,{code,k,pin}).then(()=>true,doorNo))return'in';
- if(!await put('doors/'+auth.uid,code).then(()=>true,doorNo))return'room';
+async function knock(k,pin){await token();
+ if(await put('members/'+auth.uid,{k,pin}).then(()=>true,doorNo))return'in';
  return await read('world/names/'+k)===null?'new':'pin'}
 /* 建立帳號：三個地方要嘛一起成功，要嘛都沒有。兩個人同時搶同一個帳號，只有一個會成功，另一個再查一次原因 */
-async function openAccount(code,k,name,pin){await token();
- return await patchAt('',{['members/'+auth.uid]:{code,k,pin},['pins/'+k]:pin,['world/names/'+k]:name}).then(()=>true,doorNo)?'in':knock(code,k,pin)}
+async function openAccount(k,name,pin){await token();
+ return await patchAt('',{['members/'+auth.uid]:{k,pin},['pins/'+k]:pin,['world/names/'+k]:name}).then(()=>true,doorNo)?'in':knock(k,pin)}
