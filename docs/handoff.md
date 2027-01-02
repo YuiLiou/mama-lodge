@@ -315,5 +315,6 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
 - **2027-01-02 第七次上線**：右下角的商城（寵物用品和藥水）、買零食和飼料可以選份數（[pets.md](pets.md)）；背包看得到零食和飼料各有幾份（[stalls.md](stalls.md)）。沒有改 Firebase 規則。
 - **2027-01-02 第八次上線**：玄關的扭蛋機可以轉了（`js/house/gacha.js`）。沒有改 Firebase 規則。
 - **2027-01-02 第九次上線**：背包可以放家具，最多 10 件（[stalls.md](stalls.md)）。**有改 Firebase 規則**（記號 `rules15`），專案主人說貼好了才上線。
+- **2027-01-02 第十次上線**：寵物離線時飽足度最多只掉到 40%（[pets.md](pets.md)）。沒有改 Firebase 規則。
 - **還沒決定**：跨年倒數和煙火（草案在 roadmap）。
 - **還沒測過**：真的手機（iPhone、Android）、很多人同時在線、Firebase 後台的實際用量。
