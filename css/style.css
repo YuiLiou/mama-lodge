@@ -362,3 +362,11 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #ridePic{position:absolute;left:0;top:0;display:block}
 #rideText{position:absolute;left:50%;top:max(12%,calc(20px + env(safe-area-inset-top)));transform:translateX(-50%);margin:0;padding:10px 20px;width:max-content;max-width:calc(100% - 48px);box-sizing:border-box;border:3px solid #f2f7fc;outline:3px solid #1d5c42;background:#1d5c42;color:#fff;font-size:1.25rem;font-weight:800;text-align:center;overflow-wrap:anywhere}
 #rideSkip{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 3px #000}#ride:not(.on) p,#ride:not(.on) small{visibility:hidden}
+/* 手機橫拿又有網址列，高度不到 390：右邊的三顆招式（商城、背包、蓋房子也在同一個位置）會頂到小地圖，所以小地圖整個移到招式左邊，左上的經驗條跟著縮短、農夫經驗排到第二排 */
+@media(max-height:390px){#mini{right:calc(192px + env(safe-area-inset-right))}
+ #xpBar,#xpBar:has(+#farmBar:not([hidden])){width:calc(min(360px,100% - 338px - env(safe-area-inset-left) - env(safe-area-inset-right)) - 84px)}#foodBar,#farmBar:not([hidden])+#foodBar{left:calc(max(12px,env(safe-area-inset-left)) + min(360px,100% - 338px - env(safe-area-inset-left) - env(safe-area-inset-right)) - 80px)}
+ #farmBar{left:max(12px,env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));width:min(360px,calc(100% - 338px - env(safe-area-inset-left) - env(safe-area-inset-right)))}#farmBar:not([hidden])~#leftSide{top:calc(128px + env(safe-area-inset-top))}#leftSide{width:min(300px,calc(100% - 338px - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
+/* 更矮：第三招和頻道也會頂到右上的房子、音樂，往下靠一點 */
+@media(max-height:335px){#skills button:nth-child(3),#mallBtn{right:calc(120px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom))}#chatBtn{bottom:calc(112px + env(safe-area-inset-bottom))}}
+/* 又矮又窄：移過來的小地圖就在角色頭上，壓扁一點、不寫地名，才不會蓋到自己 */
+@media(max-height:390px) and (max-width:720px){#mini{height:58px}#mini canvas{height:52px}#mini b{display:none}}

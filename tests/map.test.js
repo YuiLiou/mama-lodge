@@ -154,6 +154,10 @@ function mini() {
   t('水、路、空地、岸邊顏色都不同', r('new Set([mapHue(80,40),mapHue(42,60),mapHue(20,90),mapHue(120,33),mapHue(115,80),mapHue(62,64),mapHue(20,40),mapHue(70,36)]).size'), 8);
   /* 什麼時候收起來 */
   r('ui()'); t('平常看得到', r("$('mini').hidden"), false); r("landStart('wall')"); t('蓋房子時收起來', r("$('mini').hidden")); r('landStop()'); t('蓋完又出現', r("$('mini').hidden"), false); r("lift(FURN.find(f=>!f.made))"); t('搬家具時收起來', r("$('mini').hidden")); r('put_down(false)');
+  /* 手機橫拿、又有網址列（高度 300–390）：小地圖不能蓋到招式，也不能蓋到左上的經驗條。直接讀 style.css 算位置 */
+  { const css = require('fs').readFileSync(require('path').join(__dirname, '../css/style.css'), 'utf8'), low = css.slice(css.indexOf('@media(max-height:390px)')), px = (text, re) => +(text.match(re) || [])[1];
+    const right = px(low, /#mini\{right:calc\((\d+)px/), wide = px(css, /#mini\{position:fixed[^}]*width:(\d+)px/), ball = px(css, /#skills button\{position:fixed;width:(\d+)px/), left = [1, 2, 3].map(n => px(css, RegExp(`#skills button:nth-child\\(${n}\\)\\{right:calc\\((\\d+)px`))).concat(px(low, /#mallBtn\{right:calc\((\d+)px/)).map(v => v + ball + 5);
+    t('橫拿時小地圖在招式左邊，不會蓋到', right >= Math.max(...left) && left.length === 4); t('橫拿時經驗條停在小地圖左邊', [...low.matchAll(/100% - (\d+)px/g)].every(m => +m[1] >= 12 + right + wide)); t('又矮又窄時小地圖不會蓋到自己的頭', 64 + px(low, /max-width:720px\)\{#mini\{height:(\d+)px/) <= 320 / 2 - 35); }
   /* 大地圖 */
   r("P[WHO.afu]={r:'afu',x:116*T,y:56*T,tx:116*T,ty:56*T,dir:0,walk:0,on:true,at:srv(),v:20};W.people[WHO.afu]={r:'afu',x:116*T,y:56*T,d:0,on:true,s:1,at:srv()};go(20,50);$('mini').onclick()"); t('按小地圖打開大地圖', r("$('map').open")); t('寫得出大家在哪裡', r("$('mapWho').children.map(l=>l.children[1].textContent+l.children[2].textContent).join()"), '你農村,阿甫伊達邵'); t('列出還沒去過的', r("$('mapLeft').textContent").includes('水蛙頭')); t('名字、船、人、自己都在圖上', r("['area','ship','who','self'].map(c=>$('mapPins').children.filter(e=>e.className.split(' ')[0]===c).length).join()"), r('Object.values(PLACES).length-1')+',2,1,1');
   r("W.land['5_90'].by=me;$('map').close();showMap()"); t('寫得出房子在哪裡', r("$('mapMine').textContent"), '金色的格子是你蓋的房子，一共 1 格：二區 1 格。'); r("$('map').close()");
