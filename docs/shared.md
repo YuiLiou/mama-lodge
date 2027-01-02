@@ -21,7 +21,7 @@ grep -n "partyNow" docs/shared.md
 | `skyNow()`、`skyLamp()`、`skyOpen(x,y)`、`skyFix()` | core/sky.js | 現在的時段和天氣、燈多亮、這一格是不是露天、開發時固定天氣（也可以在網址加 `?sky=night,rain`），見 `docs/sky.md` |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
-| `belly`、`starving()`、`fillOf(食物)` | fight/hunger.js | 我的飽足度 0～100、是不是太餓（不回血還扣血）、這種食物會飽多少 |
+| `belly`、`starving()`、`bellyCast(第幾招)`、`fillOf(食物)` | fight/hunger.js | 我的飽足度 0～100、是不是太餓（不回血還扣血）、放招式扣飽足度、這種食物會飽多少 |
 | `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（156）、幾格高（116） |
 | `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
 | `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`skill`、`buy`、`point`、`boat`、`ita`），重複呼叫沒關係。進度記在 `store` 的 `tour` |

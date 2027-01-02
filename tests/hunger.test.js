@@ -35,6 +35,12 @@ const LIVE = 'globalThis.live=s=>{for(let i=0;i<s;i++){bellyAt=clock;step(30,fal
     r('money=0'); t(m('沒錢先去打史萊姆'), /打史萊姆/.test(r("farmOf(me).q>=5?'打史萊姆':foodHint()"))); r("W.gifts[me]={g0:{t:'egg',k:'@小明',at:1}}"); t(m('有禮物先吃禮物'), /禮物/.test(r('foodHint()')));
     r("openItem(F.sofa);ui()"); t(m('開視窗時收起來'), r("$('foodBar').hidden")); g.off?.();
   }
+  /* 放招式會多餓一點：三招各扣多少、沒放出來不扣、普通攻擊不扣、不會變負的 */
+  for (const who of ['@lulu', '@阿明']) { const g = load(), r = c => g.run(c), m = s => `${who}：${s}`; r(`for(const q in SORT)SORT[q].hp=1e6;join('lulu','${who}');W.levels[levelKey(me,'lulu')]={x:xpFor(9),a:0,b:0,c:0};S.x=21.5*T+WX;S.y=39*T+WY;HOMES.forEach((h,i)=>{[h[0],h[1]]=i<3?[WILD.x+21+i,WILD.y+39]:[-50,-50]});step(3,false)`);
+    const cost = s => r(`safe=clock+9;S.x=21.5*T+WX;S.y=39*T+WY;ready=[0,0,0];belly=50;cast(${s});Math.round((50-belly)*100)/100`);
+    t(m('三招各扣多少'), [0, 1, 2].map(cost).join(), '0.1,0.3,0.5'); t(m('冷卻中再按不會扣'), r('belly=50;ready=[clock+9,clock+9,clock+9];cast(0);cast(1);cast(2);belly'), 50);
+    t(m('普通攻擊不扣'), r('belly=50;S.sw=-9;swing();belly'), 50); t(m('不會變負的'), r('belly=.2;ready=[0,0,0];cast(2);belly'), 0); t(m('太餓還是放得出來'), r('ready[2]>clock'));
+    r('belly=50;ready=[0,0,0];S.x=S.y=400'); r('cast(0)'); t(m('在民宿放不出來就不扣'), r('belly'), 50); }
   { const g = load(); t('每一種食物都吃得飽', g.run("Object.keys(FOODS).filter(id=>!(fillOf(id)>0)).join()"), ''); t('貴的比便宜的飽', g.run("fillOf('fishsoup')>fillOf('blacktea')")); }
   console.log(`飽足度 ${ok}/${ok + bad} 通過`); process.exit(bad ? 1 : 0);
 })();

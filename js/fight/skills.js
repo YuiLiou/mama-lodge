@@ -27,7 +27,7 @@ function cast(slot=0){const role=roleOf(me);if(!playing||S.z||C||open()||!SKILL[
  const[name]=SKILL[role][slot],cool=skillCool(me,slot),m=MOVE[role][slot];if(levelOf(me)<UNLOCK[slot])return toast(`「${name}」要 ${UNLOCK[slot]} 級才學得會`);if(clock<ready[slot])return;
  const o=around((m.r||0)*(1+trainUp(role,slot,'wide',trained(me,slot))))[0];if(m.need&&!o)return toast('附近沒有史萊姆');
  if(m.aim&&o){const x=o.x-S.x,y=o.y-S.y;S.dir=Math.abs(x)>=Math.abs(y)?(x<0?1:2):(y<0?3:0)}
- ready[slot]=clock+cool;casts=((casts/10|0)+1)%1000*10+slot;S.sw=clock;shine(me,slot);beat()}
+ ready[slot]=clock+cool;bellyCast(slot);casts=((casts/10|0)+1)%1000*10+slot;S.sw=clock;shine(me,slot);beat()}
 
 /* 每一格：飛行中的魔法彈和箭、持續型的招式、加成 */
 let wasX=0,wasY=0;
