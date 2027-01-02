@@ -31,7 +31,7 @@ function build() {
   const PACE = r('PACE.map(a=>a[0])'), LVS = [1, 5, 10, 20, 30, 50], UNLOCK = r('UNLOCK.slice()');
 
   /* 招式的傷害：從 MOVE 的程式裡找「幾＋能力×幾」那一段來算 */
-  const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*\d+)?/, damage = (k, s) => {
+  const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*[\d.]+)?/, damage = (k, s) => {
     const boost = r(`BOOST['${k}'][${s}]`), unit = NOTE[k][s][1], src = r(`Object.values(MOVE['${k}'][${s}]).map(String).join('\\n')`);
     const m = src.match(FIND);
     if (!m) { if (boost !== '-') throw Error(`${name(k)} 第 ${s + 1} 招找不到傷害`); const flat = src.match(/smite\(u,o,(\d+)\)/); return ['—', flat ? `${flat[1]}（${unit}）` : '—']; }

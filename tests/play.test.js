@@ -112,7 +112,7 @@ for (const [size, g] of [['手機', load()], ['電腦', wide]]) { g.run('for(con
 { const g = load(); for (const [w, h] of [[375, 812], [375, 667], [390, 844]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅的位置`, g.run('cutTop()*scale>246&&(cutTop()+38)*scale<=innerHeight-214')); }
   for (const [w, h] of [[812, 375], [1100, 800]]) { g.run(`innerWidth=${w};innerHeight=${h};resize()`); t(`${w}×${h} 橫幅沒有超出畫面`, g.run('cutTop()>VH/2&&cutTop()+38<VH')); } }
 /* 安哥只有「宵夜時間」會補血（專案主人要求的），火鍋是純攻擊 */
-{ const g = load(); g.run(`join('ange')`); t('會補血的招式只有一招', g.run("MOVE.ange.map(m=>Object.values(m).join().includes('heal(')?1:0).join('')"), '100'); t('火鍋和老闆買單的範圍', g.run('MOVE.ange[2].r>100&&MOVE.mama[0].r>=150')); }
+{ const g = load(); g.run(`join('ange')`); t('會補血的招式只有一招', g.run("MOVE.ange.map(m=>Object.values(m).join().includes('heal(')?1:0).join('')"), '100'); t('火鍋和老闆買單的範圍', g.run('MOVE.ange[2].r>100&&MOVE.mama[0].r>=115')); }
 /* 隊友的效果只給附近的人 */
 for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['zirou', 1, 'might()>1'], ['huajiang', 2, 'perk.haste>clock'], ['afu', 1, 'perk.fast>clock']]) for (const [far, ok] of [[20, true], [260, false]]) {
   g.run(`${clear}W.people={};W.levels={};for(const q in perk)perk[q]=0;join('kucha');S.x=336+WX;S.y=600+WY;safe=hurtAt=clock+99;hp=1;P[WHO.${k}]={r:'${k}',x:336+${far}+WX,y:600+WY,tx:336+${far}+WX,ty:600+WY,dir:0,walk:0,on:true,at:srv(),v:20};shine(WHO.${k},${slot});step(45)`);
@@ -296,7 +296,7 @@ function oneStat() {
   /* 真的放一次招，量史萊姆每一下扣多少血：沒加點和以前一樣，力量加滿變強，智力加滿不變 */
   const hits = (k, s, who, v) => { const q = fresh(k, who); q(`for(const q in SORT)SORT[q].hp=1e6;give(${v});S.x=336+WX;S.y=560+WY;S.dir=2;safe=clock+99;globalThis.alone=()=>{for(const q of herd())if(q.i!==foe)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()}};{const o=herd()[0];globalThis.foe=o.i;freeze(o,99,366+WX,560+WY);path[foe].till=clock+99}alone();globalThis.all=[];globalThis.sum=0;cast(${s})`);
     q('for(let i=0;i<330;i++){safe=clock+9;stir();alone();step(1,false);const h=wounds[foe]?1e6-wounds[foe].hp:0;if(h!==sum){all.push(Math.round((h-sum)*1e3)/1e3);sum=h}}'); return q('[...new Set(all)].join()+"×"+all.length'); };
-  for (const [k, s, low, high, times] of [['kucha', 0, 25, 31, 1], ['kucha', 1, 8, 11, 5], ['kucha', 2, 28, 37, 1], ['mama', 0, 15, 18, 3], ['mama', 1, 46, 58, 1], ['mama', 2, 42, 51, 1], ['ange', 2, 18, 24, 8], ['zirou', 2, 11, 14, 12], ['afu', 0, 14, 17, 8], ['afu', 2, 30, 36, 6]]) for (const who of ['', '@阿明']) { const name = `${who}${k} 第 ${s + 1} 招`;
+  for (const [k, s, low, high, times] of [['kucha', 0, 25, 31, 1], ['kucha', 1, 8, 11, 5], ['kucha', 2, 28, 37, 1], ['mama', 0, 8.4, 10.2, 3], ['mama', 1, 38, 50, 1], ['mama', 2, 36, 45, 1], ['ange', 2, 18, 24, 8], ['zirou', 2, 11, 14, 12], ['afu', 0, 14, 17, 8], ['afu', 2, 30, 36, 6]]) for (const who of ['', '@阿明']) { const name = `${who}${k} 第 ${s + 1} 招`;
     t(name + '沒加點的傷害不變', hits(k, s, who, '{}'), `${low}×${times}`); t(name + '加力量更痛', hits(k, s, who, '{b:10}'), `${high}×${times}`); t(name + '加智力沒有用', hits(k, s, who, '{a:10}'), `${low}×${times}`); }
   /* 加點畫面：力量寫出普通攻擊和招式，智力寫不用加；有浪費的點數才提醒 */
   for (const [k, who, hit, move] of [['kucha', '@阿明', '射箭', '閃光燈'], ['mama', '', '彎刀', '遊覽車進站'], ['zirou', '@阿明', '匕首', '哪個才是我'], ['afu', '', '射箭', '無人機出動']]) { const q = fresh(k, who), tip = i => q(`(()=>{give({});const e=growth().find(e=>e.className==='abil plus').children.filter(e=>String(e.className).startsWith('gain'))[${i}];return e.className+'｜'+e.textContent})()`);
@@ -464,7 +464,7 @@ function jobs() {
   t('圖都是整齊的長方形', r("[...Object.values(JOB_ICON).map(a=>[a,16,16]),...Object.values(KIND_ICON).map(a=>[a,9,9])].every(([a,w,h])=>a.length===h&&a.every(s=>s.length===w))"));
   /* 站在空曠的地方，把一隻史萊姆定在 (dx,dy)，其他的趕走 */
   const setup = (k, dx, dy, dir = 2, who = k) => r(`${clear}for(const q in SORT)SORT[q].hp=Math.max(SORT[q].hp,30);bolts.length=0;held=false;for(const q in perk)perk[q]=0;W.levels={};for(const q in P)delete P[q];join('${k}',WHO['${who}']);S.x=336+WX;S.y=560+WY;S.dir=${dir};safe=clock+99;swungAt=-9;{const[o,...rest]=herd();for(const q of rest)W.slimes['s'+q.i]={n:q.n+1,by:'x',at:stime()};freeze(o,99,336+${dx}+WX,560+${dy}+WY);path[o.i].till=clock+99;globalThis.foe=o.i;globalThis.foeX=slime(o.i).x}`), lost = () => r('wounds[foe]?slime(foe).sort.hp-wounds[foe].hp:0'), near2 = (a, b) => Math.abs(a - b) < .01;
-  const one = { lulu: 14, gage: 12, zirou: 8 * .95, alu: 10 * 1.5, jincheng: 7 * 1.5, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 2.4, mama: 11 * 1.68, huajiang: 9 * 1.68, guagua: 13 * 1.68 };
+  const one = { lulu: 14, gage: 12, zirou: 8 * .95, alu: 10 * 1.5, jincheng: 7 * 1.5, kucha: 9 * .84, afu: 8 * .84, ange: 9 * 2.4, mama: 9 * 1.68, huajiang: 9 * 1.68, guagua: 13 * 1.68 };
   /* 每個角色都測兩次：本人，和別人扮成這個角色 */
   for (const k of KEYS) for (const who of [k, k === 'lulu' ? 'mama' : 'lulu']) { const name = who === k ? k : `${who} 扮 ${k}`, at = (dx, dy) => setup(k, dx, dy, 2, who);
     at(18, 0); r('swing();step(12,false)'); t(name + ' 一下的傷害', near2(lost(), one[k]), true);
