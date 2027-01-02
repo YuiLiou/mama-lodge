@@ -64,8 +64,9 @@ async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return
  farmPuff(me,i,'#f0cf62');fx.push({text:`+${now-had} ${cropStock(gives)}`,color:'#fff1b0',x:S.x,y:S.y-50,vy:-12,life:1.8});say(me,HARVEST_TALK[roleOf(me)],4);
  toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:''));return true}
 const farmNames=a=>a.slice(0,3).map(nick).join('、')+(a.length>3?`等 ${a.length} 人`:'');
-/* 還能不能澆：正在長、自己沒澆過、還沒滿三次 */
-function canWet(k,i,row=rowOf(k,i)){if(!row||rowLeft(k,i,row)<=0)return false;if(k==='demo')return farmOf(me).q===3||obj(farmNote().demo)['r'+i]!==row.at;const w=rowWet(k,i,row);return!w.includes(me)&&w.length<CROP_WETS}
+/* 還能不能澆：正在長、自己沒澆過、還沒滿三次。做「幫忙澆一次水」的人在示範田隨時都能澆，熟了也可以，不然箭頭帶到那裡卻沒事做 */
+const demoTask=k=>k==='demo'&&farmOf(me).q===3;
+function canWet(k,i,row=rowOf(k,i)){if(!row)return false;if(demoTask(k))return true;if(rowLeft(k,i,row)<=0)return false;if(k==='demo')return obj(farmNote().demo)['r'+i]!==row.at;const w=rowWet(k,i,row);return!w.includes(me)&&w.length<CROP_WETS}
 async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;const{q,x}=farmOf(me),quest=q===3&&k!==me;
  if(k==='demo'){if(quest&&!await farmSave({[mine4('q')]:4}))return false;farmJot({demo:{...obj(farmNote().demo),['r'+i]:row.at}})}
  else if(!await farmSave({[`water/${k}/r${i}/${me}`]:row.at,...(k!==me?{[mine4('x')]:x+1,...tallyMore('aid')}:{}),...(quest?{[mine4('q')]:4}:{})}))return false;
@@ -93,7 +94,7 @@ function farmNear(px,py){if(farmJob)return{farm:1,word:farmJob.text+'中',use(){
  if(!k)return look(n,9);const row=rowOf(k,i);
  if(own&&!rowsOpen(me))return on('拔草',()=>farmWork('拔草',JOB_SEC,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)},'weed',JOB_STEPS));
  if(!row)return own?on('播種',()=>sowPage(i)):look(n,9);const left=rowLeft(k,i,row);
- if(left<=0)return own?on('收成',()=>farmOf(me).b[CROPS[row.c].gives]>=CROP_MOST?reap(i):farmWork('收成',PART_SEC,()=>reap(i),'r'+i,JOB_STEPS)):look(n,9);
+ if(left<=0&&!demoTask(k))return own?on('收成',()=>farmOf(me).b[CROPS[row.c].gives]>=CROP_MOST?reap(i):farmWork('收成',PART_SEC,()=>reap(i),'r'+i,JOB_STEPS)):look(n,9);
  if(canWet(k,i,row))return on(own?'澆水':'幫忙澆水',()=>wet(k,i));
  return on(`還要${leftText(left).replace(' ','').replace('鐘','')}`,()=>toast(`${CROPS[row.c].n}還要 ${leftText(left)}`+(own&&rowWet(k,i,row).length<CROP_WETS?'。請朋友幫忙澆水，會長得更快':'')),9)}
 
