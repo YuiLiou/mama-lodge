@@ -21,8 +21,8 @@ function ground() {
   t('荒地站不出咬不到的地方', r('(()=>{const bad=[];for(let y=69*T;y<88*T;y+=4)for(let x=95*T;x<137*T;x+=4){if(block(x,y)||!wildAt(x,y))continue;const[a,b]=wildKeep(x,y);if(Math.hypot(a-x,b-y)>=14)bad.push((x/T).toFixed(1)+"_"+(y/T).toFixed(1))}return bad.slice(0,6).join()})()'), ''); t('入口外面就不是荒地', r('S.x=116*T;S.y=70.5*T;outdoors()+","+prey()'), 'false,false'); t('步道口走得過去', r('(()=>{S.x=40*T+8;S.y=31.4*T;safe=1e9;joy.x=1;step(60,false);joy.x=0;return S.x>42*T&&!block(S.x,S.y)})()'));
   t('走路到不了對岸', r('(()=>{const s=ENTRIES.splice(1),ok=reachOf(solid);ENTRIES.push(...s);return DOCKS.slice(1).some(d=>ok[at(d.deck.x,d.deck.y)])})()'), false);
   for (const [i, x, y] of [[1, 62, 64], [1, 66, 79], [1, 62, 74], [2, 128, 59], [2, 110, 20], [2, 135, 40], [2, 100, 52], [3, 69, 38], [3, 72, 38]]) t(`從 ${x},${y} 走得到碼頭`, r(`(()=>{const s=ENTRIES.splice(0),d=DOCKS[${i}].deck;ENTRIES.push([d.x,d.y]);const ok=!!reachOf(solid)[at(${x},${y})];ENTRIES.splice(0);ENTRIES.push(...s);return ok})()`));
-  t('空地都在自己的範圍', r("PLOTS.map((p,i)=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(plotAt(x,y)===i){n++;if(floor[at(x,y)]!==8)return 'bad'+x+'_'+y}return n}).join()"), '1480,676');
-  t('兩塊空地都夠蓋', r('(()=>{const a=[0,0];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y))a[plotAt(x,y)]++;return a[0]>=1400&&a[1]>=580})()'));
+  t('空地都在自己的範圍', r("PLOTS.map((p,i)=>{let n=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(plotAt(x,y)===i){n++;if(floor[at(x,y)]!==8)return 'bad'+x+'_'+y}return n}).join()"), '1480,1848');
+  t('兩塊空地都夠蓋', r('(()=>{const a=[0,0];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y))a[plotAt(x,y)]++;return a[0]>=1400&&a[1]>=1700})()'));
   /* 東西擺得到、按得到，而且只有一個會跳出來 */
   t('岸上的東西都按得到', r(`SHORE_THINGS.filter(q=>{S.b=null;for(let j=-20;j<=20;j+=2)for(let i=-20;i<=20;i+=2){S.x=q.at[0]*T+i;S.y=q.at[1]*T+j;if(!block(S.x,S.y)&&canReach(S.x/T|0,S.y/T|0)){const o=shoreNear();if(o&&o.shore===q.id)return false}}return true}).map(q=>q.id).join()`), '');
   t('東西站的地方在寫的那個地區', r('SHORE_THINGS.filter(q=>placeAt(q.at[0]*T,q.at[1]*T)!==q.place).map(q=>q.id).join()'), '');
@@ -59,7 +59,7 @@ async function alone() {
     r("step(300,false);dockAsk(" + d + ");"); t(name + '船在旁邊還是能請船家載', r("npcOpts().includes('請船家載我回水社碼頭')")); r("press1('請船家');step(2,false)"); t(name + '請船家載回民宿', r('onPier()&&dockHere()===0&&!S.b')); t(name + '那艘空船叫得回來', r('act()'), '坐船');
   }
   /* 奇怪的位置：在湖上、在樹林裡、在水裡，都回到碼頭；空地上被牆蓋住就到那邊的碼頭 */
-  for (const [what, x, y, land, d] of [['湖中央', 1300, 780, {}, 0], ['對岸的樹林', 1960, 1500, {}, 0], ['地圖角落', 2240, 1856, {}, 0], ['湖景空地的牆裡', 118 * 16 + 8, 30 * 16 + 8, { '118_30': { x: 118, y: 30, t: 10, by: '@阿甫', at: 1 } }, 2]]) {
+  for (const [what, x, y, land, d] of [['湖中央', 1300, 780, {}, 0], ['對岸的樹林', 1960, 1500, {}, 0], ['地圖角落', 2496, 1856, {}, 0], ['湖景空地的牆裡', 118 * 16 + 8, 30 * 16 + 8, { '118_30': { x: 118, y: 30, t: 10, by: '@阿甫', at: 1 } }, 2]]) {
     const h = load(), q = h.run; q(`${HEAD}read=async()=>null;listen=()=>first();W.land=${JSON.stringify(land)};landSync();W.people[WHO.mama]={r:'mama',x:${x},y:${y},d:0,on:false,s:5,at:1}`); await q('enter(WHO.mama)'); t('從' + what + '進來', q('onPier()+","+dockHere()'), 'true,' + d); }
   /* 船上買蛋、岸上買蛋 */
   { const g = start(), r = g.run; r('go(60.6,68.4);money=12;step()'); t('蛋攤在岸上也能買', r('act()'), '買茶葉蛋'); await r("buyFood('egg')"); t('岸上也是五枚', r('money'), 7);
@@ -100,8 +100,8 @@ async function plots() {
   const g = start(), r = g.run, go = code => r(`(async()=>{${code}})()`); r("patchAt=async(p,m)=>{for(const k in m)record((p?p+'/':'')+k,m[k])};money=9000;go(21,24)");
   for (const [i, who] of [[0, '二區'], [1, '伊達邵']]) {
     const [x0, y0, x1, y1] = JSON.parse(r(`JSON.stringify([PLOTS[${i}].x0,PLOTS[${i}].y0,PLOTS[${i}].x1,PLOTS[${i}].y1])`));
-    r(`landStart('house',0);landGo(${i});step(40)`); t(who + '：遠端也能看', r(`landPlan.zone===${i}&&cam.x>${x0 * 16}&&cam.x<${(x1 + 1) * 16}&&cam.y>${y0 * 16}&&cam.y<${(y1 + 1) * 16}&&S.y<YARD*T`)); t(who + '：小屋有地方放', r('landPlan.why'), '');
-    t(who + '：小屋在這塊空地裡', r(`[...landPlan.want.values()].every(c=>plotAt(c.x,c.y)===${i})`)); const [hx, hy] = JSON.parse(r('JSON.stringify([landPlan.house.x,landPlan.house.y])'));
+    r(`landStart();landGo(${i});globalThis.spot1=draftHouse(0);step(40)`); t(who + '：遠端也能看', r(`landPlan.zone===${i}&&cam.x>${x0 * 16}&&cam.x<${(x1 + 1) * 16}&&cam.y>${y0 * 16}&&cam.y<${(y1 + 1) * 16}&&S.y<YARD*T`)); t(who + '：小屋有地方放', r('landPlan.why'), '');
+    t(who + '：小屋在這塊空地裡', r(`[...landPlan.want.values()].every(c=>plotAt(c.x,c.y)===${i})`)); const [hx, hy] = JSON.parse(r('JSON.stringify(spot1)'));
     g.writes.length = 0; await go('await landBuild()'); t(who + '：蓋好了', r(`landAt(${hx},${hy})>=0&&solid[at(${hx},${hy})]===1`)); t(who + '：屋裡走得到', r(`canReach(${hx + 2},${hy + 2})`)); t(who + '：寫了 25 格', g.writes.filter(w => /^world\/land\//.test(w[0])).length, 25); r('landStop()');
     /* 自己畫、拆、拖到邊界外也不會超出去 */
     r(`landStart('wall');landGo(${i});landTo(-99,-99)`); t(who + '：左上角停在邊界', r('landPlan.x+","+landPlan.y'), `${x0},${y0}`); r('landTo(999,999)'); t(who + '：右下角停在邊界', r('landPlan.x+","+landPlan.y'), `${x1},${y1}`); r('landPan(9e4,9e4);landPan(-9e4,-9e4)'); t(who + '：移動畫面不會跑遠', r(`cam.y<=${(y1 + 1) * 16}&&cam.y>=${(y0 - 3) * 16}`)); r('landStop()');
@@ -111,7 +111,7 @@ async function plots() {
   }
   t('草稿可以跨空地', r("landStart('path');landPlan.cells.set('5_90',{x:5,y:90,t:39});landGo(1);landPlan.cells.set('115_30',{x:115,y:30,t:39});landRefresh();landPlan.n+landPlan.why"), '2'); r('landStop();landStart()'); t('下次先看上次那一塊', r('landPlan.zone'), 1); r('landStop();landZone=0');
   /* 不能蓋的地方 */
-  const why = (x, y, k = 10) => r(`landWhy(${x},${y},${k})`); for (const [x, y, what] of [[30, 75, '樹叢缺口'], [20, 76, '二區的路'], [42, 60, '步道'], [48, 57, '平台'], [109, 30, '湖邊小路'], [116, 56, '小街'], [62, 64, '玄光寺碼頭'], [62, 74, '石階'], [70, 38, '拉魯島'], [98, 55, '伊達邵碼頭'], [80, 40, '湖上'], [20, 10, '民宿裡'], [136, 30, '空地外'], [5, 50, '以前的一區'], [20, 64, '以前的一區'], [115, 80, '荒地'], [118, 68, '荒地入口']]) t(what + '不能蓋', why(x, y), '只能蓋在空地的草地上');
+  const why = (x, y, k = 10) => r(`landWhy(${x},${y},${k})`); for (const [x, y, what] of [[30, 75, '樹叢缺口'], [20, 76, '二區的路'], [42, 60, '步道'], [48, 57, '平台'], [109, 30, '湖邊小路'], [116, 56, '小街'], [62, 64, '玄光寺碼頭'], [62, 74, '石階'], [70, 38, '拉魯島'], [98, 55, '伊達邵碼頭'], [80, 40, '湖上'], [20, 10, '民宿裡'], [152, 30, '空地外'], [5, 50, '以前的一區'], [20, 64, '以前的一區'], [115, 80, '荒地'], [118, 68, '荒地入口']]) t(what + '不能蓋', why(x, y), '只能蓋在空地的草地上');
   t('二區的樹', why(27, 101), '這裡有樹'); t('路上不能放家具', r("problem(F.umb,20,76)!==''&&problem(F.umb,116,56)!==''&&problem(F.umb,62,64)!==''&&problem(F.umb,80,40)!==''"));
   r("W.land['20_90']={x:20,y:90,t:25,by:WHO.afu,at:srv()};W.land['120_25']={x:120,y:25,t:10,by:WHO.afu,at:srv()};landSync()"); t('別人在二區蓋的不能動', why(20, 90), '這是阿甫蓋的'); t('別人在伊達邵蓋的不能動', why(120, 25), '這是阿甫蓋的'); t('別人的門口', why(20, 91), '會擋住阿甫的門口');
   /* 堵路：田和空地中間的樹叢缺口不能蓋，圍起來也不行 */
@@ -123,7 +123,7 @@ async function plots() {
   /* 在伊達邵空地被圍住 */
   r("W.land={};for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1)W.land[landId(120+i,30+j)]={x:120+i,y:30+j,t:10,by:WHO.afu,at:srv()};landSync();go(121.5,31.6);step(90)"); t('被圍住會出現按鈕', r("$('landOut').hidden+$('landOut').textContent"), 'false回到空地入口'); r("$('landOut').onclick();step(2)"); t('回到空地入口，不是回民宿', r("placeOf(me)+canReach(S.x/T|0,S.y/T|0)"), 'lot3true');
   /* 三塊都蓋滿也不能卡 */
-  r("W.land={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&(x+y*3)%4)W.land[landId(x,y)]={x,y,t:x%5?0:10+x%8,by:WHO[KEYS[1+(x+y)%10]],at:1};landSync();landStart('house',2);landGo(1)"); const cells = r('Object.keys(W.land).length'); let t0 = process.hrtime.bigint(); r('for(let i=0;i<30;i++){landPlan.house.x=1+i%25;landRefresh()}'); let ms = Number(process.hrtime.bigint() - t0) / 3e7; t(`蓋了 ${cells} 格時算草稿不卡（${ms.toFixed(1)} 毫秒）`, ms < 16);
+  r("W.land={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(landSpot(x,y)&&(x+y*3)%4)W.land[landId(x,y)]={x,y,t:x%5?0:10+x%8,by:WHO[KEYS[1+(x+y)%10]],at:1};landSync();bagHouse(2);landStart('bag','b0');landGo(1)"); const cells = r('Object.keys(W.land).length'); let t0 = process.hrtime.bigint(); r('for(let i=0;i<30;i++){landPlan.house.x=1+i%25;landRefresh()}'); let ms = Number(process.hrtime.bigint() - t0) / 3e7; t(`蓋了 ${cells} 格時算草稿不卡（${ms.toFixed(1)} 毫秒）`, ms < 16);
 }
 
 /* ── 地名 ── */
@@ -145,7 +145,7 @@ function names() {
 /* ── 小地圖 ── */
 function mini() {
   const g = start(), r = g.run; r('go(80,58)'); t('自己在正中間', r('(()=>{const q=miniSpot(S.x,S.y);return q.x===MINI.w*MINI.k/2&&q.y===MINI.h*MINI.k/2&&!q.out})()')); t('右邊三格', r('miniSpot(S.x+3*T,S.y-2*T).x-miniSpot(S.x,S.y).x'), 12);
-  r('go(2,2)'); t('地圖角落不會捲出去', r('miniView().join()'), '0,0'); t('角落的位置還是對的', r('(()=>{const q=miniSpot(S.x,S.y);return q.x+","+q.y})()'), '8,8'); r('go(138,114)'); t('另一個角落', r('miniView().join()'), '110,93');
+  r('go(2,2)'); t('地圖角落不會捲出去', r('miniView().join()'), '0,0'); t('角落的位置還是對的', r('(()=>{const q=miniSpot(S.x,S.y);return q.x+","+q.y})()'), '8,8'); r('go(154,114)'); t('另一個角落', r('miniView().join()'), '126,93');
   t('沒有店也不會錯', r('mapShops().length>=0')); r('globalThis.counterSpot=()=>({x:300,y:360})'); t('櫃台有記號', r('mapShops()[0].join()'), '300,360'); r('delete globalThis.counterSpot;go(80,58)');
   r('go(20,50)'); t('太遠的貼在邊緣', r('(()=>{const q=miniSpot(130*T,50*T);return q.out&&q.x===MINI.w*MINI.k-5&&Math.abs(q.turn)<.01})()')); t('在下面就貼下緣', r('(()=>{const q=miniSpot(20*T,110*T);return q.out&&q.y===MINI.h*MINI.k-5})()'));
   r('globalThis.guideSpot=undefined;step(30)'); /* 先當作沒有新手引導 */ t('那就沒有目標', r('guidePoint()'), null); r('globalThis.guideSpot=()=>({x:130*T,y:50*T});step(30)'); t('有目標', r('guidePoint().x/T'), 130); r('globalThis.guideSpot=()=>null;step(30);globalThis.guideSpot=()=>({x:NaN,y:1});step(10)'); t('壞掉的目標不理', r('guidePoint()'), null); r('globalThis.guideSpot=undefined');

@@ -38,6 +38,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules10')).s === 200, '規則有種田', '後台的規則還不能種田。' + fix);
   /* rules11 是不用房間密碼的這一版才開放的。沒貼就放新網頁，新登入的人都進不去 */
   say((await get('rules11')).s === 200, '規則不用房間密碼', '後台的規則還要房間密碼，先不要放新網頁。' + fix);
+  /* rules12 是 50 級、更強的史萊姆、看得到別人打多少、伊達邵空地加大的這一版才開放的。沒貼就放新網頁，打倒強的史萊姆、21 級以上、站在新空地都存不進去 */
+  say((await get('rules12')).s === 200, '規則有 50 級、新史萊姆、大的伊達邵空地', '後台的規則還是舊的，先不要放新網頁。' + fix);
   say((await get('world')).s === 401, '沒有登入帳號的人看不到民宿', fix);
   say((await get('secret')).s === 401, '以前的房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);

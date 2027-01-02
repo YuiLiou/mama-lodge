@@ -10,7 +10,7 @@ function map() {
   const g = game(), r = g.run;
   /* 雲端存的是座標，民宿和一區（x 小於 42、y 小於 76）一格都不能變。後來加上去的只有湖上的木棧道（先當成水），和樹叢的兩個缺口（先當成樹叢）再比 */
   const old = r('(()=>{const a=[];const gap=["41,30","30,75","31,75"];for(let y=0;y<76;y++)for(let x=0;x<LODGE;x++)a.push(gap.includes(x+","+y)?0:floor[at(x,y)]===10||floor[at(x,y)]===14?6:floor[at(x,y)]);return a.join()})()');
-  t('原本的地圖一格都沒變', crypto.createHash('sha1').update(old).digest('hex'), '141440eb4276a8b028e157a697a312acfdae1afb'); t('地圖大小', r('[LODGE,MW,MH].join()'), '42,140,116');
+  t('原本的地圖一格都沒變', crypto.createHash('sha1').update(old).digest('hex'), '141440eb4276a8b028e157a697a312acfdae1afb'); t('地圖大小', r('[LODGE,MW,MH].join()'), '42,156,116');
   t('以前的碼頭變成木棧道，一路走到步道', r('walk(35,23)&&walk(36,25)&&canReach(35,24)&&floor[at(35,24)]===14&&canReach(36,29)&&walk(36,30)')); t('水社碼頭走得到', r('canReach(52,37)&&canReach(54,38)')); t('木棧道上不能放家具', r("!!problem(F.sofa,35,26,F.sofa)")); t('水上都走不到', r('(()=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(lakeWet(x,y)&&!solid[at(x,y)])return x+","+y;return ""})()'), '');
   t('碼頭上不能放家具', r("problem(F.sofa,52,37,F.sofa)!==''") || r("problem.length>=0&&!!problem(F.sofa,52,37)"));
   /* 每個景點都開得到，而且從那裡回得了家 */

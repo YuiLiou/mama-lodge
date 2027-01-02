@@ -54,15 +54,15 @@ const canSow=c=>{const{q,b}=farmOf(me),o=CROPS[c];return q>=o.q&&(!o.lv||farmerL
 /* 第一批的排前面，這時候同一種慢的先不列，免得選錯 */
 const sowList=()=>{const a=Object.keys(CROPS).filter(canSow),first=a.filter(c=>CROPS[c].till);return[...first,...a.filter(c=>!CROPS[c].till&&!first.some(f=>CROPS[f].gives===c))]};
 async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false;const first=farmOf(me).q===2;
- if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...tallyMore('sow'),...(first?{[mine4('q')]:3}:{})}))return false;
+ if(!await farmSave({[mine4('r'+i)]:{c,at:NOW},[`water/${me}/r${i}`]:null,...lootClear(i),...tallyMore('sow'),...(first?{[mine4('q')]:3}:{})}))return false;
  farmPuff(me,i,'#8a6a48');if(first)questDone(2);else toast(`種下${CROPS[c].n}，${leftText(CROPS[c].min*6e4)}後可以收`);return true}
 function sowPage(i){const all=sowList();if(!all.length){toast('現在沒有種子，先到農會看看');return}if(all.length===1)return sow(i,all[0]);
  itemPage({n:'播種',c:null},'一塊田分成三區，這一區 10 格會種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'alt farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
-async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],now=Math.min(CROP_MOST,had+get),help=rowWet(me,i,row).filter(k=>k!==me);
+async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],gone=lootBy(me,i,row),now=Math.min(CROP_MOST,had+get-gone.length),help=rowWet(me,i,row).filter(k=>k!==me);
  if(had>=CROP_MOST){toast(`${cropStock(gives)}已經有 ${CROP_MOST} 份了，先用掉一些再收`);return false}
- if(!await farmSave({[mine4('r'+i)]:null,[mine4('b',gives)]:now,[`water/${me}/r${i}`]:null}))return false;
+ if(!await farmSave({[mine4('r'+i)]:null,[mine4('b',gives)]:now,[`water/${me}/r${i}`]:null,...lootClear(i)}))return false;
  farmPuff(me,i,'#f0cf62');fx.push({text:`+${now-had} ${cropStock(gives)}`,color:'#fff1b0',x:S.x,y:S.y-50,vy:-12,life:1.8});say(me,HARVEST_TALK[roleOf(me)],4);
- toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:''));return true}
+ toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:'')+(gone.length?`，${farmNames(gone)}偷走 ${gone.length} 份`:''));return true}
 const farmNames=a=>a.slice(0,3).map(nick).join('、')+(a.length>3?`等 ${a.length} 人`:'');
 /* 還能不能澆：正在長、自己沒澆過、還沒滿三次。做「幫忙澆一次水」的人在示範田隨時都能澆，熟了也可以，不然箭頭帶到那裡卻沒事做 */
 const demoTask=k=>k==='demo'&&farmOf(me).q===3;
@@ -74,7 +74,7 @@ async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;co
 /* 灑水、翻土的小點點 */
 function farmPuff(k,i,c){if(REDUCED)return;const n=k==='demo'?DEMO:FIELDS[fieldOf(k)];if(!n)return;for(let a=0;a<24;a++)fx.push({c:a%3?c:'#eef6ff',x:(n.x+i*2+.2+(a*.17)%1.6)*T,y:(n.y+.6+a%5)*T,vx:(a%5-2)*9,vy:-26-a%4*7,g:95,life:.5+a%4*.1})}
 
-/* ───────── 要花一點時間的事 ───────── 除草、拔草、收成、搬石頭、挖水路、搬米袋：按一下，進度條自己跑完（專案主人決定的）。
+/* ───────── 要花一點時間的事 ───────── 除草、拔草、收成、偷菜、搬石頭、挖水路、搬米袋：按一下，進度條自己跑完（專案主人決定的）。
    一次只做一份（一顆石頭、一壟菜），要再按一下才做下一份。走開、開視窗就停，那一份重新開始 */
 const JOB_SEC=3,PART_SEC=1.5,JOB_STEPS=12,PART_STEPS=5; /* 整塊田、一小份各要幾秒，畫面上分幾下動（草少一把、石頭鬆一點） */
 const JOB_HUSH=.6; /* 做完後 JOB_HUSH 秒內多按的不算，不然拔完草會直接種下去 */
@@ -94,7 +94,7 @@ function farmNear(px,py){if(farmJob)return{farm:1,word:farmJob.text+'中',use(){
  if(!k)return look(n,9);const row=rowOf(k,i);
  if(own&&!rowsOpen(me))return on('拔草',()=>farmWork('拔草',JOB_SEC,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)},'weed',JOB_STEPS));
  if(!row)return own?on('播種',()=>sowPage(i)):look(n,9);const left=rowLeft(k,i,row);
- if(left<=0&&!demoTask(k))return own?on('收成',()=>farmOf(me).b[CROPS[row.c].gives]>=CROP_MOST?reap(i):farmWork('收成',PART_SEC,()=>reap(i),'r'+i,JOB_STEPS)):look(n,9);
+ if(left<=0&&!demoTask(k))return own?on('收成',()=>farmOf(me).b[CROPS[row.c].gives]>=CROP_MOST?reap(i):farmWork('收成',PART_SEC,()=>reap(i),'r'+i,JOB_STEPS)):canLoot(k,i,row)?on('偷菜',()=>farmWork('偷菜',PART_SEC,()=>loot(k,i))):look(n,9);
  if(canWet(k,i,row))return on(own?'澆水':'幫忙澆水',()=>wet(k,i));
  return on(`還要${leftText(left).replace(' ','').replace('鐘','')}`,()=>toast(`${CROPS[row.c].n}還要 ${leftText(left)}`+(own&&rowWet(k,i,row).length<CROP_WETS?'。請朋友幫忙澆水，會長得更快':'')),9)}
 
@@ -149,8 +149,8 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
  for(const[n,q]of[[-1,DEMO],...FIELDS.entries()]){if((q.x-1)*T-cx>VW||(q.x+7)*T<cx||(q.y-1)*T-cy>VH||(q.y+6)*T<cy)continue;const k=n<0?'demo':fieldWho(n),open=k==='demo'?ROWS:k?rowsOpen(k):0;if(k&&k!=='demo')decoItems(put,q,n,k,t);
   put(fieldSign,(q.x-1)*T-1,(q.y+5)*T-22,(q.y+5)*T-4);if(k&&k!=='demo'&&farmOf(k).q>=8){const e=scareArt(roleOf(k),farmOf(k).h);put(e,(q.x+6)*T-10,(q.y+1)*T-e.height+(REDUCED?0:Math.sin(t*1.5+n)>.6?1:0),(q.y+1)*T-4)}else if(k!=='demo')put(postArt,(q.x+6)*T+5,(q.y+1)*T-16,(q.y+1)*T-4);
   const job=k===me?farmJob||farmBusy&&jobLast:null,done=w=>job&&job.field===w?job.n/job.taps:0; /* 拔草、收成時一把一把變少 */
-  for(let i=0;i<3;i++){const row=i<ROWS&&k?rowOf(k,i):null,s=row?rowStage(k,i,row):0;for(let a=0;a<10;a++){const c=i*2+a%2,j=a>>1,x=(q.x+c)*T,y=(q.y+1+j)*T;
-    if(row&&a*7%10<done('r'+i)*10)continue;if(row)put(cropPic(row.c,s),x+(REDUCED||s<2?0:Math.round(Math.sin(t*1.7+a+i*2)*.6)),y-23,y-5);else if(i>=open&&(j*6+c)*7%30>=done('weed')*30)put(weedArt,x,y-15,y-5)}
+  for(let i=0;i<3;i++){const row=i<ROWS&&k?rowOf(k,i):null,s=row?rowStage(k,i,row):0,gone=row&&lootBy(k,i,row).length?lootBy(k,i,row).length/CROPS[row.c].get:0;for(let a=0;a<10;a++){const c=i*2+a%2,j=a>>1,x=(q.x+c)*T,y=(q.y+1+j)*T;
+    if(row&&a*7%10<Math.max(done('r'+i),gone)*10)continue;if(row)put(cropPic(row.c,s),x+(REDUCED||s<2?0:Math.round(Math.sin(t*1.7+a+i*2)*.6)),y-23,y-5);else if(i>=open&&(j*6+c)*7%30>=done('weed')*30)put(weedArt,x,y-15,y-5)}
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
 /* 做到一半的時候，頭上的進度 */

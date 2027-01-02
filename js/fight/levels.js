@@ -5,11 +5,11 @@
    函式的 k 是人，r 是角色，不填就是那個人現在的角色。
    內容是 {x:經驗, a:智力加點, b:力量加點, c:體力加點, d:靈巧加點, e、f、g:三招各強化幾級}，d 是 0 就不寫，e、f、g 都是 0 就都不寫
    加 n 點要有 10*n*(n+1) 的經驗，規則也照這個算，兩邊要一起改。
-   most 最多加幾點（19 點就是 20 級），each 每項最多加幾點（規則也要一起改；現在等於 most，可以全部加在同一項）。
+   most 最多加幾點（49 點就是 50 級），each 每項最多加幾點（規則也要一起改；現在等於 most，可以全部加在同一項）。
    gift 每升 1 級自動加幾點 [智力, 力量, 體力, 靈巧]，效果和自己加的一樣。從等級算出來，不用存，也不能重新分配
-   hit、tough：智力和力量、體力每加 1 點，實際只算多少點。數字調大會讓錢變好賺，改了要跑 npm run balance -- 19
+   hit、tough：智力和力量、體力每加 1 點，實際只算多少點。數字調大會讓錢變好賺，改了要跑 npm run balance -- 49
    dodge 是迴避率（%）：own 原本的靈巧每 1 點、more 升級每加 1 點、most 上限 */
-const GROW={most:19,each:19,gift:[0,0,1,1],hit:.3,tough:.5,dodge:{own:1.5,more:1,most:40}};
+const GROW={most:49,each:49,gift:[0,0,1,1],hit:.3,tough:.5,dodge:{own:1.5,more:1,most:40}};
 const xpFor=n=>10*n*(n+1);
 /* 自己的進度：雲端那份隨時會被收到的消息蓋過去，所以還沒存好的部分另外記。
    more 還沒送出的經驗，fly 正在送的那一筆，pick 還沒存好的加點，at 幾時送，fails 連續失敗幾次。
@@ -19,7 +19,7 @@ const growing={},mine=(r=roleOf(me))=>growing[levelKey(me,r)]??={k:me,r,more:0,f
 const cloudXp=id=>Math.max(0,obj(W.levels[id]).x|0);
 const xpOf=(k,r=roleOf(k))=>{const x=cloudXp(levelKey(k,r));if(k!==me)return x;const m=mine(r);return Math.max(x,m.fly?m.fly.x:0)+m.more};
 /* 自己加了幾點（0 智力 1 力量 2 體力 3 靈巧，4、5、6 是三招的強化）。grown 再算上升級自動加的 */
-const gained=(k,i,r=roleOf(k))=>clamp((k===me&&mine(r).pick?mine(r).pick[i]:obj(W.levels[levelKey(k,r)])['abcdefg'[i]])|0,0,i<4?GROW.each:TRAIN.most);
+const gained=(k,i,r=roleOf(k))=>clamp((k===me&&mine(r).pick?mine(r).pick[i]:obj(W.levels[levelKey(k,r)])['abcdefg'[i]])|0,0,i<4?GROW.each:trainMost(r,i-4));
 const grown=(k,i,r=roleOf(k))=>gained(k,i,r)+GROW.gift[i]*(levelOf(k,r)-1);
 /* shown 是給人看的能力，stat 是算傷害和血量用的。賺錢的加成只用原本的 ABILITY，升級不會讓錢變好賺 */
 const shown=(k,i,r=roleOf(k))=>ABILITY[r][i]+grown(k,i,r);
@@ -53,7 +53,7 @@ const pickNow=f=>[0,1,2,3,4,5,6].map(j=>f(j,gained(me,j)));
 function addPoint(i){if(spare(me)<1||gained(me,i)>=GROW.each)return false;setPoints(pickNow((j,n)=>j===i?n+1:n));return true}
 function takeBack(){if(!used(me))return false;setPoints(pickNow((j,n)=>j<4?0:n));return true}
 /* 強化第 slot 招（要先學會）和收回技能點 */
-function trainSkill(slot){if(trainSpare(me)<1||levelOf(me)<UNLOCK[slot]||trained(me,slot)>=TRAIN.most)return false;setPoints(pickNow((j,n)=>j===4+slot?n+1:n));return true}
+function trainSkill(slot){if(trainSpare(me)<1||levelOf(me)<UNLOCK[slot]||trained(me,slot)>=trainMost(roleOf(me),slot))return false;setPoints(pickNow((j,n)=>j===4+slot?n+1:n));return true}
 function trainBack(){if(!trainUsed(me))return false;setPoints(pickNow((j,n)=>j<4?n:0));return true}
 
 /* 存到雲端：幾秒合併成一筆，失敗就越等越久再試。經驗只會加在雲端的數字上面，不會蓋掉比較大的 */

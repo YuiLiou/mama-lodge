@@ -4,7 +4,7 @@ const keys=new Set(),MAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:
 let touch=matchMedia('(pointer: coarse)').matches,drag=null;const joy={x:0,y:0,id:null,bx:0,by:0};
 /* 戶外有史萊姆在旁邊，或附近沒有人和字條時，按鈕就是攻擊 */
 const armed=()=>playing&&!S.z&&!C&&!open()&&outdoors()&&(!near||!!target(40));
-function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(S.b)return boatUse();if(!near)return onLand()?landShop():undefined;const o=near;
+function interact(){if(armed())return swing();if(!playing||S.z||C||landPlan||open())return;if(S.b)return boatUse();if(!near)return;const o=near;
  if(nearWho())return greet(o.k);
  if(o.note){const n=W.notes[o.note];return n&&card(n.k,n.text,ago(n.at)+'貼的',o.note)}
  if(o.boat!==undefined)return boatBoard(o.boat);if(o.use)return o.use(); /* 碼頭叫船、對岸的東西 */

@@ -46,7 +46,7 @@ function patch(path,v){
  if(!k.length||k[0]==='chat')heard(k[1]);
  if(!k.length||k[0]==='gifts')giftsIn();
  if(!k.length||k[0]==='pets')petsIn(k[1]);
- if(!k.length||/^(farms|plots|water|guest)$/.test(k[0]))farmIn(k[0],k[1]);
+ if(!k.length||/^(farms|plots|water|loot|guest)$/.test(k[0]))farmIn(k[0],k[1]);
  if(k[0]==='slimes'&&k[1])down(+k[1].slice(1));
  if(!k.length||k[0]==='notes')near=null}
 let es=null,retry=0,online=false;

@@ -24,11 +24,12 @@ function scareAsk(){nameAsk({title:'稻草人說的話',text:`路過的人都看
 async function scareSay(s){const ok=await farmSave({[mine4('s')]:s||null});if(ok)toast(s?'稻草人記住了':'稻草人不說話了');return ok}
 async function scareHat(h){if(farmOf(me).x<HATS[h][1])return false;const ok=await farmSave({[mine4('h')]:h});if(ok)fieldPage(fieldOf(me),`稻草人換上${HATS[h][0]}了`);return ok}
 
-/* ───────── 有人來過 ───────── 不在的時候和在線上的時候都一樣說：還沒看過的澆水和留言，挑空檔講一次，記在這支裝置 */
-function farmHello(){if(fieldOf(me)<0||!$('toast')||$('toast').className==='on')return;const seen=farmNote(),had=Array.isArray(seen.wet)?seen.wet:[],wet=[],who=new Set();
- for(let i=0;i<ROWS;i++){const row=rowOf(me,i);for(const k of rowWet(me,i,row)){if(k===me)continue;const id=`${i}${k}${row.at}`;wet.push(id);if(!had.includes(id))who.add(k)}}
- const all=guestsOf(me).filter(o=>o.k!==me),last=+seen.guest||0,said=all.filter(o=>o.at>last).map(o=>o.k);if(!who.size&&!said.length)return;
- farmJot({wet,guest:Math.max(last,all.length?all[0].at:0)});toast([who.size?`${farmNames([...who])}幫你的田澆了水`:'',said.length?`${farmNames(said)}在你的田邊留言`:''].filter(Boolean).join('，'))}
+/* ───────── 有人來過 ───────── 不在的時候和在線上的時候都一樣說：還沒看過的澆水、偷菜和留言，挑空檔講一次，記在這支裝置 */
+function farmHello(){if(fieldOf(me)<0||!$('toast')||$('toast').className==='on')return;const seen=farmNote(),had=Array.isArray(seen.wet)?seen.wet:[],wet=[],who=new Set(),hadLoot=Array.isArray(seen.loot)?seen.loot:[],took=[],thief=new Set();
+ for(let i=0;i<ROWS;i++){const row=rowOf(me,i);for(const k of rowWet(me,i,row)){if(k===me)continue;const id=`${i}${k}${row.at}`;wet.push(id);if(!had.includes(id))who.add(k)}
+  for(const k of lootBy(me,i,row)){const id=`${i}${k}${row.at}`;took.push(id);if(!hadLoot.includes(id))thief.add(k)}}
+ const all=guestsOf(me).filter(o=>o.k!==me),last=+seen.guest||0,said=all.filter(o=>o.at>last).map(o=>o.k);if(!who.size&&!said.length&&!thief.size)return;
+ farmJot({wet,loot:took,guest:Math.max(last,all.length?all[0].at:0)});toast([who.size?`${farmNames([...who])}幫你的田澆了水`:'',thief.size?`${farmNames([...thief])}偷了你田裡的菜`:'',said.length?`${farmNames(said)}在你的田邊留言`:''].filter(Boolean).join('，'))}
 
 /* ───────── 稻草人 ───────── 長得像田主現在的角色，插在木樁上。還沒有的時候只有一根木樁 */
 const postArt=lakeArt(5,16,r=>{r(0,0,5,16,INK);r(1,1,3,14,'#a9764a');r(1,1,3,2,'#f2f7fc')});

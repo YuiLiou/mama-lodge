@@ -30,9 +30,9 @@ const SKILL={
  kucha:[['閃光燈',6,.6,'閃得附近的史萊姆眼花，愣住 1 秒。','看鏡頭！'],
   ['最後一張',15,2.5,'連拍 5 張，每張都打中最近的史萊姆。','最後一張！……再一張！'],
   ['曝光三小時',28,4,'附近的史萊姆定格 4 秒，快門關上時一起受重傷。','三小時，都不要動。']],
- mama:[['老闆買單',7,1.4,'老闆撒錢！三波金幣砸在附近每一隻史萊姆頭上。','老闆說……今天他買單喔～'],
-  ['跟著旗子走',16,2.2,'附近的史萊姆到你面前排隊，2 秒內不會動，旗子一隻一隻敲過去。','來～跟著旗子走，不要脫隊喔～'],
-  ['遊覽車進站',26,1.4,'一台遊覽車橫越整片荒地，撞飛路上的史萊姆。','車來了～靠邊站喔～']],
+ mama:[['老闆買單',5,1.4,'老闆撒錢！三波金幣砸在附近每一隻史萊姆頭上。','老闆說……今天他買單喔～'],
+  ['跟著旗子走',11,2.2,'附近的史萊姆到你面前排隊，2 秒內不會動，旗子一隻一隻敲過去。','來～跟著旗子走，不要脫隊喔～'],
+  ['遊覽車進站',18,1.4,'一台遊覽車橫越整片荒地，撞飛路上的史萊姆。','車來了～靠邊站喔～']],
  gage:[['公文轟炸',4,.6,'用厚厚的公文砸最近的 3 隻史萊姆。','本席依法送達！'],
   ['再補充三點',18,4,'發言太長，附近的史萊姆聽到睡著 4 秒。','本席再補充三點……'],
   ['無異議通過',28,.7,'巨大的議事槌從天而降，敲扁一整群史萊姆。','有沒有異議？沒有。通過！']],
@@ -65,15 +65,16 @@ const SKILL={
    0 只給法師，1 只給其他職業（和 JOB 的 use 相同），才不用兩種都加點 */
 const BOOST={kucha:'111',mama:'111',gage:'0-0',alu:'1-1',zirou:'--1',ange:'-12',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'1-1',afu:'1-1'};
 /* 技能點：每升 1 級拿 1 點，用來強化學會的招式，每一招最多 TRAIN.most 級（雲端規則也要一起改）。
+   只有加傷害的能練到那麼高；加冷卻、範圍、倍率、補血的到 TRAIN.few 級，再多會打不死或疊太高。
    會打人的招式每級傷害 +TRAIN.hit；其他的寫在 TRAIN_ODD：cool 冷卻變短、wide 範圍變大、might 傷害倍率增加、heal 幫朋友多補幾成血。
    另外每一招強化到 3、5、7、9 級時，冷卻各短 TRAIN.quick。會讓自己不受傷、補血或定住整群的短得比較少，寫在 TRAIN_QUICK，不然會打不死（play.test.js 會檢查）。
    安哥自己不能補更多，理由一樣：6 級時站著被六隻圍住，再多補 7% 就永遠不會倒 */
-const TRAIN={most:9,hit:.1,quick:.05};
+const TRAIN={most:20,few:9,hit:.1,quick:.05};
 const TRAIN_ODD={gage:{1:['cool',.03]},alu:{1:['cool',.03]},zirou:{0:['might',.07],1:['might',.04]},ange:{0:['heal',.03]},huajiang:{0:['wide',.05],2:['cool',.03]},jincheng:{1:['wide',.05]},afu:{1:['cool',.03]}};
 const TRAIN_QUICK={gage:{1:.03},alu:{1:.03},zirou:{0:.03},ange:{0:.02,1:.04,2:.04},huajiang:{0:.04,2:.03},jincheng:{1:.04},afu:{1:.02}};
-const trainOf=(role,slot)=>TRAIN_ODD[role]?.[slot]||['hit',TRAIN.hit],quickOf=(role,slot)=>TRAIN_QUICK[role]?.[slot]??TRAIN.quick;
+const trainOf=(role,slot)=>TRAIN_ODD[role]?.[slot]||['hit',TRAIN.hit],trainMost=(role,slot)=>trainOf(role,slot)[0]==='hit'?TRAIN.most:TRAIN.few,quickOf=(role,slot)=>TRAIN_QUICK[role]?.[slot]??TRAIN.quick;
 /* 強化到 n 級時某一種效果加了多少，不是這一種就是 0。冷卻再加上每兩級短一截的 */
-const trainUp=(role,slot,kind,n)=>{const[a,v]=trainOf(role,slot);return(a===kind?v*n:0)+(kind==='cool'?quickOf(role,slot)*Math.max(0,n-1>>1):0)};
+const trainUp=(role,slot,kind,n)=>{const[a,v]=trainOf(role,slot);return(a===kind?v*n:0)+(kind==='cool'?quickOf(role,slot)*clamp(n-1>>1,0,4):0)};
 /* 給人看的寫法：強化 n 級總共多了什麼 */
 const trainPct=v=>Math.round(v*100)+'%',trainName={hit:'傷害 +',wide:'範圍 +',might:'傷害加成 +',heal:'朋友多補 +'};
 const trainText=(role,slot,n)=>{const[a,v]=trainOf(role,slot),c=trainUp(role,slot,'cool',n);return[trainName[a]?trainName[a]+trainPct(v*n):'',c?`冷卻 -${trainPct(c)}`:''].filter(Boolean).join('、')};

@@ -11,7 +11,7 @@ const BAG_MOST=10,PACK_MOST=120,PACK_SIDE=40,PACK_BOX=600; /* 最多幾棟、一
 const BAG_CODE='0123456789abcdefghijklmnopqrstuvwxyzABCD';
 const PACK_KINDS=['wall','door','floor','window','fence'];
 
-/* ───────── 背包裡的一棟 ───────── cells 是 [橫, 直, 代號, 門牌]，和 landHouse 一樣，多一個門牌 */
+/* ───────── 背包裡的一棟 ───────── cells 是 [橫, 直, 代號, 門牌]，橫直從左上角算起 */
 function bagWrap(cells){const x0=Math.min(...cells.map(c=>c[0])),y0=Math.min(...cells.map(c=>c[1])),w=Math.max(...cells.map(c=>c[0]))-x0+1,h=Math.max(...cells.map(c=>c[1]))-y0+1,a=Array(w*h).fill('_'),s={};
  for(const[x,y,t,text]of cells){const i=(y-y0)*w+x-x0;a[i]=BAG_CODE[t];if(text)s['d'+i]=text}return{w,h,c:a.join(''),...(Object.keys(s).length?{s}:{})}}
 /* 讀出來；壞掉的回傳 null，不認得的格子跳過 */
@@ -29,7 +29,7 @@ function bagSync(k){if(k!==undefined&&k!==me)return;if(landPlan)landPlan.next=0;
 
 /* ───────── 選單 ───────── go 會關掉選單再開始，見 land.js 的 landShelf */
 const packStart=(go,tool)=>()=>landMine()?go(tool):toast('你還沒有蓋房子');
-const packMenu=go=>[el('div',{className:'packMenu'},...[['pack','拆房子','整棟收進背包，或拆掉拿錢'],['sign','門牌','在門旁邊寫上名字']].map(([k,n,t])=>el('button',{type:'button',className:'alt',onclick:packStart(go,k)},el('b',{textContent:n}),el('small',{textContent:t}))))];
+const packMenu=go=>[el('div',{className:'packMenu'},...[['pack','拆房子','整棟收進背包，或拆掉拿錢'],['paint','換顏色','整棟換牆和地板，收一半的錢'],['sign','門牌','在門旁邊寫上名字']].map(([k,n,t])=>el('button',{type:'button',className:'alt',onclick:packStart(go,k)},el('b',{textContent:n}),el('small',{textContent:t}))))];
 function bagShelf(go){const ids=bagIds();if(!ids.length)return[];
  return[el('h3',{textContent:`背包，${ids.length}／${BAG_MOST} 棟`}),el('p',{className:'hint',textContent:'點一棟，選地方蓋出來，不用錢。'}),el('div',{className:'goods bags'},...ids.map(id=>{const b=bagOpen(bagMine()[id]);return tile(landShot(b.cells,b.w,b.h),b.n,`${b.cells.length} 格`,()=>go('bag',id))}))]}
 

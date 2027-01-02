@@ -58,12 +58,40 @@ async function solo() {
     g.writes.length = 0; r('landRefresh()'); await go('await landBuild()'); t('蓋出來一模一樣', r('mineAt(115,30,121,35)'), was); t('門牌還在', r("W.land['118_35'].s+plateList().map(p=>p.id+p.s)"), '阿明的家118_35阿明的家'); t('背包空了，不用錢', r("bags()+money"), '5000'); t('背包那一筆也在同一次刪掉', g.writes.filter(w => w[0] === 'world/bags/@阿明/b0' && w[1] === null).length, 1); t('蓋好後不是還拿著', r('landPlan.house'), null);
     t('總值沒變', r('worth()'), w0); r("pick(118,33);packAsk(false)"); t('拆掉要再確認', r("$('nameLabel').hidden&&$('nameTitle').textContent"), '拆掉整棟？'); r("press('拆掉')"); await go('await line;await null;await null'); t('退一半', r('money'), w0); t('都拆了', r('landMine()+bags()'), '0'); }
 
+  /* 換顏色：整棟一起換，每格收原價的一半 */
+  { const { r, go } = start(), dye = "globalThis.dye=(x,y,q)=>{if(!landPlan||landPlan.tool!=='paint')landStart('paint');paintTap(x,y);Object.assign(landPlan.paint,q);$('landPick').close();landRefresh()}"; r(dye); r("house(10,82);put1(12,86,20,me,'小窩')"); const old = r('mineAt(10,82,14,86)'); const was = r('money');
+    r("landStart('paint')"); t('還沒選房子有說明', r("words().includes('收一半的錢')&&$('landOk').disabled&&$('landPack').hidden")); r('paintTap(12,84)'); t('點了就挑顏色', r("$('landPick').open&&$('landPickTitle').textContent"), '換顏色'); r("$('landPick').close();landRefresh()"); t('還沒挑不能按', r("$('landOk').disabled&&landPlan.n===0"));
+    const walls = 15, cost = 13 * 4 + 2 * 5 + 15; r('dye(12,84,{look:6})'); t('看得到幾格和多少錢', r('words()').startsWith(`16 格，${cost} 枚`)); t('先畫給你看，還沒寫', r("landLook(10,82)+','+landAt(10,82)"), '16,10'); t('按鈕', r("$('landOk').textContent+$('landPack').textContent"), '換顏色選顏色'); await go('await landBuild()');
+    t('扣一半的錢', was - r('money'), cost); t('牆門窗都換成磚牆', r("[landAt(10,82),landAt(12,86),landAt(11,86)].join()"), '16,26,36'); t('地板沒動', r('landAt(12,84)'), 0); t('門牌還在', r("plateText(W.land['12_86'])"), '小窩'); t('說花了多少', r('said()').includes(`花了 ${cost} 枚`));
+    r('dye(12,84,{look:6})'); t('同一種顏色不用錢也不能按', r("landPlan.cost+' '+$('landOk').disabled"), '0 true'); const w = r('money'); r('dye(12,84,{floor:3})'); await go('await landBuild()'); t('地板 9 格，一格 3 枚', w - r('money'), 27); t('地板換了', r('landAt(12,84)'), 3);
+    r("landStop();money=10;dye(12,84,{look:0})"); t('錢不夠不能換', r("landPlan.why.includes('還差')&&$('landOk').disabled")); r("money=5000;landStop();put1(20,92,10,WHO.afu);landStart('paint');paintTap(20,92)"); t('不能換別人的', r('!landPlan.paint&&landPlan.hint'), '這是阿甫蓋的'); r('landStop()');
+    r("patchAt=async()=>{throw 1};dye(12,84,{look:2})"); const m0 = r('money'); await go('await landBuild()'); t('沒存到就還原', r("money+' '+landAt(10,82)"), m0 + ' 16'); t('選的顏色還在，可以再按', r('landPlan.paint.look+landPlan.cells.size'), 2); r('landStop()');
+    r("for(const id in W.land)delete W.land[id];for(let y=92;y<103;y++)for(let x=2;x<12;x++)put1(x,y,x%9&&y%5?0:10);S.x=300;S.y=300"); r('dye(3,93,{floor:5,look:1})'); t('超過 60 格也能整棟換', r('landPlan.n>60&&landPlan.why'), ''); }
+
+  /* 按地板：先挑樣式，確認後才能鋪 */
+  { const { r } = start(); r("landStart('floor')"); t('先跳出樣式', r("$('landPick').open&&$('landPickTitle').textContent"), '選地板的樣式'); t('確認前不能鋪', r("landPlan.tool+' '+$('landPickOk').hidden"), 'pan false'); t('十種都在', r("$('landPickList').children[1].children.length"), 10);
+    r("$('landPickList').children[1].children[5].onclick()"); t('選了還沒確認也不能鋪', r("landPlan.tool+landPick.floor"), 'pan0'); t('按鈕寫選了哪一種', r("$('landPickOk').textContent"), '確認，鋪榻榻米'); r("$('landPickOk').onclick()"); t('確認後可以鋪', r("landPlan.tool+landPick.floor+$('landPick').open"), 'floor5false'); r("landPlan.stroke={x:12,y:90};landLine(13,90)"); t('鋪的是選的那一種', r("landPlan.cells.get('13_90').t"), 5);
+    r("landUse('wall');landKeys.floor.onclick();$('landPick').close()"); t('沒確認就關掉，維持原本的工具', r('landPlan.tool'), 'wall'); r("landStyles()"); t('選樣式的視窗沒有確認', r("$('landPickOk').hidden")); r("$('landPick').close();landStop()"); t('選單裡沒有一鍵小屋', r("shopLand=true;tab='land';stock();!JSON.stringify($('shelf').children.map(e=>e.textContent)).includes('一鍵')")); }
+
+  /* 空地上的圓按鈕 */
+  { const { r } = start(); const on = (code = '') => r(`${code};step(1);!$('landBtn').hidden`); t('民宿裡沒有', on('S.x=300;S.y=400'), false); t('空地上有', on('S.x=12.5*T;S.y=90.5*T')); t('蓋房子時收起來', on("landStart('wall')"), false); r('landStop()'); t('倒下時沒有', on('S.z=true;deadAt=clock'), false); r('S.z=false'); t('伊達邵空地也有', on('S.x=130.5*T;S.y=20.5*T')); r("$('landBtn').onclick()"); t('打開選單', r("$('shop').open&&tab==='land'")); }
+
+  /* 躺在床上 */
+  for (const [role, who] of [['lulu', '@阿明'], ['mama']]) { const { r } = start(role, who), m = s => (who || role) + '：' + s; r("step(2);house(10,82);W.made={m1:{t:'bed',c:0,x:11,y:83,px:11,py:83,by:me,k:me,at:1}};layout();globalThis.bed=FURN.find(f=>f.made&&f.t==='bed');S.x=13.5*T;S.y=85.5*T;step(2)");
+    t(m('床的選單有躺一下'), r("ITEM.some(q=>(typeof q.label==='function'?q.label(bed):q.label)==='躺一下')")); t(m('沙發沒有'), r("isBed({made:true,t:'sofa'})"), false); t(m('躺下'), r('lieDown(bed)')); r('step(30)'); t(m('躺在床上'), r('!!bedMine()&&bedMine().f===bed')); t(m('傳出去的位置還是在床上'), r("{const o=self();globalThis.laid={x:o.x,y:o.y};!!bedOf(laid)}")); t(m('按鈕是起來'), r("$('act').textContent"), '起來');
+    r("keys.add('d');step(3);keys.clear()"); t(m('一走就起來'), r('!bedMine()&&!block(S.x,S.y)')); r('lieDown(bed);step(1);interact();step(1)'); t(m('按起來'), r('!bedMine()&&!block(S.x,S.y)'));
+    r("P['@朋友']={r:'afu',x:bedSpots(bed)[0].x,y:bedSpots(bed)[0].y,tx:bedSpots(bed)[0].x,ty:bedSpots(bed)[0].y,dir:0,walk:0,on:true,at:9e15,v:20};step(1)"); t(m('有人躺著就不能躺'), r('lieDown(bed)'), false); t(m('說是誰'), r('said()').includes('朋友正躺在'));
+    /* 下線的人：自己有房子和床就睡床上，不管在哪裡離開 */
+    r("delete P['@朋友'];W.made.m1.k='@朋友';for(const id in W.land)W.land[id].by='@朋友';layout();landSync();globalThis.bed=FURN.find(f=>f.made&&f.t==='bed');P['@朋友']={r:'afu',x:400,y:400,tx:400,ty:400,dir:0,walk:0,on:false,at:srv(),v:20};step(30)"); t(m('下線的人睡在自己床上'), r("(q=>!!q&&q.f===bed)(bedOf(P['@朋友']))"));
+    t(m('主人睡著時別人不能躺'), r('S.x=13.5*T;S.y=85.5*T;lieDown(bed)'), false); r("W.made.m1.k=me;for(const id in W.land)W.land[id].by=me;layout();landSync();globalThis.bed=FURN.find(f=>f.made&&f.t==='bed')"); t(m('下線的客人不會佔走我的床'), r('lieDown(bed)')); r('step(30)'); t(m('客人讓到床腳'), r("!!bedMine()&&!bedOf(P['@朋友'])")); r('getUp()');
+    r("P['@朋友'].on=true;P['@朋友'].at=9e15;P['@朋友'].x=P['@朋友'].tx=400;P['@朋友'].y=P['@朋友'].ty=400;step(3)"); t(m('在線上的人不會被搬走'), r("!bedOf(P['@朋友'])")); r("P['@朋友'].on=false;P['@朋友'].at=srv();for(const id in W.land)W.land[id].by=WHO.zirou;landSync();step(30)"); t(m('房子不是自己的就照舊'), r("!bedOf(P['@朋友'])&&P['@朋友'].x===400")); r('for(let i=0;i<5;i++)step(1)'); }
+
   /* 錢：蓋在自己原有的格子上 */
   { const { r, go } = start(); r("house(10,82);pick(12,84)"); await go("await packAway(true,landPlan.pack.key,'小窩')"); t('自己取的名字', r('bags()'), 'b0小窩'); r('house(10,82)'); const w = r('worth()'), all = r('landHouse(0,0,0).reduce((n,c)=>n+landBack(c[2]),0)');
     r("hold('b0',10,82)"); t('完全蓋掉一樣的房子，等於拆掉舊的', r("landPlan.n+' '+landPlan.cost+landPlan.why"), `25 ${-all}`); await go('await landBuild()'); t('總值沒變多', r('worth()'), w); t('地上只有一棟', r('landMine()+bags()'), '25'); r('put1(12,84,3)');
     /* 亂做一百次：總值（錢＋全部拆掉可以拿回的）只會變少，不會變多 */
     const out = await r(`(async()=>{let seed=7,log=[];const d=n=>(seed=seed*16807%2147483647)%n;for(let i=0;i<100;i++){const was=worth(),k=d(4),ids=bagIds();landStop();
-      if(k===0){landStart('house',d(3));landHold(2+d(25),80+d(18));landRefresh();await landBuild()}
+      if(k===0){draftHouse(d(3),2+d(25),80+d(18));await landBuild()}
       else if(k===1&&ids.length){hold(ids[d(ids.length)],2+d(25),80+d(18));await landBuild()}
       else{const a=Object.keys(W.land);if(a.length){const o=W.land[a[d(a.length)]];pick(o.x,o.y);if(landPlan.pack&&!landPlan.pack.why&&!landPlan.pack.no)await packAway(k===2,landPlan.pack.key,'')}}
       if(worth()>was)log.push(i+':'+k+' '+was+'→'+worth())}return log.join()+' '+(landMine()<=300)})()`); t('怎麼收怎麼蓋都不會賺', out, ' true'); }
@@ -105,7 +133,7 @@ function open(phone = {}) { const g = load({ live: URL_, phone }), r = c => g.ru
   const own = { g, r, until, go, reload: () => { g.close(); return open(phone); },
     birth: async (account, role) => { await until("$('wait').hidden"); r(`$('account').value='${account}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
     login: async account => { await until("$('wait').hidden"); r(`$('account').value='${account}';$('pin').value='secret1'`); await send(); return until('playing'); },
-    build: (x, y, i = 0) => go(`landStart('house',${i});landGo(plotAt(${x},${y}));landHold(${x},${y});landRefresh();if(landPlan.why)throw Error(landPlan.why);await landBuild();landStop()`),
+    build: (x, y, i = 0) => go(`landPlan&&landStop();draftHouse(${i},${x},${y});if(landPlan.why)throw Error(landPlan.why);await landBuild();landStop()`),
     pack: (x, y, name = '') => go(`landPlan&&landStop();pick(${x},${y});if(landPlan.pack.why||landPlan.pack.no)throw Error(landPlan.pack.why+landPlan.pack.no);await packAway(true,landPlan.pack.key,'${name}')`) };
   return own; }
 const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db.world;

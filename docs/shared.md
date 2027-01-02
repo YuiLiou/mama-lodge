@@ -21,9 +21,10 @@ grep -n "partyNow" docs/shared.md
 | `skyNow()`、`skyLamp()`、`skyOpen(x,y)`、`skyFix()` | core/sky.js | 現在的時段和天氣、燈多亮、這一格是不是露天、開發時固定天氣（也可以在網址加 `?sky=night,rain`），見 `docs/sky.md` |
 | `PRESS`、`WINDOWS`、`GUIDE` | core/input.js | 快捷鍵和 H 說明。加快捷鍵時三個地方要一致 |
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
-| `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（140）、幾格高（116） |
+| `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（156）、幾格高（116） |
 | `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
 | `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`skill`、`buy`、`point`、`boat`、`ita`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
+| `coachMarks`、`coachDid(id)`、`coachTick()` | core/coach.js | 發亮的框：現在框著哪些按鈕、這件事做過了（之後不再框）、每一格檢查一次。做過什麼記在 `store`，每個帳號分開 |
 | `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
 | `SIDE_OWN`、`BUB_CLEAR` | core/tour.js、social/skit.js | 頭上的泡泡要避開的東西：左上角那一欄、畫面上固定的按鈕。橫拿手機避不開時會先淡出，說完再回來。上半部多了新的固定按鈕就加進來 |
 
@@ -33,6 +34,7 @@ grep -n "partyNow" docs/shared.md
 |---|---|---|
 | `changeRole(r)`、`roleBlock()`、`showRoles()` | fight/roles.js | 換成某個角色、現在為什麼不能換（空白是可以）、打開選單 |
 | `roleTurned(k)`、`endSpells(k)` | fight/roles.js | 有人換了角色時要做的事、收掉某個人正在放的招式 |
+| `hitMark(o,n)`、`hitNote()`、`hitSeen(p,h)`、`hitLive(i,n)` | fight/hits.js | 記下我打了多少、要傳給別人的字（`people` 的 `h`）、收到別人的、別人把這一隻打到剩多少 |
 | `fx` | fight/slimes.js | 飄起來的數字和小碎片 |
 | `levelKey(k,r)`、`mine(r)`、`saveAllLevels()` | fight/levels.js | 等級存在雲端的哪裡、自己某個角色還沒存好的進度、把每個角色都存好 |
 | `shown(k,i)`、`grown(k,i)`、`spare(k)`、`GROW` | fight/levels.js | 給人看的能力值（整數）、比原本多了幾點（自己加的 `gained` 再加上升級自動加的）、還有幾點沒加、升級的強度 |
@@ -42,6 +44,7 @@ grep -n "partyNow" docs/shared.md
 | `bolt()`、`showHit(r,p)`、`slash()`、`trail()`、`pop(b)` | fight/jobs.js | 射出一發、演出別人的攻擊、畫揮武器、揮出去的光、打中炸開的光 |
 | `perk`、`freeze(o,秒)`、`shove()` | fight/skills.js、moves.js | 隊友加成的結束時間、定住和推開史萊姆 |
 | `trained(k,第幾招)`、`trainSpare(k)`、`skillCool(k,第幾招)`、`levelNote(k,r)` | fight/levels.js | 某一招強化幾級、還有幾點技能點、強化後的冷卻秒數、等級存到雲端的那一筆 |
+| `trainMost(r,第幾招)` | fight/abilities.js | 這一招最多強化幾級（加傷害的 20，其他 9） |
 | `TRAIN`、`trainUp(r,第幾招,種類,幾級)`、`trainText()`、`trainRule()` | fight/abilities.js | 技能點的強度、強化加了多少、給人看的寫法。招式扣血用 `smite(u,o,n)`（fight/moves.js）才會算進去 |
 | `dodgeRate(k)` | fight/levels.js | 迴避率（%），由靈巧算出來 |
 | `near`、`nearWho()` | core/people.js | 旁邊最近的東西；`nearWho()` 是旁邊的人，不是人就是空字串。買來的家具也有 `k`（主人），**不要用 `near.k` 判斷是不是人** |
@@ -51,10 +54,10 @@ grep -n "partyNow" docs/shared.md
 | `guardOf(r)`、`biteCut()`、`NOVICE` | fight/jobs.js、health.js | 某個**角色**的受傷倍率、我現在被咬一口要乘多少（含前 3 級的新手保護） |
 | `dozing()`、`stir()` | fight/idle.js | 我是不是在發呆（荒地裡 10 秒沒操作）、當作剛剛有操作。測試裡讓角色站很久再打史萊姆，要先 `stir()` |
 | `openPoints()` | fight/point-hint.js | 直接打開加點畫面。看過的帳號記在 `store` 的 `points` |
-| `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 荒地裡最高等級算第幾階（0、1、2）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
+| `yardTier()`、`slimeKind(i,n,t)`、`restOf(o)` | fight/slimes.js | 荒地裡的等級算第幾階（0–10）、第 i 隻的第 n 次是哪一種、這一筆幾毫秒後重生。只有打倒的人算 `t` 和 `w`，其他人照存下來的看 |
 | `spotOf(i)`、`nearXp(i,sort)`、`NEARBY` | fight/slimes.js、combat.js | 某一隻現在（或剛被打倒時）在哪裡、旁邊的人分到經驗、多近和分多少 |
 | `bars(k,滿格)`、`BAR_TOP` | fight/health.js | 能力條、滿級也放得下的長度（1 級的畫面用 10） |
-| `yardTop()`、`yardUps()`、`restFor(人數,共升幾級)`、`yardRest()` | fight/slimes.js | 荒地裡最高幾級、每個人升過的級數加起來、這樣的荒地幾秒重生、現在打倒的幾秒重生 |
+| `yardTop()`、`yardUps()`、`restFor(人數,共升幾級)`、`yardRest(種類)` | fight/slimes.js | 荒地裡最高幾級、每個人升過的級數加起來、這樣的荒地幾秒重生、現在打倒的幾秒重生 |
 | `wastedPoints()`、`blowOf(job,d)`、`TAP` | fight/health.js、jobs.js | 有幾點加在沒有效果的能力上、近戰打中的手感、平常的手感 |
 | `cutTop()` | core/update.js | 第三招的橫幅從哪裡開始畫（角色腳下）。介紹頁另外寫在 `stand-in.js` |
 
@@ -67,6 +70,8 @@ grep -n "partyNow" docs/shared.md
 | `LAND`、`onLand()`、`landInside()` | house/land.js | 農村的田從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
+| `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |
+| `paintTap(x,y)`、`landButton()`、`landPick`、`floorAsk()` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑地板再開始鋪 |
 | `packHouse(id)`、`bagIds()`、`bagOpen(o)` | house/pack.js | 某一格所在的整棟（自己的，回傳每一格的代號）、自己背包裡有哪幾棟、把背包的一筆讀出來（壞掉的是 `null`） |
 | `plateText(o)`、`plateCut(字)` | house/plate.js | `W.land` 某一格的門牌（不是門或沒寫就是空白）、把字整理成最多 10 個字。改門那一格的資料時要用 `plateKeep(新的,原本的)` 把門牌帶著 |
 | `nameAsk({title,text,label,value,acts})` | house/plate.js | 有一格可以打字的小視窗，已經處理中文輸入法的 Enter。沒有 `label` 就是只有按鈕的確認視窗 |
@@ -111,6 +116,7 @@ grep -n "partyNow" docs/shared.md
 | `farmOf(k)` | farm/field.js | 某個人的田：第幾塊 `p`、做完幾個任務 `q`、點數 `x`、材料 `b`。亂寫的資料會當作沒有，**不要直接讀 `W.farms`** |
 | `fieldOf(k)`、`fieldWho(n)` | farm/field.js | 某個人是第幾塊田（-1 是沒有）、第幾塊田是誰的 |
 | `rowOf(k,i)`、`rowLeft(k,i)`、`rowStage(k,i)`、`rowWet(k,i)` | farm/field.js | 某一壟種了什麼、還要幾毫秒、長到第幾階段（3 是熟了）、誰澆過水。`k` 可以是 `'demo'` |
+| `canLoot(k,i)`、`loot(k,i)`、`lootBy(k,i)`、`lootMost(作物)`、`lootClear(i)` | farm/loot.js | 我現在能不能偷這一壟、偷一份、誰偷過、最多被偷幾份、收成時要一起清掉的紀錄 |
 | `farmSave(map)` | farm/field.js | 一次寫好幾個地方，成功才改畫面。一次只做一件 |
 | `farmWork(字,幾秒,做完)` | farm/field.js | 按一下就自己跑進度條的事，走開就停 |
 | `CROPS`、`needText(need)` | farm/crops.js | 作物和料理材料的寫法 |

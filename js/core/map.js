@@ -1,6 +1,6 @@
 'use strict';
 /* ───────── 地圖與家具（和三分鐘停電同一間民宿） ───────── */
-const LODGE=42,MW=140,MH=116,YARD=29,LAND=46,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
+const LODGE=42,MW=156,MH=116,YARD=29,LAND=46,floor=new Uint8Array(MW*MH),at=(x,y)=>y*MW+x;
 /* 1 木地板 2 廚房磚 3 走廊地毯 4 房間地毯 5 露台木棧板 6 湖水 7 門口石板 8 草地 9 泥土路 10 碼頭 11 石階 12 石磚廣場 13 湖畔步道 14 湖上的木棧道。LODGE 這一欄以東是日月潭，湖的形狀在 lake/lake.js，新的空地和對岸在 core/places.js；存檔記的是座標，所以地圖只能往東或往南加，已經有的格子不能動。YARD 這一列以下是戶外；LAND 這一列以下是可以蓋房子的空地，和院子隔著一排樹叢，從 x 30、31 的泥土路走過去 */
 const ROOMS=[['廚房',2,3,12,11,2],['客廳',14,3,27,11,1],['器材室',29,3,39,11,1],['走廊',2,14,39,16,3],['客房',2,19,12,26,4],['玄關',14,19,27,26,1],['露台',29,19,39,22,5]];
 const carve=(x0,y0,x1,y1,f)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)floor[at(x,y)]=f};
@@ -48,7 +48,7 @@ const FURN=[
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
 /* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、bags 收進背包的房子、notes 字條、chat 公共頻道、gifts 還沒打開的禮物、farms 每個人的田和任務、plots 每塊田是誰的、water 誰幫忙澆過水、guest 田邊的留言（farm/field.js） */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},pets:{},farms:{},plots:{},water:{},guest:{}};
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},pets:{},farms:{},plots:{},water:{},loot:{},guest:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});

@@ -28,7 +28,7 @@ function build() {
   if (as('lulu', none, 'roleOf(me)') !== 'lulu' || as('mama', none, 'full()') === as('lulu', none, 'full()')) throw Error('換不成別的角色，數字會算錯');
   const jobs = r('Object.keys(JOB)'), J = (id, f) => r(`JOB['${id}'].${f}`), whoOf = id => KEYS.filter(k => r(`ROLE_JOB['${k}'][0]`) === id), jobOf = k => r(`ROLE_JOB['${k}'][0]`);
   const SORTS = r('Object.keys(SORT)'), O = (s, f) => r(`SORT['${s}'].${f}`), slimes = SORTS.map(s => O(s, 'n')).join('／');
-  const PACE = r('PACE.map(a=>a[0])'), LVS = [1, 5, 10, 15, 20], UNLOCK = r('UNLOCK.slice()');
+  const PACE = r('PACE.map(a=>a[0])'), LVS = [1, 5, 10, 20, 30, 50], UNLOCK = r('UNLOCK.slice()');
 
   /* 招式的傷害：從 MOVE 的程式裡找「幾＋能力×幾」那一段來算 */
   const FIND = /(?:\d+|\(big\?\d+:\d+\))\+(?:INT|STR|VIT)\(\)(?:\*\d+)?/, damage = (k, s) => {
@@ -40,7 +40,7 @@ function build() {
     return [NAMES[+boost], m[0].includes('big') ? `${unit} ${pair(false)}，${NOTE[k][s][2]} ${pair(true)}` : `${pair(false)}（${unit}）`];
   };
   const skills = KEYS.flatMap(k => [0, 1, 2].map(s => { const [n, cool, , info] = r(`SKILL['${k}'][${s}]`), more = NOTE[k][s][0], [who, hit] = damage(k, s);
-    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit, r(`trainRule('${k}',${s})`), r(`trainText('${k}',${s},TRAIN.most)`)]; }));
+    return [s ? '' : `**${name(k)}**`, n, r(`skillKind('${k}',${s}).n`), `${cool} 秒`, more ? info.replace(/。$/, `（${more}）。`) : info, who, hit, r(`trainRule('${k}',${s})`), r(`trainText('${k}',${s},trainMost('${k}',${s}))`)]; }));
   const hits = k => { const one = as(k, none, 'power()'); return [name(k), J(jobOf(k), 'n'), n1(one), SORTS.map(s => Math.ceil(O(s, 'hp') / one)).join('／'), Math.round(one / J(jobOf(k), 'wait'))]; };
   const top = (k, i, code) => as(k, add(i), code), use = k => J(jobOf(k), 'use');
   const useless = k => [0, 1].filter(i => J(jobOf(k), 'use') !== i && !r(`BOOST['${k}']`).includes(String(i))).map(i => NAMES[i]).join('、') || '—';
@@ -89,7 +89,7 @@ ${table(['角色', '職業', ...NAMES, '1 級', '滿級，全加攻擊', '滿級
 
 照第一、二、三招的順序。傷害左邊是 1 級，右邊是滿級、那項能力加滿 ${MOST} 點；「—」是加點不會改變這一招，或這一招不會痛。傷害都還沒算技能點的強化，最後兩欄是每一級和練滿時多了什麼。
 
-${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害', '技能點', `強化 ${r('TRAIN.most')} 級`], skills)}
+${table(['角色', '招式', '類別', '冷卻', '效果', '看哪項能力', '傷害', '技能點', `練滿（加傷害 ${r('TRAIN.most')} 級，其他 ${r('TRAIN.few')} 級）`], skills)}
 `;
 }
 module.exports = { build, OUT };

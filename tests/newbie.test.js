@@ -9,6 +9,18 @@ const fresh = (role = 'lulu', who = '@阿明', phone = {}, before = '') => { con
     goal: () => r("(tourGoal()||{id:'none'}).id"), shown: () => !r("$('tour').hidden"), kill: sort => r(`${yard}stir();{const o=${near};o.sort=SORT.${sort};strike(o,999)}step(1,false)`), text: () => r("$('tourText').textContent+'／'+$('tourHow').textContent") }; };
 const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'null' ? '' : JSON.parse(v); };
 
+/* ── 發亮的框：第一次用得到才框，用過就不再出現 ── */
+{ const phone = {}, { g, r } = fresh('lulu', '@阿明', phone), on = e => r(`coachMarks.get(${e})`) ?? null, lv = n => r(`W.levels[levelKey(me,'lulu')]={x:xpFor(${n}-1),a:0,b:0,c:0};mine().more=0;mine().pick=null;stir();step(2)`);
+  const slot = i => on(`SLOTS[${i}].b`); t('屋裡不框招式', [0, 1, 2].map(slot).join(), ',,'); r(yard + 'stir();step(2)'); t('第一次到荒地，框第一招', slot(0).includes('按 1') && slot(0).includes(r('SKILL.lulu[0][0]'))); t('沒學會的不框', slot(1) + '' + slot(2), 'nullnull');
+  r('safe=clock+99;stir();{const o=herd()[0];S.x=o.x+10;S.y=o.y}cast(0);step(2)'); t('放過就不框', slot(0), null); r('step(30*20)'); t('冷卻好了也不再框', slot(0), null); lv(3); t('學會第二招才框第二招', !!slot(1) + '' + slot(2), 'truenull'); lv(6); t('第三招也會框', slot(2) !== null); t('旁邊的字一次只有一句', [0, 1, 2].filter(i => slot(i)).length, 1);
+  t('有點數就框加點的按鈕', on("$('pointBtn')") !== null); r('teamList()'); r('step(2)'); t('先框能力', r("$('folk').dataset.coach"), 'point'); r('addPoint(0);step(2)'); t('再框強化技能', r("$('folk').dataset.coach"), 'train'); r('trainSkill(0);step(2)'); t('兩樣都做過就不框', on("$('pointBtn')") + r("$('folk').dataset.coach"), 'null');
+  const again = fresh('lulu', '@阿明', phone); again.r(yard + "W.levels[levelKey(me,'lulu')]={x:xpFor(5),a:1,b:0,c:0,e:1,f:0,g:0};stir();step(2)"); t('重新整理還記得', again.r('coachMarks.get(SLOTS[0].b)') ?? null, null); t('別的帳號從頭開始', (() => { const o = fresh('lulu', '@小美', phone); o.r(yard + 'stir();step(2)'); return !!o.r('coachMarks.get(SLOTS[0].b)'); })());
+  const old = fresh('mama', '@老手', {}, "W.levels['@老手_mama']={x:xpFor(19),a:3,b:0,c:0,e:2,f:0,g:0}"); old.r(yard + 'stir();step(2)'); t('老玩家不會被框', old.r("[...SLOTS.map(s=>s.b),$('pointBtn')].every(e=>(coachMarks.get(e)??null)===null)")); }
+/* 加點畫面開著的時候，史萊姆不會咬人 */
+{ const { r } = fresh(); r("W.levels[levelKey(me,'lulu')]={x:xpFor(4),a:0,b:0,c:0};S.x=336+WX;S.y=560+WY;step(2);hp=full();safe=0;show('team');for(let i=0;i<300;i++){stir();const o=slime(0);if(o){S.x=o.x;S.y=o.y}step(1,false)}"); t('點技能時站在史萊姆身上也不扣血', r('hp===full()')); r("$('team').close();for(let i=0;i<300;i++){stir();const o=slime(0);if(o){S.x=o.x;S.y=o.y}step(1,false)}"); t('關掉才會被咬', r('hp<full()||S.z')); }
+/* 禮物：還沒看過的才框 */
+{ const { r } = fresh(), on = () => r("coachMarks.get($('giftBtn'))") ?? null; t('沒有禮物不框', on(), null); r("$('giftBtn').hidden=false;$('giftBtn').className='go';coachTick()"); t('收到新的禮物會框', on(), '按這裡打開'); r("$('giftBtn').className='alt';coachTick()"); t('看過就不框', on(), null); }
+
 (async () => {
   /* ── 六個目標依序完成 ── */
   { const { g, r, key, goal, shown, kill, text } = fresh(), money = () => r('money');
@@ -86,7 +98,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
   /* ── 前三級受的傷 ── 越來越接近原本的，每升一級最多多一成，升到 4 級不會突然變難 */
   { const { r } = fresh(); for (const k of r('KEYS.join()').split(',')) { const cut = [1, 2, 3, 4, 5, 15].map(v => r(`S.r='${k}';W.levels[levelKey(me,'${k}')]={x:xpFor(${v - 1}),a:0,b:0,c:0};biteCut()/guardOf('${k}')`));
       t(k + ' 新手受傷比較少', cut[0] <= .75 && cut.every((v, i) => !i || v >= cut[i - 1])); t(k + ' 每級最多多一成', cut.slice(1, 5).every((v, i) => v - cut[i] < .101)); t(k + ' 4 級起照原本的算', cut[3] === 1 && cut[5] === 1);
-      r(`W.levels={};${yard}stir();hp=full();safe=0;aura={};Math.random=()=>.999;hurt({x:0,y:0,sort:SORT.blue})`.replace('aura={};', 'for(const i in aura)delete aura[i];')); t(k + ' 扣的血', Math.round(r('(full()-hp)*1e6')), Math.round(8 * .7 * r(`guardOf('${k}')`) * 1e6)); }
+      r(`W.levels={};${yard}stir();hp=full();safe=0;aura={};Math.random=()=>.999;hurt({x:0,y:0,sort:SORT.blue})`.replace('aura={};', 'for(const i in aura)delete aura[i];')); t(k + ' 扣的血', Math.round(r('(full()-hp)*1e6')), Math.round(9 * .7 * r(`guardOf('${k}')`) * 1e6)); }
     t('近戰比遠距耐打', r("Object.values(JOB).filter(j=>!j.far).every(j=>j.guard<Math.min(1,JOB.mage.guard))")); t('呱呱是海盜裡最怕痛的', r("guardOf('guagua')>guardOf('huajiang')")); }
 
   console.log(`新手 ${n - bad}/${n} 通過`); process.exitCode = bad ? 1 : 0;

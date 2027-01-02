@@ -10,11 +10,12 @@ const block=(x,y)=>{for(const[a,b]of[[-5,-6],[4,-6],[-5,0],[4,0]]){const i=Math.
 function update(dt){
  clock+=dt;const s=S;
  for(const k in P){if(k===me)continue;const p=P[k],dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d>.5){const v=Math.min(d,Math.max(p.v,20)*dt);p.x+=dx*v/d;p.y+=dy*v/d;p.walk+=dt*8}else p.walk=0}
- if(!playing)return;
+ if(!playing)return;bedTick();
  let mx=0,my=0;if(!C&&!S.z&&!open()&&!arrive){mx=(keys.has('r')?1:0)-(keys.has('l')?1:0)+joy.x;my=(keys.has('d')?1:0)-(keys.has('u')?1:0)+joy.y}
  const auto=wanderTick(dt);if(auto)[mx,my]=auto; /* 閒晃（social/wander.js）：角色自己走 */
  const m=Math.hypot(mx,my);
  if(boatTick(dt,mx,my))s.walk=0;
+ else if(m>.15&&getUp(mx,my))s.walk=0; /* 躺在床上，一動就起來（house/bed.js） */
  else if(m>.15){if(m>1){mx/=m;my/=m}const v=92*dt,nx=s.x+mx*v,stuck=block(s.x,s.y);let ny=s.y;
   /* 被轉角擋住時，自動往旁邊滑進開口；家具剛好放到身上時可以直接走出來 */
   const slide=axis=>{for(let o=1;o<=10;o++)for(const q of[o,-o])if(axis==='x'?!block(nx,s.y+q)&&!block(s.x,s.y+Math.sign(q)):!block(s.x+q,ny)&&!block(s.x+Math.sign(q),s.y)){const z=Math.sign(q)*Math.min(o,v);if(axis==='x'){if(!block(s.x,s.y+z))s.y+=z}else if(!block(s.x+z,s.y))s.x+=z;return}};
@@ -30,12 +31,13 @@ function update(dt){
   const v=truckNear(s.x,s.y);if(v&&v.d<best){best=v.d;near=v}
   const m=farmNear(s.x,s.y);if(m&&m.d<best){best=m.d;near=m}
   const b=boatNear();if(b&&b.d<best)near=b;
-  if(!near)near=petNear()}
- const a=$('act'),hitName=jobOf(roleOf(me)).hit,w=S.b?boatWord():armed()?hitName:near?near.word?near.word:nearWho()?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:onLand()?'蓋房子':s.x>=LODGE*T||onPier()||placeOf(me)==='farm'?'到處看看':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',S.b?boatReady():!!near||outdoors()||onLand());
+  if(!near)near=petNear();
+  if(bedMine())near={word:'起來',use:()=>getUp(),x:s.x,y:s.y-24}}
+ const a=$('act'),hitName=jobOf(roleOf(me)).hit,w=S.b?boatWord():armed()?hitName:near?near.word?near.word:nearWho()?'聊聊':near.note?'看字條':near.n:outdoors()?hitName:s.x>=LODGE*T||onPier()||placeOf(me)==='farm'?'到處看看':'靠近家具';if(a.textContent!==w)a.textContent=w;a.classList.toggle('on',S.b?boatReady():!!near||outdoors());
  /* 拖到畫面邊緣時，鏡頭跟著移動 */
  if(landPlan)landCamera(dt);
  else if(C&&drag){const{clientX:x,clientY:y}=drag.e,q=56,v=170*dt;const ex=x<q?-1:x>innerWidth-q?1:0,ey=y<q+60?-1:y>innerHeight-q?1:0;if(ex||ey){cam.x=clamp(cam.x+ex*v,0,MW*T);cam.y=clamp(cam.y+ey*v,0,MH*T);dragTo(drag.e)}}
  else{const o=S.b?BOATS[S.b.n]:s,tx=C?(C.x+C.f.w/2)*T:o.x,ty=C?(C.y+C.f.d/2)*T+20:o.y;cam.x+=(tx-cam.x)*Math.min(1,dt*(C?5:10));cam.y+=(ty-cam.y)*Math.min(1,dt*(C?5:10))}
  arriveCam(dt); /* 新帳號第一次進門先看湖（lake/arrive.js） */
- petTick(dt);landTick(dt);lines();fight(dt);magic(dt);pointTick();partyTick();npcTick(dt);farmTick(dt);tourTick(dt);skyTick();beat()}
+ petTick(dt);landTick(dt);lines();fight(dt);magic(dt);pointTick();partyTick();npcTick(dt);farmTick(dt);tourTick(dt);coachTick();skyTick();beat()}
 setInterval(()=>{if(playing)settle();roll()},3000);

@@ -113,10 +113,6 @@ function landItems(g,r,cx,cy){const list=[],[x0,y0,x1,y1]=landSeen(cx,cy);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=landPlan&&landPlan.want.get(landId(x,y)),t=c?c.t:landAt(x,y);if(!landTall(t))continue;
   const out=landPlan&&landPlan.drops.has(landId(x,y));list.push({y:(y+.5)*T+(LAND_OF[t]==='door'?.1:0),d(){g.globalAlpha=out?.3:c?.85:1;landStand(g,t,x,y,x*T-cx,y*T-cy,landLook,!c&&LAND_OF[t]==='door'&&landAjar(x,y));g.globalAlpha=1}})}
  return list}
-/* ───────── 一鍵小屋 ───────── [名稱, 寬, 深, 窗戶在哪些格（橫的位置, 是不是正面）] */
-const LAND_HOUSES=[['小木屋',5,5,[[1,1],[3,1]]],['兩人房',7,6,[[1,1],[5,1],[2,0],[4,0]]],['大房子',9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];
-/* 外框、門和地板，回傳 [橫, 直, 代號] */
-function landHouse(i,look,ground){const[,w,h,wins]=LAND_HOUSES[i],a=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)a.push([x,y,x&&y&&x<w-1&&y<h-1?ground:y===h-1&&x===w>>1?20+look:wins.some(([c,front])=>c===x&&y===(front?h-1:0))?30+look:10+look]);return a}
 /* 選單裡的縮圖 */
 const landShots={};
 function landShot(cells,w,h){return landShots[cells.join()]??=(()=>{const[e,g]=mk(w*T+4,h*T+14),r=rect(g),see=(x,y)=>(cells.find(c=>c[0]===x-1&&c[1]===y-LAND)||[0,0,-1])[2];
@@ -131,10 +127,9 @@ function landShelf(e,redo){const group=(...c)=>el('div',{className:'goods'},...c
  const row=(k,n=3)=>Array.from({length:n},(_,i)=>[i,0,landTile(k)]);
  const styles=(title,names,box,now,shot)=>[el('h3',{textContent:title}),el('div',{className:'goods small'},...names.map((n,i)=>tile(shot(i),n,null,()=>{landPick[box]=i;landKeep();redo()},i===now)))];
  const looks=[...styles('牆的樣式，門和窗戶會跟著換',LAND_LOOKS.map(c=>c[0]),'look',landPick.look,i=>landShot([[0,0,10+i],[1,0,30+i],[2,0,10+i]],3,1)),...styles('地板的樣式',LAND_FLOORS,'floor',landPick.floor,i=>landShot([0,1,2].flatMap(x=>[[x,0,i],[x,1,i]]),3,2))];
- const houses=[el('h3',{textContent:'一鍵小屋'}),group(...LAND_HOUSES.map(([n,w,h],i)=>{const a=landHouse(i,landPick.look,landPick.floor);return tile(landShot(a,w,h),`${n} ${w}×${h}`,a.reduce((s,c)=>s+landPrice(c[2]),0),()=>go('house',i))}))];
- if(landPlan)return e.append(...looks,...houses,...bagShelf(go)); /* 蓋到一半只要換樣式，或再放一間 */
- e.append(el('p',{textContent:`二區在田的南邊，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。家具按上面的分頁就能買。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...packMenu(go),...bagShelf(go),...houses,
+ if(landPlan)return e.append(...looks,...bagShelf(go)); /* 蓋到一半只要換樣式，或拿背包裡的房子 */
+ e.append(el('p',{textContent:`二區在田的南邊，湖景的那塊要坐船到伊達邵。人不用過去也能蓋，進去之後可以切換看哪一塊。家具按上面的分頁就能買。你蓋了 ${landMine()}／${LAND_MOST} 格。`}),...packMenu(go),...bagShelf(go),
   el('h3',{textContent:'自己畫，每格的價錢'}),group(...Object.keys(LAND_KINDS).map(k=>tile(landShot(row(k,k==='door'?1:3),k==='door'?1:3,1),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),...looks,
   el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'一格一格拆，拿回一半的錢',onclick:()=>go('drop')}))}
-/* 右上角的「蓋房子」、按 B，或站在空地上按按鈕。上面的分頁可以直接買家具（shop.js 的 LAND_TABS） */
+/* 右上角的「蓋房子」、按 B，或站在空地上時右下角的圓按鈕（paint.js）。上面的分頁可以直接買家具（shop.js 的 LAND_TABS） */
 function landShop(){if(C||landPlan||open())return;if(!shopLand)counterTab=tab;shopLand=true;tab='land';showShop();$('shelf').scrollTop=0}
