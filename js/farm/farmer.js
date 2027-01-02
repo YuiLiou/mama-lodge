@@ -53,8 +53,14 @@ function rankOver(g,cx,cy){for(const q of rankShines){const p=P[q.k];if(!p)conti
    const word=(m,size,Y,c)=>{g.font=`900 ${size}px system-ui,sans-serif`;g.lineWidth=5;g.strokeStyle=INK;g.strokeText(m,0,Y);g.fillStyle=c;g.fillText(m,0,Y)};word(q.text,21,0,'#ffe27a');word(q.title,12,16,'#fff')}
   g.restore()}}
 
+/* ── 畫面上方的農夫經驗 ── 和戰鬥經驗（fight/levels.js 的 xpBar）一起出現，登記後才有（專案主人要求的）。數字和農夫證一樣是累積點數 */
+const rankStep=x=>{const n=rankFor(x),from=RANKS[n-1][1],to=RANKS[n]?RANKS[n][1]:0;return{to,v:to?(x-from)/(to-from)*100:100}};
+let farmerBarSeen='';
+function farmerBar(){const e=$('farmBar'),n=farmerLv(me),off=!n||$('xpBar').hidden;if(e.hidden!==off)e.hidden=off;if(off)return;const{x}=farmOf(me),{to,v}=rankStep(x),text=`${farmerTitle(me)}　${to?`${x}／${to}`:`${x} 點`}`;if(text===farmerBarSeen)return;
+ farmerBarSeen=text;e.firstElementChild.style.width=v+'%';e.lastElementChild.textContent=text;e.setAttribute('aria-label',`農夫經驗：${text}`)}
+
 /* ── 農夫證 ── 自己的 */
-function farmerPage(){const f=farmOf(me),n=farmerLv(me);if(!n)return;farmRedo=farmerPage;const to=RANKS[n]?RANKS[n][1]:0,from=RANKS[n-1][1],d=new Date((tallyOf(me,'regd')+REG_DAY0)*864e5),line=(a,b)=>el('p',{},el('small',{textContent:a}),el('b',{textContent:b})),bar=el('i');bar.style.width=`${to?clamp((f.x-from)/(to-from),0,1)*100:100}%`;
+function farmerPage(){const f=farmOf(me),n=farmerLv(me);if(!n)return;farmRedo=farmerPage;const d=new Date((tallyOf(me,'regd')+REG_DAY0)*864e5),line=(a,b)=>el('p',{},el('small',{textContent:a}),el('b',{textContent:b})),bar=el('i');bar.style.width=`${rankStep(f.x).v}%`;
  coopCard=el('div',{className:'farmCard'},el('div',{className:'farmerId'},rolePic(roleOf(me)),el('div',{},el('b',{textContent:nick(me)}),el('span',{textContent:`${farmerTitle(me)}（${n}／${RANKS.length}）`}),el('div',{className:'farmerBar'},bar),el('small',{textContent:`累積 ${f.x} 點，${rankNext(f.x)}`}))),
   el('div',{className:'farmerFacts'},line('登記',`${d.getUTCFullYear()}/${d.getUTCMonth()+1}/${d.getUTCDate()}`),line('播種',`${tallyOf(me,'sow')} 次`),line('幫鄰居澆水',`${tallyOf(me,'aid')} 次`)),farmStock());
  itemPage({n:'農夫證',c:null},`魚池鄉農會登記。還有 ${decoSpare()} 點可以換裝飾，換了也不會降級。`,[coopCard],[]);itemNow=null}

@@ -112,7 +112,7 @@ function clearNear(px,py){if(farmOf(me).q!==5)return null;const x=px/T,y=py/T,i=
 /* ───────── 每一格 ───────── */
 let farmSince=0,farmLook=0,farmMoved=false;
 function farmTick(dt){if(farmJob){const j=farmJob;if(Math.hypot(S.x-j.x,S.y-j.y)>6||S.z||S.b||C||landPlan||open()||(j.rest-=dt)<=0){farmJob=null;toast(`停下來了，要連續${touch?'點畫面':'按空白鍵'}才會完成`)}}
- rankShineTick();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
+ rankShineTick();farmerBar();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
  if(rankFor(farmOf(me).x)>farmerLv(me)&&farmerLv(me))return void rankCheck();if(farmerLv(me)&&farmNote().rankSaid===undefined)farmJot({rankSaid:farmerLv(me)});
  /* 太久沒來，田讓給別人了：換一塊空的。作物和進度都在 */
  if(farmOf(me).q>0&&fieldOf(me)<0&&!farmMoved){farmMoved=true;if(fieldFull())return toast('你太久沒來，田先讓給別人了。現在都滿了，有空田會再幫你安排');return void fieldClaim().then(n=>{farmMoved=n<0;if(n>=0)toast('你太久沒來，田讓給別人了。幫你換到新的一塊，作物和進度都還在')})}
