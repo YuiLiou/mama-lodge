@@ -12,10 +12,11 @@ function fieldPage(n,note=''){const k=n<0?'demo':fieldWho(n),own=k===me,acts=[],
  if(k==='demo'||!k){coopCard=el('div',{className:'farmCard'});itemPage({n:k?'農會示範田':'空的田',c:null},k?'農會的人種給大家看的，也可以幫忙澆水。':farmStep()<1?'還沒有人種。到農會報到，就能領一塊田。':'還沒有人種，等新的鄰居來。',[coopCard],[]);itemNow=null;return}
  const f=farmOf(k),all=guestsOf(k),rows=Array.from({length:rowsOpen(k)},(_,i)=>{const row=rowOf(k,i);return row?`${CROPS[row.c].n}${rowLeft(k,i,row)>0?`還要 ${leftText(rowLeft(k,i,row))}`:'可以收了'}`:'空著'}).join('、')||'還在整理';
  if(!own)acts.push(itemBtn(all.some(o=>o.k===me)?'換一則留言':'留言',shut(()=>guestAsk(k)),'go'));
+ if(own&&farmerLv(me))acts.push(itemBtn('看農夫證',farmerPage));
  if(own&&Object.keys(DECOS).some(c=>decoOf(me,c)))acts.push(itemBtn('擺裝飾',()=>decoPage()));
  if(own&&f.q>=8){acts.push(itemBtn('稻草人說的話',shut(scareAsk)));HATS.forEach(([h,need],i)=>{if(f.x>=need&&i!==f.h)acts.push(itemBtn(`稻草人戴${h}`,()=>scareHat(i)))})}
  coopCard=el('div',{className:'farmCard'},...(own?[farmStock(),el('small',{textContent:`累積 ${f.x} 點，還有 ${decoSpare()} 點可以換裝飾。${hatNext(f.x)}`})]:f.s&&f.q>=8?[el('p',{textContent:`稻草人說：「${f.s}」`})]:[]),el('ul',{className:'guests'},...all.slice(0,20).map(o=>guestLine(o,own))),...(all.length?[]:[el('small',{textContent:own?'還沒有人留言。去別人的田留一句，對方會看到你。':'還沒有人留言，當第一個吧。'})]));
- itemPage({n:own?'我的田':`${nick(k)}的田`,c:null},note||rows,[coopCard],acts);itemNow=null}
+ itemPage({n:(own?'我的田':`${nick(k)}的田`)+farmerSignText(k),c:null},note||rows,[coopCard],acts);itemNow=null}
 function guestAsk(k){const was=guestsOf(k).find(o=>o.k===me);nameAsk({title:`留言給${nick(k)}`,text:`最多 ${WORD_LONG} 個字，不寫字只蓋章也可以。選一個章就會送出。`,label:'留言',long:WORD_LONG,value:was?was.t:'',hold:'路過來看看你的田',acts:STAMPS.map((s,i)=>[`蓋「${s}」`,v=>guestWrite(k,v,i),i?'alt':'go'])})}
 async function guestWrite(k,t,s){if(k===me||!isAccount(k))return false;const ok=await farmSave({[`guest/${k}/${me}`]:{...(t?{t}:{}),s,at:NOW}});if(ok)toast(`留在${nick(k)}的田邊了`);return ok}
 async function guestDrop(k){const ok=await farmSave({[`guest/${me}/${k}`]:null});if(ok)fieldPage(fieldOf(me));return ok}

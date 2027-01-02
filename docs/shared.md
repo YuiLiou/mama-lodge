@@ -110,6 +110,7 @@ grep -n "partyNow" docs/shared.md
 | `farmWork(字,幾下,做完)`、`farmTap()` | farm/field.js | 要連續按才完成的事、按一下。手機點畫面哪裡都算，走開或停太久就停 |
 | `CROPS`、`needText(need)` | farm/crops.js | 作物和料理材料的寫法 |
 | `choreNow()`、`choreStep(哪一種)`、`choreFor(攤子)` | farm/chores.js | 手上的農會小工作、做好一份、這一攤是不是在等東西 |
+| `farmerLv(k)`、`farmerTitle(k)`、`rankShine(人,大字,第幾級,播完做什麼)`、`rankBusy(k)` | farm/farmer.js | 農夫等級（0 是還沒登記）、稱號、升級的白光、是不是正在放 |
 | `DECOS`、`decoOf(k,鍵)`、`decoSpare()` | farm/decor.js | 田邊的裝飾、某個人有沒有和擺在哪、自己還能用幾點 |
 | `questDone(i)`、`farmGoal()` | farm/quests.js | 慶祝任務完成、現在該做的農會任務（給新手引導） |
 | `foodPay(q,map)` | farm/coop.js | 付一份食物：錢和材料在同一次寫入。買、送、帶回家都用它 |
