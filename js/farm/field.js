@@ -73,22 +73,29 @@ async function wet(k,i){const row=rowOf(k,i);if(!canWet(k,i,row))return false;co
 /* 灑水、翻土的小點點 */
 function farmPuff(k,i,c){if(REDUCED)return;const n=k==='demo'?DEMO:FIELDS[fieldOf(k)];if(!n)return;for(let a=0;a<24;a++)fx.push({c:a%3?c:'#eef6ff',x:(n.x+i*2+.2+(a*.17)%1.6)*T,y:(n.y+.6+a%5)*T,vx:(a%5-2)*9,vy:-26-a%4*7,g:95,life:.5+a%4*.1})}
 
-/* ───────── 要連續按的事 ───────── 拔草、收成和開墾：電腦連按空白鍵，手機連點畫面哪裡都可以（core/input.js 的 pointerdown），按滿才完成。
-   走開或 JOB_REST 秒沒有按就停 */
-const JOB_TAPS=12,JOB_REST=3,JOB_HUSH=.6; /* 按滿之後還在連按的那幾下不算，停手 JOB_HUSH 秒才能做下一件，不然拔完草會直接種下去 */
+/* ───────── 要花一點時間的事 ───────── 兩種，一次都只做一份（一顆石頭、一把草），走開就停：
+   ・自動（farmAuto）：除草、拔草、搬石頭、挖水路、搬米袋。按一下，進度條自己跑完
+   ・連續按（farmWork）：收成。電腦連按空白鍵，手機連點畫面哪裡都可以（core/input.js 的 pointerdown），按滿才完成，JOB_REST 秒沒有按也會停 */
+const JOB_TAPS=12,JOB_REST=3,JOB_HUSH=.6,JOB_SEC=3,PART_SEC=1.5; /* 整塊田、一小份各要幾秒 */
+/* 按滿之後還在連按的那幾下不算，停手 JOB_HUSH 秒才能做下一件，不然拔完草會直接種下去 */
 let jobHush=-9;
 let farmJob=null,jobLast=null; /* jobLast 是剛按滿、還在存的那件，畫面才不會閃一下又長回來 */
 function farmWork(text,taps,done,field=''){if(farmJob)return farmTap();if(farmBusy)return;farmJob=jobLast={text,taps,n:0,rest:JOB_REST,done,field,x:S.x,y:S.y};farmTap()}
-function farmTap(){const j=farmJob;if(!j||open())return false;j.n++;j.rest=JOB_REST;if(!REDUCED)for(let i=0;i<6;i++)fx.push({c:i%2?'#8a6a48':'#6fae5a',x:S.x+(i-2.5)*4,y:S.y,vx:(i-2.5)*14,vy:-46-i%3*12,g:150,life:.5});if(j.n>=j.taps){farmJob=null;jobHush=clock+JOB_HUSH;j.done()}return true}
+/* steps 是畫面上分幾下動（草少一把、石頭鬆一點），sec 是總共幾秒 */
+function farmAuto(text,sec,done,field,steps=PART_TAPS){if(farmJob||farmBusy)return;farmJob=jobLast={text,taps:steps,n:0,sec,run:0,done,field,x:S.x,y:S.y};farmDust()}
+function farmTap(){const j=farmJob;if(!j||j.sec||open())return false;j.n++;j.rest=JOB_REST;farmDust();if(j.n>=j.taps)farmEnd(j);return true}
+function farmDust(){if(!REDUCED)for(let i=0;i<6;i++)fx.push({c:i%2?'#8a6a48':'#6fae5a',x:S.x+(i-2.5)*4,y:S.y,vx:(i-2.5)*14,vy:-46-i%3*12,g:150,life:.5})}
+function farmEnd(j){farmJob=null;jobHush=clock+JOB_HUSH;j.done()}
+function farmRun(j,dt){j.run+=dt;const n=Math.min(j.taps,Math.floor(j.run/j.sec*j.taps));if(n>j.n){j.n=n;farmDust()}if(j.run>=j.sec)farmEnd(j)}
 /* ───────── 走到田邊 ───────── 由 core/update.js 找最近的東西時問。px、py 是腳下的位置（點） */
 function fieldSpot(px,py){const x=px/T,y=py/T,hit=q=>x>=q.x&&x<q.x+6&&y>=q.y&&y<q.y+5.3,n=hit(DEMO)?-1:FIELDS.findIndex(hit);if(n<0&&!hit(DEMO))return null;const q=n<0?DEMO:FIELDS[n];return{k:n<0?'demo':fieldWho(n),n,at:q,row:Math.floor((x-q.x)/2)}}
 /* 站在木牌旁邊（上面、下面）是哪一塊田，-2 是沒有 */
 function signSpot(px,py){const x=px/T,y=py/T,hit=q=>x>q.x-1.1&&x<q.x+(y<q.y+5?0:.6)&&y>q.y+2.8&&y<q.y+6.1;return hit(DEMO)?-1:FIELDS.findIndex(hit)<0?-2:FIELDS.findIndex(hit)}
-function farmNear(px,py){if(farmJob)return{farm:1,word:touch?'連續點！':'連續按！',use:farmTap,x:S.x,y:S.y-20,d:-99};if(clock<jobHush)return{farm:1,word:'好了！',use(){jobHush=clock+JOB_HUSH},x:S.x,y:S.y-20,d:-99};const c=choreNear(px,py)||clearNear(px,py)||coopNear(px,py);if(c)return c;
+function farmNear(px,py){if(farmJob)return{farm:1,word:farmJob.sec?farmJob.text+'中':touch?'連續點！':'連續按！',use:farmTap,x:S.x,y:S.y-20,d:-99};if(clock<jobHush)return{farm:1,word:'好了！',use(){if(!jobLast.sec)jobHush=clock+JOB_HUSH},x:S.x,y:S.y-20,d:-99};const c=choreNear(px,py)||clearNear(px,py)||coopNear(px,py);if(c)return c;
  const look=(n,d)=>{const q=n<0?DEMO:FIELDS[n];return{farm:1,word:'看看田',use:()=>fieldPage(n),x:(q.x-.5)*T,y:(q.y+4)*T-4,d}},w=signSpot(px,py);if(w>-2)return look(w,-9);
  const f=fieldSpot(px,py);if(!f)return null;const{k,at,n,row:i}=f,own=k===me,on=(word,use,d=-9)=>({farm:1,word,use,x:(at.x+1+i*2)*T,y:at.y*T-2,d,plot:{at,i}}); /* 有事可做時先做田裡的事，旁邊站著人也一樣；只是看看的時候讓給人 */
  if(!k)return look(n,9);const row=rowOf(k,i);
- if(own&&!rowsOpen(me))return on('拔草',()=>farmWork('拔草',JOB_TAPS,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)},'weed'));
+ if(own&&!rowsOpen(me))return on('拔草',()=>farmAuto('拔草',JOB_SEC,async()=>{if(await farmSave({[mine4('q')]:2}))questDone(1)},'weed',JOB_TAPS));
  if(!row)return own?on('播種',()=>sowPage(i)):look(n,9);const left=rowLeft(k,i,row);
  if(left<=0)return own?on('收成',()=>farmOf(me).b[CROPS[row.c].gives]>=CROP_MOST?reap(i):farmWork('收成',JOB_TAPS,()=>reap(i),'r'+i)):look(n,9);
  if(canWet(k,i,row))return on(own?'澆水':'幫忙澆水',()=>wet(k,i));
@@ -98,7 +105,7 @@ function farmNear(px,py){if(farmJob)return{farm:1,word:touch?'連續點！':'連
 const CLEARS=[{x:2,y:38,word:'除草'},{x:12,y:39,word:'搬石頭'},{x:34,y:39,word:'挖水路'}];
 const clearDone=i=>{const q=farmOf(me).q;return q>5||q===5&&!!obj(farmNote().clear)[i]},clearLeft=()=>CLEARS.map((_,i)=>i).filter(i=>!clearDone(i));
 async function clearEnd(i){const clear={...obj(farmNote().clear),[i]:1};if(Object.keys(clear).length>=CLEARS.length&&!await farmSave({[mine4('q')]:6}))return;farmJot({clear});if(farmOf(me).q>=6)questDone(5);else toast(`做好了，還有 ${clearLeft().length} 處`)}
-/* 石頭一顆一顆搬、水路一段一段挖：走到哪一個旁邊就做哪一個，連續按 PART_TAPS 下做完。做過的記在這支裝置（farmNote 的 rocks、ditch）。
+/* 石頭一顆一顆搬、水路一段一段挖：走到哪一個旁邊就做哪一個，按一下花 PART_SEC 秒做完。做過的記在這支裝置（farmNote 的 rocks、ditch）。
    at 是離那一處左上角幾格 */
 const PART_TAPS=5,PARTS={1:{note:'rocks',at:[[.8,1.1],[3,1.3],[5.2,1],[1.6,3],[3.8,3.3],[5.5,2.9]],said:n=>`搬走一顆，還有 ${n} 顆`,left:n=>`${n} 顆`},
  2:{note:'ditch',at:[0,1,2,3,4].map(i=>[.8+i*1.1,2.2]),said:n=>`挖通一段，還有 ${n} 段`,left:n=>`${n} 段`}};
@@ -106,12 +113,12 @@ const partDone=(i,a)=>clearDone(i)||!!obj(farmNote()[PARTS[i].note])[a],partsLef
 const partNext=(i,px,py)=>partsLeft(i).map(a=>{const q=partSpot(i,a);return{a,...q,d:Math.hypot(q.x-px,q.y-py)}}).sort((p,q)=>p.d-q.d)[0];
 async function partOff(i,a){const p=PARTS[i];farmJot({[p.note]:{...obj(farmNote()[p.note]),[a]:1}});const n=partsLeft(i).length;if(n)toast(p.said(n));else await clearEnd(i)}
 function clearNear(px,py){if(farmOf(me).q!==5)return null;const x=px/T,y=py/T,i=CLEARS.findIndex(c=>x>c.x-.4&&x<c.x+6.4&&y>c.y-.4&&y<c.y+4.6);if(i<0||clearDone(i))return null;const word=CLEARS[i].word;
- if(PARTS[i]){const o=partNext(i,px,py);if(!o)return{farm:1,word,use:()=>clearEnd(i),x:px,y:py-20,d:-9};if(o.d>1.8*T)return null;return{farm:1,word,use:()=>farmWork(word,PART_TAPS,()=>partOff(i,o.a),`part${i}_${o.a}`),x:o.x,y:o.y-14,d:-9}}
- return{farm:1,word,use:()=>farmWork(word,JOB_TAPS,()=>clearEnd(i),'clear'+i),x:(CLEARS[i].x+3)*T,y:(CLEARS[i].y+1)*T,d:-9}}
+ if(PARTS[i]){const o=partNext(i,px,py);if(!o)return{farm:1,word,use:()=>clearEnd(i),x:px,y:py-20,d:-9};if(o.d>1.8*T)return null;return{farm:1,word,use:()=>farmAuto(word,PART_SEC,()=>partOff(i,o.a),`part${i}_${o.a}`),x:o.x,y:o.y-14,d:-9}}
+ return{farm:1,word,use:()=>farmAuto(word,JOB_SEC,()=>clearEnd(i),'clear'+i,JOB_TAPS),x:(CLEARS[i].x+3)*T,y:(CLEARS[i].y+1)*T,d:-9}}
 
 /* ───────── 每一格 ───────── */
 let farmSince=0,farmLook=0,farmMoved=false;
-function farmTick(dt){if(farmJob){const j=farmJob;if(Math.hypot(S.x-j.x,S.y-j.y)>6||S.z||S.b||C||landPlan||open()||(j.rest-=dt)<=0){farmJob=null;toast(`停下來了，要連續${touch?'點畫面':'按空白鍵'}才會完成`)}}
+function farmTick(dt){if(farmJob){const j=farmJob;if(Math.hypot(S.x-j.x,S.y-j.y)>6||S.z||S.b||C||landPlan||open()||!j.sec&&(j.rest-=dt)<=0){farmJob=null;toast(j.sec?'走開就停下來了，回去再按一下':`停下來了，要連續${touch?'點畫面':'按空白鍵'}才會完成`)}else if(j.sec)farmRun(j,dt)}
  rankShineTick();farmerBar();choreBirds();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
  if(rankFor(farmOf(me).x)>farmerLv(me)&&farmerLv(me))return void rankCheck();if(farmerLv(me)&&farmNote().rankSaid===undefined)farmJot({rankSaid:farmerLv(me)});
  if(rankGift())return;
@@ -149,8 +156,8 @@ function farmItems(g,r,cx,cy,t){const list=[],put=(img,x,y,base)=>{const X=Math.
     if(row&&a*7%10<done('r'+i)*10)continue;if(row)put(cropPic(row.c,s),x+(REDUCED||s<2?0:Math.round(Math.sin(t*1.7+a+i*2)*.6)),y-23,y-5);else if(i>=open&&(j*6+c)*7%30>=done('weed')*30)put(weedArt,x,y-15,y-5)}
    if(row&&s===3&&k===me&&!REDUCED){const u=(t*.8+i*.5)%1,a=(t*.8+i*.5|0)*3%10;list.push({y:(q.y+5)*T,d(){g.globalAlpha=1-u;const X=(q.x+i*2+a%2)*T+8-cx|0,Y=(q.y+1+(a>>1))*T-20-u*8-cy|0;r(X,Y-2,1,5,'#fff6d0');r(X-2,Y,5,1,'#fff6d0');g.globalAlpha=1}})}}}
  return list}
-/* 連續按的時候，頭上的進度 */
-function farmOver(g,r,cx,cy){decoGlow(g,cx,cy);choreOver(g,cx,cy);rankOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
+/* 做到一半的時候，頭上的進度 */
+function farmOver(g,r,cx,cy){decoGlow(g,cx,cy);choreOver(g,cx,cy);rankOver(g,cx,cy);if(!farmJob)return;const x=Math.round(S.x-cx),y=Math.round(S.y-cy)-46,f=farmJob.sec?Math.min(1,farmJob.run/farmJob.sec):farmJob.n/farmJob.taps;r(x-19,y,38,7,INK);r(x-18,y+1,36,5,'#4a4456');r(x-18,y+1,Math.round(36*f),5,'#8fd06a')}
 /* 農會和每塊田的名字，和門牌一起顯示（house/plate.js 的 plateTags） */
 function farmPlates(){if(cam.x>46*T||cam.y<22*T||cam.y>82*T)return[];const a=[{id:'coop',x:COOP.x+2.4,y:COOP.y-1.4,s:'魚池鄉農會'},{id:'demo',x:DEMO.x+2.5,y:DEMO.y-.1,s:'農會示範田'}];
  FIELDS.forEach((q,n)=>{const k=fieldWho(n);if(!k)return;const o=farmOf(k);a.push({id:'field'+n,x:q.x+2.5,y:q.y-.1,s:(k===me?'我的田':`${nick(k)}的田`)+farmerSignText(k)});if(o.q>=8&&o.s)a.push({id:'scare'+n,x:q.x+5.8,y:q.y-1.5,s:o.s})});return a}

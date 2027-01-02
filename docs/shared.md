@@ -112,7 +112,7 @@ grep -n "partyNow" docs/shared.md
 | `fieldOf(k)`、`fieldWho(n)` | farm/field.js | 某個人是第幾塊田（-1 是沒有）、第幾塊田是誰的 |
 | `rowOf(k,i)`、`rowLeft(k,i)`、`rowStage(k,i)`、`rowWet(k,i)` | farm/field.js | 某一壟種了什麼、還要幾毫秒、長到第幾階段（3 是熟了）、誰澆過水。`k` 可以是 `'demo'` |
 | `farmSave(map)` | farm/field.js | 一次寫好幾個地方，成功才改畫面。一次只做一件 |
-| `farmWork(字,幾下,做完)`、`farmTap()` | farm/field.js | 要連續按才完成的事、按一下。手機點畫面哪裡都算，走開或停太久就停 |
+| `farmAuto(字,幾秒,做完)`、`farmWork(字,幾下,做完)`、`farmTap()` | farm/field.js | 按一下就自己跑進度條的事、要連續按才完成的事（只剩收成）、連續按的一下。走開就停 |
 | `CROPS`、`needText(need)` | farm/crops.js | 作物和料理材料的寫法 |
 | `choreNow()`、`choreStep(哪一種)`、`choreFor(攤子)` | farm/chores.js | 手上的農會小工作、做好一份、這一攤是不是在等東西 |
 | `farmerLv(k)`、`farmerTitle(k)`、`rankShine(人,大字,第幾級,播完做什麼)`、`rankBusy(k)` | farm/farmer.js | 農夫等級（0 是還沒登記）、稱號、升級的白光、是不是正在放 |

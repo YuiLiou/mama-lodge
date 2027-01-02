@@ -5,7 +5,7 @@
 const rowSpot=i=>{const q=FIELDS[fieldOf(me)];return q?{x:(q.x+1+i*2)*T,y:(q.y+2.5)*T}:coopDoor()};
 const act4=word=>near&&near.word===word?`按${touch?`「${word}」`:'空白鍵'}`:'';
 const riceRow=()=>Math.max(0,[0,1,2].findIndex(i=>rowOf(me,i))); /* 第一批米種在哪一壟 */
-const tapHow=()=>touch?'連續點畫面，不要停':'連續按空白鍵，不要停';
+const tapHow=()=>farmJob&&farmJob.sec?'站著別走開，進度條跑完就好':touch?'連續點畫面，不要停':'連續按空白鍵，不要停';
 /* 第 7 個任務還缺哪幾種；田裡的那一種還要幾毫秒，-1 是沒有種 */
 const cropLack=()=>['greens','yam'].filter(c=>farmOf(me).b[c]<4),cropWait=c=>{const a=[0,1,2].filter(i=>rowOf(me,i)&&CROPS[rowOf(me,i).c].gives===c).map(i=>rowLeft(me,i));return a.length?Math.min(...a):-1};
 const QUESTS=[
