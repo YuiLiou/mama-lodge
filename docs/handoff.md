@@ -307,5 +307,6 @@ node -e "const g=require('./tests/game')();g.run('join(\"lulu\",\"@阿明\");S.y
 - **2027-01-02 第三次上線**：蓋牆、門、窗戶、圍籬、小路也先選樣式再蓋（[map.md](map.md)）。沒有改 Firebase 規則。
 - **2027-01-02 第四次上線**：地板獨立成一層，圍籬、牆、門、窗戶、小路、樹下都能鋪；小擺飾可以放在民宿原有的桌子上（[map.md](map.md)）。**有改 Firebase 規則**（記號 `rules13`），專案主人回報已貼上，雲端環境連不到資料庫，還沒有用 `npm run cloud` 確認。步驟看 [firebase.md](firebase.md) 的「更新成圍籬底下可以鋪地板」。
 - **2027-01-02 第五次上線**：紀念品、食物、收到的禮物可以直接放到自己的家（[stalls.md](stalls.md)）；紀念品、雕像、植物、小擺飾不用地板也能放空地（[map.md](map.md)）。沒有改 Firebase 規則。
+- **2027-01-02 第六次上線**：右下角的背包可以放食物（[stalls.md](stalls.md)）；遊覽車三台並排、小惡魔換位置而且人多才常出現、25／35／45 級要有農夫資格（[levels.md](levels.md)）；寵物太餓會叫也不幫忙打、便宜的乾飼料、買寵物用品先確認（[pets.md](pets.md)）。**有改 Firebase 規則**（記號 `rules14`），專案主人回報已貼上，雲端環境連不到資料庫，還沒有用 `npm run cloud` 確認。步驟看 [firebase.md](firebase.md) 的「更新成食物可以放進背包」。
 - **還沒決定**：跨年倒數和煙火（草案在 roadmap）。
 - **還沒測過**：真的手機（iPhone、Android）、很多人同時在線、Firebase 後台的實際用量。
