@@ -148,4 +148,4 @@ function landShelf(e){const go=(tool,house)=>{for(const d of['shop','landPick'])
   el('h3',{textContent:'自己蓋，每格的價錢'}),el('p',{className:'hint',textContent:'點一種，選好樣式就可以開始蓋。'}),el('div',{className:'goods'},...Object.keys(LAND_KINDS).map(k=>tile(landSample(k),LAND_KINDS[k].n,LAND_KINDS[k].p,()=>go(k)))),
   el('h3',{textContent:'拆除'}),el('button',{type:'button',className:'alt',style:'width:100%',textContent:'一格一格拆，拿回一半的錢',onclick:()=>go('drop')}))}
 /* 右上角的「蓋房子」、按 B，或站在空地上時右下角的圓按鈕（paint.js）。上面的分頁可以直接買家具（shop.js 的 LAND_TABS） */
-function landShop(){if(C||landPlan||open())return;if(!shopLand)counterTab=tab;shopLand=true;tab='land';showShop();$('shelf').scrollTop=0}
+function landShop(){if(C||landPlan||open())return;if(!shopLand&&!shopMall)counterTab=tab;shopMall=false;shopLand=true;tab='land';showShop();$('shelf').scrollTop=0}

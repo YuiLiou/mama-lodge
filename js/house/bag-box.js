@@ -3,6 +3,7 @@
    專案主人：「右下角新增 快捷鍵 背包 像蓋房子一樣的快捷鍵格式」「食物要能放到背包中」。按 I 或右下角的圓鈕打開，裡面有：
    ・食物：自己放進去的，寫在雲端的 world/gifts/<自己>/p0～p19 = {t 哪一樣, k 自己, at}，和禮物同一個地方，所以換手機也在；
      好友送的禮物（g0～g19，見 lake/snacks.js）也列在一起，兩邊各有 20 個位置，背包滿了不會害朋友送不進來
+   ・寵物的零食和飼料各有幾份（專案主人：「背包要能查看 目前身上有幾份飼料」），存在 pets 裡，這裡只是看得到，不算在 20 份裡面
    ・收起來的房子：pack.js 的 bagShelf
    放進去的方法：買的時候選「放進背包」，或走到帶回來的食物旁邊選「放進背包」。拿出來：吃掉，或擺到民宿、自己的家。
    和禮物一樣，有史萊姆的荒地裡不能吃，所以那裡不顯示按鈕（那個位置是招式），按 I 還是打得開 */
@@ -29,10 +30,14 @@ ITEM.push({order:16,label:f=>myDish(f)?'放進背包':'',run:f=>dishBag(f)});
 MENUS.push('bagBox');
 function openBag(){if(!playing||C||landPlan||S.z||open())return;$('bagNote').textContent='';bagPage();show('bagBox');const b=bagKeys()[0]||$('bagShut');b.focus()}
 const bagKeys=()=>[...$('bagFood').querySelectorAll('button'),...$('bagHouse').querySelectorAll('button')];
+/* 寵物零食：四種都列，沒有的寫 0 份。沒養寵物又一份都沒有就不顯示 */
+function bagTreats(){const o=petsOf(me),all=Object.keys(TREATS);if(!Object.keys(o.p).length&&!all.some(k=>o.s[k]))return[];
+ return[el('h3',{textContent:'寵物零食和飼料'}),el('p',{className:'hint',textContent:'走到寵物旁邊按圓鈕就能餵，「商城」買得到。'}),el('div',{className:'goods'},...all.map(k=>{const pic=treatPic(k);pic.className='px';return el('div',{className:'bagTreat'+(o.s[k]?'':' none')},pic,el('span',{textContent:TREATS[k].n}),el('b',{textContent:`${o.s[k]} 份`}))}))]}
 /* 雲端有變時 giftsIn、bagSync 會再叫一次，焦點留在差不多的位置 */
 function bagPage(){const i=bagKeys().indexOf(document.activeElement),mine=mealsOf(),got=giftsTo(me);
  $('bagText').textContent=mine.length+got.length?`食物 ${mine.length}／${MEAL_MOST} 份${got.length?`，好友送的 ${got.length} 份`:''}。吃掉會把血補滿、也會飽。`:'還沒有食物。買吃的時候選「放進背包」，或走到帶回來的食物旁邊放進來。';
  $('bagFood').replaceChildren(...[...mine,...got].map(giftRow));
+ $('bagPet').replaceChildren(...bagTreats());
  const houses=bagShelf((tool,id)=>{if(S.b)return stallTell('先下船再蓋房子');$('bagBox').close();landBegin(tool,id)});
  if(houses.length)houses[0].textContent=`收起來的房子，${bagIds().length}／${BAG_MOST} 棟`;
  $('bagHouse').replaceChildren(...(houses.length?houses:[el('h3',{textContent:'收起來的房子'}),el('p',{className:'hint',textContent:'還沒有。「蓋房子」的「拆房子」可以把整棟收進背包。'})]));

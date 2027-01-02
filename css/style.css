@@ -37,7 +37,7 @@ a{color:var(--gold)}
 #dead{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:min(360px,calc(100% - 32px));padding:14px 16px;background:#1a0f16ee;border:3px solid #d9434f;text-align:center;pointer-events:none;z-index:2}#dead b{display:block;font-size:1.3rem;color:#ff9d97}#dead p{margin:4px 0 0}
 #says{position:fixed;inset:0;overflow:hidden;pointer-events:none}
 #says span{position:absolute;left:0;top:0;width:max-content;max-width:min(15em,72vw);padding:5px 10px;background:#fff;color:#1b1626;border:3px solid #1b1626;font-weight:700;line-height:1.4;overflow-wrap:anywhere;will-change:transform}
-#xpBar,#farmBar,#mini,#homeBtn,#musicBtn,#chatBtn,#landBtn,#bagBtn{transition:opacity .15s .2s,visibility 0s}#xpBar.aside,#farmBar.aside,#mini.aside,#homeBtn.aside,#musicBtn.aside,#chatBtn.aside,#landBtn.aside,#bagBtn.aside{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+#xpBar,#farmBar,#mini,#homeBtn,#musicBtn,#chatBtn,#landBtn,#bagBtn,#mallBtn{transition:opacity .15s .2s,visibility 0s}#xpBar.aside,#farmBar.aside,#mini.aside,#homeBtn.aside,#musicBtn.aside,#chatBtn.aside,#landBtn.aside,#bagBtn.aside,#mallBtn.aside{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
 #says span::after{content:'';position:absolute;left:var(--tip,50%);bottom:-9px;width:8px;height:8px;margin-left:-4px;background:#fff;border:solid #1b1626;border-width:0 3px 3px 0;transform:rotate(45deg)}
 /* 三招的圓鈕：沿著攻擊鈕左邊往上排，避開頻道鈕和左下搖桿 */
 #skills button{position:fixed;width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid var(--kind);background:var(--tone);font-weight:700;font-size:.8rem;line-height:1.15;touch-action:none;display:grid;place-items:center}
@@ -317,7 +317,7 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 /* 寵物（js/house/pet.js） */
 .petCard{display:flex;gap:14px;align-items:center;margin:12px 0 14px}.petCard canvas{flex:none;width:110px;height:110px;background:#5d9a55}.petCard>div{flex:1;min-width:0}.petCard small{color:var(--mute)}
 .petBar{position:relative;display:grid;place-items:center;height:26px;margin:6px 0;border:2px solid var(--line);background:#0f1a2b;text-align:center}.petBar i{position:absolute;inset:0 auto 0 0;background:#8a5a2c}.petBar span{position:relative;font-size:.85rem;line-height:1;font-weight:700}
-#tabs.land{grid-template-columns:repeat(4,1fr)}
+#tabs.mall{grid-template-columns:repeat(2,1fr)}#tabs.land{grid-template-columns:repeat(4,1fr)}
 #item .petBar.tummy i{background:#4f8a4a}#itemActs button:disabled{opacity:.55}
 /* 農村（js/farm）：農會和田邊木牌的視窗 */
 .farmCard{display:grid;gap:10px;margin:14px 0}.farmCard:empty{display:none}.farmCard p{margin:0}.farmCard small{color:var(--mute);line-height:1.4}.farmStock{display:flex;flex-wrap:wrap;gap:4px 16px}.farmStock span{display:flex;align-items:center;gap:6px}
@@ -348,6 +348,10 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 #skills .coach[data-coach]::after{left:auto;right:calc(100% + 16px)}#leftSide:has(.coach:not([hidden])){gap:16px}#leftSide .coach{margin-left:8px}
 @media(prefers-reduced-motion:reduce){.coach::before,#folk [data-add]::before{animation:none!important}}
 /* 空地上的「蓋房子」圓按鈕：和招式按鈕同樣大小，放在第一招的位置（空地上沒有招式） */
-#landBtn,#bagBtn{position:fixed;right:calc(117px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid var(--gold);background:#4a3a16;font-weight:700;font-size:.85rem;line-height:1.15;display:grid;place-items:center}#bagBtn{right:calc(114px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}#landBtn[hidden],#bagBtn[hidden]{display:none}
-:is(#landBtn,#bagBtn) span{max-width:3.2em;text-wrap:balance}:is(#landBtn,#bagBtn) kbd{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/22px system-ui,sans-serif}
+#landBtn,#bagBtn,#mallBtn{position:fixed;right:calc(117px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:62px;height:62px;padding:3px;border-radius:50%;border:3px solid var(--gold);background:#4a3a16;font-weight:700;font-size:.85rem;line-height:1.15;display:grid;place-items:center}#bagBtn{right:calc(114px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}#mallBtn{right:calc(106px + env(safe-area-inset-right));bottom:calc(152px + env(safe-area-inset-bottom))}#landBtn[hidden],#bagBtn[hidden],#mallBtn[hidden]{display:none}
+:is(#landBtn,#bagBtn,#mallBtn) span{max-width:3.2em;text-wrap:balance}:is(#landBtn,#bagBtn,#mallBtn) kbd{position:absolute;left:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--dark);font:700 .8rem/22px system-ui,sans-serif}
 .packMenu button:last-child:nth-child(odd){grid-column:1/-1}
+/* 買零食時選份數（js/house/pet.js 的 treatPage） */
+.lots{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px}.lots button{min-width:56px;min-height:44px;padding:0 12px}.lots b{min-width:4em;text-align:center;font-size:1.15rem}
+/* 背包裡的寵物零食（js/house/bag-box.js） */
+.bagTreat{display:grid;justify-items:center;gap:4px;padding:10px 6px;background:#1d2b42;text-align:center;line-height:1.3}.bagTreat canvas{width:40px;height:36px}.bagTreat.none{opacity:.55}#bagPet .goods{grid-template-columns:repeat(4,1fr)}@media(max-width:480px){#bagPet .goods{grid-template-columns:repeat(2,1fr)}}

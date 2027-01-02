@@ -29,7 +29,7 @@ Object.defineProperties(F.reception,{word:{get:()=>counterMan().desk?counterWord
 function counterMenu(){const desk=counterMan().desk,f=F.reception;
  npcAsk([[STAFF,'櫃檯人員',lakeWord('staff')+'要買東西，還是聊聊天？']],[['買東西',counterShop],['聊聊',()=>counterChat()],['搭車去打史萊姆',()=>truckAsk('camp')],...(desk?[['整理櫃檯',()=>{if(!housed(f))return;itemPage(f,'搬動和換顏色，動的是這張櫃檯。',[],itemActs(f,talkTo))}]]:[]),['先不用']])}
 /* 打開櫃檯，停在上次看的那一頁 */
-function counterShop(){if(C||landPlan||open())return;if(shopLand)tab=counterTab;shopLand=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
+function counterShop(){if(C||landPlan||open())return;if(shopLand||shopMall)tab=counterTab;shopLand=shopMall=false;petWord='';roomPick=pickF=pickW=-1;showShop();$('shelf').scrollTop=0}
 
 /* ───────── 要擺在哪裡 ─────────
    人在玄關，所以在空地上有房子的人，拿到家具時先問要從哪裡開始擺；沒有房子就直接擺，不多一步。

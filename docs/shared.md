@@ -86,6 +86,7 @@ grep -n "partyNow" docs/shared.md
 | `nameAsk({title,text,label,value,acts})` | house/plate.js | 有一格可以打字的小視窗，已經處理中文輸入法的 Enter。沒有 `label` 就是只有按鈕的確認視窗 |
 | `ITEM.push({order,label,run})` | house/item.js | 在物品選單加一個動作 |
 | `counterSpot()`、`counterMan()` | house/counter.js | 要走到哪裡才能買東西 `{x,y}`（點座標）；櫃檯人員現在站在哪裡。櫃檯會被搬動，每次都要重新問。櫃檯被收起來或整個圍住時，櫃檯人員會改站在玄關走得到的地方 |
+| `openMall()` | house/pet.js | 右下角的「商城」：不用走到櫃檯就能買寵物、零食、飼料、藥水（`MALL_TABS`）。一樣是 `#shop`，`shopMall` 是現在開的是不是商城 |
 | `counterShop()`、`landShop()` | house/counter.js、land.js | 打開櫃檯的視窗、打開蓋房子的內容（不用走到櫃檯）。兩個共用 `#shop`，`shopLand` 是現在開的是不是蓋房子，看得到的分頁不一樣（`LAND_TABS`） |
 | `placeAsk(f,go)` | house/counter.js | 新東西或倉庫的東西要擺在民宿還是自己的房子。沒有房子就直接擺，不會多問 |
 | `deskAt(x,y,f)`、`deskUp(f,x,y)`、`f.on` | core/map.js | 這一格的桌子、小東西放在桌上時圖要往上幾點、這件東西現在放在哪張桌子上（沒有是 `null`）。小東西是 `GOODS` 的 `tiny`，桌子是 `top`；民宿原有的桌子（餐桌、派對餐桌、露台桌、修圖桌、流理台、鞋櫃）的 `top` 寫在 core/map.js。桌子最多兩格深 |
