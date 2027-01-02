@@ -125,3 +125,7 @@ const GOODS=(()=>{
 const FLOORS=['原本','木地板','磁磚','紅地毯','藍地毯','木棧板','榻榻米','黑白格','草地','粉紅地毯'];
 const WALLS=[['木牆','#b98d63','#d8ae7f','#7d5539','#5a3a29','#a87d56'],['白牆','#dcd8cc','#f4f1e8','#a9a392','#8b8574','#cbc6b8'],['藍牆','#7f9dbd','#a9c2da','#4f6a86','#3a5069','#7290b0'],['粉牆','#d9a3a8','#f0c6c8','#a86f78','#7d4d56','#cc949a'],['綠牆','#8fae86','#b5cfa8','#5f7d5a','#465f43','#82a179'],['夜色','#4a4658','#6a657c','#2f2c3a','#1f1c28','#413d4e']];
 const FLOOR_P=120,WALL_P=80,INKS=['#1b1626','#ffffff','#c3ccd6','#7f899c','#d23c3c','#ff9a4a','#f0c96d','#fbf0d2','#5a9c62','#2f6f4a','#5fd0ff','#3f6fc4','#8a63b0','#ff9fc0','#8a5d39','#e8b08f'];
+/* 空地上沒鋪地板也能放的（專案主人：「紀念品 雕像之類的物品改成不要現在只能放在地板上 如果未鋪地板也要能放」）：
+   小東西（tiny）、外面的店買的（only）都算，再加上這幾樣雕像、植物和本來就放外面的。床、沙發、電器這些還是要有地板 */
+const YARD_GOODS='tree,flower,xmas,snowman,lantern,disco,fire,grill,tent,swing,fence,boss,throne,cloud,noodle,peanut,easel,drone'.split(',');
+const yardGoods=t=>!!(GOODS[t].tiny||GOODS[t].only||YARD_GOODS.includes(t));

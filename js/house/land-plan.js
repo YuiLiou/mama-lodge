@@ -11,7 +11,7 @@ const landFingers=new Map();
 
 /* ───────── 能不能蓋 ───────── 先把家具、人、字條、別人的門口記到格子上，檢查很多格時才快 */
 function landScene(){const s={f:new Map(),p:new Map(),n:new Set(),door:new Map()};
- for(const f of FURN)if(f.y+f.d>LAND||f.x>=LODGE)for(const[x,y]of tiles(f))s.f.set(at(x,y),f);
+ for(const f of FURN)if(!f.on&&(f.y+f.d>LAND||f.x>=LODGE))for(const[x,y]of tiles(f))s.f.set(at(x,y),f);
  for(const k in P)for(const[a,b]of[[-5,-6],[4,-6],[-5,0],[4,0]])s.p.set(at((P[k].x+a)/T|0,(P[k].y+b)/T|0),k);
  for(const id in W.notes){const o=W.notes[id];if(o&&isWho(o.k))s.n.add(at(o.x|0,o.y|0))}
  for(let i=0;i<built.length;i++)if(built[i]&&LAND_OF[built[i]-1]==='door'){const x=i%MW,y=i/MW|0,k=obj(W.land[landId(x,y)]).by;if(k!==me)for(const d of landAcross(x,y,landAt)?[MW,-MW]:[1,-1])s.door.set(i+d,k)}
@@ -25,16 +25,18 @@ function landWhy(x,y,t,s=landScene()){const i=at(x,y),o=W.land[landId(x,y)],f=s.
  if(!LAND_SHUT[t+1]||LAND_SHUT[built[i]])return'';
  return k?k===me?'你站在這裡':nick(k)+'在這裡':s.n.has(i)?'這裡貼了字條':s.door.has(i)?`會擋住${landWho(s.door.get(i))}的門口`:''}
 /* 這一格能不能拆 */
-const landHeld=(x,y,s=landScene())=>{const f=s.f.get(at(x,y));return f&&landFloor(x,y)?`上面有${f.n}，要先搬走`:''};
+const landHeld=(x,y,s=landScene())=>{const f=s.f.get(at(x,y));return f&&!f.yard&&landFloor(x,y)?`上面有${f.n}，要先搬走`:''};
 /* 蓋完會不會有地方進不去。只看原本走得到、蓋完走不到的，本來就被圍住的不算。
    二區有兩條路可以到。先假裝湖畔步道不通再算一次，樹叢的缺口才不會被人堵起來 */
 const LAND_BYPASS=[at(41,30)];
+const landOneWay=map=>{const q=map.slice();for(const i of LAND_BYPASS)q[i]=1;return reachOf(q)};
+/* 擋路的格子變成 m 之後，會不會有原本走得到的地方走不到。放東西在草地上時由 core/map.js 的 problem 問 */
+const landCuts=m=>[[reached??=reachOf(solid),reachOf(m)],[landOneWay(solid),landOneWay(m)]].some(([was,now])=>was.some((v,i)=>v&&!m[i]&&!now[i]));
 function landSealed(want,drops,bad){const m=solid.slice();
  for(const c of want.values()){const i=at(c.x,c.y);if(LAND_SHUT[c.t+1])m[i]=1;else if(LAND_SHUT[built[i]])m[i]=0}
  for(const id of drops){const[x,y]=id.split('_');if(LAND_SHUT[built[at(+x,+y)]])m[at(+x,+y)]=0}
  const was=reached??=reachOf(solid),now=reachOf(m),lost=(was,now)=>{let n=0;for(let i=0;i<m.length;i++)if(was[i]&&!m[i]&&!now[i]){bad.add(landId(i%MW,i/MW|0));n++}return n};
- const only=map=>{const q=map.slice();for(const i of LAND_BYPASS)q[i]=1;return reachOf(q)};
- let why=lost(was,now)||lost(only(solid),only(m))?'圍起來會進不去，要留一個門':'';
+ let why=lost(was,now)||lost(landOneWay(solid),landOneWay(m))?'圍起來會進不去，要留一個門':'';
  if(!why)for(const f of FURN){if(f.flat||f.loose||f.y+f.d<=LAND&&f.x<LODGE)continue;const near=map=>tiles(f).some(([x,y])=>[1,-1,MW,-MW].some(d=>map[at(x,y)+d]));if(near(was)&&!near(now)){tiles(f).forEach(([x,y])=>bad.add(landId(x,y)));why=`會把${f.n}圍住`}}
  return why}
 /* 把整份草稿算一遍：幾格、多少錢、哪裡不行 */

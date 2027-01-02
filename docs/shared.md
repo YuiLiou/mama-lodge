@@ -73,6 +73,8 @@ grep -n "partyNow" docs/shared.md
 | `LAND`、`onLand()`、`landInside()` | house/land.js | 農村的田從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
 | `landParts(o)`、`landJoin(p)`、`landLow(x,y)` | house/land.js | 一格的兩層：`{top,low}` 上面的東西和底下的地板，沒有是 -1；變回存檔的 `t`、`f`；這一格上面有東西時底下的地板。`landAt` 只回答上面那一層 |
+| `yardGoods(t)`、`f.yard` | house/goods.js、core/map.js | 這種商品、這件家具能不能放在空地沒鋪地板的草地上 |
+| `mailHomes()`、`mailPlan(t,c,z)` | lake/stalls.js | 可以寄到哪些自己的家 `[[第幾塊空地, 怎麼稱呼]]`；寄過去會怎樣，`z` 是 -1 就是民宿 |
 | `landRefund(o)`、`landCost(c,o)` | house/land.js | 整格拆掉退多少、把 `o` 改成 `c` 要多少錢（沒變的那一層不算） |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |

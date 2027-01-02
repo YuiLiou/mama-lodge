@@ -67,7 +67,7 @@ const BASICS=FURN.slice(); /* 民宿原有的家具，收進倉庫的也算。FU
 /* 做出一件商品；同樣的款式和顏色共用一張圖 */
 const pics={};
 function goodsPic(t,c,art=''){return pics[t+c+art]??=(()=>{const q=GOODS[t],w=q.w*T,h=q.d*T+q.e,[e,g]=mk(w,h),r=rect(g);q.v(r,w,h,COLORS[c].slice(1));if(art)for(let i=0;i<256;i++)r(8+i%16,5+(i/16|0),1,1,INKS[parseInt(art[i],16)]||'#fff');return e})()}
-function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,tiny:q.tiny,top:q.top,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
+function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,tiny:q.tiny,top:q.top,flat:q.flat,loose:q.loose,glow:q.glow,yard:yardGoods(t),made:true,img,h:q.d*T+q.e,x:0,y:0}}
 const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
 /* 小東西（tiny）可以放在桌上：deskAt 是這一格的桌子，deskUp 是放在這裡時圖要往上畫幾點。
    桌上的東西走不走得到看桌子就好，兩格深的桌子靠牆時後面那排也能放。
@@ -83,7 +83,7 @@ function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=
  itemSync();fill(solid)}
 /* 能不能放：空白代表可以，否則回傳原因。不能擋住通道，每件家具和每個人都要走得到 */
 function problem(f,x,y){
- const own=tiles(f,x,y);if(isCounter(f)&&!own.every(([a,b])=>counterIn(a,b)))return'櫃檯要留在民宿裡';if(own.some(([a,b])=>floor[at(a,b)]===10||floor[at(a,b)]===14))return'這裡要留給大家走';if(own.some(([a,b])=>(b>=YARD-2||a>=LODGE)&&floor[at(a,b)]>6&&!landFloor(a,b)))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':own.some(([a,b])=>landIn(a,b))?'要放在蓋好的地板上':'家具要放在屋裡';
+ const own=tiles(f,x,y);if(isCounter(f)&&!own.every(([a,b])=>counterIn(a,b)))return'櫃檯要留在民宿裡';if(own.some(([a,b])=>floor[at(a,b)]===10||floor[at(a,b)]===14))return'這裡要留給大家走';if(own.some(([a,b])=>(b>=YARD-2||a>=LODGE)&&floor[at(a,b)]>6&&!landFloor(a,b)&&!(f.yard&&landBed(a,b)&&!landDoor(a,b))))return own.some(([a,b])=>landDoor(a,b))?'門口要留空':f.yard?'要放在屋裡或空地上':own.some(([a,b])=>landIn(a,b))?'要放在蓋好的地板上':'家具要放在屋裡';
  if(own.some(([a,b])=>!walk(a,b)))return'這裡放不下';
  if(f.flat)return FURN.some(o=>o!==f&&o.flat&&tiles(o).some(([a,b])=>own.some(([i,j])=>i===a&&j===b)))?'和其他地墊重疊了':'';
  const m=fill(new Uint8Array(MW*MH),f),desk=f.tiny&&deskAt(x,y,f);
@@ -97,4 +97,5 @@ function problem(f,x,y){
  const seen=reachOf(m);
  const near=(a,b,ok=seen)=>[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].some(([i,j])=>walk(i,j)&&ok[at(i,j)]),was=reached??=reachOf(solid); /* 本來就被圍住的不算，才不會害別的家具都搬不了 */
  if(!seen[at(...GATE)]||was[at(35,23)]&&!seen[at(35,23)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!(o===f?desk:o.on&&o.on!==f)&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
+ if(f.yard&&own.some(([a,b])=>landIn(a,b)&&!landFloor(a,b))&&landCuts(m))return'這樣會把路堵住'; /* 草地是大家走的路，不能圍出走不到的地方 */
  return''}
