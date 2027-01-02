@@ -103,8 +103,17 @@ const petFill=(t,v)=>store.set({petFed:{...store.get().petFed,[me]:{...petFed(),
 const PET_LOW=20,PET_START=40,PET_CRY=7; /* PET_CRY 幾秒叫一次 */
 const petStarving=()=>{const t=petOut(me);return!!t&&petTummy(t)<PET_LOW};
 let petCryAt=0,petWarned='';
+/* 專案主人：「離線最多只掉到40%」。離線（關掉網頁、手機鎖住、換到別的程式）超過 PET_AWAY 才算，休息中的寵物也一樣。
+   離開時高於 PET_REST 的最多掉到 PET_REST，離開時就比它低的停在原本那裡，不會因為離線變飽。
+   petLastOn 是這個帳號在這支裝置上最後一次在玩的時間，每 15 秒記一次 */
+const PET_REST=40,PET_AWAY=6e4;
+let petLastOn={k:'',at:0,saved:0};
+function petOffline(){const now=srv();if(petLastOn.k!==me)petLastOn={k:me,at:+obj(store.get().petLastOn)[me]||0,saved:0};
+ if(now-petLastOn.at>PET_AWAY)for(const[t,o]of Object.entries(petFed())){if(!o||!Number.isFinite(o.v)||!Number.isFinite(o.at))continue;
+  const left=clamp(o.v-Math.max(0,petLastOn.at-o.at)/PET_HUNGRY*100,0,100),low=Math.min(left,PET_REST);if(petTummy(t)<low)petFill(t,low)}
+ petLastOn.at=now;if(Math.abs(now-petLastOn.saved)>=15e3){petLastOn.saved=now;store.set({petLastOn:{...store.get().petLastOn,[me]:now}})}}
 /* 每一格由 petTick 呼叫：記下開始的飽足度、餓了就叫、每次變餓說一次要怎麼辦 */
-function petHunger(){const t=petOut(me),q=petAt[me];if(!playing||!t)return;if(!petFed()[t])petFill(t,PET_START);
+function petHunger(){if(!playing)return;petOffline();const t=petOut(me),q=petAt[me];if(!t)return;if(!petFed()[t])petFill(t,PET_START);
  if(!petStarving()){petWarned='';return}if(!q||petHides(me)||S.z||open()||arrive)return;
  if(clock>=petCryAt||petCryAt>clock+PET_CRY){petCryAt=clock+PET_CRY;q.cry=clock;fx.push({text:PETS[t].cry,size:10,color:'#ffb27a',x:q.x,y:q.y-42,vy:-5,life:1.8})}
  if(petWarned!==t&&!toastT&&!C&&!landPlan){petWarned=t;toast(`${petName(me,t)}太餓了，不幫忙打史萊姆。${outdoors()?'回民宿':'走到牠旁邊'}餵牠吃點東西吧`)}}
