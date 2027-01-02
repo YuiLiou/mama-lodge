@@ -79,7 +79,7 @@ function roofs() {
   for (const w of ['night,rain', 'day,snow', 'day,rain']) { const [a, b] = count(2, 2, w); t('民宿裡沒有 ' + w, a, 0); t('民宿裡一點都沒有 ' + w, b, 0); const [c, d] = count(20, 20, w); t('門口的屋裡沒有 ' + w, c, 0); t('門口外面有 ' + w, d > 200); const [e, f] = count(60, 20, w); t('湖上有 ' + w, f > 500 && e === 0); }
   t('晴天什麼都不下', count(60, 20, 'day,clear').join(), '0,0'); t('陰天什麼都不下', count(60, 20, 'night,cloudy').join(), '0,0');
   /* 民宿的每個房間 */
-  t('房間都算室內', J("[[5,6],[20,6],[34,6],[5,20],[20,20]].map(([x,y])=>skyOpen(x,y))").includes(true), false); t('院子、露台、湖、步道都算戶外', J("[[21,35],[36,24],[70,24],[46,40]].map(([x,y])=>skyOpen(x,y))").includes(false), false);
+  t('房間都算室內', J("[[5,6],[20,6],[34,6],[5,20],[20,20]].map(([x,y])=>skyOpen(x,y))").includes(true), false); t('院子、露台、湖、步道都算戶外', J("[[21,35],[36,24],[36,28],[53,38],[70,24],[46,40]].map(([x,y])=>skyOpen(x,y))").includes(false), false);
   /* 玩家蓋的房子 */
   const made = r("(()=>{const keep=built.slice();const k=LAND_ROOF.findIndex((v,i)=>i&&v);for(let b=0;b<5;b++)for(let a=0;a<6;a++)built[at(10+a,84+b)]=k;return LAND_ROOF[k]})()"); t('有屋頂的地板種類找得到', !!made); t('蓋好的屋裡不算戶外', r('skyOpen(12,86)'), false); t('旁邊的草地還是戶外', r('skyOpen(9,86)'));
   for (const w of ['night,rain', 'day,snow']) { const [a, b] = count(6, 78, w); t('玩家的屋裡沒有 ' + w, a, 0); t('玩家的屋外有 ' + w, b > 200); }

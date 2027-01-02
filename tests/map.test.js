@@ -54,9 +54,9 @@ async function alone() {
     /* 停留的時間到了，空船自己回民宿 */
     r(`go(${x},${y});step(30*150,false)`); t(name + '兩分半還在', r(`BOATS[0].goal`), d); r('step(30*110,false)'); t(name + '後來自己回民宿', r('BOATS.every(boatDocked)')); t(name + '字條過期就不傳了', r('"f" in self(true)'), false);
     /* 叫船 */
-    r(`land(${d});step(2)`); t(name + '沒有船就是叫船', r('act()'), '叫船'); r('interact()'); t(name + '選單', r("$('npcTalk').open&&npcTalk.all.every(l=>l.name==='船家')")); t(name + '選項', r("npcOpts()"), '叫花生號過來,請船家載我回民宿,再等一下');
+    r(`land(${d});step(2)`); t(name + '沒有船就是叫船', r('act()'), '叫船'); r('interact()'); t(name + '選單', r("$('npcTalk').open&&npcTalk.all.every(l=>l.name==='船家')")); t(name + '選項', r("npcOpts()"), '叫花生號過來,請船家載我回水社碼頭,再等一下');
     r("press1('叫花生號');globalThis.at0=clock;while(clock-at0<30&&!(near&&near.boat===0&&BOATS[0].x===DOCKS[" + d + "].berth[0][0]))step(1,false);globalThis.took=clock-at0"); t(name + `船會自己開過來（${r('took').toFixed(1)} 秒）`, r('took>1&&took<12')); r('interact()'); t(name + '上得了船', r('!!S.b&&BOATS[0].crew[0]===me')); r("boatOff('')"); 
-    r("step(300,false);dockAsk(" + d + ");"); t(name + '船在旁邊還是能請船家載', r("npcOpts().includes('請船家載我回民宿')")); r("press1('請船家');step(2,false)"); t(name + '請船家載回民宿', r('onPier()&&dockHere()===0&&!S.b')); t(name + '那艘空船叫得回來', r('act()'), '坐船');
+    r("step(300,false);dockAsk(" + d + ");"); t(name + '船在旁邊還是能請船家載', r("npcOpts().includes('請船家載我回水社碼頭')")); r("press1('請船家');step(2,false)"); t(name + '請船家載回民宿', r('onPier()&&dockHere()===0&&!S.b')); t(name + '那艘空船叫得回來', r('act()'), '坐船');
   }
   /* 奇怪的位置：在湖上、在樹林裡、在水裡，都回到碼頭；空地上被牆蓋住就到那邊的碼頭 */
   for (const [what, x, y, land, d] of [['湖中央', 1300, 780, {}, 0], ['對岸的樹林', 1960, 1500, {}, 0], ['地圖角落', 2240, 1856, {}, 0], ['湖景空地的牆裡', 118 * 16 + 8, 30 * 16 + 8, { '118_30': { x: 118, y: 30, t: 10, by: '@阿甫', at: 1 } }, 2]]) {
@@ -81,7 +81,7 @@ async function together() {
   w.add('alu').run(MORE); await w.tick(1); t('剛進來的人看到船停在伊達邵', w.on('alu', MOOR), '2:true,0:true');
   /* 岸上還有人，民宿的人不能把船叫走，只叫得到另一艘 */
   t('岸上有人就叫不走', w.on('gage', 'land(0);boatCall(1)'), 1); w.on('gage', 'land(1);step();dockCall(1)'); await w.tick(9); t('叫來的是烏雲號', w.same('叫船後', MOOR), '2:true,1:true'); w.close2('叫來的船位置一樣', 1);
-  t('兩艘都叫不到時說得出原因', w.on('alu', "land(3);step();dockAsk(3);npcOpts()+npcHeard().includes('兩艘船都有人在用，現在叫不到。')"), '請船家載我回民宿,再等一下true'); w.on('alu', "press1('請船家')");
+  t('兩艘都叫不到時說得出原因', w.on('alu', "land(3);step();dockAsk(3);npcOpts()+npcHeard().includes('兩艘船都有人在用，現在叫不到。')"), '請船家載我回水社碼頭,再等一下true'); w.on('alu', "press1('請船家')");
   /* 一起回來 */
   w.on('afu', 'land(2);boatBoard(0)'); await w.tick(.6); w.on('mama', 'land(2);boatBoard(0)'); await w.tick(1); t('換人開回去', w.same('回程', CREW), 'afu+mama,'); w.on('afu', 'moor(0,0)'); await w.tick(1); w.on('afu', 'interact()'); w.on('mama', 'interact()'); await w.tick(8); t('回到民宿碼頭', w.see("['mama','afu'].every(k=>placeOf(WHO[k])==='pier')").every(Boolean)); t('船也停在民宿', w.same('回程的船', MOOR), '0:true,1:true');
   /* 岸上斷線、關網頁：人留在那裡，回來也在那裡 */
@@ -132,7 +132,10 @@ function names() {
   r('placeNow="";cards.length=0;stay(21,24,1)'); t('在民宿裡重新整理不用說', r('toldAll()'), ''); r('stay(21,31,1)'); t('走到農村', r('toldAll()'), '農村'); t('農村不再提醒史萊姆', r("$('sightText').textContent").includes('史萊姆'), false); t('第一次會特別一點', r("$('sight').className+$('sightNew').textContent"), 'place first第一次到這裡');
   r('for(let i=0;i<12;i++){stay(21,28.4,.3);stay(21,30,.3)}'); t('在門口來回走不會跳', r('toldAll()'), ''); r('stay(21,24,2);stay(21,31,2);stay(21,24,2);stay(21,31,2)'); t('剛離開又回來也不跳', r('toldAll()'), ''); r('stay(21,31,3)'); t('自己會收起來', r("$('sight').hidden")); r('stay(21,24,25);stay(21,31,1)'); t('離開久一點再來就會說', r('toldAll()'), '農村'); t('第二次就不特別', r("$('sight').className"), 'place');
   r('stay(31,48,1);stay(31,77,1);stay(42.5,60,1);stay(62.6,64,1);stay(70.5,40.5,1);stay(116,56,1);stay(120,33,1);stay(118,68.5,1);stay(115,75,1)'); t('荒地會提醒史萊姆', r("$('sightText').textContent").includes('史萊姆')); t('每個地區都有提示', r('toldAll()'), '建築用地二區,日月潭・湖畔步道,玄光寺,拉魯島,伊達邵,伊達邵空地,荒地入口,史萊姆荒地');
-  r('stay(36,24,1)'); t('民宿碼頭', r('toldAll()'), '民宿碼頭'); r('pier();step();interact();step(60,false)'); t('上船說日月潭', r('toldAll()'), '日月潭');
+  /* 水社碼頭是一個地標：離開民宿、走得到、屋子擋得住人、招牌四個字都畫了，小工作要過湖時先帶到這裡 */
+  t('廣場和碼頭算水社碼頭，木棧道還是民宿', r("[[47,38],[44.5,42],[53,38],[36,27],[43,38]].map(([x,y])=>placeAt(x*T,y*T)).join()"), 'pier,pier,pier,lodge,walk'); t('民宿走得到水社碼頭', r("canReach(36,24)&&canReach(43,37)&&canReach(47,40)&&canReach(53,38)")); t('碼頭小屋走不進去', r('[44,45,46,47,48,49,50].every(x=>[33,34,35].every(y=>solid[at(x,y)]))')); t('招牌四個字', r('PIER_WORD.length+" "+PIER_WORD.every(a=>a.length===16&&a.some(v=>v>0)&&a.every(v=>v<32768))'), '4 true');
+  t('送東西到對岸，先帶去水社碼頭', r("(()=>{const o={kind:'send',to:LAKE_FOLK&&Object.keys(LAKE_FOLK).find(k=>STALLS.some(s=>s.id===k))},far=s=>placeAt(s.x,s.y);S.b=null;S.x=21*T;S.y=35*T;const a=far(choreSpot(o))+choreHow(o).startsWith('坐船去');S.x=53*T;S.y=38*T;const b=far(choreSpot(o))+choreHow(o).startsWith('坐船去');S.x=102*T;S.y=57*T;return a+' '+b+' '+(far(choreSpot(o))!=='pier')+choreHow(o).startsWith('坐船去')})()"), 'piertrue piertrue truefalse');
+  r('stay(53,38,1)'); t('水社碼頭', r('toldAll()'), '水社碼頭'); r('pier();step();interact();step(60,false)'); t('上船說日月潭', r('toldAll()'), '日月潭');
   /* 和景點介紹是同一個框：靠岸時剛介紹過，上岸就不再講一次 */
   r('moor(S.b.n,2);step(30,false)'); t('景點介紹照常', r("$('sightName').textContent"), '伊達邵碼頭'); r('interact();step(60,false)'); t('上岸不會同一個地方講兩次', r('toldAll()'), ''); r('stay(120,33,1)'); t('走到空地還是會說', r('toldAll()').length >= 0);
   r("C={f:FURN[0],x:1,y:1};go(21,24);C={f:FURN[0],x:FURN[0].x,y:FURN[0].y,why:''};step(30,false)"); t('搬家具時不打擾', r('toldAll()'), ''); r('C=null');

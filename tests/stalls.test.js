@@ -127,7 +127,7 @@ async function live() {
   const open = (phone = {}) => { const g = load({ live: URL_, phone }), r = c => g.run(c); phones.push(g); r(MORE.replace('step(1,false)', 'update(1/30)')); const until = async (c, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(15)) if (r(c)) return true; return false; };
     const send = async () => { r("globalThis.did=false;Promise.resolve($('form').onsubmit({preventDefault(){}})).then(()=>did=true)"); await until("did||doorStep==='role'&&!doorBusy||playing"); };
     const run = async c => { r(`globalThis.did=undefined;Promise.resolve(${c}).then(v=>did=v,e=>did=String(e))`); await until('did!==undefined'); return r('did'); };
-    return { g, r, until, run, birth: async (name, role) => { await until("$('wait').hidden||playing"); r(`$('code').value='2027';$('account').value='${name}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); }, reload: () => { g.close(); return open(phone); } }; };
+    return { g, r, until, run, birth: async (name, role) => { await until("$('wait').hidden||playing"); r(`$('account').value='${name}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); }, reload: () => { g.close(); return open(phone); } }; };
   try {
     await new Promise((ok, no) => { server.stdout.once('data', ok); server.once('exit', () => no(new Error('伺服器沒有開起來'))); });
     let a = open(); const b = open(); t('甲進來', await a.birth('甲甲', 'lulu')); t('乙進來', await b.birth('乙乙', 'afu'));

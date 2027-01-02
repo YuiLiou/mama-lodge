@@ -108,14 +108,14 @@ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.2;margin:0;color:var(--gold)}
 .cast button{padding:0 0 4px;border:3px solid transparent;background:#1b2c42;font-weight:700;font-size:.95rem}
 .cast img{display:block;width:100%;aspect-ratio:1;background:#33435a}
 .cast button[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--dark)}
-/* 登入：房間密碼、帳號、密碼直排；手機橫拿時排成一列 */
+/* 登入：帳號、密碼直排；手機橫拿時排成一列 */
 .fields{max-width:360px;margin:12px auto 0;text-align:left}.fields label,.pinBox{margin:0 0 12px}.fields input{font-size:1.05rem;font-weight:400;min-height:48px}.fields .hint{display:block;font-size:.85rem;line-height:1.45}
 .pinBox label{margin:0}.peek{display:flex;margin-top:4px}.peek input{flex:1;min-width:0;border-right:0}.peek .alt{flex:none;min-width:64px;padding:0 12px}#localHint{margin:0 0 8px}
 #goIn .alt{margin-left:10px}
 /* 有「用某某繼續」時，下面的進入按鈕就不要浮在上面搶位置 */
 #form:has(#signIn:not([hidden]) .homeBox:not([hidden])) #goIn{position:static}
 #newTitle,#roleTitle{overflow-wrap:anywhere;text-wrap:balance}
-@media(max-height:480px) and (min-width:640px){#join>form{max-width:760px}#join h1{font-size:1.6rem}#join{padding-top:calc(12px + env(safe-area-inset-top))}#join .lead{display:none}#join .guideLink{margin:0}#signIn .fields{max-width:none;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px}}
+@media(max-height:480px) and (min-width:640px){#join>form{max-width:760px}#join h1{font-size:1.6rem}#join{padding-top:calc(12px + env(safe-area-inset-top))}#join .lead{display:none}#join .guideLink{margin:0}#signIn .fields{max-width:none;display:grid;grid-template-columns:1fr 1.2fr;gap:12px}}
 #err{color:#ff9d97;font-weight:700;min-height:1.6em;margin:0 0 8px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:480px){.cast{grid-template-columns:repeat(4,1fr)}#here img:nth-of-type(n+2){display:none}#hud{gap:6px}#hud button,#carry button{padding:0 9px;font-size:.95rem}#shop header{padding:12px 12px 8px}#tabs,#shelf{padding-left:12px;padding-right:12px}#carry p{font-size:.95rem}}
 @media(max-height:480px){#act{bottom:calc(14px + env(safe-area-inset-bottom))}}

@@ -103,8 +103,8 @@ function open(phone = {}) { const g = load({ live: URL_, phone }), r = c => g.ru
   const send = async () => { r("globalThis.did=false;Promise.resolve($('form').onsubmit({preventDefault(){}})).then(()=>did=true)"); await until("did||doorStep==='role'&&!doorBusy||playing"); };
   const go = async code => { r(`globalThis.did=false;(async()=>{${code}})().then(()=>did=true,e=>{did=true;console.log('✗ 出錯',e)})`); return until('did', 12000); };
   const own = { g, r, until, go, reload: () => { g.close(); return open(phone); },
-    birth: async (account, role) => { await until("$('wait').hidden"); r(`$('code').value='2027';$('account').value='${account}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
-    login: async account => { await until("$('wait').hidden"); r(`$('code').value='2027';$('account').value='${account}';$('pin').value='secret1'`); await send(); return until('playing'); },
+    birth: async (account, role) => { await until("$('wait').hidden"); r(`$('account').value='${account}';$('pin').value='secret1'`); await send(); r("$('pinAgain').value='secret1'"); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
+    login: async account => { await until("$('wait').hidden"); r(`$('account').value='${account}';$('pin').value='secret1'`); await send(); return until('playing'); },
     build: (x, y, i = 0) => go(`landStart('house',${i});landGo(plotAt(${x},${y}));landHold(${x},${y});landRefresh();if(landPlan.why)throw Error(landPlan.why);await landBuild();landStop()`),
     pack: (x, y, name = '') => go(`landPlan&&landStop();pick(${x},${y});if(landPlan.pack.why||landPlan.pack.no)throw Error(landPlan.pack.why+landPlan.pack.no);await packAway(true,landPlan.pack.key,'${name}')`) };
   return own; }

@@ -26,7 +26,7 @@ function begin() {
   { const { r, on } = start(); r("showHome();$('homeActs').children[2].onclick()"); t('回首頁選單也能開始', on() && !r("$('goHome').open")); }
   /* 不在民宿裡：說一聲，不會瞬間移動 */
   for (const [name, x, y] of [['院子', 20, 34], ['大門口外面', 20, 28], ['空地', 10, 55], ['碼頭', 35, 24], ['對岸', 100, 30]]) { const { r, key, on } = start(); r(`go(${x},${y})`); const was = r('tile()'); key('KeyL'); t(name + '不能開始', on(), false); t(name + '有說明', r('said()'), '先回民宿再閒晃'); t(name + '沒有移動', r('tile()'), was); r('step(30*12,false)'); t(name + '沒有按鈕', r("$('wanderBtn').hidden")); }
-  { const { r, key, on } = start(); r('S.x=576;S.y=384;hurtAt=-99;boatBoard(0);step(2)'); key('KeyL'); t('船上不能開始', r('!!S.b&&said()') === '先回民宿再閒晃' && !on()); r("$('toast').textContent='';showHome();$('homeActs').children[2].onclick()"); t('船上從選單也不行，一樣有說明', r('!!S.b&&said()') === '先回民宿再閒晃' && !on()); }
+  { const { r, key, on } = start(); r('S.x=848;S.y=608;hurtAt=-99;boatBoard(0);step(2)'); key('KeyL'); t('船上不能開始', r('!!S.b&&said()') === '先回民宿再閒晃' && !on()); r("$('toast').textContent='';showHome();$('homeActs').children[2].onclick()"); t('船上從選單也不行，一樣有說明', r('!!S.b&&said()') === '先回民宿再閒晃' && !on()); }
   for (const [name, code] of [['倒下', 'S.z=true;deadAt=clock'], ['搬家具', 'lift(F.tv)'], ['蓋房子', "landStart('wall')"], ['開著視窗', "show('news')"], ['斷線', 'online=false']]) { const { r, on } = start(); r(code + ';wanderStart()'); t(name + '時不能開始', on(), false); r(`step(${name === '倒下' ? 120 : 360},false)`); t(name + '時沒有按鈕', r("$('wanderBtn').hidden")); }
 }
 

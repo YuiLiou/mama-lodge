@@ -130,7 +130,7 @@ grep -n "partyNow" docs/shared.md
 | `mapStale`、`guideSpot()` | core/places.js、minimap.js | 設成 `true` 小地圖就會重畫地形；有定義這個函式時，小地圖會標出它回傳的 `{x,y}` 點座標 |
 | `S.b`、`BOATS`、`boatSeat(k)` | lake/boat.js | 自己的座位（沒坐船是空的）、兩艘船現在的狀況、某個人坐在哪艘船（沒有就是 `null`） |
 | `boatBusy()` | lake/boat.js | 在船上就提示「先下船」並回傳 `true`。新的操作如果不該在船上做，開頭加 `if(boatBusy())return` |
-| `lakeSpot(px,py)`、`onPier()`、`pierSpot(k,d)` | lake/lake.js、boat.js | 這個點是不是站不了人（水上、樹林）、我在不在任何一個碼頭、某個人站在碼頭的哪裡（`d` 是第幾個碼頭，不寫就是民宿） |
+| `lakeSpot(px,py)`、`onPier()`、`pierSpot(k,d)` | lake/lake.js、boat.js | 這個點是不是站不了人（水上、樹林）、我在不在任何一個碼頭、某個人站在碼頭的哪裡（`d` 是第幾個碼頭，不寫就是水社碼頭） |
 | `DOCKS`、`dockHere()`、`boatNote` | core/places.js、lake/shore.js、boat.js | 四個碼頭、我在第幾個碼頭、我留的「空船停在哪裡」字條 |
 | `SHORE_THINGS`、`SHORE_TALK` | lake/shore-lines.js | 岸上可以看的東西和介紹、每個角色在每個地區說的話 |
 | `STALLS`、`FOODS` | lake/stalls.js | 可以買東西的攤子和店、吃的。紀念品在 `GOODS` 裡，有 `only` 的就是；說明看 docs/stalls.md |

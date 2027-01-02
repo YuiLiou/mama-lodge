@@ -11,17 +11,18 @@
     "rules8": { ".read": true },
     "rules9": { ".read": true },
     "rules10": { ".read": true },
+    "rules11": { ".read": true },
     "doors": {
       "$uid": {
-        ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.val() === root.child('secret/code').val()",
-        ".validate": "newData.isString()"
+        ".write": "auth !== null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.isString() && newData.val().length <= 60"
       }
     },
     "members": {
       "$uid": {
-        ".write": "auth !== null && auth.uid === $uid && newData.exists() && root.child('secret/code').exists() && newData.child('code').val() === root.child('secret/code').val() && newData.child('k').isString() && newData.child('pin').isString() && newData.parent().parent().child('pins/' + newData.child('k').val()).val() === newData.child('pin').val()",
-        ".validate": "newData.hasChildren(['code', 'k', 'pin'])",
-        "code": { ".validate": "newData.isString()" },
+        ".write": "auth !== null && auth.uid === $uid && newData.exists() && newData.child('k').isString() && newData.child('pin').isString() && newData.parent().parent().child('pins/' + newData.child('k').val()).val() === newData.child('pin').val()",
+        ".validate": "newData.hasChildren(['k', 'pin'])",
+        "code": { ".validate": "newData.isString() && newData.val().length <= 60" },
         "k": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 11 && !newData.val().contains('/') && newData.val().matches(/^@[^ -.:-`{-~]+$/)" },
         "pin": { ".validate": "newData.isString() && newData.val().length === 64 && newData.val().matches(/^[0-9a-f]+$/)" },
         "$other": { ".validate": false }
@@ -34,10 +35,10 @@
       }
     },
     "world": {
-      ".read": "auth !== null && root.child('secret/code').exists() && root.child('members/' + auth.uid + '/code').val() === root.child('secret/code').val()",
+      ".read": "auth !== null && root.child('members/' + auth.uid + '/k').exists()",
       "names": {
         "$k": {
-          ".read": "auth !== null && root.child('secret/code').exists() && root.child('doors/' + auth.uid).val() === root.child('secret/code').val()",
+          ".read": "auth !== null",
           ".write": "auth !== null && !data.exists() && newData.exists() && newData.parent().parent().parent().child('members/' + auth.uid + '/k').val() === $k",
           ".validate": "newData.isString() && '@' + newData.val().toLowerCase() === $k"
         }

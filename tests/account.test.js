@@ -26,11 +26,11 @@ const phones = [];
 function open(phone = {}, opt = {}) { const g = load({ live: URL_, phone, ...opt }), r = c => g.run(c); phones.push(g);
   const until = async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await rest(15)) if (r(code)) return true; return false; };
   const send = async () => { r("globalThis.did=false;Promise.resolve($('form').onsubmit({preventDefault(){}})).then(()=>did=true)"); await until("did||doorStep==='role'&&!doorBusy||playing"); };
-  const fill = (code, account, pin) => r(`$('code').value=${JSON.stringify(code)};$('account').value=${JSON.stringify(account)};$('pin').value=${JSON.stringify(pin)}`);
+  const fill = (account, pin) => r(`$('account').value=${JSON.stringify(account)};$('pin').value=${JSON.stringify(pin)}`);
   const own = { g, r, until, send, fill, err: () => r("$('err').textContent"), ready: () => until("$('wait').hidden||playing"),
-    login: async (code, account, pin) => { fill(code, account, pin); await send(); },
+    login: async (account, pin) => { fill(account, pin); await send(); },
     /* 建立帳號、選角色、進遊戲 */
-    birth: async (account, pin, role) => { await own.ready(); await own.login('2027', account, pin); r(`$('pinAgain').value=${JSON.stringify(pin)}`); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
+    birth: async (account, pin, role) => { await own.ready(); await own.login(account, pin); r(`$('pinAgain').value=${JSON.stringify(pin)}`); await send(); r(`choose('${role}');$('form').onsubmit({preventDefault(){}})`); return until('playing'); },
     reload: () => { g.close(); return open(phone, opt); }, off: () => { r('away()'); g.close(); } };
   return own; }
 const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
@@ -39,16 +39,16 @@ const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
   await new Promise((ok, no) => { server.stdout.once('data', ok); server.once('exit', () => no(new Error('伺服器沒有開起來'))); });
   /* 第一次來 */
   const phoneA = {}; let a = open(phoneA); await a.ready(); t('第一次來看到登入畫面', a.r("doorStep+' '+$('localHint').hidden+' '+homeBox.hidden"), 'in false true');
-  for (const [c, k, p, want] of [['', '阿明', 'secret1', '還沒填房間密碼'], ['2027', '', 'secret1', '還沒填帳號'], ['2027', '阿明', '', '還沒填密碼'], ['2027', '阿明', 'abc', '密碼至少要 4 個字'], ['2027', '系統', 'secret1', '「系統」會讓人誤會，請換一個帳號']]) { await a.login(c, k, p); t('提醒 ' + want, a.err(), want); }
-  await a.login('2028', ' 阿明 ', 'secret1'); t('房間密碼錯', a.err().startsWith('房間密碼不對') && a.r("doorStep+$('code').value+$('account').value+$('pin').value"), 'in2028 阿明 secret1'); t('沒有說帳號在不在', /阿明/.test(a.err()), false);
-  await a.login('2027', ' 阿明 ', 'secret1'); t('問要不要建立', a.r("doorStep+$('newTitle').textContent+$('enter').textContent"), 'new沒有「阿明」這個帳號，要建立嗎？建立「阿明」'); await rest(250); t('還沒確認就不建立', '@阿明' in file().pins, false);
+  for (const [k, p, want] of [['', 'secret1', '還沒填帳號'], ['阿明', '', '還沒填密碼'], ['阿明', 'abc', '密碼至少要 4 個字'], ['系統', 'secret1', '「系統」會讓人誤會，請換一個帳號']]) { await a.login(k, p); t('提醒 ' + want, a.err(), want); }
+  t('沒有房間密碼那一格', /id="code"|房間密碼/.test(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')), false);
+  await a.login(' 阿明 ', 'secret1'); t('問要不要建立', a.r("doorStep+$('newTitle').textContent+$('enter').textContent"), 'new沒有「阿明」這個帳號，要建立嗎？建立「阿明」'); await rest(250); t('還沒確認就不建立', '@阿明' in file().pins, false);
   a.r("$('pinAgain').value='secret2'"); await a.send(); t('兩次密碼不一樣', a.err().startsWith('兩次的密碼不一樣') && a.r('doorStep'), 'new');
-  a.r("$('doorBack').onclick()"); t('回去改，填的都還在', a.r("doorStep+$('code').value+$('pin').value"), 'in2027secret1'); await a.send(); a.r("$('pinAgain').value='secret1'"); await a.send();
+  a.r("$('doorBack').onclick()"); t('回去改，填的都還在', a.r("doorStep+$('pin').value"), 'insecret1'); await a.send(); a.r("$('pinAgain').value='secret1'"); await a.send();
   t('選第一個角色', a.r("doorStep+$('roleTitle').textContent+playing+$('enter').disabled"), 'role阿明，選一個角色開始玩falsetrue');
   /* 還沒選就重新整理：帳號已經有了，繼續選 */
   a = a.reload(); await a.until("doorStep==='role'"); t('沒選就重新整理，繼續選', a.r("me+doorStep+playing"), '@阿明rolefalse'); a.r("choose('lulu');$('form').onsubmit({preventDefault(){}})"); t('進遊戲', await a.until('playing')); await a.until("W.people[me]&&W.people[me].r");
   t('頭上的名字', a.r('render(),TAG[me].firstElementChild.textContent||TAG[me].textContent'), '阿明（LuLu）Lv.1'); t('起始金', a.r('money'), 100); t('角色存到雲端', a.r('W.people[me].r'), 'lulu');
-  await rest(300); { const d = file(), all = JSON.stringify(d) + JSON.stringify(phoneA); t('密碼沒有明文', all.includes('secret1'), false); t('存的是 64 個字', /^[0-9a-f]{64}$/.test(d.pins['@阿明'])); t('手機沒有記房間密碼', JSON.stringify(phoneA).includes('2027'), false); t('手機沒有記算好的密碼', JSON.stringify(phoneA).includes(d.pins['@阿明']), false); }
+  await rest(300); { const d = file(), all = JSON.stringify(d) + JSON.stringify(phoneA); t('密碼沒有明文', all.includes('secret1'), false); t('存的是 64 個字', /^[0-9a-f]{64}$/.test(d.pins['@阿明'])); t('雲端也沒有多記房間密碼', Object.values(d.members).some(m => 'code' in m) || !!d.doors, false); t('手機沒有記算好的密碼', JSON.stringify(phoneA).includes(d.pins['@阿明']), false); }
 
   /* 舊資料：看得到、顯示原來的角色名，但是人不會出現 */
   t('舊的人不在地上也不在名單', a.r("crew().sort().join()"), ['@阿明', '@怪角色', '@昨天'].sort().join()); t('怪角色也畫得出來', a.r("roleOf('@怪角色')"), 'kucha'); t('很久沒來的只算人數', a.r("teamList();$('folk').children.at(-1).textContent"), '還有 1 個人最近沒有來');
@@ -61,12 +61,12 @@ const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
   a.r('store.set({home:true})'); a = a.reload(); await a.ready(); t('首頁有繼續', a.r("playing+homeOn.children[1].textContent+homeBox.hidden"), 'false用阿明繼續false'); a.r('homeOn.onclick()'); t('按下去就進遊戲', await a.until('playing'));
 
   /* 第二支手機：密碼錯、正確、寫法不同 */
-  const phoneB = {}; let b = open(phoneB); await b.ready(); await b.login('2027', '阿明', 'wrong1'); t('帳號有人用但密碼錯', b.err().startsWith('「阿明」已經有人用了，但是密碼不對')); t('沒有清掉填的', b.r("$('code').value+$('account').value+$('pin').value"), '2027阿明wrong1'); t('沒進去', b.r('playing'), false);
+  const phoneB = {}; let b = open(phoneB); await b.ready(); await b.login('阿明', 'wrong1'); t('帳號有人用但密碼錯', b.err().startsWith('「阿明」已經有人用了，但是密碼不對')); t('沒有清掉填的', b.r("$('account').value+$('pin').value"), '阿明wrong1'); t('沒進去', b.r('playing'), false);
   t('進去', await b.birth('LuLu', '密碼密碼', 'mama')); t('別人看得到帳號和角色', await a.until("P['@lulu']&&nameOf('@lulu')==='LuLu（馬馬）'")); t('互相看得到', await b.until("P['@阿明']&&here('@阿明')&&nameOf('@阿明')==='阿明（LuLu）'"));
   /* 兩個分頁都開著時，手機上存的登入失敗也不影響原本的 */
-  { const uid = b.r('auth.uid'); b.r("globalThis.did='';knock('2027','@阿明','0'.repeat(64)).then(v=>did=v)"); await b.until('did'); t('登入別人失敗', b.r('did'), 'pin'); b.r("globalThis.did='';put('world/msgs/@lulu','嗨').then(()=>did='ok',e=>did='no')"); await b.until('did'); t('失敗不影響現在的帳號', b.r('did') + (uid === b.r('auth.uid')), 'oktrue'); b.r("globalThis.did='';put('world/msgs/@阿明','冒名').then(()=>did='ok',e=>did='no')"); await b.until('did'); t('不能冒名', b.r('did'), 'no'); }
+  { const uid = b.r('auth.uid'); b.r("globalThis.did='';knock('@阿明','0'.repeat(64)).then(v=>did=v)"); await b.until('did'); t('登入別人失敗', b.r('did'), 'pin'); b.r("globalThis.did='';put('world/msgs/@lulu','嗨').then(()=>did='ok',e=>did='no')"); await b.until('did'); t('失敗不影響現在的帳號', b.r('did') + (uid === b.r('auth.uid')), 'oktrue'); b.r("globalThis.did='';put('world/msgs/@阿明','冒名').then(()=>did='ok',e=>did='no')"); await b.until('did'); t('不能冒名', b.r('did'), 'no'); }
   /* 沒有 crypto.subtle 的手機用同一個帳號 */
-  { const c = open({}, { plain: true }); await c.ready(); await c.login('2027', 'ＬＵＬＵ', '密碼密碼'); t('區網網址也登得進去', c.r("playing+me+nick(me)+roleOf(me)"), 'true@luluLuLumama'); t('同一個帳號只能在一個地方玩', await b.until("$('kicked').open&&!playing")); c.off(); }
+  { const c = open({}, { plain: true }); await c.ready(); await c.login('ＬＵＬＵ', '密碼密碼'); t('區網網址也登得進去', c.r("playing+me+nick(me)+roleOf(me)"), 'true@luluLuLumama'); t('同一個帳號只能在一個地方玩', await b.until("$('kicked').open&&!playing")); c.off(); }
   b = b.reload(); t('在這裡繼續', await b.until('playing'));
 
   /* 中文帳號玩一輪：買家具、搬、蓋房子、聊天、換角色、升級 */
@@ -81,12 +81,12 @@ const file = () => JSON.parse(fs.readFileSync(DB, 'utf8')).db;
     a = a.reload(); await a.until('playing'); t('重新整理都還在', a.r("roleOf(me)+money+levelOf(me)+F.mtest1.x"), 'afu870' + a.r('levelOf(me)') + '21'); }
   /* 換帳號：錢和等級分開，再換回來都在 */
   { a.r('store.set({home:true})'); a = a.reload(); await a.ready(); t('換帳號', await a.birth('小新2', 'secret1', 'ange')); t('新帳號從頭開始', a.r("money+' '+levelOf(me)+' '+nameOf(me)"), '100 1 小新2（安哥）'.replace('安哥', a.r('CAST.ange.n')));
-    a.r('away();store.set({home:true})'); await rest(60); a = a.reload(); await a.ready(); t('首頁改成新的帳號', a.r('homeOn.children[1].textContent'), '用小新2繼續'); await a.login('2027', '阿明', 'secret9'); t('密碼打錯', a.err().includes('密碼不對')); t('還可以用原本的繼續', a.r('store.get().k'), '@小新2'); await a.login('2027', '阿明', 'secret1'); t('換回來', a.r("playing+me+money+roleOf(me)"), 'true@阿明870afu'); }
+    a.r('away();store.set({home:true})'); await rest(60); a = a.reload(); await a.ready(); t('首頁改成新的帳號', a.r('homeOn.children[1].textContent'), '用小新2繼續'); await a.login('阿明', 'secret9'); t('密碼打錯', a.err().includes('密碼不對')); t('還可以用原本的繼續', a.r('store.get().k'), '@小新2'); await a.login('阿明', 'secret1'); t('換回來', a.r("playing+me+money+roleOf(me)"), 'true@阿明870afu'); }
 
   /* 兩支手機同時建立同一個帳號 */
-  { const two = [open(), open()]; await Promise.all(two.map(q => q.ready())); await Promise.all(two.map((q, i) => q.login('2027', '搶手', 'secret' + i))); two.forEach((q, i) => q.r(`$('pinAgain').value='secret${i}'`)); t('都看到要建立', two.map(q => q.r('doorStep')).join(), 'new,new'); await Promise.all(two.map(q => q.send())); const step = two.map(q => q.r('doorStep')); t('只有一個人搶到', step.slice().sort().join(), 'in,role'); const lose = two[step.indexOf('in')]; t('另一個人請他換', lose.err(), '剛剛有人先用了「搶手」，請換一個帳號。'); two.forEach(q => q.g.close()); }
+  { const two = [open(), open()]; await Promise.all(two.map(q => q.ready())); await Promise.all(two.map((q, i) => q.login('搶手', 'secret' + i))); two.forEach((q, i) => q.r(`$('pinAgain').value='secret${i}'`)); t('都看到要建立', two.map(q => q.r('doorStep')).join(), 'new,new'); await Promise.all(two.map(q => q.send())); const step = two.map(q => q.r('doorStep')); t('只有一個人搶到', step.slice().sort().join(), 'in,role'); const lose = two[step.indexOf('in')]; t('另一個人請他換', lose.err(), '剛剛有人先用了「搶手」，請換一個帳號。'); two.forEach(q => q.g.close()); }
   /* 連不上 */
-  { const c = open(); await c.ready(); c.r("fetch=async()=>{throw new TypeError('x')};auth.token='';"); await c.login('2027', '阿明', 'secret1'); t('連不上', c.err() + c.r("$('pin').value+doorBusy"), '連不上民宿，請檢查網路後再試一次。secret1false'); c.g.close(); }
+  { const c = open(); await c.ready(); c.r("fetch=async()=>{throw new TypeError('x')};auth.token='';"); await c.login('阿明', 'secret1'); t('連不上', c.err() + c.r("$('pin').value+doorBusy"), '連不上民宿，請檢查網路後再試一次。secret1false'); c.g.close(); }
   /* 改版前登入過的手機 */
   { const c = open({ lodge: JSON.stringify({ k: 'mama', r: 'nothing' }) }); await c.ready(); t('舊手機要重新登入', c.r("doorStep+playing+homeBox.hidden"), 'infalsetrue'); c.g.close(); }
 

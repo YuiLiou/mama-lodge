@@ -11,7 +11,7 @@ const TOUR=[
  {id:'slime',t:`打倒 ${TOUR_KILLS} 隻史萊姆`,spot:truckWay,how:()=>outdoors()?`靠近牠，按住${touch?'圓鈕':'空白鍵'}`:near&&near.truck==='farm'?`按${touch?'「搭車去打怪」':'空白鍵'}`:placeOf(me)==='camp'?'往南走進荒地':placeOf(me)==='lodge'?touch?'拖曳畫面，往南出大門':'方向鍵走路，往南出大門':'跟著箭頭，搭小貨車過去'},
  {id:'buy',t:'買一件家具擺好',spot:()=>money<cheapest()?truckWay():counterSpot(),how:()=>money<cheapest()?'錢不夠，先打史萊姆':near&&near.word==='買東西'?`按${touch?'「買東西」':'空白鍵'}，挑一件`:'跟著箭頭，找玄關的櫃檯'},
  {id:'point',t:'用掉第一個加點',spot:()=>spare(me)?null:truckWay(),how(){if(spare(me))return touch?'按上面的黃色按鈕':'按 C，或上面的黃色按鈕';const{got,need}=xpStep();return`打史萊姆，還差 ${need-got} 經驗`}},
- {id:'boat',t:'坐一次船',spot:pierMid,how:()=>onPier()?`走到船邊，按${touch?'「坐船」':'空白鍵'}`:'跟著箭頭，到露台碼頭'}
+ {id:'boat',t:'坐一次船',spot:pierMid,how:()=>onPier()?`走到船邊，按${touch?'「坐船」':'空白鍵'}`:'跟著箭頭，到水社碼頭'}
 ];
 /* 這個帳號的紀錄：kills 打倒幾隻、did 做過哪些、off 按掉了。第一次問的時候才從 store 讀 */
 let tourBook=null,tourCheer=null;

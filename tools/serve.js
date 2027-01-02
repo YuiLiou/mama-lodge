@@ -5,7 +5,7 @@
      npm start -- --lan        同一個 Wi-Fi 的手機也連得到
      npm start -- --reset      清掉存檔重新開始
 
-   房間密碼固定是 2027。存檔放在 .save/world.json，不會進到 git。 */
+   存檔放在 .save/world.json，不會進到 git。 */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), PORT = +process.env.PORT || 8780, LAN = process.argv.includes('--lan');
@@ -14,7 +14,7 @@ const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'rules.json'), 'ut
 const TTL = +process.env.LODGE_TTL || 3600; /* 登入憑證幾秒後過期，和 Firebase 一樣預設一小時 */
 
 /* ── 資料 ── */
-const fresh = () => ({ secret: { code: '2027' } });
+const fresh = () => ({});
 fs.mkdirSync(path.dirname(FILE), { recursive: true });
 let db = fresh(), users = {}, tokens = {};
 if (!process.argv.includes('--reset')) try { ({ db, users } = JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch {}
@@ -155,6 +155,6 @@ http.createServer(async (req, res) => {
     fs.readFile(path.join(ROOT, file), (e, b) => { if (e) return json(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': TYPE[path.extname(file)], 'Cache-Control': 'no-store' }); res.end(b); });
   } catch (e) { console.error(e); if (!res.headersSent) json(res, 500, { error: 'server error' }); }
 }).listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
-  console.log(`民宿改造試玩：http://localhost:${PORT}/　房間密碼 2027`);
+  console.log(`民宿改造試玩：http://localhost:${PORT}/`);
   if (LAN) for (const a of Object.values(os.networkInterfaces()).flat()) if (a.family === 'IPv4' && !a.internal) console.log(`手機打開：http://${a.address}:${PORT}/`);
 });

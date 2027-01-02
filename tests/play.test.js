@@ -637,10 +637,10 @@ async function homes() {
     const c = await b.next(); t('之後重新整理照舊直接進去', c.r('homeStay()'), false); c.r(`${walkIn}fetch=async()=>({status:401});Image=class{set src(v){this.onload&&this.onload()}}`); await c.go('await start();await rest()'); t('真的進去了', c.r('playing+me'), 'true@呱呱');
 
     /* 換別的帳號登入：前一個人的東西都不在 */
-    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();door();token=async()=>'t';auth.uid='u1';pinOf=async()=>'算好的';$('code').value='2027';$('account').value=' ＬｕLu ';$('pin').value='secret'`); await d.go("globalThis.done=$('form').onsubmit({preventDefault(){}});await rest()");
+    const d = await a.next(), e = d.r; e(`${walkIn}homeStay();door();token=async()=>'t';auth.uid='u1';pinOf=async()=>'算好的';$('account').value=' ＬｕLu ';$('pin').value='secret'`); await d.go("globalThis.done=$('form').onsubmit({preventDefault(){}});await rest()");
     t('新帳號先選角色', e("[doorStep,playing,$('roleTitle').textContent,$('enter').disabled].join()"), 'role,false,LuLu，選一個角色開始玩,true'); await d.go("choose('lulu');$('form').onsubmit({preventDefault(){}});await done");
     t('換成LuLu', e("[me,playing,store.get().k,store.get().n,store.get().as,store.get().home===undefined].join()"), '@lulu,true,@lulu,LuLu,lulu,true'); t('錢、藥、經驗、角色、招式都是新的', e("[money,flask.h,flask.p,xpOf(me),roleOf(me),hp===full(),ready.join(''),sipAt,bloodOwed,swings,casts,cues.length,Object.values(growing).some(m=>m.more||m.fly||m.pick)].join()"), '100,0,0,0,lulu,true,000,0,0,0,0,0,false'); t('不會寫到前一個人', d.g.writes.every(([p]) => !p.includes('呱呱')));
-    t('進去以後不留著密碼', e("$('code').value+$('pin').value+$('pinAgain').value+(pending===null)"), 'true'); t('這支裝置記的東西沒有密碼', /secret|2027|算好的/.test(e("localStorage.getItem('lodge')")), false);
+    t('進去以後不留著密碼', e("$('pin').value+$('pinAgain').value+(pending===null)"), 'true'); t('這支裝置記的東西沒有密碼', /secret|2027|算好的/.test(e("localStorage.getItem('lodge')")), false);
     const f = await a.next(); f.r(`${walkIn}homeStay();put=async()=>{throw fail('x',401)}`); await f.go("homeContinue(WHO.guagua);await rest()"); t('這裡已經換人登入就不能繼續', f.r("playing+' '+/重新登入才能用「呱呱」/.test(homeSay.textContent)+$('account').value+' '+homeOn.disabled"), 'false true呱呱 false');
     f.r("put=async()=>{throw fail('x')}"); await f.go("homeContinue(WHO.guagua);await rest()"); t('連不上會說', f.r("playing+' '+homeSay.textContent"), 'false 連不上民宿，請檢查網路後再試一次。'); t('還是留在首頁', f.r('!!store.get().home')); }
 

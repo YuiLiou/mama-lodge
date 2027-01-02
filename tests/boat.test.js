@@ -8,11 +8,11 @@ const { WHO, HEAD, game, net } = require('./net'), Net = net(t);
 /* ── 地圖 ── */
 function map() {
   const g = game(), r = g.run;
-  /* 雲端存的是座標，民宿和一區（x 小於 42、y 小於 76）一格都不能變。後來加上去的只有碼頭三排（先當成水），和樹叢的兩個缺口（先當成樹叢）再比 */
-  const old = r('(()=>{const a=[];const gap=["41,30","30,75","31,75"];for(let y=0;y<76;y++)for(let x=0;x<LODGE;x++)a.push(gap.includes(x+","+y)?0:floor[at(x,y)]===10?6:floor[at(x,y)]);return a.join()})()');
+  /* 雲端存的是座標，民宿和一區（x 小於 42、y 小於 76）一格都不能變。後來加上去的只有湖上的木棧道（先當成水），和樹叢的兩個缺口（先當成樹叢）再比 */
+  const old = r('(()=>{const a=[];const gap=["41,30","30,75","31,75"];for(let y=0;y<76;y++)for(let x=0;x<LODGE;x++)a.push(gap.includes(x+","+y)?0:floor[at(x,y)]===10||floor[at(x,y)]===14?6:floor[at(x,y)]);return a.join()})()');
   t('原本的地圖一格都沒變', crypto.createHash('sha1').update(old).digest('hex'), '141440eb4276a8b028e157a697a312acfdae1afb'); t('地圖大小', r('[LODGE,MW,MH].join()'), '42,140,116');
-  t('民宿碼頭走得到', r('walk(35,23)&&walk(36,25)&&!solid[at(35,24)]')); t('水上都走不到', r('(()=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(lakeWet(x,y)&&!solid[at(x,y)])return x+","+y;return ""})()'), '');
-  t('碼頭上不能放家具', r("problem(F.sofa,35,23,F.sofa)!==''") || r("problem.length>=0&&!!problem(F.sofa,35,23)"));
+  t('以前的碼頭變成木棧道，一路走到步道', r('walk(35,23)&&walk(36,25)&&canReach(35,24)&&floor[at(35,24)]===14&&canReach(36,29)&&walk(36,30)')); t('水社碼頭走得到', r('canReach(52,37)&&canReach(54,38)')); t('木棧道上不能放家具', r("!!problem(F.sofa,35,26,F.sofa)")); t('水上都走不到', r('(()=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(lakeWet(x,y)&&!solid[at(x,y)])return x+","+y;return ""})()'), '');
+  t('碼頭上不能放家具', r("problem(F.sofa,52,37,F.sofa)!==''") || r("problem.length>=0&&!!problem(F.sofa,52,37)"));
   /* 每個景點都開得到，而且從那裡回得了家 */
   t('景點都在同一片水上', r('SIGHTS.filter(s=>{const m=boatWay(0,0);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(m[at(x,y)]<65535&&Math.hypot(x-s.at[0],y-s.at[1])<s.far)return false;return true}).map(s=>s.id).join()'), '');
   t('介紹不會同時搶著跳', r('SIGHTS.every((a,i)=>SIGHTS.every((b,j)=>i===j||Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>=a.far+b.far))'));
@@ -49,7 +49,7 @@ async function alone() {
     r('ready=[0,0,0];casts=0;cast()'); t(as + '不能放招', r('casts'), 0); r('hp=full()/2;globalThis.was=hp;step(30,false)'); t(as + '回血照戶外的速度', r('Math.abs((hp-was)/full()-.04)<.004'));
     /* 離碼頭太遠不能直接下船 */
     r('BOATS[S.b.n].x=81*T;BOATS[S.b.n].y=49*T;step(2)'); t(as + '湖中央的按鈕', r("$('act').textContent+boatReady()"), '下船false'); r('interact()'); t(as + '跳出選單', r("$('npcTalk').open&&!!S.b&&npcHeard().includes('離碼頭太遠')"));
-    r("npcChoose('請船家載我回民宿')"); t(as + '請船家載回去', r("!S.b&&onPier()&&!$('npcTalk').open"));
+    r("npcChoose('請船家載我回水社碼頭')"); t(as + '請船家載回去', r("!S.b&&onPier()&&!$('npcTalk').open"));
     r('step(30*40,false)'); t(as + '空船自己回來', r('BOATS.every(boatDocked)'));
     r('pier();step();interact();step(2)'); t(as + '靠碼頭可以下船', r("$('act').textContent+boatReady()"), '下船true'); r('interact()'); t(as + '下在碼頭上', r('!S.b&&onPier()&&!block(S.x,S.y)'));
     r('pier();boatBoard(1);S.z=true;deadAt=clock;step(2)'); t(as + '倒下就不在船上', r('!S.b')); r('step(170,false)'); t(as + '在玄關醒來', r('!S.z&&!lakeSpot(S.x,S.y)'));
@@ -57,7 +57,7 @@ async function alone() {
     r("pier();boatBoard(0);money=999;W.made={};layout();tryOut('chair',2)"); t(as + '不能擺家具', r('!!C'), false); r('landStart&&landStart(1)'); t(as + '不能蓋房子', r('!!landPlan'), false);
   }
   /* 碼頭上站滿人時，還是按得到坐船；正對著人就是聊聊 */
-  { const h = game(), q = h.run; q("for(const[k,x,y]of[['afu',588,384],['lulu',566,396],['alu',590,400]])P[WHO[k]]={r:k,x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:srv(),v:20};pier();S.dir=0;step()"); t('人很多也能坐船', q("$('act').textContent"), '坐船'); q('S.dir=2;step()'); t('正對著人就是聊聊', q("$('act').textContent"), '聊聊'); }
+  { const h = game(), q = h.run; q("for(const[k,x,y]of[['afu',860,608],['lulu',838,620],['alu',862,624]])P[WHO[k]]={r:k,x,y,tx:x,ty:y,dir:0,walk:0,on:true,at:srv(),v:20};pier();S.dir=0;step()"); t('人很多也能坐船', q("$('act').textContent"), '坐船'); q('S.dir=2;step()'); t('正對著人就是聊聊', q("$('act').textContent"), '聊聊'); }
   /* 景點：第一次有紀錄，只存在這支裝置，每個人分開記 */
   const g = game(), r = g.run; r('boatBoard(0)');
   for (const id of r('SIGHTS.map(s=>s.id).join()').split(',')) { r(`{const s=SIGHTS.find(s=>s.id==='${id}'),b=BOATS[0];let best=99;for(let y=0;y<MH;y++)for(let x=LODGE;x<MW;x++){const d=Math.hypot(x+.5-s.at[0],y+.5-s.at[1]);if(boatWay(0,0)[at(x,y)]<65535&&d<best){best=d;b.x=(x+.5)*T;b.y=(y+.5)*T}}}step(2)`); t('介紹 ' + id, r(`$('sightName').textContent===SIGHTS.find(s=>s.id==='${id}').n&&!$('sight').hidden&&!!sightsSeen()['${id}']`)); }
@@ -91,7 +91,7 @@ async function ride() {
   w.on('mama', 'joy.x=joy.y=0'); await w.tick(5); w.close2('停下來就完全一樣', 1.5); t('船上聊天大家看到一樣', w.see("BUB[WHO.mama]&&BUB[WHO.mama].e?1:0").every((v, i, a) => v === a[0]));
   /* 船長在湖中央下船：下一位從原地接手 */
   const at0 = JSON.parse(w.on('gage', 'JSON.stringify([BOATS[0].x,BOATS[0].y])')); w.on('mama', "boatOff('')"); await w.tick(1.5); t('下一位接手', w.same('換人後的座位', CREW), 'afu+lulu,'); t('接手的人有提示', w.on('afu', "words()").includes('船長'));
-  const at1 = JSON.parse(w.on('gage', 'JSON.stringify([BOATS[0].x,BOATS[0].y])')); t('船沒有跳走', Math.hypot(at0[0] - at1[0], at0[1] - at1[1]) < 6); t('下船的人在碼頭', w.see('P[WHO.mama].x<592&&P[WHO.mama].x>560').every(Boolean)); w.on('afu', 'joy.x=-1'); await w.tick(4); t('新船長開得動', w.see(`Math.abs(BOATS[0].x-${at1[0]})>120`).every(Boolean)); w.on('afu', 'joy.x=0'); await w.tick(4); w.close2('換人後停下來一樣', 1.5);
+  const at1 = JSON.parse(w.on('gage', 'JSON.stringify([BOATS[0].x,BOATS[0].y])')); t('船沒有跳走', Math.hypot(at0[0] - at1[0], at0[1] - at1[1]) < 6); t('下船的人在碼頭', w.see('P[WHO.mama].x<880&&P[WHO.mama].x>816').every(Boolean)); w.on('afu', 'joy.x=-1'); await w.tick(4); t('新船長開得動', w.see(`Math.abs(BOATS[0].x-${at1[0]})>120`).every(Boolean)); w.on('afu', 'joy.x=0'); await w.tick(4); w.close2('換人後停下來一樣', 1.5);
   /* 船長突然斷線：十幾秒後換人；斷線的人回來排到最後 */
   w.cut('afu'); await w.tick(17); t('斷線後換下一位', w.same('斷線後的座位', CREW), 'lulu,'); w.on('lulu', 'joy.y=-1'); await w.tick(3); w.on('lulu', 'joy.y=0'); w.back('afu'); await w.tick(4); t('回來的人排到最後', w.same('回來後的座位', CREW), 'lulu+afu,'); w.close2('回來後位置一樣', 1.5);
   /* 船長關掉網頁；大家都下船後空船回碼頭 */
@@ -107,7 +107,7 @@ async function race() {
   /* 兩艘船一起開，在湖上碰到也不會疊在一起太久 */
   w.on('alu', 'boatBoard(1)'); await w.tick(1); w.on('afu', 'joy.x=1'); w.on('alu', 'joy.x=1'); await w.tick(6); w.on('afu', 'joy.x=0'); w.on('alu', 'joy.x=0'); await w.tick(5); w.close2('兩艘船都一樣', 1.5); t('兩艘船沒有疊住', w.on('afu', 'Math.hypot(BOATS[0].x-BOATS[1].x,BOATS[0].y-BOATS[1].y)>40')); t('船都在水上', w.see('BOATS.every(b=>boatFits(b.x,b.y))').every(Boolean));
   /* 船長一個人在船上短暫斷線：船還是他的 */
-  w.cut('alu'); await w.tick(18); t('一個人斷線，別人看到空船', w.on('gage', 'BOATS[1].crew.length'), 0); w.back('alu'); await w.tick(3); t('回來後還在開', w.same('單人回來', CREW), 'afu+mama+lulu,alu'); await w.tick(2); w.close2('單人回來位置一樣', 2);
+  w.cut('alu'); await w.tick(18); t('一個人斷線，別人看到空船', w.on('gage', 'BOATS[1].crew.length'), 0); w.back('alu'); await w.tick(10); /* 停著的船隔幾秒才報一次平安，等滿一次 */ t('回來後還在開', w.same('單人回來', CREW), 'afu+mama+lulu,alu'); await w.tick(2); w.close2('單人回來位置一樣', 2);
 }
 /* 切到別的 App 幾秒再回來：別人馬上接手，回來的人坐最後一位 */
 async function pause() {
