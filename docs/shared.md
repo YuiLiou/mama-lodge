@@ -23,7 +23,7 @@ grep -n "partyNow" docs/shared.md
 | `flask`、`drink(k)`、`perk.brew` | core/purse.js、fight/potions.js | 帶了幾瓶藥（`h` 補藥、`p` 攻擊藥）、喝一瓶、攻擊藥的結束時間 |
 | `LODGE`、`MW`、`MH` | core/map.js | 民宿那一邊有幾格寬（42）、整張地圖幾格寬（140）、幾格高（116） |
 | `guideSpot()` | core/tour.js | 新手目標在地圖上的哪裡 `{x,y}`（和 `S.x`、`S.y` 同單位），不用走路或沒有目標是 `null`。會變，每次都要重新問 |
-| `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`buy`、`point`、`boat`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
+| `tourDid(id)`、`TOUR` | core/tour.js | 完成一個新手目標（`slime`、`skill`、`buy`、`point`、`boat`、`ita`），重複呼叫沒關係。進度記在 `store` 的 `tour` |
 | `SIDE_SHY` | core/tour.js | 會蓋到左上角那一欄的訊息。畫面上方多了新的提示，把 id 和「現在有沒有顯示」加進來，左上角會先讓開 |
 | `SIDE_OWN`、`BUB_CLEAR` | core/tour.js、social/skit.js | 頭上的泡泡要避開的東西：左上角那一欄、畫面上固定的按鈕。橫拿手機避不開時會先淡出，說完再回來。上半部多了新的固定按鈕就加進來 |
 
