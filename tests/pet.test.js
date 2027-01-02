@@ -58,6 +58,17 @@ const words = "$('shelf').children.map(function f(e){return typeof e==='string'?
       r("money=1000;pet('乾飼料')"); const had = r('petsOf(me).s.d'); r(quick(2) + '.onclick()'); t(m('快選 10 份'), r(now), '買乾飼料 10 份？確定購買，80 枚'); r('pass(500);yes()'); await wait('0'); await wait('0'); t(m('買到 10 份'), r("petsOf(me).s.d+','+money"), `${had + 10},920`); r("W.pets[me]={...W.pets[me],s:{a:0,b:0,c:0,d:97}};$('shelf').children=[];stock();pet('乾飼料')"); t(m('帶得下的才能買'), r(`treatMax('d')+','+${quick(1)}.disabled`), '2,true'); r(lot(2) + '.onclick()'); t(m('到 99 份為止'), r(lot(2) + '.disabled')); r("$('item').close();W.pets[me]={...W.pets[me],s:{a:0,b:0,c:0,d:1}}"); }
     r("money=3;pet('乾飼料')"); t(m('錢不夠就不問，直接說'), r("$('item').open+petWord"), 'false還差 5 枚，搭計程車去打史萊姆賺錢吧'); r("petFill('shiba',5);money=50"); const x = r('petsOf(me).p.shiba'); t(m('餵飼料'), await wait("petFeed('d')")); t(m('變飽、不加成長值'), r("Math.round(petTummy('shiba'))+','+petsOf(me).p.shiba+','+petsOf(me).s.d+petStarving()"), `30,${x},0false`); }
 
+  /* 離線最多只掉到 40%；一直在玩就照常餓 */
+  for (const [role, who] of [['kucha', '@晴老師'], ['lulu', '@阿明']]) { const { r } = start(role, who), m = s => who + ' ' + s, tum = k => r(`Math.round(petTummy('${k}'))`);
+    r("W.pets[me]={o:'cat',p:{cat:0,duck:0,shiba:0},n:{},s:{a:0,b:0,c:0,d:0}};step(1);petFill('cat',100);petFill('duck',90);petFill('shiba',12);step(1)");
+    r('pass(20*36e5);step(1)'); t(m('離線很久只掉到 40'), tum('cat'), 40); t(m('休息中的也一樣'), tum('duck'), 40); t(m('離開時就更低的停在那裡，不會變飽'), tum('shiba'), 12); t(m('一上線就會幫忙打'), r('petStarving()'), false);
+    r("petFill('cat',100);step(1);pass(36e5);step(1)"); t(m('離線一小時照常掉'), tum('cat'), 75);
+    r("petFill('cat',100);step(1);for(let i=0;i<240;i++){pass(3e4);step(1)}"); t(m('在玩兩小時掉一半'), tum('cat'), 50); r("for(let i=0;i<360;i++){pass(3e4);step(1)}"); t(m('一直在玩就會餓到底'), tum('cat') + ',' + r('petStarving()'), '0,true');
+    r("petFill('cat',25);step(1);pass(30*36e5);step(1)"); t(m('離線前 25 就停在 25'), tum('cat'), 25);
+    /* 關掉網頁再打開：最後在玩的時間是從裝置讀回來的 */
+    r("petFill('cat',100);step(1);for(let i=0;i<120;i++){pass(3e4);step(1)}petLastOn={k:'',at:0,saved:0};pass(50*36e5);step(1)"); t(m('重新打開網頁也是 40'), tum('cat'), 40); r("petFill('cat',30);step(1);petLastOn={k:'',at:0,saved:0};pass(50*36e5);step(1)"); t(m('重新打開，離開前 30 還是 30'), tum('cat'), 30);
+    r("petFill('cat',100);store.set({petLastOn:{}});petLastOn={k:'',at:0,saved:0};pass(9*36e5);step(1)"); t(m('以前沒有記過在玩的時間'), tum('cat'), 40); }
+
   /* 右下角的商城 */
   for (const [role, who] of [['kucha', '@晴老師'], ['lulu', '@阿明']]) { const { r, wait } = start(role, who), m = s => who + ' ' + s, heads = "$('shelf').children.filter(e=>e.tagName==='H3').map(e=>e.textContent).join()", seen = "$('tabs').children.filter(b=>!b.hidden).length+$('shopTitle').textContent+tab";
     r("S.x=21.5*T;S.y=13.5*T;step(2)"); t(m('按鈕在'), r("$('mallBtn').hidden"), false); r("$('mallBtn').onclick()"); t(m('不用走到櫃檯就打開'), r("$('shop').open+','+" + seen), 'true,2商城pet'); t(m('還沒有寵物就先賣寵物'), r("$('shelf').children=[];stock();" + heads), '帶一隻回家'); r('step(1)'); t(m('視窗開著時按鈕收起來'), r("$('mallBtn').hidden"));
