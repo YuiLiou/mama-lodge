@@ -10,7 +10,7 @@ const ROWS=3,FARM_AWAY=30*864e5; /* 幾壟；規則只收 r0–r2，要更多就
 const int=(v,most)=>Number.isInteger(v)?clamp(v,0,most):0;
 /* 整理過才用：亂寫的一律當作沒有 */
 function farmOf(k){const o=obj(W.farms[k]),b=obj(o.b),c={p:Number.isInteger(o.p)&&FIELDS[o.p]?o.p:-1,q:int(o.q,99),x:int(o.x,99999),o:int(o.o,99999),h:int(o.h,9),s:typeof o.s==='string'?plateCut(o.s,20):'',b:{}};
- for(const t of['rice','greens','yam','millet'])c.b[t]=Object.hasOwn(b,t)?int(b[t],CROP_MOST):0;return c}
+ for(const t of['rice','greens','yam','millet','tea'])c.b[t]=Object.hasOwn(b,t)?int(b[t],CROP_MOST):0;return c}
 const fieldWho=n=>{const k=W.plots['f'+n];return isAccount(k)&&obj(W.farms[k]).p===n?k:''};
 const fieldOf=k=>{const p=farmOf(k).p;return p>=0&&fieldWho(p)===k?p:-1};
 const rowsOpen=k=>{return farmOf(k).q>=2?ROWS:0};
@@ -50,7 +50,7 @@ async function fieldClaim(){if(fieldOf(me)>=0)return fieldOf(me);if(farmBusy)ret
  return-1}
 
 /* ───────── 每一壟做什麼 ───────── */
-const canSow=c=>{const{q,b}=farmOf(me),o=CROPS[c];return q>=o.q&&(!o.till||q<o.till&&b[o.gives]<o.need&&[0,1,2].every(i=>obj(rowOf(me,i)).c!==c))};
+const canSow=c=>{const{q,b}=farmOf(me),o=CROPS[c];return q>=o.q&&(!o.lv||farmerLv(me)>=o.lv)&&(!o.till||q<o.till&&b[o.gives]<o.need&&[0,1,2].every(i=>obj(rowOf(me,i)).c!==c))};
 /* 第一批的排前面，這時候同一種慢的先不列，免得選錯 */
 const sowList=()=>{const a=Object.keys(CROPS).filter(canSow),first=a.filter(c=>CROPS[c].till);return[...first,...a.filter(c=>!CROPS[c].till&&!first.some(f=>CROPS[f].gives===c))]};
 async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false;const first=farmOf(me).q===2;
@@ -59,10 +59,10 @@ async function sow(i,c){if(!canSow(c)||rowOf(me,i)||i>=rowsOpen(me))return false
 function sowPage(i){const all=sowList();if(!all.length){toast('現在沒有種子，先到農會看看');return}if(all.length===1)return sow(i,all[0]);
  itemPage({n:'播種',c:null},'一塊田分成三區，這一區 10 格會種同一種。種子不用錢，熟了放著也不會壞。',[],all.map(c=>{const b=itemBtn('',()=>{$('item').close();sow(i,c)},'alt farmPick');b.append(cropIcon(c),el('span',{},el('b',{textContent:CROPS[c].n}),el('small',{textContent:`${leftText(CROPS[c].min*6e4)}，收 ${CROPS[c].get} 份，現在有 ${farmOf(me).b[CROPS[c].gives]} 份`})));return b}),'先不要');itemNow=null}
 async function reap(i){const row=rowOf(me,i);if(!row||rowLeft(me,i,row)>0)return false;const{gives,get,n}=CROPS[row.c],had=farmOf(me).b[gives],now=Math.min(CROP_MOST,had+get),help=rowWet(me,i,row).filter(k=>k!==me);
- if(had>=CROP_MOST){toast(`${CROPS[gives].n}已經有 ${CROP_MOST} 份了，先用掉一些再收`);return false}
+ if(had>=CROP_MOST){toast(`${cropStock(gives)}已經有 ${CROP_MOST} 份了，先用掉一些再收`);return false}
  if(!await farmSave({[mine4('r'+i)]:null,[mine4('b',gives)]:now,[`water/${me}/r${i}`]:null}))return false;
- farmPuff(me,i,'#f0cf62');fx.push({text:`+${now-had} ${CROPS[gives].n}`,color:'#fff1b0',x:S.x,y:S.y-50,vy:-12,life:1.8});say(me,HARVEST_TALK[roleOf(me)],4);
- toast(`收成${n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:''));return true}
+ farmPuff(me,i,'#f0cf62');fx.push({text:`+${now-had} ${cropStock(gives)}`,color:'#fff1b0',x:S.x,y:S.y-50,vy:-12,life:1.8});say(me,HARVEST_TALK[roleOf(me)],4);
+ toast(`收成${CROPS[row.c].as||n} ${now-had} 份`+(help.length?`，${farmNames(help)}幫你澆過水`:''));return true}
 const farmNames=a=>a.slice(0,3).map(nick).join('、')+(a.length>3?`等 ${a.length} 人`:'');
 /* 還能不能澆：正在長、自己沒澆過、還沒滿三次 */
 function canWet(k,i,row=rowOf(k,i)){if(!row||rowLeft(k,i,row)<=0)return false;if(k==='demo')return farmOf(me).q===3||obj(farmNote().demo)['r'+i]!==row.at;const w=rowWet(k,i,row);return!w.includes(me)&&w.length<CROP_WETS}
@@ -112,8 +112,9 @@ function clearNear(px,py){if(farmOf(me).q!==5)return null;const x=px/T,y=py/T,i=
 /* ───────── 每一格 ───────── */
 let farmSince=0,farmLook=0,farmMoved=false;
 function farmTick(dt){if(farmJob){const j=farmJob;if(Math.hypot(S.x-j.x,S.y-j.y)>6||S.z||S.b||C||landPlan||open()||(j.rest-=dt)<=0){farmJob=null;toast(`停下來了，要連續${touch?'點畫面':'按空白鍵'}才會完成`)}}
- rankShineTick();farmerBar();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
+ rankShineTick();farmerBar();choreBirds();if((farmLook-=dt)>0)return;farmLook=1;rankLook();if(farmSince===0)farmSince=clock;if(clock-farmSince<5||open()||C||landPlan||S.z||S.b||farmBusy)return;
  if(rankFor(farmOf(me).x)>farmerLv(me)&&farmerLv(me))return void rankCheck();if(farmerLv(me)&&farmNote().rankSaid===undefined)farmJot({rankSaid:farmerLv(me)});
+ if(rankGift())return;
  /* 太久沒來，田讓給別人了：換一塊空的。作物和進度都在 */
  if(farmOf(me).q>0&&fieldOf(me)<0&&!farmMoved){farmMoved=true;if(fieldFull())return toast('你太久沒來，田先讓給別人了。現在都滿了，有空田會再幫你安排');return void fieldClaim().then(n=>{farmMoved=n<0;if(n>=0)toast('你太久沒來，田讓給別人了。幫你換到新的一塊，作物和進度都還在')})}
  farmHello()}

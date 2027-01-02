@@ -16,7 +16,7 @@ async function orderGive(){const f=farmOf(me),need=orderOf(me),day=farmDay();if(
 /* ───────── 田的視窗 ───────── 在 visit.js，借用物品選單（house/item.js） */
 let coopCard=null,farmRedo=()=>{};
 const farmPageOpen=()=>$('item').open&&!!coopCard&&$('itemMore').children[0]===coopCard;
-const farmStock=()=>{const{b}=farmOf(me),all=Object.keys(b).filter(c=>b[c]);return el('p',{className:'farmStock'},...(all.length?all.map(c=>el('span',{},cropIcon(c),`${CROPS[c].n} ${b[c]}`)):['還沒有收成的材料']))};
+const farmStock=()=>{const{b}=farmOf(me),all=Object.keys(b).filter(c=>b[c]);return el('p',{className:'farmStock'},...(all.length?all.map(c=>el('span',{},cropIcon(c),`${cropStock(c)} ${b[c]}`)):['還沒有收成的材料']))};
 
 /* ───────── 農會的人 ───────── 像 RPG 一樣用對話框接任務、交東西（專案主人要求的）。東西不夠就只說還差多少，不給選項。
    選項會和最後一句一起出現，所以有選項時最後一句是問句 */
@@ -41,7 +41,7 @@ async function questGive(i,need){if(farmOf(me).q!==i||!haveAll(need))return fals
 const KITCHEN={id:'kitchen',n:'農會廚房',food:Object.keys(FOODS).filter(t=>FOODS[t].need),say:['鍋子和鹽都在，材料要自己帶。','火已經生好了，想煮什麼？','煮好可以自己吃、送朋友，也能帶去派對。']};
 /* 農會的人先說一句，聽完才打開 */
 const openKitchen=()=>{const s=lakeWord('kitchen');if(s)npcSay([[CLERK,'農會的人',s]],()=>openStall(KITCHEN));else openStall(KITCHEN)};
-const cookPoor=q=>{const{b}=farmOf(me),less=Object.entries(q.need).find(([c,n])=>b[c]<n);return farmOf(me).q<5?'農會的廚房還沒借你用':less?`${q.n}要${needText(q.need)}，你有 ${b[less[0]]} 份`:''};
+const cookPoor=q=>{const{b}=farmOf(me),less=Object.entries(q.need).find(([c,n])=>b[c]<n);return farmOf(me).q<5?'農會的廚房還沒借你用':less&&CROPS[less[0]].lv>farmerLv(me)?`要先升上${RANKS[CROPS[less[0]].lv-1][0]}，才會種${CROPS[less[0]].n}`:less?`${q.n}要${needText(q.need)}，你有 ${b[less[0]]} 份`:''};
 /* 煮這道菜要一起寫進雲端的東西；第一次煮就完成最後一個任務。別的食物是空的 */
 const cookMap=q=>q.need?{...spend(q.need),...(farmOf(me).q===7?{[mine4('q')]:8}:{})}:{};
 /* 真的付：錢和材料都在同一次寫入 */
