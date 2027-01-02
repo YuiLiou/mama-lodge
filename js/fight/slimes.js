@@ -9,8 +9,8 @@ const HOMES=[[5,33],[12,31],[16,40],[5,40],[12,38],[20,42],[27,34],[26,42],[34,3
 const SORT={green:{n:'綠色',hp:20,bite:4,quick:.5,pay:2,xp:2,c:['#6fcf6a','#a9eda0','#3f9a4c']},blue:{n:'藍色',hp:55,bite:9,pay:4,xp:4,c:['#5fa8ec','#b0dcff','#356fb8']},gold:{n:'金色',hp:110,bite:13,pay:15,xp:15,c:['#f3c94f','#fff0ae','#b5842a']},
  /* quick 是重生時間再乘幾倍：綠色最弱，但是最快回來（專案主人要求的）
     更強的五種。rest 是每跳幾下就在原地喘口氣一次，越強的喘得越少。lv 是荒地裡要有幾級的人才會出現；自己還沒到 lv 級的人：沒打過牠就不會被撲，打了牠會還手，但只咬 GENTLE 倍 */
- horn:{n:'長角',lv:5,rest:2,hp:90,bite:10,pay:4,xp:8,c:['#a679e6','#dcc4ff','#6a45a8']},lava:{n:'岩漿',lv:10,rest:2,hp:160,bite:13,pay:5,xp:14,c:['#e8573f','#ffb27a','#96281f']},
- ice:{n:'冰晶',lv:20,rest:2,hp:260,bite:24,pay:7,xp:24,c:['#58c9dc','#d2f8ff','#2b7f99']},bolt:{n:'雷電',lv:30,rest:3,hp:400,bite:33,pay:9,xp:38,c:['#4a5fd0','#a9bcff','#28327f']},dark:{n:'暗影',lv:40,rest:4,hp:600,bite:45,pay:12,xp:60,c:['#4b3a5e','#8f74b5','#271b36']}};
+ horn:{n:'長角',lv:5,rest:2,hp:90,bite:10,pay:4,xp:8,c:['#a679e6','#dcc4ff','#6a45a8']},lava:{n:'岩漿',lv:10,rest:2,hp:160,bite:20,pay:5,xp:14,c:['#e8573f','#ffb27a','#96281f']},
+ ice:{n:'冰晶',lv:20,rest:2,hp:260,bite:35,pay:7,xp:24,c:['#58c9dc','#d2f8ff','#2b7f99']},bolt:{n:'雷電',lv:30,rest:3,hp:400,bite:44,pay:9,xp:38,c:['#4a5fd0','#a9bcff','#28327f']},dark:{n:'暗影',lv:40,rest:4,hp:600,bite:54,pay:12,xp:60,c:['#4b3a5e','#8f74b5','#271b36']}};
 /* 第幾階會出現哪些強的：[種類, 累計比例]，剩下的是原本的綠、藍、金。階數越高，弱的越少 */
 const TIERS=[[],[['horn',1/2]],[['horn',1/2],['lava',5/6]],[['horn',.2],['lava',.5],['ice',.9]],[['lava',.25],['ice',.55],['bolt',.92]],[['ice',.25],['bolt',.55],['dark',.95]]];
 const STRONG=Object.keys(SORT).filter(k=>SORT[k].lv);

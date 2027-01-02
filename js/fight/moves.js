@@ -50,10 +50,10 @@ const MOVE={
   {r:70,need:true,aim:true,go(p,u,mine){const o=around(70,p)[0];if(!o)return;mark(u,o);freeze(o,6,o.x,o.y,'z');later(.3,()=>ifStill(o,q=>{if(mine)smite(u,q,22+STR()*5)}))}},
   {r:115,every:1,first:.6,tick(p,u,mine){if(mine)hitAll(u,around(115,u),10+STR()*2)}}],
  huajiang:[
-  {r:75,need:true,go(p,u,mine){if(mine)for(const o of around(75*u.wide)){freeze(o,4);path[o.i].weak=clock+4}}},
-  {r:110,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;const a=around(110,p),o=a[u.n%Math.min(2,a.length||1)],big=u.n===2;if(!o)return;mark(u,o,{big,fx:p.x,fy:p.y});
-   later(.3,()=>ifStill(o,q=>{freeze(q,big?.8:.3);if(mine)hitAll(u,big?around(30,q):[q],(big?8:2)+STR())}))}},
-  {r:85,every:1,first:.1,tick(p,u,mine){for(const o of around(85,p)){freeze(o,u.n%2?.2:.5,o.x,o.y,'dance');if(mine&&u.n%2)smite(u,o,2)}if(besideMe(p,85))perk.haste=clock+1.2}}],
+  {r:120,need:true,go(p,u,mine){if(mine)for(const o of around(120)){freeze(o,3);smite(u,o,12+STR()*1.5);if(path[o.i])path[o.i].weak=clock+3}}},
+  {r:140,need:true,every:.35,first:0,tick(p,u,mine){if(u.n>2)return;const a=around(140,p),o=a[u.n%Math.min(2,a.length||1)],big=u.n===2;if(!o)return;mark(u,o,{big,fx:p.x,fy:p.y});
+   later(.3,()=>ifStill(o,q=>{freeze(q,big?.8:.3);if(mine)hitAll(u,around(big?60:30,q),(big?20:10)+STR()*2)}))}},
+  {r:115,every:1,first:.1,tick(p,u,mine){for(const o of around(115,p)){freeze(o,u.n%2?.2:.5,o.x,o.y,'dance');if(mine&&u.n%2)smite(u,o,8+STR()*2)}if(besideMe(p,115))perk.haste=clock+1.2}}],
  lulu:[
   {r:90,need:true,go(p,u,mine){if(mine)hitAll(u,around(90),13+INT()*3)}},
   {r:46,go(p,u,mine){if(mine){const k=Math.hypot(joy.x,joy.y),x=(keys.has('r')?1:0)-(keys.has('l')?1:0),y=(keys.has('d')?1:0)-(keys.has('u')?1:0),d=Math.hypot(x,y),[a,b]=k>.2?[joy.x/k,joy.y/k]:d?[x/d,y/d]:FACES[S.dir];glide(a,b,72);safe=Math.max(safe,clock+1)}},

@@ -25,8 +25,8 @@ const [cloudC,clg]=mk(28,14);{const r=rect(clg);r(4,4,21,9,INK);r(8,0,12,13,INK)
 const [droneC,dg]=mk(20,10);{const r=rect(dg);r(0,1,8,2,INK);r(12,1,8,2,INK);r(3,2,2,4,INK);r(15,2,2,4,INK);r(5,4,10,6,INK);r(6,5,8,4,'#dfe5ec');r(9,6,3,2,'#e0555f')}
 function peanut(r,cx,cy){for(const id in aura){const u=aura[id];if(u.role==='huajiang'&&!u.slot&&clock<=u.until)peanutFloor(r,u,cx,cy)}}
 function peanutFloor(r,u,cx,cy){const x=u.x-cx|0,y=u.y-cy|0,grow=Math.min(1,(clock-u.t)*5);
- for(const[rad,c]of[[1,'#7d4f24'],[.95,'#b07a42']])for(let j=-52;j<52;j+=4){const v=j/52/rad;if(Math.abs(v)>=1)continue;const w=Math.round((66*rad*Math.sqrt(1-v*v)+Math.sin(j*.35)*4)*grow/2)*2;r(x-w,y+(j*grow|0),w*2,4,c)}
- if(grow===1)for(const[a,b]of[[-40,-14],[-8,-34],[22,6],[-20,18],[34,-14],[2,34]]){r(x+a,y+b,14,2,'#d6a263');r(x+a+3,y+b+2,8,2,'#d6a263')}}
+ for(const[rad,c]of[[1,'#7d4f24'],[.95,'#b07a42']])for(let j=-84;j<84;j+=4){const v=j/84/rad;if(Math.abs(v)>=1)continue;const w=Math.round((106*rad*Math.sqrt(1-v*v)+Math.sin(j*.35)*4)*grow/2)*2;r(x-w,y+(j*grow|0),w*2,4,c)}
+ if(grow===1)for(const[a,b]of[[-64,-22],[-13,-54],[35,10],[-32,29],[54,-22],[3,54],[-78,8],[62,24]]){r(x+a,y+b,14,2,'#d6a263');r(x+a+3,y+b+2,8,2,'#d6a263')}}
 /* 停住的史萊姆頭上的記號 */
 function daze(g,r,o,mood,x,y){const t=clock*4+o.i;
  if(mood==='z')for(let k=0;k<2;k++){const q=(clock*.6+k*.5+o.i*.13)%1,X=x+5+q*8|0,Y=y-18-q*13|0;g.globalAlpha=1-q;r(X,Y,5,1,'#dfe9ff');r(X+3,Y+1,1,1,'#dfe9ff');r(X+2,Y+2,1,1,'#dfe9ff');r(X+1,Y+3,1,1,'#dfe9ff');r(X,Y+4,5,1,'#dfe9ff');g.globalAlpha=1}

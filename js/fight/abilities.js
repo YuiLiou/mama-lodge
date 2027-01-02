@@ -45,9 +45,9 @@ const SKILL={
  ange:[['宵夜時間',8,1.2,'自己和附近的朋友回復兩成多的血。','先吃飯再打！'],
   ['打一針',11,.8,'對最近的史萊姆打一大針，很痛，而且會睡 6 秒。','會有一點點痛喔。'],
   ['深夜火鍋',24,8,'開一大鍋火鍋 8 秒，滾燙的湯濺到周圍一大圈，裡面的史萊姆一直被燙。','開鍋！史萊姆看起來好像果凍……']],
- huajiang:[['花生醬地板',8,4,'黏住附近的史萊姆 4 秒，牠們受到的傷害加倍。','第一口免費！'],
-  ['買二送一',17,1.2,'丟出兩罐花生醬，第三罐免費，而且是家庭號。','買二送一，只有今天！'],
-  ['安可演唱會',32,6,'開唱 6 秒：史萊姆忍不住跳舞，附近的隊友攻擊變快。','藝人是副業，但是我很認真！']],
+ huajiang:[['花生醬地板',6,3,'滾燙的花生醬潑一大圈，黏住史萊姆 3 秒，這時牠們受到的傷害加倍。','第一口免費！'],
+  ['買二送一',11,1.2,'丟出兩罐會炸開的花生醬，第三罐免費，而且是家庭號。','買二送一，只有今天！'],
+  ['安可演唱會',22,6,'開唱 6 秒：一大圈史萊姆跳到扣血，附近的隊友攻擊變快。','藝人是副業，但是我很認真！']],
  lulu:[['闇影新星',4,.9,'引爆大範圍的闇影魔法，附近的史萊姆一起炸。','於闇影之中……消逝吧！'],
   ['影遁',10,.5,'瞬間移動一段路，留在原地的影子會爆炸。','吾……早已不在那裡。'],
   ['永夜黑洞',25,2.5,'召喚黑洞，把史萊姆全部吸進去再引爆。','永夜……降臨。地板吾掃過了。']],
@@ -63,15 +63,15 @@ const SKILL={
 };
 /* 每一招的傷害看哪項能力：0 智力、1 力量、2 體力，- 是都不看。改了 moves.js 的公式要一起改，npm test 會核對。
    0 只給法師，1 只給其他職業（和 JOB 的 use 相同），才不用兩種都加點 */
-const BOOST={kucha:'111',mama:'111',gage:'0-0',alu:'1-1',zirou:'--1',ange:'-11',huajiang:'-1-',lulu:'000',guagua:'111',jincheng:'1-1',afu:'1-1'};
+const BOOST={kucha:'111',mama:'111',gage:'0-0',alu:'1-1',zirou:'--1',ange:'-11',huajiang:'111',lulu:'000',guagua:'111',jincheng:'1-1',afu:'1-1'};
 /* 技能點：每升 1 級拿 1 點，用來強化學會的招式，每一招最多 TRAIN.most 級（雲端規則也要一起改）。
    只有加傷害的能練到那麼高；加冷卻、範圍、倍率、補血的到 TRAIN.few 級，再多會打不死或疊太高。
    會打人的招式每級傷害 +TRAIN.hit；其他的寫在 TRAIN_ODD：cool 冷卻變短、wide 範圍變大、might 傷害倍率增加、heal 幫朋友多補幾成血。
    另外每一招強化到 3、5、7、9 級時，冷卻各短 TRAIN.quick。會讓自己不受傷、補血或定住整群的短得比較少，寫在 TRAIN_QUICK，不然會打不死（play.test.js 會檢查）。
    安哥自己不能補更多，理由一樣：6 級時站著被六隻圍住，再多補 7% 就永遠不會倒 */
 const TRAIN={most:20,few:9,hit:.1,quick:.05};
-const TRAIN_ODD={gage:{1:['cool',.03]},alu:{1:['cool',.03]},zirou:{0:['might',.07],1:['might',.04]},ange:{0:['heal',.03]},huajiang:{0:['wide',.05],2:['cool',.03]},jincheng:{1:['wide',.05]},afu:{1:['cool',.03]}};
-const TRAIN_QUICK={gage:{1:.03},alu:{1:.03},zirou:{0:.03},ange:{0:.02,1:.04},huajiang:{0:.04,2:.03},jincheng:{1:.04},afu:{1:.02}};
+const TRAIN_ODD={gage:{1:['cool',.03]},alu:{1:['cool',.03]},zirou:{0:['might',.07],1:['might',.04]},ange:{0:['heal',.03]},jincheng:{1:['wide',.05]},afu:{1:['cool',.03]}};
+const TRAIN_QUICK={gage:{1:.03},alu:{1:.03},zirou:{0:.03},ange:{0:.02,1:.04},huajiang:{0:.04},jincheng:{1:.04},afu:{1:.02}};
 const trainOf=(role,slot)=>TRAIN_ODD[role]?.[slot]||['hit',TRAIN.hit],trainMost=(role,slot)=>trainOf(role,slot)[0]==='hit'?TRAIN.most:TRAIN.few,quickOf=(role,slot)=>TRAIN_QUICK[role]?.[slot]??TRAIN.quick;
 /* 強化到 n 級時某一種效果加了多少，不是這一種就是 0。冷卻再加上每兩級短一截的 */
 const trainUp=(role,slot,kind,n)=>{const[a,v]=trainOf(role,slot);return(a===kind?v*n:0)+(kind==='cool'?quickOf(role,slot)*clamp(n-1>>1,0,4):0)};
