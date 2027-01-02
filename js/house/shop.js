@@ -14,7 +14,7 @@ let wareNow='';
 const wareTile=t=>tile(goodsPic(t,hue),GOODS[t].n,GOODS[t].p,()=>tryOut(t,hue));
 function wareShelf(e){const pick=(n,k)=>pressed(el('button',{type:'button',textContent:n,onclick(){wareNow=k;stock();$('shelf').scrollTop=0}}),wareNow===k);
  e.append(el('div',{className:'roomPick'},pick('全部',''),...WARES.map(([n])=>pick(n,n))),hues());
- for(const[n,a]of WARES)if(!wareNow||wareNow===n){e.append(el('h3',{textContent:n}));if(n==='擺飾')e.append(el('p',{textContent:'小擺飾可以放在買來的小圓桌、長桌和邊櫃上。'}));e.append(el('div',{className:'goods'},...a.map(wareTile)))}}
+ for(const[n,a]of WARES)if(!wareNow||wareNow===n){e.append(el('h3',{textContent:n}));if(n==='擺飾')e.append(el('p',{textContent:'花瓶這類小擺飾可以放地上，也可以放在桌上（餐桌、書桌、邊櫃、流理台都行）。'}));e.append(el('div',{className:'goods'},...a.map(wareTile)))}}
 /* 從「蓋房子」打開時（shopLand）看得到的分頁：蓋的時候會用到的都能買，房間樣式、倉庫、藥水還是要找櫃檯 */
 const LAND_TABS=['land','goods','own','draw'],TAB_IDS=['land',...Object.keys(TABS)];let shopLand=false;
 /* counterTab 是蓋房子之前看的那一頁，roomPick 是「房間」選了哪一間（-1 是人在的那間，不在房間裡就是玄關） */

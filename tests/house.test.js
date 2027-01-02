@@ -12,7 +12,7 @@ const HELP = `globalThis.words=()=>$('landText').children.map(e=>e.textContent).
   globalThis.mineAt=(x0,y0,x1,y1)=>{let s='';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=W.land[landId(x,y)];s+=o&&o.by===me?o.t.toString(36):'_'}return s};
   globalThis.hold=(id,x,y)=>{landStart('bag',id);landGo(plotAt(x,y));landHold(x,y);landRefresh()};
   globalThis.bags=()=>bagIds().map(id=>id+bagOpen(W.bags[me][id]).n).join();
-  globalThis.worth=()=>money+Object.values(W.land).reduce((n,o)=>n+(o.by===me?landBack(o.t):0),0)+bagIds().reduce((n,id)=>n+bagOpen(W.bags[me][id]).cells.reduce((n,c)=>n+landBack(c[2]),0),0);`;
+  globalThis.worth=()=>money+Object.values(W.land).reduce((n,o)=>n+(o.by===me?landRefund(o):0),0)+bagIds().reduce((n,id)=>n+bagOpen(W.bags[me][id]).cells.reduce((n,c)=>n+landBack(c[2])+landBack(c[4]??-1),0),0);`;
 
 /* ───────── 不連線 ───────── */
 async function solo() {
@@ -20,6 +20,28 @@ async function solo() {
       globalThis.house=(x0,y0,i=0,k=me)=>{for(const[a,b,q]of landHouse(i,0,0)){const x=x0+a,y=y0+b;W.land[landId(x,y)]={x,y,t:q,by:k,at:1}}landSync()};
       globalThis.put1=(x,y,t,k=me,s)=>{W.land[landId(x,y)]={x,y,t,by:k,at:1,...(s?{s}:{})};landSync(landId(x,y))};globalThis.realCommit=commit;globalThis.realPut=put;
       join('${role}','${who}');money=5000;step(2)`); return { g, r, go: code => r(`(async()=>{${code}})()`), done: async () => { for (let i = 0; i < 4; i++) { await r('line'); await new Promise(ok => setImmediate(ok)); } } }; };
+
+  /* 地板在最底下一層：上面有什麼都能鋪 */
+  for (const [who, role] of [[undefined, 'lulu'], ['@阿明', 'mama']]) { const { r, go, done } = who ? start(role, who) : start(role), m = s => (who || role) + '：' + s;
+    r("globalThis.draw=(tool,x,y,i)=>{if(!landPlan)landStart('pan');if(i!==undefined)landPick[tool]=i;landUse(tool);landPlan.stroke={x,y};landMark(x,y,landScene());landPlan.stroke=null;landRefresh();return landPlan.why||(clock<landPlan.till&&landPlan.hint)||''};globalThis.cell=(x,y)=>{const o=W.land[landId(x,y)];return o?o.t+(o.f===undefined?'':'/'+o.f):'空'}");
+    r("[38,10,20,30,39].forEach((t,i)=>put1(10+i*2,82,t,me,t===20?'阿明的家':''));put1(20,82,38,WHO.afu);money=100");
+    t(m('圍籬、牆、門、窗、小路上都能鋪地板'), r("[10,12,14,16,18].map(x=>draw('floor',x,82,3)).join('')+landPlan.n+' '+landPlan.cost"), '5 ' + 5 * r('LAND_KINDS.floor.p'));
+    t(m('別人的圍籬不行'), r("draw('floor',20,82,3)"), '這是阿甫蓋的'); r('landPlan.till=0'); await go('await landBuild()'); await done();
+    t(m('上面的東西都還在'), r("[10,12,14,16,18].map(x=>cell(x,82)).join()"), '38/3,10/3,20/3,30/3,39/3'); t(m('門牌還在'), r("plateText(W.land['14_82'])"), '阿明的家'); t(m('錢只扣地板'), r('money'), 100 - 5 * r('LAND_KINDS.floor.p')); t(m('圍籬還是擋路，小路可以走'), r('[10,18].map(x=>solid[at(x,82)]).join()'), '1,0'); t(m('畫得出來'), r("landLow(10,82)+' '+landAt(10,82)"), '3 38');
+    t(m('換地板只算地板那一層'), r("draw('floor',10,82,5);landPlan.cost"), r('paintCost(0)')); t(m('鋪一樣的就是沒有要改'), r("draw('floor',10,82,3);landPlan.n"), 0);
+    t(m('地板上蓋圍籬，地板留著，只收圍籬的錢'), r("put1(24,82,4);draw('fence',24,82);landPlan.cost"), r('landPrice(38)')); await go('await landBuild()'); await done(); t(m('兩層都在'), r('cell(24,82)'), '38/4');
+    t(m('還沒蓋的草稿也能疊'), r("draw('fence',26,82);draw('floor',26,82,1);JSON.stringify(landPlan.cells.get('26_82'))"), '{"x":26,"y":82,"t":38,"f":1}'); r('landPlan.cells.clear();landRefresh()');
+    const cash = r('money'); t(m('拆除先拆上面'), r("draw('drop',24,82);landPlan.cost+$('landOk').textContent"), -r('landBack(38)') + '拆掉'); t(m('再點一次取消'), r("draw('drop',24,82);landPlan.n"), 0); r("draw('drop',24,82)"); await go('await landBuild()'); await done(); t(m('地板留著'), r("cell(24,82)+' '+solid[at(24,82)]"), '4 0');
+    r("draw('drop',24,82)"); await go('await landBuild()'); await done(); t(m('第二次拆地板'), r('cell(24,82)'), '空'); t(m('退的錢剛好一半'), r('money') - cash, r('landBack(38)+landBack(4)'));
+    /* 樹：下面能鋪地板，不能蓋圍籬 */
+    r("globalThis.tree=[...LAND_TREES].map(i=>[i%MW,i/MW|0]).find(([x,y])=>landIn(x,y)&&y>=LAND&&!W.land[landId(x,y)])"); t(m('樹下可以鋪'), r("draw('floor',...tree,0)+landPlan.n"), '1'); t(m('樹下不能蓋圍籬'), r("landPlan.cells.clear();draw('fence',...tree)"), '這裡有樹'); r('landPlan.till=0');
+    r("draw('floor',...tree,0)"); await go('await landBuild()'); await done(); t(m('樹下鋪好了，樹還是擋路'), r('cell(...tree)+solid[at(...tree)]'), '01');
+    /* 小路底下有地板就能放家具；有家具時照樣能換地板 */
+    t(m('小路下有地板可以放家具'), r("problem(goods('chair',0,'','new'),18,82)"), ''); r("W.made.mz={t:'chair',c:0,k:me,x:18,y:82,px:0,py:0,by:me,at:srv()};layout()"); t(m('放著家具也能換地板'), r("draw('floor',18,82,6)+landPlan.n"), '1'); r('landPlan.cells.clear();landStop()');
+    /* 整棟換顏色、收進背包再蓋，都帶著底下的地板，也不會賺錢 */
+    r("for(let x=10;x<15;x++)put1(x,90,38);for(let x=10;x<15;x++)W.land[landId(x,90)].f=x-10;landSync();money=900;landStart('paint');paintTap(10,90);landPlan.paint.floor=2;landRefresh()"); t(m('整棟換地板，圍籬底下的也換'), r("landPlan.n+' '+landPlan.cost"), '4 ' + 4 * r('paintCost(0)')); await go('await landBuild()'); await done(); t(m('都換了'), r("[0,1,2,3,4].map(i=>cell(10+i,90)).join()"), Array(5).fill('38/2').join());
+    r('landStop()'); const all = r('worth()'); r('pick(10,90)'); t(m('拆掉會退兩層'), r('landPlan.pack.back'), 5 * r('landBack(38)+landBack(2)')); r('packAsk(true)'); r("press('收進背包')"); await done(); t(m('背包記得地板'), r("Object.values(W.bags[me])[0].f"), '22222'); t(m('收進去總值不變'), r('worth()'), all);
+    r("hold('b0',20,95)"); await go('await landBuild()'); await done(); t(m('拿出來還是兩層'), r("cell(20,95)+cell(24,95)+' '+bagIds().length"), '38/238/2 0'); t(m('總值不變'), r('worth()'), all); }
 
   /* 選到哪些格 */
   { const { r } = start(); r('house(10,82);house(20,82,0,WHO.afu)');

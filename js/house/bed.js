@@ -13,7 +13,7 @@ let bedList=[],bedListAt=-9;
 const bedNow=()=>{if(clock<bedListAt||clock-bedListAt>.5){bedListAt=clock;bedList=bedAll()}return bedList};
 const bedOf=p=>bedNow().find(q=>q.x===Math.floor(p.x)&&q.y===p.y);
 /* 自己的床，而且在自己蓋的房子裡：床下的地板是自己鋪的，或圍起來、沒鋪地板 */
-const bedHome=(k,f)=>f.made&&f.k===k&&tiles(f).every(([x,y])=>landIn(x,y)&&(LAND_ROOF[built[at(x,y)]]||landShell[at(x,y)]))&&tiles(f).every(([x,y])=>{const o=obj(W.land[landId(x,y)]);return!o.by||o.by===k});
+const bedHome=(k,f)=>f.made&&f.k===k&&tiles(f).every(([x,y])=>landIn(x,y)&&(LAND_ROOF[built[at(x,y)]]||landFloor(x,y)||landShell[at(x,y)]))&&tiles(f).every(([x,y])=>{const o=obj(W.land[landId(x,y)]);return!o.by||o.by===k});
 function bedTick(){const all=bedNow(),used=new Set,key=q=>q.x+'_'+q.y,off=[];
  for(const k of crew()){const p=P[k];if(!here(k)&&!boatSeat(k)){off.push(k);continue}const q=bedOf(p);if(q)used.add(key(q))}
  /* 下線的人：先讓主人回自己的床，再看原本就躺在床上的客人；床被佔了就睡在床腳 */

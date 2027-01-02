@@ -64,7 +64,7 @@ skyFix(/[?&]sky=([\w,.]+)/.exec(location.search)?.[1]);
 
 /* ───────── 哪裡是戶外 ───────── 民宿屋裡（露台不算）和玩家蓋的屋內不下雨雪，也不跟著外面變亮變暗 */
 const skyDeck=(x,y)=>look[at(x,y)]===6||floor[at(x,y)]===6||floor[at(x,y)]===10||floor[at(x,y)]===14||x===LODGE-2&&y>18;
-const skyOpen=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(x>=LODGE-1||y>=YARD?!LAND_ROOF[built[at(x,y)]]&&!landShell[at(x,y)]:skyDeck(x,y));
+const skyOpen=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&(x>=LODGE-1||y>=YARD?!LAND_ROOF[built[at(x,y)]]&&!landFloor(x,y)&&!landShell[at(x,y)]:skyDeck(x,y));
 /* 這一格看得到雨雪。玩家的牆比較高，圖會蓋到上面那一格，所以牆和牆的上面都不畫，不然看起來像下在屋裡 */
 const skyWet=(x,y)=>skyOpen(x,y)&&!LAND_COVER[built[at(x,y)]]&&!(y+1<MH&&LAND_COVER[built[at(x,y+1)]]);
 
@@ -105,7 +105,7 @@ function skyWindows(g,r,cx,cy,t,s){
  /* 民宿外牆的窗和門燈：白天不亮 */
  const Y=28*T+2-cy;if(s.lamp<1&&Y>-8&&Y<VH){g.globalAlpha=1-s.lamp;for(const w of[3,7,11,15,25]){const x=w*T+1-cx;if(x>VW||x<-18)continue;r(x,Y,8,7,'#7fa9c4');r(x+10,Y,8,7,'#7fa9c4');r(x,Y,8,2,'#cfe6f2');r(x+10,Y,8,2,'#cfe6f2')}for(const x of[19*T,22*T+8])r(x+2-cx,Y,4,6,'#c9d2d8');g.globalAlpha=1}}
 /* 玩家的窗戶：晚上的光照在外面的地上（人的下面）；白天的玻璃是天空的顏色（land.js 的 landStand 叫） */
-function skyPatches(g,r,cx,cy,s){if(s.lamp<.05)return;const[x0,y0,x1,y1]=landSeen(cx,cy);for(let y=Math.max(20,y0);y<=y1;y++)for(let x=x0;x<=x1;x++){if(!built[at(x,y-1)]||LAND_OF[landAt(x,y-1)]!=='window'||landHigh(landAt(x,y))||LAND_ROOF[built[at(x,y)]])continue;const X=x*T-cx,Y=y*T-cy;g.globalAlpha=s.lamp;r(X+1,Y+1,14,9,'rgba(255,214,120,.2)');r(X+3,Y+1,10,5,'rgba(255,226,150,.22)');g.globalAlpha=1}}
+function skyPatches(g,r,cx,cy,s){if(s.lamp<.05)return;const[x0,y0,x1,y1]=landSeen(cx,cy);for(let y=Math.max(20,y0);y<=y1;y++)for(let x=x0;x<=x1;x++){if(!built[at(x,y-1)]||LAND_OF[landAt(x,y-1)]!=='window'||landHigh(landAt(x,y))||LAND_ROOF[built[at(x,y)]]||landFloor(x,y))continue;const X=x*T-cx,Y=y*T-cy;g.globalAlpha=s.lamp;r(X+1,Y+1,14,9,'rgba(255,214,120,.2)');r(X+3,Y+1,10,5,'rgba(255,226,150,.22)');g.globalAlpha=1}}
 function skyGlass(g,X,Y){const s=skyNow();if(g!==cv||s.lamp>=1)return; /* 選單裡的縮圖不換 */
  const was=g.globalAlpha,r=rect(g);g.globalAlpha=was*(1-s.lamp);for(const x of[5,11]){r(X+x,Y+19,4,3,'#d8ecf5');r(X+x,Y+23,4,4,'#8fbdd6')}g.globalAlpha=was}
 

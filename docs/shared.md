@@ -72,6 +72,8 @@ grep -n "partyNow" docs/shared.md
 | `housed(f)`、`saveItem(f,v,cost)`、`BASICS` | house/item.js、carry.js、core/map.js | 東西還擺著嗎、存一件家具、民宿原有的家具 |
 | `LAND`、`onLand()`、`landInside()` | house/land.js | 農村的田從第幾列開始、我在不在任何一塊空地、我在不在玩家蓋的屋內 |
 | `landFloor(x,y)`、`landWall(t)` | house/land.js | 這格是不是玩家鋪的地板、這個代號是不是牆 |
+| `landParts(o)`、`landJoin(p)`、`landLow(x,y)` | house/land.js | 一格的兩層：`{top,low}` 上面的東西和底下的地板，沒有是 -1；變回存檔的 `t`、`f`；這一格上面有東西時底下的地板。`landAt` 只回答上面那一層 |
+| `landRefund(o)`、`landCost(c,o)` | house/land.js | 整格拆掉退多少、把 `o` 改成 `c` 要多少錢（沒變的那一層不算） |
 | `landPlan` | house/land-plan.js | 正在蓋房子時不是 `null`，和 `C`（正在搬家具）一樣要擋住其他操作 |
 | `isBed(f)`、`bedOf(p)`、`bedMine()`、`lieDown(f)`、`getUp()`、`bedHome(k,f)` | house/bed.js | 是不是能躺的床、某個人躺在哪張床上（沒有是 `undefined`）、我躺著嗎、躺下、起來、這張床是不是在自己蓋的房子裡 |
 | `paintTap(x,y)`、`landButton()`、`landPick`、`landAsk(種類)`、`landBegin(工具)` | house/paint.js、land-plan.js | 選要換顏色的房子、右下角的圓鈕、現在選的樣式、先挑樣式再開始蓋、從選單開始蓋（會先挑樣式；`landStart` 不會） |
@@ -82,7 +84,7 @@ grep -n "partyNow" docs/shared.md
 | `counterSpot()`、`counterMan()` | house/counter.js | 要走到哪裡才能買東西 `{x,y}`（點座標）；櫃檯人員現在站在哪裡。櫃檯會被搬動，每次都要重新問。櫃檯被收起來或整個圍住時，櫃檯人員會改站在玄關走得到的地方 |
 | `counterShop()`、`landShop()` | house/counter.js、land.js | 打開櫃檯的視窗、打開蓋房子的內容（不用走到櫃檯）。兩個共用 `#shop`，`shopLand` 是現在開的是不是蓋房子，看得到的分頁不一樣（`LAND_TABS`） |
 | `placeAsk(f,go)` | house/counter.js | 新東西或倉庫的東西要擺在民宿還是自己的房子。沒有房子就直接擺，不會多問 |
-| `deskAt(x,y,f)`、`deskUp(f,x,y)`、`f.on` | core/map.js | 這一格的桌子、小東西放在桌上時圖要往上幾點、這件東西現在放在哪張桌子上（沒有是 `null`）。小東西是 `GOODS` 的 `tiny`，桌子是 `top` |
+| `deskAt(x,y,f)`、`deskUp(f,x,y)`、`f.on` | core/map.js | 這一格的桌子、小東西放在桌上時圖要往上幾點、這件東西現在放在哪張桌子上（沒有是 `null`）。小東西是 `GOODS` 的 `tiny`，桌子是 `top`；民宿原有的桌子（餐桌、派對餐桌、露台桌、修圖桌、流理台、鞋櫃）的 `top` 寫在 core/map.js。桌子最多兩格深 |
 | `WARES` | house/shop.js | 櫃檯「家具」的分類。新的家具要放進其中一類，`npm test` 會檢查 |
 | `petOut(k)`、`petName(k,t)`、`petLv(k,t)` | house/pet.js | 這個人帶著哪一種寵物（沒有是空字串）、名字、等級。`k` 是人，`t` 是種類。位置在 `petAt[k]` |
 | `petHit(t,lv)` | house/pet.js | 某種寵物在某一級打一下多痛 |

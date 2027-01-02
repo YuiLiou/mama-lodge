@@ -46,7 +46,7 @@ const FURN=[
  ['umb','雨傘桶',23,19,1,1,6,'說好不會下雨，結果下雪了。呱呱說不關他的事。'],
  ['deck','露台桌',30,20,1,1,6,'一壺紅茶，已經涼了。'],
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
-].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t}));
+].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t,top:{dining:13,buffet:13,deck:13,counter:16,desk:15,shoes:22}[id]})); /* top：桌面有多高，小擺飾可以放在上面 */
 /* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、bags 收進背包的房子、notes 字條、chat 公共頻道、gifts 還沒打開的禮物、farms 每個人的田和任務、plots 每塊田是誰的、water 誰幫忙澆過水、guest 田邊的留言（farm/field.js） */
 const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},pets:{},farms:{},plots:{},water:{},loot:{},guest:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
@@ -70,8 +70,9 @@ function goodsPic(t,c,art=''){return pics[t+c+art]??=(()=>{const q=GOODS[t],w=q.
 function goods(t,c,art,id){const q=GOODS[t],img=goodsPic(t,c,art);return{id,t,c,art,n:q.n,w:q.w,d:q.d,e:q.e,p:q.p,dish:q.dish,tiny:q.tiny,top:q.top,flat:q.flat,loose:q.loose,glow:q.glow,made:true,img,h:q.d*T+q.e,x:0,y:0}}
 const isArt=a=>typeof a==='string'&&/^[0-9a-f]{256}$/.test(a);
 /* 小東西（tiny）可以放在桌上：deskAt 是這一格的桌子，deskUp 是放在這裡時圖要往上畫幾點。
+   桌上的東西走不走得到看桌子就好，兩格深的桌子靠牆時後面那排也能放。
    只存在哪一格，不存放在誰上面，所以桌子搬走時上面的東西會留在原地的地上；f.on 是現在墊在下面的桌子 */
-const deskAt=(x,y,f)=>FURN.find(o=>o.top&&o!==f&&y===o.y&&x>=o.x&&x<o.x+o.w)||null;
+const deskAt=(x,y,f)=>FURN.find(o=>o.top&&o!==f&&y>=o.y&&y<o.y+o.d&&x>=o.x&&x<o.x+o.w)||null;
 const deskUp=(f,x=f.x,y=f.y)=>{const o=f.tiny?deskAt(x,y,f):null;return o?o.top:0};
 /* 依照雲端資料重排家具。同一件一直用同一個物件，搬到一半或選單打開時才不會認錯 */
 function layout(){FURN.length=0;for(const f of BASICS){const o=W.items[f.id],ok=o&&Number.isInteger(o.x)&&Number.isInteger(o.y);f.x=ok?o.x:f.hx;f.y=ok?o.y:f.hy;f.gone=!!ok&&o.gone===true;f.c=ok&&COLORS[o.c]?o.c:null;f.img=basicPic(f,f.c);if(!f.gone)FURN.push(f)}
@@ -95,5 +96,5 @@ function problem(f,x,y){
  for(const[a,b]of own)m[at(a,b)]=1;
  const seen=reachOf(m);
  const near=(a,b,ok=seen)=>[[a+1,b],[a-1,b],[a,b+1],[a,b-1]].some(([i,j])=>walk(i,j)&&ok[at(i,j)]),was=reached??=reachOf(solid); /* 本來就被圍住的不算，才不會害別的家具都搬不了 */
- if(!seen[at(...GATE)]||was[at(35,23)]&&!seen[at(35,23)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
+ if(!seen[at(...GATE)]||was[at(35,23)]&&!seen[at(35,23)]||ROOMS.some(([,a,b,c,d])=>{for(let j=b;j<=d;j++)for(let i=a;i<=c;i++)if(seen[at(i,j)])return false;return true})||people.some(([,a,b])=>was[at(a,b)]&&!m[at(a,b)]&&!seen[at(a,b)])||[f,...FURN].some(o=>!o.flat&&!o.loose&&!(o===f?desk:o.on&&o.on!==f)&&!tiles(o,o===f?x:o.x,o===f?y:o.y).some(([a,b])=>near(a,b))&&(o===f||tiles(o).some(([a,b])=>near(a,b,was)))))return'這樣會把路堵住';
  return''}
