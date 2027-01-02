@@ -24,7 +24,7 @@ function choreDry(){if(clock<choreWetAt||clock-choreWetAt>1){choreWetAt=clock;ch
 
 /* ── 接工作 ── 照順序輪，不會連續兩次一樣；沒有田要澆的時候跳過澆水，那塊空地還沒開墾完就跳過除草 */
 function choreTake(){const was=choreNow(),last=was?was.kind:farmNote().choreLast,no=farmNote().choreNo|0;choreWetAt=-9;const dry=choreDry().length,list=Object.keys(CHORES),i=list.indexOf(last),from=i<0?farmDay():i+1,kind=[0,1,2].map(n=>list[(from+n)%list.length]).find(k=>k==='water'?dry:k!=='weed'||farmOf(me).q>5);
- const o={kind,n:0,all:kind==='water'?Math.min(CHORES.water.all,dry):CHORES[kind].all,...(kind==='send'?{to:STALLS[(farmDay()*3+no)%STALLS.length].id}:{})};farmJot({chore:o,choreNo:no+1});
+ const o={kind,n:0,all:kind==='water'?Math.min(CHORES.water.all,dry):CHORES[kind].all,...(kind==='send'?{to:STALLS[(farmDay()*3+no)%STALLS.length].id}:{})};farmJot({chore:o,choreNo:no+1});errandLater();
  coopTell(CHORES[kind].say(o)+`做完有 ${CHORE_PAY} 點。`)}
 /* 做好一份；最後一份做完就領點數 */
 async function choreStep(kind,v={}){const o=choreNow();if(!o||o.kind!==kind||o.ready)return false;choreWetAt=-9;choreJot({...v,n:o.n+1});if(o.n+1>=o.all)return chorePay();return true}

@@ -80,7 +80,7 @@ function placeTick(b){if(S.z||C||landPlan||open()||clock<partyCard)return;const 
  const seen=obj(obj(store.get().places)[me]),first=!seen[id];if(first){seen[id]=1;store.set({places:{...store.get().places,[me]:seen}})}
  if(!from&&id==='lodge'||clock-(placeLeft[id]??-99)<PLACE_REST)return;
  if(!b&&clock-(sightAt[id]??-999)<120)return; /* 靠岸前才介紹過 */
- const q=PLACES[id],lake=first&&q.lake;placeCard((lake?PLACES.lake.n+'・':'')+q.n,q.say,first&&from?'第一次到這裡':'','place'+(first?' first':'')+(lake?' long':''),first?PLACE_SHOW+1:PLACE_SHOW)}
+ const q=PLACES[id],lake=first&&q.lake;placeCard((lake?PLACES.lake.n+'・':'')+q.n,q.say,first&&from?spotNote(id)||'第一次到這裡':'','place'+(first?' first':'')+(lake?' long':''),first?PLACE_SHOW+1:PLACE_SHOW)}
 function placeCard(name,text,small,cls,sec){const e=$('sight');$('sightName').textContent=name;$('sightText').textContent=text;$('sightNew').textContent=small;
  e.className=cls;e.hidden=true;void e.offsetWidth;e.hidden=false;e.style.setProperty('--stay',sec+'s');sightHide=clock+sec} /* 先藏再開，動畫才會重新播 */
 

@@ -53,7 +53,8 @@ const boatFits=(x,y)=>boatRim.every(([a,b])=>lakeWet(Math.floor((x+a)/T),Math.fl
 function boatFree(b){if(boatFits(b.x,b.y))return;for(let d=3;d<90;d+=3)for(let i=0;i<16;i++){const x=b.x+Math.cos(i*.3927)*d,y=b.y+Math.sin(i*.3927)*d;if(boatFits(x,y)){b.x=x;b.y=y;return}}[b.x,b.y]=b.dock}
 /* 每一格水面離停船的地方幾步，空船照著越來越小的走就會到。每個碼頭的兩個船位各算一張，第一次用到才算 */
 const boatMaps={};
-function boatWay(d,i){const id=d?d+'_'+i:'0';if(boatMaps[id])return boatMaps[id];const[X,Y]=DOCKS[d].berth[i],m=boatMaps[id]=new Uint16Array(MW*MH).fill(65535),q=[d?at(X/T|0,Y/T|0):at(39,26)];m[q[0]]=0;for(let n=0;n<q.length;n++){const i=q[n],x=i%MW,y=i/MW|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=at(x+a,y+b);if(m[j]===65535&&boatFits((x+a+.5)*T,(y+b+.5)*T)){m[j]=m[i]+1;q.push(j)}}}return m}
+function boatWay(d,i){const[X,Y]=DOCKS[d].berth[i];return boatSpread(d?d+'_'+i:'0',d?at(X/T|0,Y/T|0):at(39,26))}
+function boatSpread(id,from){if(boatMaps[id])return boatMaps[id];const m=boatMaps[id]=new Uint16Array(MW*MH).fill(65535),q=[from];m[from]=0;for(let n=0;n<q.length;n++){const i=q[n],x=i%MW,y=i/MW|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const j=at(x+a,y+b);if(m[j]===65535&&boatFits((x+a+.5)*T,(y+b+.5)*T)){m[j]=m[i]+1;q.push(j)}}}return m}
 /* 從很遠的地方叫船時，先讓船出現在 BOAT_NEAR 格外，幾秒就到 */
 function boatSkip(b,m){let x=b.x/T|0,y=b.y/T|0,go=false;for(let v=m[at(x,y)];v<65535&&v>BOAT_NEAR;v=m[at(x,y)]){const q=[[1,0],[-1,0],[0,1],[0,-1]].find(([a,c])=>m[at(x+a,y+c)]<v);if(!q)break;x+=q[0];y+=q[1];go=true}if(go){b.x=(x+.5)*T;b.y=(y+.5)*T;b.trail.length=0}}
 function boatHome(b,i,dt){const go=b.goal,[X,Y]=DOCKS[go].berth[i],m=boatWay(go,i);let tx=X,ty=Y;
@@ -82,7 +83,7 @@ function boatTick(dt,mx,my){if(S.b&&S.z)S.b=null;if(S.b)boatCheck();
  /* 沒有座位卻在水上的人（離線的船長、剛下船的乘客）：站到碼頭 */
  for(const k of Object.keys(P)){if(k===me||seated.has(k))continue;const p=P[k],o=obj(W.people[k]);if(o.b||lakeSpot(p.tx,p.ty)){[p.tx,p.ty]=pierSpot(k);if(lakeSpot(p.x,p.y)||Math.hypot(p.x-p.tx,p.y-p.ty)>80){p.x=p.tx;p.y=p.ty}}}
  if(S.b&&!seated.has(me))boatOff('船坐滿了，等下一趟吧');
- sightTick(S.b?BOATS[S.b.n]:null);placeTick(S.b);miniTick();return!!S.b}
+ sightTick(S.b?BOATS[S.b.n]:null);placeTick(S.b);errandTick();momentTick();miniTick();return!!S.b}
 /* 雲端上我是不是還在船上。一度不見了，而船上有別人，就重新排到最後面 */
 function boatCheck(){const o=obj(W.people[me]),b=boatRead(o.b),live=o.s===session&&o.on===true&&!!b&&b.n===S.b.n&&b.t===S.b.t&&srv()-o.at<BOAT_LIVE;
  if(live)S.b.seen=true;else if(S.b.seen&&boatLine(S.b.n).some(([,k])=>k!==me)){S.b.t=boatTicket(S.b.n);S.b.seen=false}}
@@ -125,9 +126,9 @@ function boatOff(text){if(!S.b)return;const n=S.b.n,d=boatDock(BOATS[n]),far=d<0
 const atEggs=()=>{const b=BOATS[S.b.n];return Math.hypot(b.x-63*T,b.y-63*T)<118}; /* 比下船的範圍大一圈，靠岸前先聞到 */
 const boatWord=()=>boatByPier(BOATS[S.b.n])?'下船':atEggs()?'買茶葉蛋':'下船',boatReady=()=>boatByPier(BOATS[S.b.n])||atEggs();
 function boatUse(){const d=boatDock(BOATS[S.b.n]);if(d>=0)return boatOff(d?`到${DOCKS[d].n}了，小心地滑`:'下船了，小心地滑');if(atEggs())return boatEggs();boatPage()}
-function boatPage(){const b=BOATS[S.b.n],seen=sightsSeen(),got=SIGHTS.filter(s=>seen[s.id]),left=SIGHTS.filter(s=>!seen[s.id]),mates=b.crew.filter(k=>k!==me);
- lakeAsk('boat',`你逛過 ${got.length}／${SIGHTS.length} 個地方`+(left.length?`，還沒去：${left.map(s=>s.n).join('、')}。`:'，全部逛完了。')+(b.crew[0]===me&&mates.length?`你先回去的話，${nameOf(mates[0])}會接手開船。`:'')+'這裡離碼頭太遠，不能下船，要我載你回民宿嗎？',
-  [['請船家載我回民宿',()=>{if(S.b)boatOff('船家划著小艇，把你載回碼頭了')}],...mates.map(k=>[`跟${nameOf(k)}聊聊`,()=>{if(P[k]&&S.b)greet(k)}]),['繼續遊湖']])}
+function boatPage(){const b=BOATS[S.b.n],left=SEAL_SPOTS.filter(q=>!spotSealed(q)),mates=b.crew.filter(k=>k!==me);
+ lakeAsk('boat',`環湖的章，你走到 ${SEAL_SPOTS.length-left.length}／${SEAL_SPOTS.length} 個地方`+(left.length?`，還沒去：${left.slice(0,3).map(q=>q.n).join('、')}${left.length>3?'…':''}。`:'，全部走完了。')+(b.crew[0]===me&&mates.length?`你先回去的話，${nameOf(mates[0])}會接手開船。`:'')+'這裡離碼頭太遠，不能下船，要我載你回民宿嗎？',
+  [['請船家載我回民宿',()=>{if(S.b)boatOff('船家划著小艇，把你載回碼頭了')}],...mates.map(k=>[`跟${nameOf(k)}聊聊`,()=>{if(P[k]&&S.b)greet(k)}]),['看集章本',sealsOpen],['繼續遊湖']])}
 /* 在船上不能搬家具、蓋房子、貼字條 */
 function boatBusy(why='先下船，再來弄家具和房子'){if(!S||!S.b)return false;for(const d of['shop','news','write','landPick'])if($(d).open)$(d).close();toast(why);return true}
 /* 離開 App 超過一分鐘才回來：船早就走了 */

@@ -91,7 +91,12 @@ grep -n "partyNow" docs/shared.md
 | `lakeWord(誰)`、`lakeAsk(誰,正事,選項)`、`LAKE_FOLK` | lake/lake-life.js | 湖邊的人開口的第一句（看天氣和時段，剛說過就不再寒暄）、先寒暄再問、船家和老闆的名字與頭像 |
 | `arrive` | lake/arrive.js | 新帳號第一次進門正在看湖，不是就是 `null`。這時候不能走路、按鈕收起來，會跳出來的東西要先檢查 |
 | `lakeScene(g,w,h,x,y,t)` | lake/arrive.js | 在別的畫布上畫湖的一塊，不畫人，`x`、`y` 是正中間 |
-| `tripGoal()`、`tripTurn(碼頭)` | lake/trip.js | 等第一批米時去坐船的目標（沒有就是 `null`）；在船上往某個碼頭要指幾度，照開得過去的水路算 |
+| `tripGoal()`、`tripTurn(to)` | lake/trip.js | 等第一批米時去坐船的目標（沒有就是 `null`）；在船上往 `to`（第幾個碼頭，或 `frogs` 這種只能在船上看的景點）要指幾度，照開得過去的水路算 |
+| `shoreWay(to,spot,how)` | lake/trip.js | 做左上角的目標時，走路和坐船該指哪裡、寫什麼。已經在那一邊的岸上就照 `spot`、`how` |
+| `lakeFog()`、`lakeGold()`、`frogsUp()`、`egretsUp()`、`meteorNow()`、`fishNow()` | lake/mood.js | 現在的湖是什麼樣子，每支手機一樣 |
+| `sealAdd(代號)`、`spotNote(地方)`、`sealsOpen()` | lake/seals.js | 蓋一個章（已經有就是 `false`）、第一次走到一個地方那行小字、打開集章本 |
+| `cardFree()` | lake/seals.js | 現在可不可以跳卡片（沒有視窗、沒有別的卡片、地名也說過了） |
+| `errandNow()`、`errandGoal()`、`errandAt(攤子)` | lake/errand.js | 正在做的跑腿、左上角的目標、這個老闆現在有沒有事（`want`、`back`、`ask`、`wait`） |
 | `npcAsk([[角色,名字,一段話],…],[[選項,做什麼],…])`、`NPC_FACE` | social/npc-talk.js | 說完出現選項的對話，像 RPG。一開始停在最後一個選項，把「先不要」放最後；選錯也沒關係的（打開商店）第三個參數填 0，就停在第一個。新的 NPC 在 `NPC_FACE` 加頭像函式 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
