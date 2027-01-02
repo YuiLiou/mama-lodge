@@ -2,6 +2,10 @@
 
 馬馬娛樂公司的朋友一起玩的像素小遊戲：出門打史萊姆賺錢，回來買家具、換地板、畫畫，大家住同一間民宿。
 
+**▶ 開始玩：https://yuiliou.github.io/mama-lodge/**
+
+手機和電腦的瀏覽器都能玩，不用安裝。想先看角色和招式：[角色介紹](https://yuiliou.github.io/mama-lodge/guide.html)。
+
 | 指令 | 做什麼 |
 |---|---|
 | `npm start` | 在 http://localhost:8780/ 試玩 |
