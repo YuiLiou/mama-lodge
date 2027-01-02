@@ -139,6 +139,7 @@
 | 更強的史萊姆、重生、旁邊的人分經驗 | `slimes.test.js` |
 | 新手目標、發呆、加點提示 | `newbie.test.js` |
 | 櫃檯、「擺在哪裡」、家具分類、東西放在桌上 | `counter.test.js` |
+| 背包裡的家具 | `bag.test.js` |
 | 扭蛋機（含獎品平均不能比花的錢多） | `gacha.test.js` |
 | 寵物 | `pet.test.js` |
 | 拆整棟、背包、門牌、換顏色、地板樣式、躺床（後半會連到自己開的本機伺服器） | `house.test.js` |
