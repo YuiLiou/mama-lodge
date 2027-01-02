@@ -130,11 +130,11 @@ for (const [k, slot, want] of [['ange', 0, 'hp>1'], ['zirou', 1, 'might()>1'], [
     go(); press(code); t(code + ' 放招', used(), want);
     for (const [why, more] of [['在輸入框', { target: { tagName: 'INPUT' } }], ['在文字框', { target: { tagName: 'TEXTAREA' } }], ['選字中', { isComposing: true }], ['按著 Ctrl', { ctrlKey: true }], ['按著 Cmd', { metaKey: true }], ['按著 Alt', { altKey: true }], ['一直按著', { repeat: true }]]) { go(); press(code, more); t(`${code} ${why}不放招`, used(), '000'); }
   }
-  for (const [code, id] of [['KeyB', 'shop'], ['KeyI', 'bagBox'], ['KeyK', 'shop'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
+  for (const [code, id] of [['KeyB', 'shop'], ['KeyI', 'bagBox'], ['KeyK', 'shop'], ['KeyJ', 'feats'], ['KeyN', 'write'], ['KeyV', 'news'], ['KeyC', 'team'], ['KeyT', 'chat'], ['KeyH', 'help']]) {
     const isOpen = () => g.run(`$('${id}').open`), box = { target: { tagName: 'INPUT' } };
     g.run('S.x=21.5*T;S.y=13.5*T');
     press(code, box); press(code, { metaKey: true }); t(code + ' 打字時不開視窗', isOpen(), false);
-    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(id === 'shop' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop bagBox write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
+    t(code + ' 開視窗', press(code) && isOpen()); press(code, box); t(code + ' 打字時不關視窗', isOpen()); press(id === 'shop' ? 'KeyV' : 'KeyB'); t(code + ' 開著時不會疊別的視窗', g.run("[...'shop bagBox feats write news team chat help'.split(' ')].filter(i=>$(i).open).length"), 1);
     go(); press('Digit1'); t(code + ' 開著時不放招', used(), '000'); press(code); t(code + ' 再按一次關掉', isOpen(), false);
   }
   press('Slash', { key: '?' }); t('? 打開說明', g.run("$('help').open")); press('Slash', { key: '?' }); t('? 關掉說明', g.run("$('help').open"), false);

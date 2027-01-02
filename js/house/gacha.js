@@ -36,7 +36,7 @@ async function gachaTurn(f){if(!playing||S.z||C||landPlan||gachaBusy||stallBusy|
  const wait=new Promise(go=>setTimeout(go,REDUCED?0:900));
  try{if(!q.t)ok=await pay(GACHA_P,{});
   else if(q.kind==='food'){ok=await mealIn(q.t,map=>pay(GACHA_P,map));text=`抽到${FOODS[q.t].n}！放進背包了`}
-  else{const room=await mailHome(q.t,q.c,GACHA_P,{},pay,z);ok=!!room;text=`${q.kind==='big'?'大獎！':''}抽到${GOODS[q.t].n}！寄到${room}了`}
+  else{const room=await mailHome(q.t,q.c,GACHA_P,{},pay,z);ok=!!room;if(ok&&q.kind==='big')featMark('jackpot');text=`${q.kind==='big'?'大獎！':''}抽到${GOODS[q.t].n}！寄到${room}了`}
   await wait}catch{ok=false}finally{gachaBusy=false}
  gachaEnd(f,ok?{text,pic:gachaPic(q)}:{text:'沒有成功，錢已經還給你，請再試一次',pic:gachaBall(false)});return ok&&q}
 /* 視窗還開著就寫在上面；轉到一半關掉的人，用提示告訴他 */

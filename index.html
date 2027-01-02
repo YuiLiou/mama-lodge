@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>一起改造民宿｜馬馬娛樂公司</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="stylesheet" href="css/style.css?v=ac5e3228">
+<link rel="stylesheet" href="css/style.css?v=69d5f748">
 </head>
 <body>
 <canvas id="view" aria-label="大家一起改造的民宿"></canvas>
@@ -45,7 +45,7 @@
 <dialog id="write" aria-labelledby="writeTitle"><h2 id="writeTitle">寫點什麼</h2>
  <label>貼一張字條在腳邊<textarea id="noteText" rows="2" maxlength="60" placeholder="例如：沙發這樣擺才對"></textarea></label><div class="row" style="margin:0 0 20px"><button class="go" id="stickNote" type="button">貼上字條</button></div>
  <label>我的留言<textarea id="msgText" rows="2" maxlength="60"></textarea><p class="hint">別人來找你聊聊，最後會聽到這句話。</p></label><div class="row" style="margin:0"><button class="go" id="saveMsg" type="button">儲存留言</button><button class="alt" type="button" data-close>關閉</button></div></dialog>
-<dialog id="team" aria-labelledby="teamTitle"><h2 id="teamTitle">大家的能力</h2><p class="hint" style="margin:0 0 8px">智力高，史萊姆賣得貴，法師打得更痛。力量高，其他職業打得更痛。體力高，血比較多。靈巧高，比較容易閃開攻擊。打倒史萊姆會得到經驗，每升一級可以加 1 點能力，另外還有 1 點技能點，用來強化學會的招式。加點不會讓史萊姆賣得更貴。</p><ul id="folk"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
+<dialog id="team" aria-labelledby="teamTitle"><h2 id="teamTitle">大家的能力</h2><p class="hint" style="margin:0 0 8px">智力高，史萊姆賣得貴，法師打得更痛。力量高，其他職業打得更痛。體力高，血比較多。靈巧高，比較容易閃開攻擊。打倒史萊姆會得到經驗，每升一級可以加 1 點能力，另外還有 1 點技能點，用來強化學會的招式。加點不會讓史萊姆賣得更貴。</p><button class="alt" type="button" id="teamFeats">看成就</button><ul id="folk"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
 <dialog id="roles" aria-labelledby="rolesTitle"><h2 id="rolesTitle"></h2><p id="rolesHint" class="hint" style="margin:0 0 10px"></p><div id="roleMore"></div><div class="row" id="roleActs"></div></dialog>
 <dialog id="chat" aria-labelledby="chatTitle"><header><h2 id="chatTitle">公共頻道</h2><button class="alt" type="button" data-close>關閉</button></header><ul id="log" aria-live="polite"></ul><form id="chatForm" autocomplete="off"><input id="chatText" maxlength="80" aria-label="要說的話" placeholder="跟大家說點什麼" enterkeyhint="send"><button class="go" type="submit">送出</button></form></dialog>
 <dialog id="news" aria-labelledby="newsTitle"><h2 id="newsTitle">最近動態</h2><ul id="feed"></ul><div class="row"><button class="go" type="button" data-close>關閉</button></div></dialog>
@@ -57,7 +57,8 @@
 <dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">快捷鍵</h2><dl id="helpList"></dl><div class="row"><button class="go" type="button" data-close>關閉</button><button class="alt" id="helpTour" type="button" hidden>看新手目標</button><a class="alt" href="guide.html" target="_blank" rel="noopener">角色和招式介紹</a></div></dialog>
 <dialog id="kicked" aria-labelledby="kickTitle"><h2 id="kickTitle">你在另一個地方打開了民宿</h2><p style="margin:0">同一個帳號一次只能在一個地方玩。</p><div class="row"><button class="go" id="takeover" type="button">改在這裡玩</button></div></dialog>
 <dialog id="goHome" aria-labelledby="homeTitle"><h2 id="homeTitle"></h2><p id="homeText" style="margin:0"></p><div class="row" id="homeActs"></div></dialog>
-<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><span id="mapSky"></span><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><button class="alt" type="button" id="mapSeals">集章本</button><p id="mapMine" class="hint"></p><div class="row" id="mapGo"></div><p id="mapGoNote" role="status"></p></div></div></dialog>
+<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">大地圖</h2><span id="mapSky"></span><button class="alt" type="button" data-close>關閉</button></header><div id="mapBody"><div id="mapBox"><canvas id="mapPic" class="px" width="280" height="232"></canvas><div id="mapPins" aria-hidden="true"></div></div><div id="mapInfo"><ul id="mapWho" aria-label="大家在哪裡"></ul><p id="mapLeft"></p><button class="alt" type="button" id="mapSeals">集章本</button><button class="alt" type="button" id="mapFeats">成就</button><p id="mapMine" class="hint"></p><div class="row" id="mapGo"></div><p id="mapGoNote" role="status"></p></div></div></dialog>
+<dialog id="feats" aria-labelledby="featTitle"><header><h2 id="featTitle">成就</h2><span id="featSum"></span><button class="alt" type="button" data-close>關閉</button></header><div id="featList"></div></dialog>
 <dialog id="seals" aria-labelledby="sealTitle"><header><h2 id="sealTitle">環湖集章本</h2><span id="sealSum"></span><button class="alt" type="button" data-close>關閉</button></header><canvas id="sealCard" class="px" width="216" height="126" role="img"></canvas><p id="sealText"></p><div id="sealList"></div></dialog>
 <dialog id="stall" aria-labelledby="stallTitle"><header><h2 id="stallTitle"></h2><span class="price" id="stallPurse"></span><button class="alt" type="button" data-close>關閉</button></header><p id="stallText"></p><div id="stallGoods"></div><p class="hint" id="stallMore"></p><p id="stallNote" role="status"></p><div class="row" id="stallActs"></div></dialog>
 <dialog id="bagBox" aria-labelledby="bagTitle"><header><h2 id="bagTitle">背包</h2><button class="alt" id="bagShut" type="button" data-close>關閉</button></header><p class="hint" id="bagText"></p><p id="bagNote" role="status"></p><ul id="bagFood"></ul><div id="bagGoods"></div><div id="bagPet"></div><div id="bagHouse"></div></dialog>
@@ -81,7 +82,7 @@
 
 <!-- 順序有意義：後面的檔案一載入就會用到前面的東西 -->
 <script src="js/core/base.js?v=732e0f9a"></script>
-<script src="js/core/map.js?v=0785f18a"></script>
+<script src="js/core/map.js?v=c2442102"></script>
 <script src="js/core/places.js?v=051b62da"></script>
 <script src="js/house/goods.js?v=46709e59"></script>
 <script src="js/house/art.js?v=24c8bdc7"></script>
@@ -116,7 +117,7 @@
 <script src="js/house/shop.js?v=22f81e71"></script>
 <script src="js/house/counter-lines.js?v=f0e4dd67"></script>
 <script src="js/house/counter.js?v=67c1cd8a"></script>
-<script src="js/core/input.js?v=b2754f03"></script>
+<script src="js/core/input.js?v=d1cdbcd1"></script>
 <script src="js/house/land-plan.js?v=e1029cd4"></script>
 <script src="js/house/plate.js?v=33d91295"></script>
 <script src="js/house/pack.js?v=5901d008"></script>
@@ -125,7 +126,7 @@
 <script src="js/house/bag-box.js?v=06a32678"></script>
 <script src="js/house/paint.js?v=3c9e71e9"></script>
 <script src="js/house/bed.js?v=204ce7fa"></script>
-<script src="js/house/gacha.js?v=bdb8f8b4"></script>
+<script src="js/house/gacha.js?v=a22b81fb"></script>
 <script src="js/lake/lake-lines.js?v=7cd8c963"></script>
 <script src="js/lake/lake.js?v=8bb07a65"></script>
 <script src="js/lake/mood.js?v=d57d0a99"></script>
@@ -135,12 +136,13 @@
 <script src="js/lake/stall-lines.js?v=1acd9b78"></script>
 <script src="js/lake/stalls.js?v=3f3cb6a4"></script>
 <script src="js/lake/lake-life.js?v=0d825614"></script>
-<script src="js/lake/snacks.js?v=3449ceb8"></script>
+<script src="js/lake/snacks.js?v=16f9dc1d"></script>
 <script src="js/lake/cafe.js?v=792ceefa"></script>
 <script src="js/lake/arrive.js?v=5129efc6"></script>
 <script src="js/lake/trip.js?v=f8fd20aa"></script>
 <script src="js/lake/errand.js?v=ea0ed34a"></script>
 <script src="js/lake/seals.js?v=b7930371"></script>
+<script src="js/social/feats.js?v=76bc3d90"></script>
 <script src="js/farm/truck.js?v=d7f0cbc1"></script>
 <script src="js/farm/farm-lines.js?v=5b6b0cfb"></script>
 <script src="js/farm/crops.js?v=b75c8b11"></script>
@@ -152,7 +154,7 @@
 <script src="js/farm/chores.js?v=e4cea779"></script>
 <script src="js/farm/decor.js?v=ca2158b1"></script>
 <script src="js/farm/farmer.js?v=ac5ebd71"></script>
-<script src="js/core/minimap.js?v=05632962"></script>
+<script src="js/core/minimap.js?v=0cd6b297"></script>
 <script src="js/core/tour.js?v=5fcfa815"></script>
 <script src="js/core/coach.js?v=db1dce78"></script>
 <script src="js/social/wander.js?v=29e90a07"></script>
@@ -161,7 +163,7 @@
 <script src="js/social/npc-talk.js?v=6672e315"></script>
 <script src="js/core/sky-lines.js?v=9dfd60b5"></script>
 <script src="js/core/sky.js?v=1db0e6f7"></script>
-<script src="js/core/update.js?v=4f64f55c"></script>
+<script src="js/core/update.js?v=cacbc388"></script>
 <script src="js/core/scene.js?v=59ff6b80"></script>
 <script src="js/fight/art.js?v=a767ce1d"></script>
 <script src="js/fight/spells.js?v=e4321135"></script>

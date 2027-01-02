@@ -25,7 +25,7 @@ async function sendGift(t,to){const q=FOODS[t];if(!playing||S.z||stallBusy||!q||
  if(!free.length){stallTell(`${nick(to)}的禮物已經放滿 ${GIFT_MOST} 份，等對方打開才能再送`);return false}
  stallBusy=true;const ok=await foodPay(q,{[`gifts/${to}/${free[Math.random()*free.length|0]}`]:{t,k:me,at:NOW}});stallBusy=false;
  if(!ok){stallTell(STALL_FAIL);return false}
- stallBack(t);stallTell(`送出去了，${nick(to)}會收到一份${q.n}`);return true}
+ featMark('giver');stallBack(t);stallTell(`送出去了，${nick(to)}會收到一份${q.n}`);return true}
 
 /* 買完或不買了：回清單。只賣一樣的（船上買蛋）沒有清單，留在同一頁 */
 const stallOne=()=>(stallNow.s.food||[]).length===1&&!stallNow.s.gift,stallBack=t=>{if($('stall').open)stallOne()?stallTurn(t):stallTurn('',t)};

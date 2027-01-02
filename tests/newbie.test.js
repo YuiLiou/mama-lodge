@@ -69,7 +69,7 @@ const spot = r => { const v = r('JSON.stringify(guideSpot())'); return v === 'nu
     r('step(30*2,false);safe=0'); t('超過 10 秒', r('dozing()')); t('史萊姆不撲過來', r('prey()'), false); r(bite); t('咬不到', r('hp===full()')); r('step(1)'); t('頭上寫發呆中', r('TAG[me].textContent').includes('發呆中'));
     r(`globalThis.cash0=money;globalThis.o1=${near};strike(o1,999);step(30,false)`); t('發呆打不到史萊姆', r('!wounds[o1.i]&&money===cash0'));
     r('hp=10;hurtAt=-99;step(30,false)'); t('回血照原本的規則', Math.round(r('(hp-10)/full()*100')), 4);
-    key('KeyJ'); t('按任何鍵就恢復', r('dozing()+" "+prey()'), 'false true'); r(bite); t('恢復後馬上會被咬', r('hp<full()')); r('step(1)'); t('標示拿掉', r('TAG[me].textContent').includes('發呆中'), false);
+    key('KeyY'); t('按任何鍵就恢復', r('dozing()+" "+prey()'), 'false true'); r(bite); t('恢復後馬上會被咬', r('hp<full()')); r('step(1)'); t('標示拿掉', r('TAG[me].textContent').includes('發呆中'), false);
     r('hp=full();step(30*11,false)'); t('又發呆', r('dozing()')); tap(); t('點畫面就恢復', r('dozing()'), false);
     for (const [name, on, off] of [['按著攻擊', 'held=true', 'held=false'], ['按著方向鍵', "keys.add('r')", 'keys.clear()'], ['推著搖桿', 'joy.x=1', 'joy.x=0'], ['手指放在搖桿上', 'joy.id=3', 'joy.id=null']]) { r(`${yard}stir();`); for (let i = 0; i < 13; i++) r(`S.x=336+WX;S.y=560+WY;S.z=false;hp=full();safe=clock+99;${on};step(30,false)`); t(name + '不算發呆', r('dozing()'), false); r(off + ';stir()'); }
     r('S.x=336;S.y=400;step(30*15,false)'); t('在屋裡不算', r('dozing()'), false); r(yard + 'step(5)'); t('一出門重新數', r('dozing()'), false);

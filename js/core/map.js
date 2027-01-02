@@ -48,7 +48,7 @@ const FURN=[
  ['scope','望遠鏡',39,20,1,1,12,'對岸沒下雪，只有這裡在下。福委會租了造雪機。']
 ].map(([id,n,x,y,w,d,e,t])=>({id,n,x,y,w,d,e,t,top:{dining:13,buffet:13,deck:13,counter:16,desk:15,shoes:22}[id]})); /* top：桌面有多高，小擺飾可以放在上面 */
 /* 整間民宿的資料：people 位置、msgs 留言、items 搬過的原有家具、made 買來的家具、styles 房間樣式、wallet 錢包、slimes 被打倒的史萊姆、levels 經驗和加點（鍵是 帳號_角色）、names 每個帳號給人看的寫法、land 玩家蓋的房子、bags 收進背包的房子、notes 字條、chat 公共頻道、gifts 還沒打開的禮物、farms 每個人的田和任務、plots 每塊田是誰的、water 誰幫忙澆過水、guest 田邊的留言（farm/field.js） */
-const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},pets:{},farms:{},plots:{},water:{},loot:{},guest:{}};
+const W={people:{},msgs:{},items:{},made:{},styles:{},wallet:{},slimes:{},levels:{},land:{},bags:{},chat:{},notes:{},names:{},gifts:{},feats:{},pets:{},farms:{},plots:{},water:{},loot:{},guest:{}};
 const obj=v=>v&&typeof v==='object'?v:{};
 const solid=new Uint8Array(MW*MH),DOOR=[21,24];
 FURN.forEach(f=>{f.hx=f.x;f.hy=f.y});

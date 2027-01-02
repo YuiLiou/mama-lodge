@@ -16,6 +16,7 @@
     "rules13": { ".read": true },
     "rules14": { ".read": true },
     "rules15": { ".read": true },
+    "rules16": { ".read": true },
     "doors": {
       "$uid": {
         ".write": "auth !== null && auth.uid === $uid && newData.exists()",
@@ -277,6 +278,14 @@
           "n": { "$t": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10 && newData.parent().parent().child('p/' + $t).exists()" } },
           "s": { "$i": { ".validate": "$i.matches(/^[a-z]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= 99" } },
           "$other": { ".validate": false }
+        }
+      },
+      "feats": {
+        "$k": {
+          "$id": {
+            ".write": "auth !== null && root.child('members/' + auth.uid + '/k').val() === $k && !data.exists() && newData.exists()",
+            ".validate": "$id.matches(/^[a-z]+$/) && $id.length <= 12 && newData.val() === now"
+          }
         }
       },
       "gifts": {

@@ -2,7 +2,7 @@
      const g = require('./game')();          載入 index.html 列出的全部檔案
      g.run('join("afu"); step(60); money')   在遊戲裡執行程式，可以直接用遊戲的變數和函式
    另外提供 join(角色, 帳號)、step(幾格)，每格 1/30 秒。帳號不寫就用和角色同名的（WHO.mama 是 @馬馬），
-   所以測試平常就在用中文帳號；等級的鍵用 LVL.mama（馬馬練馬馬）和 LVL.mama_lulu；想讓人和角色不同，寫 join('lulu','@阿明')。plain 是沒有 crypto.subtle 的瀏覽器。換 seed 就換一個開始時間和一組亂數。join 會當成已經看過加點畫面，要測自動打開就先寫 newcomer=true；也當成農會的任務都做完了，要從頭做就先寫 farmer=true。寫到雲端的東西都記在 g.writes，不會真的送出。
+   所以測試平常就在用中文帳號；等級的鍵用 LVL.mama（馬馬練馬馬）和 LVL.mama_lulu；想讓人和角色不同，寫 join('lulu','@阿明')。plain 是沒有 crypto.subtle 的瀏覽器。換 seed 就換一個開始時間和一組亂數。join 會當成已經看過加點畫面，要測自動打開就先寫 newcomer=true；也當成農會的任務都做完了，要從頭做就先寫 farmer=true；也當成成就都解過了，要測成就先寫 newfeats=true。寫到雲端的東西都記在 g.writes，不會真的送出。
    live 是本機伺服器的網址：這時候時間、亂數、連線都是真的，phone 是這支手機記住的東西（account.test.js 用） */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
@@ -48,9 +48,9 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     /* NPC 的對話框：npcHeard 整段說了什麼、npcOpts 一直按到出現選項、npcChoose 選一個（開頭對就算） */
     globalThis.npcHeard=()=>npcTalk?npcTalk.all.map(l=>l.text).join(''):'';globalThis.npcOpts=()=>{for(let i=0;i<40&&npcTalk&&!npcTalk.asked;i++)$('npcTalk').onclick();return npcTalk?$('npcActs').children.map(b=>b.textContent).join():''};globalThis.npcChoose=s=>{npcOpts();const b=npcTalk&&$('npcActs').children.find(b=>b.textContent.startsWith(s));if(!b)throw Error('沒有選項：'+s);b.onclick()};
     var WX=WILD.x*T,WY=WILD.y*T; /* 史萊姆荒地是以前的院子往東、往南搬過去的：S.x=336+WX;S.y=560+WY */
-    var WHO={},LVL={},newcomer=false,farmer=false,rankless=false; /* rankless 是 true 時還沒登記成農夫；平常當成已經是正式農夫，戰鬥才能升過 15 級 */ /* farmer 是 true 時，從農會的第一個任務開始；平常當成都做完了、有自己的田 */ /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
+    var WHO={},LVL={},newcomer=false,farmer=false,rankless=false,newfeats=false; /* newfeats 是 true 時成就從零開始；平常當成都解過了，才不會多跳卡片、多寫雲端 */ /* rankless 是 true 時還沒登記成農夫；平常當成已經是正式農夫，戰鬥才能升過 15 級 */ /* farmer 是 true 時，從農會的第一個任務開始；平常當成都做完了、有自己的田 */ /* newcomer 是 true 時，第一次有點數會自動打開加點畫面，和真的新玩家一樣 */
     if(typeof accountOf==='function'){for(const k of KEYS)WHO[k]=accountOf(CAST[k].n).k;W.names['@lulu']='LuLu';for(const k of KEYS){LVL[k]=levelKey(WHO[k],k);for(const r of KEYS)LVL[k+'_'+r]=levelKey(WHO[k],r)}}
-    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});if(typeof farmIn==='function'&&!farmer){const p=KEYS.indexOf(r);W.plots['f'+p]??=k;W.farms[k]??={p:W.plots['f'+p]===k?p:19,q:8,x:0,...(rankless?{}:{b:{farmlv:2}})};if(p>=0&&W.plots['f'+p]!==k)W.plots.f19=k}playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
+    function join(r,k=WHO[r]){me=k;S=P[k]={x:DOOR[0]*T+8,y:DOOR[1]*T+10,dir:0,walk:0,c:'',r};if(typeof pointTaught==='function'&&!newcomer)store.set({points:{...store.get().points,[k]:1}});if(typeof featAll==='function'&&!newfeats){store.set({feats:{...store.get().feats,[k]:Object.fromEntries(featAll().map(q=>[q.id,1]))}});featSaving=true}if(typeof farmIn==='function'&&!farmer){const p=KEYS.indexOf(r);W.plots['f'+p]??=k;W.farms[k]??={p:W.plots['f'+p]===k?p:19,q:8,x:0,...(rankless?{}:{b:{farmlv:2}})};if(p>=0&&W.plots['f'+p]!==k)W.plots.f19=k}playing=online=true;session=1;openPurse();hp=full();safe=clock+2;ui()}
     function step(n=1,draw=true){for(let i=0;i<n;i++){pass(1000/30);update(1/30);if(draw)render()}}`, ctx);
   vm.runInContext(`/* 蓋房子的測試用的三種現成房子。landHouse 回傳 [橫, 直, 代號]；draftHouse 畫成草稿（不寫位置就找放得下的地方），回傳左上角；bagHouse 放一棟到背包 */
     var TEST_HOUSES=[[5,5,[[1,1],[3,1]]],[7,6,[[1,1],[5,1],[2,0],[4,0]]],[9,6,[[1,1],[3,1],[5,1],[7,1],[2,0],[6,0]]]];

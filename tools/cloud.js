@@ -46,6 +46,8 @@ const ask = async (url, body) => { try { const r = await fetch(url, body && { me
   say((await get('rules14')).s === 200, '規則有背包裡的食物', '後台的規則還是舊的，先不要放新網頁。' + fix);
   /* rules15 是家具可以放進背包的這一版才開放的。沒貼就放新網頁，家具放不進背包、會留在原地，其他都照常 */
   say((await get('rules15')).s === 200, '規則有背包裡的家具', '後台的規則還是舊的，先不要放新網頁。' + fix);
+  /* rules16 是有成就的這一版才開放的。沒貼就放新網頁，成就只記在自己的手機，貼好之後會自動補存 */
+  say((await get('rules16')).s === 200, '規則有成就', '後台的規則還是舊的，成就換手機會不見。' + fix);
   say((await get('world')).s === 401, '沒有登入帳號的人看不到民宿', fix);
   say((await get('secret')).s === 401, '以前的房間密碼不會被讀到', fix);
   say((await get('pins')).s === 401, '大家的密碼不會被讀到', fix);
