@@ -6,7 +6,9 @@
    登記之前的播種和澆水沒有紀錄，從這個功能上線那天才開始數 */
 const RANKS=[['見習農夫',0],['正式農夫',20],['熟練農夫',60],['種田達人',150],['農會老師傅',300]];
 /* 升級後，下次找農會的人時說的話 */
-const RANK_CHEER=['','你現在是正式農夫了！我幫你把稱號寫在木牌上，路過的人都看得到。','熟練農夫！你下田的樣子，跟剛來的時候完全不一樣。','種田達人耶！最近好幾個人跑來問我，那塊漂亮的田是誰種的。','我在農會這麼久，沒見過幾個老師傅。以後換我向你請教了。'];
+const RANK_CHEER=['','你現在是正式農夫了！我幫你把稱號寫在木牌上，路過的人都看得到。','熟練農夫！你下田的樣子，跟剛來的時候完全不一樣。示範田常有麻雀來偷吃，以後也請你幫忙趕。','種田達人耶！好幾個人跑來問我，那塊漂亮的田是誰種的。這是紅茶的苗，我只給達人種。收了茶葉，可以用廚房做紅茶凍。','我在農會這麼久，沒見過幾個老師傅。這張茶桌送你，擺在田邊，累了就坐下來喝杯茶。'];
+/* 每一級多了什麼：農夫證會寫下一級的；已經在那一級的人，下次找農會時說一次 */
+const RANK_GIFT=['','木牌寫上稱號','可以接新的小工作：趕麻雀','可以種紅茶，做紅茶凍','農會送你老師傅的茶桌'];
 const REG_DAY0=Date.UTC(2027,0,1)/864e5;
 const tallyOf=(k,c)=>{const b=obj(obj(W.farms[k]).b),n=s=>Object.hasOwn(b,c+s)?int(b[c+s],99):0;return n('hi')*100+n('lo')};
 const tallyPut=(c,n)=>({[mine4('b',c+'lo')]:n%100,[mine4('b',c+'hi')]:Math.min(99,Math.floor(n/100))});
@@ -28,13 +30,18 @@ async function farmerSign(){const f=farmOf(me);if(farmerLv(me)||f.q<CHORE_FROM)r
  rankShine(me,'登記成功！',n,()=>coopTell(`登記好了，這是你的農夫證。${nick(me)}，從今天起你就是${RANKS[n-1][0]}！`+(n>1?'之前存的點數都算進去了。':'')+`訂單、小工作、幫鄰居澆水和湖邊跑腿都有點數，${rankNext(f.x)}。`));return true}
 /* 農會的人先說的：還沒登記就問，剛升級就恭喜。有話要說就回傳 true */
 function farmerGreet(){const n=farmerLv(me),said=farmNote().rankSaid;if(farmOf(me).q<CHORE_FROM)return false;if(!n){if(signAsked)return false;signAsk();return true}
- if(!(said<n))return false;farmJot({rankSaid:n});npcSay([[CLERK,'農會的人',RANK_CHEER[n-1]]],()=>coopPage());return true}
+ if(!(said<n)){if(n<3||farmNote().rankNews>=n)return false;farmJot({rankNews:n});npcSay([[CLERK,'農會的人',`${RANKS[n-1][0]}，農會現在多了新東西。${RANK_GIFT.slice(2,n).join('。')}。`]],()=>coopPage());return true}
+ farmJot({rankSaid:n,rankNews:n});npcSay([[CLERK,'農會的人',RANK_CHEER[n-1]]],()=>coopPage());return true}
 
 /* ── 升級 ── 每秒看一次（field.js 的 farmTick）。自己的先寫進雲端，成功才放特效；別人的看到等級變高就放 */
 const rankSeen={};let rankWait=0;
 function rankLook(){for(const k of crew()){const n=farmerLv(k),was=rankSeen[k];rankSeen[k]=n;if(k!==me&&was>0&&n>was&&here(k))rankShine(k,'LEVEL UP!',n)}}
 async function rankCheck(){const was=farmerLv(me),n=rankFor(farmOf(me).x);if(!was||n<=was||clock<rankWait||$('toast').className==='on')return false;rankWait=clock+15;
  if(!await farmSave({[mine4('b','farmlv')]:n},false))return false;rankWait=0;rankSeen[me]=n;rankShine(me,'LEVEL UP!',n,()=>toast(`升上${RANKS[n-1][0]}了！農會的人想恭喜你`));return true}
+
+/* 老師傅的茶桌：升上去就送，有空位直接擺。已經是老師傅的人，更新後也會拿到 */
+function rankGift(){const c='decotea';if(farmerLv(me)<DECOS[c].lv||decoOf(me,c)||rankBusy(me)||clock<rankWait||$('toast').className==='on')return false;rankWait=clock+15;const i=decoRow(me).indexOf('');
+ farmSave({[mine4('b',c)]:i+2||1},false).then(ok=>{if(ok)toast(`農會送你${DECOS[c].n}，${i<0?'先幫你收著，到農會選「換裝飾」擺出來':`擺在田的左邊${DECO_AT[i][0]}`}`)});return true}
 
 /* ── 特效 ── 一道白光從腳下衝上去、變寬、慢慢散開，加上大字和往上飄的光點。不閃爍；減少動態效果時只有淡淡的光和字 */
 const SHINE_LONG=3;let rankShines=[];
@@ -61,6 +68,6 @@ function farmerBar(){const e=$('farmBar'),n=farmerLv(me),off=!n||$('xpBar').hidd
 
 /* ── 農夫證 ── 自己的 */
 function farmerPage(){const f=farmOf(me),n=farmerLv(me);if(!n)return;farmRedo=farmerPage;const d=new Date((tallyOf(me,'regd')+REG_DAY0)*864e5),line=(a,b)=>el('p',{},el('small',{textContent:a}),el('b',{textContent:b})),bar=el('i');bar.style.width=`${rankStep(f.x).v}%`;
- coopCard=el('div',{className:'farmCard'},el('div',{className:'farmerId'},rolePic(roleOf(me)),el('div',{},el('b',{textContent:nick(me)}),el('span',{textContent:`${farmerTitle(me)}（${n}／${RANKS.length}）`}),el('div',{className:'farmerBar'},bar),el('small',{textContent:`累積 ${f.x} 點，${rankNext(f.x)}`}))),
+ coopCard=el('div',{className:'farmCard'},el('div',{className:'farmerId'},rolePic(roleOf(me)),el('div',{},el('b',{textContent:nick(me)}),el('span',{textContent:`${farmerTitle(me)}（${n}／${RANKS.length}）`}),el('div',{className:'farmerBar'},bar),el('small',{textContent:`累積 ${f.x} 點，${rankNext(f.x)}`}),RANKS[n]?el('small',{textContent:`下一級：${RANK_GIFT[n]}`}):'')),
   el('div',{className:'farmerFacts'},line('登記',`${d.getUTCFullYear()}/${d.getUTCMonth()+1}/${d.getUTCDate()}`),line('播種',`${tallyOf(me,'sow')} 次`),line('幫鄰居澆水',`${tallyOf(me,'aid')} 次`)),farmStock());
  itemPage({n:'農夫證',c:null},`魚池鄉農會登記。還有 ${decoSpare()} 點可以換裝飾，換了也不會降級。`,[coopCard],[]);itemNow=null}

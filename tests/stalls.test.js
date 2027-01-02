@@ -5,7 +5,7 @@ const os = require('os'), path = require('path'), fs = require('fs'), { spawn } 
 let n = 0, bad = 0; const t = (name, got, want = true) => { n++; if (got !== want) { bad++; console.log('✗', name, got, '!=', want); } };
 const { WHO, game } = require('./net');
 const MORE = `globalThis.go=(x,y)=>{S.b=null;S.x=x*T;S.y=y*T;S.tx=S.ty=undefined;cam.x=S.x;cam.y=S.y;hurtAt=-99;step(1,false)};globalThis.btns=e=>e.children.flatMap(c=>c&&c.tagName==='BUTTON'?[c]:c&&c.children?btns(c):[]);globalThis.txt=b=>(b.textContent||'')+b.children.filter(c=>typeof c==='string').join('');
-globalThis.goodsBtn=s=>btns($('stallGoods')).find(b=>txt(b).includes(s));globalThis.actBtn=s=>btns($('stallActs')).find(b=>txt(b).includes(s));globalThis.shopAt=id=>{const s=STALLS.find(s=>s.id===id);if($('stall').open)$('stall').close();go(...s.at);interact();npcChoose(s.word)};globalThis.rich=n=>{money=n;W.farms[me]={p:0,q:8,x:0,b:{rice:99,greens:99,yam:99,millet:99}}};`;
+globalThis.goodsBtn=s=>btns($('stallGoods')).find(b=>txt(b).includes(s));globalThis.actBtn=s=>btns($('stallActs')).find(b=>txt(b).includes(s));globalThis.shopAt=id=>{const s=STALLS.find(s=>s.id===id);if($('stall').open)$('stall').close();go(...s.at);interact();npcChoose(s.word)};globalThis.rich=n=>{money=n;W.farms[me]={p:0,q:8,x:0,b:{rice:99,greens:99,yam:99,millet:99,tea:99}}};`;
 const start = (k = 'mama', at) => { const g = game(k); g.run(MORE); if (at) g.run(`me='${at}'`); return g; };
 const rest = async () => { for (let i = 0; i < 12; i++) await null; };
 
@@ -70,7 +70,7 @@ async function gifts() {
 /* 食物的三個選擇、送禮、收禮 */
 async function snacks() {
   const g = start(), r = g.run, IDS = r('Object.keys(FOODS).join()').split(','), B = WHO.afu;
-  t('全部的代號，上線後不能改', IDS.join(), 'egg,tofu,douhua,shroom,kingshroom,soup,blacktea,milktea,teacake,latte,cocoa,cinnamon,cheesecake,quiche,mochi,fishsoup,eelstick,teaice,guabao,riceball,stirgreens,bakedyam,milletsoup');
+  t('全部的代號，上線後不能改', IDS.join(), 'egg,tofu,douhua,shroom,kingshroom,soup,blacktea,milktea,teacake,latte,cocoa,cinnamon,cheesecake,quiche,mochi,fishsoup,eelstick,teaice,guabao,riceball,stirgreens,bakedyam,milletsoup,teajelly');
   t('五樣的名字一字不差', r("STALLS.find(s=>s.id==='snacks').food.map(id=>FOODS[id].n).sort().join()"), ['小米烤麻糬', '劉家總統魚羹', '杜啦！白鰻棍', '紅茶冰淇淋', '東東刈包'].sort().join()); t('家具和食物是同一份', IDS.every(id => r(`GOODS.${id}.dish&&!!COLORS[GOODS.${id}.hue]&&FOODS.${id}.n===GOODS.${id}.n&&FOODS.${id}.p===GOODS.${id}.p&&GOODS.${id}.w*GOODS.${id}.d===1&&GOODS_TALK.${id}.length>1`)));
   t('下船走得到，前後都不會擋住', r("[at(100,60),at(104,60),at(102,62),at(101,59)].every(i=>!solid[i])&&canReach(102,61)&&[101,102,103].every(x=>solid[at(x,60)])")); t('從碼頭走過去不到十格', r("Math.hypot(DOCKS[2].deck.x+3-102.5,DOCKS[2].deck.y-61.6)<10"));
   /* 三個選擇 */
