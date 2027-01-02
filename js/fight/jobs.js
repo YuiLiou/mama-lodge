@@ -23,8 +23,8 @@ const JOB={
   kinds:{cut:['斬擊','#ffb27a'],guard:['防守','#b9d2ee'],show:['人氣','#ff948a']}},
  bow:{n:'弓箭手',info:'躲得遠遠的射箭，一箭比較輕。',arms:'弓箭',hit:'射箭',use:1,dmg:.84,guard:.85,wait:.7,reach:85,far:true,near:13,fly:135,speed:320,shot:'arrow',pose:{t:.3},tone:'#48561c',
   kinds:{volley:['連射','#d5ea7a'],trap:['陷阱','#a9d8ff'],snipe:['狙擊','#ff9d8a']}},
- nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:1.75,guard:.9,wait:.5,reach:46,arc:.4,shine:['#7fe3f2','#f2feff'],blow:[16,13,8],pose:{t:.24,stab:10},tone:'#17595e',
-  kinds:{heal:['治療','#9cf0a0'],jab:['打針','#a6e6f5']}},
+ nurse:{n:'護士',info:'抱著一支大針筒打怪，也會幫大家補血。',arms:'大針筒',hit:'大針筒',use:1,dmg:2.4,guard:.9,wait:.5,reach:52,arc:.25,shine:['#7fe3f2','#f2feff'],blow:[16,13,8],pose:{t:.24,stab:10},tone:'#17595e',
+  kinds:{heal:['治療','#9cf0a0'],jab:['打針','#a6e6f5'],boil:['滾燙','#ffb27a']}},
  pirate:{n:'海盜',info:'彎刀揮得慢，但是又重又耐打，旁邊都掃得到。',arms:'彎刀',hit:'彎刀',use:1,dmg:1.68,guard:.5,wait:.6,reach:52,arc:-.35,shine:['#6fb4ff','#eaf6ff'],blow:[17,14,9],pose:{t:.3,turn:1.9},tone:'#214579',
   kinds:{cannon:['砲擊','#ffb57a'],order:['船長號令','#ffe08a'],storm:['風暴','#9fd8ff']}}
 };
@@ -34,7 +34,7 @@ const ROLE_JOB={
  zirou:['rogue','mask','boost','clone'],
  alu:['sword','cut','guard','cut'],jincheng:['sword','show','guard','show'],
  kucha:['bow','trap','volley','trap'],afu:['bow','volley','trap','snipe'],
- ange:['nurse','heal','jab','heal'],
+ ange:['nurse','heal','jab','boil'],
  mama:['pirate','cannon','order','cannon'],huajiang:['pirate','cannon','cannon','order'],guagua:['pirate','storm','storm','storm']
 };
 const jobOf=role=>JOB[ROLE_JOB[role][0]];
@@ -72,6 +72,7 @@ const KIND_ICON={
  trap:['.........','#.#.#.#.#','#########','.#.....#.','.........','.#.....#.','#########','#.#.#.#.#','.........'],
  snipe:['....#....','..#####..','.#..#..#.','.#.....#.','###.#.###','.#.....#.','.#..#..#.','..#####..','....#....'],
  heal:['.##...##.','####.####','#########','#########','.#######.','..#####..','...###...','....#....','.........'],
+ boil:['..#...#..','...#...#.','..#...#..','.........','#########','#########','.#######.','..#####..','.........'],
  jab:['.........','#........','#.#####..','#.#####..','#########','#.#####..','#.#####..','#........','.........'],
  cannon:['.....##.#','....#..#.','...###...','..#####..','.#######.','.##.####.','.#######.','..#####..','...###...'],
  order:['#........','#######..','########.','########.','#######..','#........','#........','#........','#........'],
