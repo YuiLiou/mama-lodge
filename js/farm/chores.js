@@ -34,7 +34,8 @@ async function chorePay(){const o=choreNow();if(!o||o.n<o.all)return false;
  farmJot({chore:null,choreLast:o.kind});tourParty(CHORES[o.kind].t,'');tourCheer.chore=1;toast(`做好了，拿到 ${CHORE_PAY} 點！農會還有別的工作`);return true}
 /* 農會的人：現在這件做到哪裡，和選單要多哪一個選項 */
 function choreTalk(){const o=choreNow();return!o?`農會還有小工作可以做，做完一件有 ${CHORE_PAY} 點。`:o.ready?'剛剛那件工作做得很好，點數還沒給你。':`你手上的工作是${CHORES[o.kind].t}，${choreHow(o)}。`}
-const choreActs=()=>{const o=choreNow();return[!o?['接小工作',choreTake]:o.ready?['領點數',chorePay]:['換一件工作',choreTake]]};
+/* 農會的選項，last 是排在最後面的：換工作會丟掉做到一半的，不能放在一開始停的第一個 */
+const choreActs=last=>{const o=choreNow();return last?o&&!o.ready?[['換一件工作',choreTake]]:[]:!o?[['接小工作',choreTake]]:o.ready?[['領點數',chorePay]]:[]};
 
 /* ── 要去哪裡、怎麼做 ── 左上角的目標和小地圖用 */
 const CHORE_WEEDS=[[.9,1.2],[3.1,1.6],[4.9,1.1],[2.2,3.2]],choreWeed=a=>({x:(CLEARS[0].x+CHORE_WEEDS[a][0])*T,y:(CLEARS[0].y+CHORE_WEEDS[a][1])*T});

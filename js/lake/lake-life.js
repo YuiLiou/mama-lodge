@@ -38,5 +38,5 @@ const lakeFace=id=>lakeShots[id]??=(()=>{const[e,g]=mk(20,20),r=rect(g),q=LAKE_F
  r(4,3,12,13,INK);r(5,4,10,5,q.h);r(6,7,8,8,'#f0c8a4');r(5,7,1,4,q.h);r(14,7,1,4,q.h);r(7,9,1,2,INK);r(12,9,1,2,INK);r(6,11,1,1,'#e89a86');r(13,11,1,1,'#e89a86');r(8,12,4,1,'#a9573f');
  if(q.hat){r(3,2,14,5,INK);r(4,3,12,3,q.hat);r(4,5,12,1,'#00000033')}r(3,15,14,5,INK);r(4,16,12,4,q.top);r(8,15,4,2,'#fbf0d2');return e.toDataURL()})();
 /* 湖邊的人開口：先寒暄，再說正事。at 是一開始停在第幾個選項，不填是最後一個 */
-function lakeAsk(id,text,acts,at){npcAsk([['~'+id,LAKE_FOLK[id].n,lakeWord(id)+text]],acts,at)}
+function lakeAsk(id,text,acts){npcAsk([['~'+id,LAKE_FOLK[id].n,lakeWord(id)+text]],acts)}
 const lakeSay=(id,text)=>npcSay([['~'+id,LAKE_FOLK[id].n,text]]);

@@ -25,7 +25,7 @@ module.exports = function load({ sources, width = 375, height = 812, hash = fals
     addEventListener(k, f) { (this.on[k] ??= []).push(f); }
     querySelector() { return this.kid ??= new El('canvas'); } querySelectorAll() { return []; } closest() { return new El('dialog'); }
     toDataURL() { return 'data:,'; } getContext() { return this.pen ??= pen(); } getBoundingClientRect() { return { left: 0, top: 0, right: width, bottom: height, width, height }; }
-    showModal() { this.open = true; } close() { this.open = false; } focus() {} blur() {} remove() {} scrollIntoView() {} setPointerCapture() {}
+    showModal() { this.open = true; } close() { this.open = false; } focus() { document.activeElement = this; } blur() { if (document.activeElement === this) document.activeElement = null; } remove() {} scrollIntoView() {} setPointerCapture() {}
   }
   const document = { hidden: false, activeElement: null, documentElement: new El(), getElementById: id => ids[id] ??= new El(), createElement: t => new El(t),
     querySelectorAll: () => [], querySelector: q => { if (q === 'dialog[open]') for (const k in ids) if (ids[k].open) return ids[k]; return null; }, addEventListener() {} };

@@ -101,7 +101,7 @@ async function buyGift(t,c){if(!playing||S.z||stallBusy||!GOODS[t].only||GOODS[t
 let stallNow=null;const stallTimes={};
 MENUS.push('stall');
 /* 老闆先招呼，選了才打開商品（專案主人要求的 RPG 對話） */
-function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;if(choreFor(s.id))return lakeAsk(s.id,'這是農會要給我的嗎？',[['交給老闆',()=>choreGive(s.id)],[s.word,()=>openStall(s)],['先不用']],0);const more=errandActs(s);if(more)lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],...more,['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']],0)}
+function stallGreet(s){if(!playing||S.z||C||landPlan||open())return;if(choreFor(s.id))return lakeAsk(s.id,'這是農會要給我的嗎？',[['交給老闆',()=>choreGive(s.id)],[s.word,()=>openStall(s)],['先不用']]);const more=errandActs(s);if(more)lakeAsk(s.id,'要看看嗎？',[[s.word,()=>openStall(s)],...more,['聊聊',()=>lakeSay(s.id,lakeChat(s.id))],['先不用']])}
 /* pick：直接打開某一樣（船上買蛋） */
 function openStall(s,pick=''){if(!playing||S.z||C||landPlan||open())return;const n=stallTimes[s.id]=(stallTimes[s.id]??-1)+1;stallNow={s,pick,c:0,way:'',say:s.say[n%s.say.length]};$('stallNote').textContent='';stallPage();show('stall');stallFocus(0)}
 const stallFocus=i=>{const a=$('stallGoods').querySelectorAll('button'),b=a.length?a[i]:$('stallActs').querySelectorAll('button:not([disabled])')[i];if(b)b.focus()};

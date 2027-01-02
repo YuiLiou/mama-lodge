@@ -127,7 +127,7 @@ const atEggs=()=>{const b=BOATS[S.b.n];return Math.hypot(b.x-63*T,b.y-63*T)<118}
 const boatWord=()=>boatByPier(BOATS[S.b.n])?'下船':atEggs()?'買茶葉蛋':'下船',boatReady=()=>boatByPier(BOATS[S.b.n])||atEggs();
 function boatUse(){const d=boatDock(BOATS[S.b.n]);if(d>=0)return boatOff(d?`到${DOCKS[d].n}了，小心地滑`:'下船了，小心地滑');if(atEggs())return boatEggs();boatPage()}
 function boatPage(){const b=BOATS[S.b.n],left=SEAL_SPOTS.filter(q=>!spotSealed(q)),mates=b.crew.filter(k=>k!==me);
- lakeAsk('boat',`環湖的章，你走到 ${SEAL_SPOTS.length-left.length}／${SEAL_SPOTS.length} 個地方`+(left.length?`，還沒去：${left.slice(0,3).map(q=>q.n).join('、')}${left.length>3?'…':''}。`:'，全部走完了。')+(b.crew[0]===me&&mates.length?`你先回去的話，${nameOf(mates[0])}會接手開船。`:'')+'這裡離碼頭太遠，不能下船，要我載你回民宿嗎？',
+ lakeAsk('boat',`環湖的章，你走到 ${SEAL_SPOTS.length-left.length}／${SEAL_SPOTS.length} 個地方`+(left.length?`，還沒去：${left.slice(0,3).map(q=>q.n).join('、')}${left.length>3?'…':''}。`:'，全部走完了。')+(b.crew[0]===me&&mates.length?`你先回去的話，${nameOf(mates[0])}會接手開船。`:'')+'這裡離碼頭太遠，不能下船，要我載你回水社碼頭嗎？',
   [['請船家載我回水社碼頭',()=>{if(S.b)boatOff('船家划著小艇，把你載回水社碼頭了')}],...mates.map(k=>[`跟${nameOf(k)}聊聊`,()=>{if(P[k]&&S.b)greet(k)}]),['看集章本',sealsOpen],['繼續遊湖']])}
 /* 在船上不能搬家具、蓋房子、貼字條 */
 function boatBusy(why='先下船，再來弄家具和房子'){if(!S||!S.b)return false;for(const d of['shop','news','write','landPick'])if($(d).open)$(d).close();toast(why);return true}

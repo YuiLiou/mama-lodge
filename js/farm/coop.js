@@ -25,7 +25,7 @@ const clerkFace=()=>{if(!clerkShot){const[e,g]=mk(20,20),r=rect(g);r(4,3,12,13,I
 const coopNeed=()=>({4:{rice:2},6:{greens:4,yam:4}})[farmOf(me).q]||null;
 function coopTell(text,acts=[]){if(open())return toast(text);const q=farmOf(me).q,list=[[CLERK,q<8?`農會的人（任務 ${q+1}／8）`:'農會的人',text]];if(acts.length)npcAsk(list,[...acts,['先不用']]);else npcSay(list)}
 const haveText=need=>`你現在有${needText(Object.fromEntries(Object.keys(need).map(c=>[c,farmOf(me).b[c]])))}。`;
-function coopPage(){if(farmerGreet())return;const f=farmOf(me),need=coopNeed(),order=orderOf(me),more=f.q>=CHORE_FROM?[...choreActs(),['換裝飾',()=>decoPage()],['借用廚房',openKitchen],farmerLv(me)?['看農夫證',farmerPage]:['看我的材料',coopStock]]:[];
+function coopPage(){if(farmerGreet())return;const f=farmOf(me),need=coopNeed(),order=orderOf(me),more=f.q>=CHORE_FROM?[...choreActs(0),['換裝飾',()=>decoPage()],['借用廚房',openKitchen],farmerLv(me)?['看農夫證',farmerPage]:['看我的材料',coopStock],...choreActs(1)]:[];
  if(f.q===0)return fieldFull()?coopTell('哎呀，田都有人了。有人太久沒來就會空出來，先幫別人澆澆水吧。'):coopTell(COOP_SAY[0]+'要領一塊田嗎？',[['領一塊田',coopClaim]]);
  if(need)return haveAll(need)?coopTell(`東西都帶來了！要把${needText(need)}交給我嗎？`,[['交給農會',()=>questGive(f.q,need)],...more]):coopTell(COOP_SAY[f.q]+haveText(need)+(more.length?choreTalk()+'還要做什麼嗎？':''),more);
  if(f.q<8)return coopTell(COOP_SAY[f.q]+(more.length?choreTalk()+'還要做什麼嗎？':''),more);

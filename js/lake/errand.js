@@ -34,8 +34,8 @@ function errandAt(id){const o=errandNow();if(!o)return errandFree(id)?'want':'';
 function errandActs(s){const at=errandAt(s.id),o=errandNow(),shop=[s.word,()=>openStall(s)];
  if(at==='want')return[['需要幫忙嗎',()=>errandOffer(s.id)]];
  if(at==='wait')return[['這件先不做',()=>{errandSave({now:null});lakeSay(s.id,'沒關係，有空再說。')}]];
- if(at==='ask'){lakeAsk(s.id,`${LAKE_FOLK[o.id].n}託你來的嗎？`,[['問問看',()=>{errandJot({saw:1});lakeSay(s.id,errandTell(o)[1])}],shop,['先不用']],0);return null}
- if(at==='back'){lakeAsk(s.id,ERRANDS[o.id].back,[...errandReplies(o).map(([text,ok])=>[text,()=>ok?errandEnd(o.id):errandMiss(o.id)]),['等一下再說']],0);return null}
+ if(at==='ask'){lakeAsk(s.id,`${LAKE_FOLK[o.id].n}託你來的嗎？`,[['問問看',()=>{errandJot({saw:1});lakeSay(s.id,errandTell(o)[1])}],shop,['先不用']]);return null}
+ if(at==='back'){lakeAsk(s.id,ERRANDS[o.id].back,[...errandReplies(o).map(([text,ok])=>[text,()=>ok?errandEnd(o.id):errandMiss(o.id)]),['等一下再說']]);return null}
  return[]}
 const errandTell=o=>{const a=ERRANDS[o.id].tell;return a[(o.a|0)%a.length]};
 /* 回來要怎麼回答：[說的話, 對不對]。數東西的時候給三個連著的數字，對的那個不會都在中間 */

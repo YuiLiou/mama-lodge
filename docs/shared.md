@@ -97,7 +97,7 @@ grep -n "partyNow" docs/shared.md
 | `sealAdd(代號)`、`spotNote(地方)`、`sealsOpen()` | lake/seals.js | 蓋一個章（已經有就是 `false`）、第一次走到一個地方那行小字、打開集章本 |
 | `cardFree()` | lake/seals.js | 現在可不可以跳卡片（沒有視窗、沒有別的卡片、地名也說過了） |
 | `errandNow()`、`errandGoal()`、`errandAt(攤子)` | lake/errand.js | 正在做的跑腿、左上角的目標、這個老闆現在有沒有事（`want`、`back`、`ask`、`wait`） |
-| `npcAsk([[角色,名字,一段話],…],[[選項,做什麼],…])`、`NPC_FACE` | social/npc-talk.js | 說完出現選項的對話，像 RPG。一開始停在最後一個選項，把「先不要」放最後；選錯也沒關係的（打開商店）第三個參數填 0，就停在第一個。新的 NPC 在 `NPC_FACE` 加頭像函式 |
+| `npcAsk([[角色,名字,一段話],…],[[選項,做什麼],…])`、`NPC_FACE` | social/npc-talk.js | 說完出現選項的對話，像 RPG。一開始停在第一個選項，所以把「要」放第一個、「先不要」放最後；會弄丟東西的（換一件工作）不能放第一個。選項剛出來 0.25 秒內按了不算。新的 NPC 在 `NPC_FACE` 加頭像函式 |
 | `chatSend(字)` | social/chat.js | 在頻道說一句，回傳有沒有送出 |
 | `talkTo(f)`、`talking(id)` | social/things.js | 跟物品聊天 |
 | `chatLines()` | social/chat.js | 畫面上的頻道訊息 |

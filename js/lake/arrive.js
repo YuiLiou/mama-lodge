@@ -51,4 +51,4 @@ const ARRIVE_TALK={
  full:'行李我先幫你收著。你先到處走走，沿著湖走就是水社碼頭，認識一下這座湖。等農會有空的田，種出米就能登記成農夫。' /* 田都有人了 */
 };
 const arriveSay=s=>[STAFF,'櫃檯人員',s];
-function arriveTalk(){if(!playing||open())return;const a=ARRIVE_TALK;npcAsk([a.hello(me),a.who,a.ask].map(arriveSay),a.why.map(([s,re])=>[s,()=>npcSay([re,fieldFull()?a.full:a.go].map(arriveSay))]),0)}
+function arriveTalk(){if(!playing||open())return;const a=ARRIVE_TALK;npcAsk([a.hello(me),a.who,a.ask].map(arriveSay),a.why.map(([s,re])=>[s,()=>npcSay([re,fieldFull()?a.full:a.go].map(arriveSay))]))}
